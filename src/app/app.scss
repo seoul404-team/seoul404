@@ -1,0 +1,149 @@
+$ink: #152840;
+$green: #326453;
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #e4ebef;
+  color: $ink;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  word-break: keep-all;
+}
+.shell {
+  max-width: 510px;
+  margin: auto;
+  background: #f9f8f4;
+  min-height: 100dvh;
+  padding: calc(20px + env(safe-area-inset-top)) 23px
+    calc(105px + env(safe-area-inset-bottom));
+}
+header,
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header {
+  border-bottom: 2px solid $ink;
+  margin-bottom: 25px;
+  padding-bottom: 16px;
+  letter-spacing: -0.05em;
+  a {
+    color: $ink;
+    text-decoration: none;
+    font-weight: 950;
+    font-size: 23px;
+  }
+  span {
+    color: #bf3c22;
+  }
+  small {
+    font: 700 11px monospace;
+    letter-spacing: 0.1em;
+  }
+}
+code {
+  color: $green;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.25;
+  margin: 24px 0 16px;
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 19px;
+  margin: 24px 0 8px;
+}
+p {
+  color: #425366;
+}
+section a,
+button,
+input {
+  display: block;
+  font: inherit;
+  min-height: 48px;
+  width: 100%;
+  margin: 10px 0;
+  padding: 13px 16px;
+  text-align: left;
+  text-decoration: none;
+  background: white;
+  border: 1px solid #cdd6d8;
+  border-radius: 12px;
+  color: $ink;
+}
+section a,
+button {
+  font-weight: 650;
+  cursor: pointer;
+}
+section a:not(.back)::after {
+  content: "→";
+  float: right;
+  color: $green;
+}
+section a:hover {
+  background: #eef4ee;
+}
+.back {
+  padding: 12px 0 0;
+  border: 0;
+  background: none;
+  color: #46606c;
+  font-size: 14px;
+}
+button {
+  background: $ink;
+  color: white;
+  border: 0;
+  text-align: center;
+}
+button[aria-pressed="true"] {
+  background: $green;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 510px);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #d7dadd;
+  a {
+    flex: 1;
+    text-align: center;
+    border-radius: 10px;
+    padding: 12px 3px;
+    text-decoration: none;
+    color: #506274;
+    font-weight: 700;
+  }
+  a[aria-current="page"] {
+    color: #fff;
+    background: $green;
+  }
+}
+.choices {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  button {
+    background: #dde4e9;
+    color: $ink;
+    width: auto;
+    padding: 8px 12px;
+    font-size: 14px;
+    margin: 3px 0;
+  }
+  button[aria-pressed="true"] {
+    background: $green;
+    color: white;
+  }
+}

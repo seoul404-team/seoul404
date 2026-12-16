@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.env*
+!.env.example
+.DS_Store
+coverage/
+
+# Local artwork and machine-specific files
+/generated_images/
+*.log
+*.tsbuildinfo
+/.supabase/
+/supabase/.temp/
