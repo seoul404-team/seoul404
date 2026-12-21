@@ -1,0 +1,71 @@
+.tv-course.walking-course {
+  display: flex;
+  flex-direction: column;
+  background: #fefefe;
+
+  .v-header {
+    h1 {
+      margin-left: -2px;
+    }
+    button span {
+      border: 0;
+      width: 24px;
+      height: 24px;
+      transform: none;
+      background: url("/v8/travel/seoul-back.svg");
+    }
+  }
+  .walking-map {
+    display: block;
+    height: 150px;
+    margin-top: 12px;
+    border-radius: 20px;
+    background: url("/v8/onboarding/gangnam.png") -260px -330px / 1028px 865px;
+    box-shadow: inset 0 0 0 1.5px #d1d1d4;
+  }
+  h2 {
+    margin: 20px 0 6px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #303032;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .seoul-row {
+    background: inherit;
+  }
+  li:last-child .seoul-row {
+    box-shadow: none;
+  }
+  [data-place="market"] {
+    background: url("/v8/discover/market.png");
+  }
+  [data-place="river"] {
+    background: url("/v8/travel/river.png") -252px -800px;
+  }
+  [data-place="street"] {
+    background: url("/v8/travel/street.png") -198px -488px;
+  }
+  .walking-number {
+    width: 28px;
+    height: 28px;
+    margin-top: 18px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    background: url("/v8/travel/course-number.svg");
+  }
+  .tv-near {
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    margin-top: 16px;
+    color: #48484a;
+  }
+  .tv-actions {
+    margin-top: auto;
+  }
+}

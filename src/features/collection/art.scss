@@ -1,0 +1,90 @@
+@use "../../shared/styles/tokens" as *;
+
+.rm-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: $paper;
+  overflow: hidden;
+  image-rendering: pixelated;
+  grid-template: 100%/100%;
+  > span {
+    width: 54%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+  }
+  img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+  }
+  > .rm-sprite {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    max-width: 80px;
+    max-height: 84%;
+    img {
+      position: absolute;
+      object-fit: fill;
+      max-width: none;
+      max-height: none;
+    }
+  }
+  > .rm-ox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75%;
+    max-width: 80px;
+    aspect-ratio: 2;
+    img {
+      width: 50%;
+      max-height: none;
+    }
+  }
+  img.rm-cable,
+  img.rm-alley,
+  img.rm-photo {
+    position: absolute;
+    max-width: none;
+    max-height: none;
+    object-fit: fill;
+  }
+  img.rm-photo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  img.rm-cable {
+    left: -146.51%;
+    top: -240%;
+    width: 250%;
+    height: 582.5%;
+  }
+  img.rm-alley {
+    left: -158.08%;
+    top: -668.75%;
+    width: 257.49%;
+    height: 970.83%;
+  }
+  &[data-locked="true"] img {
+    filter: brightness(0) invert(68%);
+  }
+  &[data-locked="true"] {
+    background: $paper;
+  }
+  &[data-locked="true"] img.rm-shadow {
+    width: min(58px, 55%);
+    height: auto;
+    filter: none;
+  }
+  &[data-locked="true"] img.rm-shape {
+    max-width: 50px;
+    max-height: 60%;
+  }
+}

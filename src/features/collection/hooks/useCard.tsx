@@ -1,0 +1,19 @@
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { href } from "../../../shared/navigation/paths";
+import { findPlace } from "../../places";
+import { useGameStore } from "../../progress";
+import { type Card } from "../model/cards";
+import { CardDialog } from "../ui/CardDialog";
+
+export function useCard() {
+  const { cleared } = useGameStore();
+  const nav = useNavigate();
+  const [card, setCard] = useState<Card>();
+  const open = (target: Card) => {
+    const dest = findPlace(target.game);
+    if (target.place && cleared(target.game.code) && dest) nav(href.place(dest.id));
+    else setCard(target);
+  };
+  return { open, modal: card && <CardDialog card={card} close={() => setCard(undefined)} /> };
+}

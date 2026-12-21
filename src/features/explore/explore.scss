@@ -1,0 +1,311 @@
+@use "../../shared/styles/tokens" as *;
+
+// 430×932 기준을 유지하되 짧은 뷰포트에서는 지도만 스크롤한다.
+.app-shell:has(.ga-explore, .ga-list) {
+  --scale: min(1, tan(atan2(100vw, 430px)));
+  height: min(932px, max(520px, calc(100dvh / var(--scale))));
+}
+.ga-explore {
+  isolation: isolate;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #334e42;
+  header {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 141px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 0 14px 0 4px;
+    color: white;
+    background: linear-gradient(#0c0820bf, transparent 94%);
+    font-weight: 700;
+    pointer-events: none;
+    h1 {
+      font-size: 16px;
+      flex: 1;
+    }
+    a {
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+    }
+    a:first-child {
+      width: 44px;
+      height: 44px;
+    }
+    a:last-child {
+      width: 62px;
+      height: 36px;
+      background: white;
+      border-radius: 20px;
+      color: $ink;
+      font-size: 14px;
+    }
+    span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+}
+.ga-scroll {
+  // 지도 안의 선택 버튼과 포포는 헤더와 패널의 아래에 둔다.
+  position: relative;
+  z-index: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-padding-block: 135px 202px;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.ga-land {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 402/3600;
+  // V8 3455:42604 원화의 여섯 레이어와 별도 안개. 진행 배지는 실제 기록으로 그린다.
+  background-image:
+    url("/v8/explore/lights.png"), url("/v8/explore/landmarks.png"), url("/v8/explore/near.png"),
+    url("/v8/explore/mid.png"), url("/v8/explore/far.png"), url("/v8/explore/sky.png");
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    height: 42px;
+    min-width: 46px;
+    padding: 0 7px;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 4px $ink;
+    border: 2px solid $ink;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  button[aria-disabled="true"] {
+    background: #e3e5e9;
+    color: #48484a;
+    border-color: #636366;
+    box-shadow: 0 4px #636366;
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+  }
+  .done {
+    background: $ink;
+    color: $lime;
+    border-color: white;
+  }
+  button[aria-pressed="true"] {
+    background: $lime;
+    color: $ink;
+    border-color: $ink;
+    z-index: 1;
+  }
+  button[aria-pressed="true"]:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 110%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 40px;
+    pointer-events: none;
+    background: center/contain no-repeat url("/v8/gaze.svg");
+    filter: drop-shadow(0 2px 1px #0003);
+  }
+}
+.ga-markers {
+  position: absolute;
+  inset: 0;
+  --edge: calc(var(--scroll-offset, 0px) + 98px);
+  clip-path: inset(var(--edge) 0 0);
+  mask-image: linear-gradient(transparent var(--edge), black calc(var(--edge) + 32px));
+}
+.ga-markers .line-icon,
+.ga-lock-notice .line-icon {
+  filter: brightness(0.55);
+}
+.ga-fog {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  // 안개 이미지의 아래쪽 27%는 투명하다. 구름 경계가 열린 단계 바로 위에 오도록 맞춘다.
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    aspect-ratio: 402 / 3600;
+    min-height: 137%;
+    transform: translateY(27%);
+    background: url("/v8/explore/fog-lock.png") center / 100% 100% no-repeat;
+  }
+}
+.ga-lock-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.5;
+  font-size: 14px;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.ga-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  img {
+    width: 21px;
+  }
+  &.big {
+    gap: 12px;
+    margin: 20px auto 0;
+    img {
+      width: 50px;
+    }
+  }
+}
+.ga-popup {
+  z-index: 2;
+  position: absolute;
+  bottom: max(30px, env(safe-area-inset-bottom));
+  left: 8%;
+  right: 8%;
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 5px 16px #0c082022;
+  small {
+    font-size: 12px;
+    color: #48484a;
+  }
+  h2 {
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  p {
+    font-size: 14px;
+    font-weight: 500;
+    color: #48484a;
+  }
+  .v-btn {
+    min-height: 50px;
+    border-radius: 14px;
+  }
+}
+.ga-list {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 $side;
+  background: #fefefe;
+  color: #303032;
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 58px 0 10px;
+    height: 112px;
+    font-size: 15px;
+    font-weight: 600;
+    a {
+      font-size: 20px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-weight: 700;
+      padding-left: 12px;
+      color: $ink;
+    }
+    a span {
+      font-weight: 400;
+      font-size: 22px;
+    }
+  }
+  section {
+    padding: 8px 20px 11px;
+    border-bottom: $border;
+  }
+  section:last-of-type {
+    border: 0;
+    margin-bottom: 32px;
+  }
+  section > button,
+  section > a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    width: 100%;
+    text-align: left;
+  }
+  section > button {
+    font-weight: 600;
+    font-size: 16px;
+    span {
+      font-size: 14px;
+    }
+  }
+  button[aria-expanded="false"] {
+    color: #77777d;
+    span {
+      font-size: 12px;
+      font-weight: 400;
+    }
+  }
+  section > a {
+    font-size: 14px;
+    span {
+      font-size: 12px;
+      color: #8e8e93;
+    }
+  }
+  section button[aria-disabled="true"] {
+    color: #8e8e93;
+    span {
+      font-size: 12px;
+      font-weight: 400;
+    }
+  }
+  section .ga-locked-row {
+    font-weight: 400;
+    font-size: 14px;
+  }
+  .ga-lock-notice {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: $paper;
+    margin-bottom: 10px;
+  }
+  section > a.active {
+    font-weight: 700;
+    span {
+      color: $ink;
+    }
+  }
+  footer {
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0 max(40px, env(safe-area-inset-bottom));
+    margin-top: auto;
+    background: linear-gradient(#fefefea0, #fefefe 20%);
+  }
+  .v-btn {
+    font-size: 14px;
+  }
+}

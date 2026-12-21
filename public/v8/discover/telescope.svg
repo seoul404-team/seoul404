@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#236;&#167;&#128;&#235;&#143;&#132;/&#236;&#136;&#168;&#236;&#157;&#128; &#235;&#170;&#133;&#236;&#134;&#140; &#236;&#139;&#164;&#235;&#163;&#168;&#236;&#151;&#163;">
+<g id="&#235;&#176;&#176;&#234;&#178;&#189;" filter="url(#filter0_d_0_84)">
+<circle cx="32" cy="31" r="22" fill="black" fill-opacity="0.7" shape-rendering="crispEdges"/>
+</g>
+<path id="&#236;&#139;&#164;&#235;&#163;&#168;&#236;&#151;&#163;" d="M23 20.875H26.375V28.75H23V20.875ZM25.25 22H38.75V27.625H25.25V22ZM38.75 23.125H43.25V26.5H38.75V23.125ZM29.75 27.625H34.25V29.875H29.75V27.625ZM28.625 29.875H35.375V32.125H28.625V29.875ZM29.75 32.125H34.25V40H29.75V32.125ZM26.375 40H37.625V41.125H26.375V40ZM18.5 32.125H28.625V33.25H18.5V32.125ZM35.375 32.125H45.5V33.25H35.375V32.125ZM19.625 33.25H20.75V41.125H19.625V33.25ZM24.125 33.25H25.25V40H24.125V33.25ZM38.75 33.25H39.875V40H38.75V33.25ZM43.25 33.25H44.375V41.125H43.25V33.25Z" fill="#D4FC4F"/>
+</g>
+<defs>
+<filter id="filter0_d_0_84" x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.777243 0 0 0 0 0.777243 0 0 0 0 0.777243 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_84"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_84" result="shape"/>
+</filter>
+</defs>
+</svg>

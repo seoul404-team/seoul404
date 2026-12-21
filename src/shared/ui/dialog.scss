@@ -1,0 +1,48 @@
+@use "../styles/tokens" as *;
+
+.pr-tour,
+.rm-dialog {
+  position: absolute;
+  top: max(0px, 50dvh - 466px);
+  margin: 0 auto;
+  width: 430px;
+  max-width: none;
+  height: 932px;
+  max-height: none;
+  @media (min-width: 431px) {
+    border-radius: 60px;
+  }
+}
+.rm-dialog {
+  background: #0006;
+  color: $ink;
+  padding: 0;
+  border: none;
+  &[open] {
+    display: grid;
+    align-items: end;
+  }
+  &::backdrop {
+    background: transparent;
+  }
+  article {
+    background: white;
+    position: relative;
+    border-radius: 20px 20px 0 0;
+    padding: 32px 24px 111px;
+    max-height: 90%;
+    overflow: auto;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  p,
+  ul {
+    font-size: 13px;
+    color: $gray;
+    margin: 14px 0 20px;
+  }
+  .v-btn {
+    font-size: 14px;
+  }
+}

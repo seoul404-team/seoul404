@@ -1,0 +1,39 @@
+@container (max-height: 740px) {
+  .ga-result,
+  .ga-cards,
+  .ga-clear {
+    padding-top: 50px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .ga-score {
+    margin-top: 28px;
+    padding-bottom: 18px;
+  }
+  .ga-meter,
+  .ga-gift,
+  .ga-clear .ga-meter {
+    margin-top: 20px;
+  }
+  .ga-pair {
+    margin: 36px auto 34px;
+  }
+  .ga-list header {
+    height: 84px;
+    padding-top: 28px;
+  }
+  .ga-explore header {
+    height: 100px;
+  }
+}
+@container (max-width:370px) {
+  .ga-popup {
+    left: 5%;
+    right: 5%;
+    h2 {
+      font-size: 16px;
+    }
+  }
+  .ga-stars:not(.big) img {
+    width: 16px;
+  }
+}
