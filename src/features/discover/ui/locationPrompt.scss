@@ -1,0 +1,140 @@
+@use "../../../shared/styles/tokens" as *;
+
+.rm-dialog.dm-location-consent[open] {
+  place-items: center;
+  background: rgb(33 33 38 / 45%);
+  color: #212126;
+  letter-spacing: normal;
+  word-break: normal;
+  font:
+    400 14px/1.4 "Noto Sans KR",
+    system-ui,
+    sans-serif;
+
+  section {
+    display: grid;
+    gap: 10px;
+    width: 334px;
+    border-radius: 32px;
+    padding: 24px 22px 22px;
+    background: #f0f0f2;
+    > svg {
+      border-radius: 15px;
+      margin-bottom: 12px;
+    }
+  }
+  h2 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  p {
+    font:
+      400 13px/18px Paperlogy,
+      sans-serif;
+    color: #73737a;
+    margin: 0;
+  }
+  button {
+    height: 50px;
+    border-radius: 999px;
+    background: #dedee3;
+  }
+}
+
+.dm-location-preview {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 120px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px #d1d1d4;
+  svg {
+    position: absolute;
+    inset: 0;
+  }
+  span,
+  strong {
+    position: relative;
+    background: white;
+  }
+  span {
+    color: #73737a;
+    font:
+      400 12px/17px Paperlogy,
+      sans-serif;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  strong {
+    border: $border;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+}
+
+.dm-map:has(> .dm-location-issue) > :is(.sm-map, .pm-map) {
+  visibility: hidden;
+}
+
+.dm-map > .dm-location-issue {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 42px;
+  text-align: center;
+  letter-spacing: normal;
+  background:
+    linear-gradient(#f4f4f562, #f4f4f562),
+    white url("/v8/onboarding/gangnam.png") -100px 70px / 1028px 865px no-repeat;
+
+  section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 382px;
+    height: 330px;
+    padding: 44px 24px 24px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1.5px #d1d1d4;
+  }
+  h2 {
+    margin-top: 26px;
+    font-size: 17px;
+    line-height: 20px;
+  }
+  p {
+    color: $gray;
+    margin: 12px 0 24px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .v-btn {
+    min-height: 52px;
+    font-size: 14px;
+    & + .v-btn {
+      margin-top: 8px;
+    }
+  }
+  section[data-state="off"] {
+    height: 250px;
+    padding: 41px 24px 18px;
+    letter-spacing: -0.01em;
+    h2 {
+      margin-top: 31px;
+      font-weight: 600;
+    }
+    p {
+      margin: 16px 0 18px;
+    }
+    .v-btn {
+      min-height: 56px;
+    }
+  }
+}

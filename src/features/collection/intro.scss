@@ -1,0 +1,33 @@
+@use "../../shared/styles/tokens" as *;
+
+.rm-intro[open] {
+  align-items: center;
+  padding: 0 24px 60px;
+  article {
+    text-align: center;
+    border-radius: 20px;
+    border: $border;
+    padding: 32px 22px 24px;
+  }
+  h2 {
+    margin-top: 16px;
+  }
+  ul {
+    text-align: left;
+    line-height: 1.6;
+    padding-left: 32px;
+    margin: 18px 0 34px;
+  }
+  li + li {
+    margin-top: 9px;
+  }
+  button {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 36px;
+    height: 36px;
+    color: $gray;
+    font-size: 22px;
+  }
+}

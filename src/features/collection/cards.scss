@@ -1,0 +1,44 @@
+@use "../../shared/styles/tokens" as *;
+
+.rm-story,
+.rm-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rm-story {
+  align-items: flex-start;
+  margin-bottom: 32px;
+  gap: 16px;
+  .rm-art {
+    background: #e5e5e7;
+    flex: 0 0 min(28vw, 120px);
+    aspect-ratio: 1;
+  }
+  img {
+    width: 80%;
+  }
+  > div {
+    font-size: 13px;
+    line-height: 1.55;
+    padding-top: 10px;
+  }
+}
+.rm-locked {
+  text-align: center;
+  .rm-art {
+    margin: 12px auto 20px;
+    width: 96px;
+    height: 96px;
+  }
+  p {
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  small {
+    color: $gray;
+    display: block;
+    margin-top: 22px;
+    font-size: 12px;
+  }
+}

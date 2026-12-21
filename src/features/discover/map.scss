@@ -1,0 +1,282 @@
+.v-popo {
+  position: relative;
+  display: block;
+  width: 100%;
+  img {
+    width: 100%;
+    display: block;
+  }
+  span {
+    position: absolute;
+    inset: 0;
+    mask: url(/v8/popo.svg) center/contain no-repeat;
+    mix-blend-mode: screen;
+  }
+}
+
+.dm-map,
+.sm-map {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #fefefe;
+}
+
+.app-shell:has(.sm-map, .dm-location-issue) .v-tabs {
+  border-color: transparent;
+  box-shadow: 0 10px 30px #1a1f1424;
+  a[aria-current="page"] {
+    color: white;
+    background: #1c1c1e;
+    img {
+      filter: brightness(0) invert(1);
+    }
+  }
+}
+.sm-window {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  &[data-zoomed="true"] {
+    touch-action: none;
+  }
+  &:active {
+    cursor: grabbing;
+  }
+}
+.sm-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(var(--offset-x), var(--offset-y)) scale(var(--zoom));
+  // 레이어 밖까지 지도를 그려 수평으로 움직여도 흰 여백이 생기지 않는다.
+  &::before {
+    content: "";
+    position: absolute;
+    width: 1028px;
+    height: 865px;
+    left: -471px;
+    top: 46px;
+    background: url("/v8/onboarding/gangnam.png") center/cover no-repeat;
+  }
+  &[data-centered="true"]::before {
+    left: -100px;
+    top: 70px;
+  }
+}
+.sm-pin,
+.sm-position {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: scale(calc(1 / var(--zoom)));
+  > img {
+    position: absolute;
+  }
+}
+.sm-pin {
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+  > img {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  &[data-discovered="true"] > img {
+    top: calc(50% + 1px);
+  }
+}
+.sm-position {
+  left: 159px;
+  top: 352px;
+  width: 118px;
+  height: 118px;
+  background: url("/v8/discover/scan.png") center/contain no-repeat;
+  img {
+    left: 30px;
+    top: 38.45px;
+  }
+}
+.sm-head {
+  position: absolute;
+  inset: 63px 25px auto;
+  height: 65px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: inset 0 0 0 1.5px #d1d1d4;
+  display: flex;
+  button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-left: 21px;
+    gap: 6.34px;
+    color: #413f3d;
+    font-size: 20px;
+    line-height: 24px;
+    letter-spacing: normal;
+    font-weight: 600;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    padding-inline: 14px 19px;
+    color: #636366;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+.sm-filters {
+  position: absolute;
+  inset: 138px 0 auto;
+  padding: 6px 26px;
+  display: flex;
+  gap: 4px;
+  overflow: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 26px;
+  button {
+    flex: none;
+    height: 34px;
+    width: 69px;
+    &:first-child,
+    &:nth-child(4) {
+      width: 57px;
+    }
+    &:nth-last-child(-n + 2) {
+      width: 83px;
+    }
+    border-radius: 100px;
+    box-shadow: inset 0 0 0 1.5px #e5e5e7;
+    background: #fff;
+    color: #111112;
+    font-size: 13px;
+    letter-spacing: normal;
+    white-space: nowrap;
+    &[aria-pressed="true"] {
+      background: #1c1c1e;
+      color: white;
+      box-shadow: inset 0 0 0 1.5px #7f7f7f;
+    }
+  }
+  .sm-map[data-expanded="true"] & button[aria-pressed="true"] {
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1.5px #e5e5e7;
+  }
+}
+.sm-actions {
+  position: absolute;
+  right: 16px;
+  top: 682px;
+  display: grid;
+  gap: 4px;
+  a,
+  button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: white;
+    box-shadow: inset 0 0 0 1.5px #e5e5e7;
+  }
+}
+.sm-sheet {
+  position: absolute;
+  inset: 781px 0 0;
+  background: white;
+  border-radius: 20px 20px 0 0;
+  .sm-map[data-expanded="true"] & {
+    top: 344px;
+  }
+}
+.sm-handle {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 24px 24px 7px;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 24px;
+  color: #111112;
+  letter-spacing: normal;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 195px;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: #d1d1d4;
+  }
+  &[aria-expanded="true"] {
+    padding-block: 36.59px 4.41px;
+  }
+}
+.sm-content {
+  height: calc(100% - 65px);
+  overflow: auto;
+  padding: 8px 24px 116px;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  .seoul-row:has(+ .v-btn) {
+    box-shadow: none;
+  }
+  .v-btn {
+    margin-top: 43px;
+  }
+}
+.sm-courses {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  margin: -8px -24px 0;
+  padding: 8px 24px 16px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 24px;
+  scrollbar-width: none;
+  a {
+    scroll-snap-align: start;
+    flex: 0 0 170px;
+    padding: 23px 10px 0 14px;
+    height: 100px;
+    border-radius: 16px;
+    box-shadow:
+      0 4px 10px #0000000d,
+      inset 0 0 0 1.5px #f2f2f3;
+    letter-spacing: normal;
+    color: #111112;
+    &:first-child {
+      margin-right: -2px;
+    }
+    strong {
+      display: block;
+      font-weight: 600;
+      line-height: 19px;
+      white-space: nowrap;
+    }
+    span {
+      display: block;
+      color: #5f5f66;
+      font-size: 12px;
+      margin-top: 7px;
+      line-height: 14px;
+      white-space: pre-line;
+      word-break: normal;
+    }
+  }
+}
+.sm-empty {
+  text-align: center;
+  padding: 48px 0;
+  color: #636366;
+}

@@ -1,0 +1,23 @@
+// V8의 전역 선택자 우선순위를 유지하기 위해 불러오는 순서를 고정합니다.
+@use "./common";
+@use "../../features/my/profile";
+@use "../../features/onboarding/onboarding";
+@use "../../features/onboarding/tour";
+@use "../../features/discover/map";
+@use "../../features/places/places";
+@use "../../features/discover/travel";
+@use "../../features/base/room";
+@use "../../features/collection/art";
+@use "../../features/base/recovery";
+@use "../../features/collection/collection";
+@use "../../shared/ui/dialog";
+@use "../../features/collection/intro";
+@use "../../features/base/unlocks";
+@use "../../shared/ui/dialog-handle";
+@use "../../features/collection/cards";
+@use "../../features/ending/ending";
+@use "../../features/explore/explore";
+@use "../../features/games/result";
+@use "../../features/rewards/rewards";
+@use "./arcade-responsive";
+@use "../../features/games/loading";

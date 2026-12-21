@@ -1,0 +1,346 @@
+.pm-map {
+  --line: 1.5px solid #d1d1d4;
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+
+  > header {
+    position: absolute;
+    top: 58px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    > div,
+    > a {
+      display: flex;
+      align-items: center;
+      border: var(--line);
+      background: white;
+    }
+    > div {
+      width: 294px;
+      height: 50px;
+      border-radius: 20px;
+      justify-content: space-between;
+      > a {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding-inline: 19px;
+        font-weight: 600;
+        &:last-child {
+          font-size: 12px;
+          font-weight: 400;
+          color: #636366;
+        }
+      }
+    }
+    > a {
+      justify-content: center;
+      height: 40px;
+      width: 97px;
+      border-radius: 12px;
+      color: #111112;
+      font-weight: 700;
+      letter-spacing: normal;
+    }
+  }
+
+  > nav {
+    position: absolute;
+    top: 114px;
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    padding: 6px 24px;
+    overflow: auto hidden;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+    button {
+      flex: none;
+      width: 69px;
+      height: 34px;
+      font-weight: 600;
+      background: white;
+      border-radius: 12px;
+      border: 1.5px solid #1c1c1e;
+    }
+    button:first-child,
+    button:nth-last-child(3) {
+      width: 57px;
+    }
+    button:nth-last-child(-n + 2) {
+      width: 83px;
+    }
+    button[aria-pressed="true"] {
+      background: #d4fc4f;
+    }
+  }
+  &:not([data-area="mangwon"]) > nav button:nth-child(3) {
+    width: 74px;
+  }
+  &[data-area="mangwon"] {
+    > header > div {
+      border-radius: 12px;
+    }
+    > nav {
+      padding-left: 26px;
+      button {
+        color: #111112;
+        border: var(--line);
+        font-size: 13px;
+        letter-spacing: normal;
+        &[aria-pressed="true"] {
+          color: white;
+          background: #1c1c1e;
+          border-color: #1c1c1e;
+        }
+      }
+    }
+    .pm-label {
+      height: 30px;
+      padding: 0 10px;
+      border: var(--line);
+      background: white;
+      color: #1c1c1e;
+      border-radius: 12px;
+    }
+    [aria-current] .pm-label {
+      height: 42px;
+      padding: 0 19px;
+      border: none;
+      background: #1c1c1e;
+      color: white;
+    }
+  }
+}
+
+.pm-window {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  &:active {
+    cursor: grabbing;
+  }
+  &[data-zoomed="true"] {
+    touch-action: none;
+  }
+}
+
+.pm-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(var(--offset-x), var(--offset-y)) scale(var(--zoom));
+  transform-origin: 50% 42%;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -100px;
+    top: 70px;
+    width: 1028px;
+    height: 865px;
+    background: url(/v8/onboarding/gangnam.png) center/cover;
+    [data-area="namsan"] & {
+      width: 488px;
+      height: 976px;
+      top: -44px;
+      left: -29px;
+      background-image: url(/v8/travel/map.png);
+    }
+  }
+  > a {
+    pointer-events: auto;
+    position: absolute;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.pm-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 6px 6px 14px;
+  border-radius: 18px;
+  height: 39px;
+  border: 1.5px solid #1c1c1e;
+  background: white;
+  transform: scale(calc(1 / var(--zoom)));
+  transform-origin: top left;
+
+  span {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 400;
+    width: 24px;
+    height: 24px;
+    color: white;
+    background: #1c1c1e;
+    border-radius: 50%;
+  }
+}
+
+.pm-pin {
+  transform: translate(-50%, -50%) scale(calc(1 / var(--zoom)));
+  &[aria-current] {
+    z-index: 1;
+    .pm-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+  }
+  .pm-thumb {
+    display: block;
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    border: 2px solid white;
+    border-radius: 12px;
+  }
+  .pm-hidden,
+  .pm-symbol {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 700;
+    background: #aeaeb2;
+  }
+  .pm-symbol {
+    width: 44px;
+    height: 44px;
+    background: none;
+    img {
+      position: absolute;
+    }
+  }
+  &[data-discovered="true"] .pm-symbol img {
+    transform: translateY(1px);
+  }
+  .pm-caption,
+  .pm-label {
+    display: grid;
+    place-items: center;
+    background: #1c1c1e;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 15px;
+  }
+  .pm-caption {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(clamp(calc(8px - var(--pin-x)), -50%, calc(422px - var(--pin-x) - 100%)));
+    &[data-above="true"] {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
+  }
+  .pm-label {
+    transform: translateX(clamp(calc(8px - var(--pin-x) + 50%), 0px, calc(422px - var(--pin-x) - 50%)));
+  }
+}
+
+.pm-locate {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 370px;
+  top: 574px;
+  width: 44px;
+  height: 44px;
+  border: var(--line);
+  background: white;
+  border-radius: 12px;
+  span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: var(--line);
+    &::after {
+      content: "";
+      background: #111112;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  }
+}
+
+.pm-card {
+  position: absolute;
+  top: 632px;
+  left: 16px;
+  width: 398px;
+  height: 196px;
+  border-radius: 20px;
+  background: white;
+  border: var(--line);
+  padding: 19px;
+  color: #8e8e93;
+  h2 {
+    color: #303032;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: normal;
+    letter-spacing: -0.02em;
+    max-width: 288px;
+    height: 30px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  > span {
+    position: absolute;
+    top: 17px;
+    right: 19px;
+    border-radius: 99px;
+    font-size: 12px;
+    padding: 6px 11px;
+    background: #f2f2f3;
+    color: #1c1c1e;
+  }
+  p + p {
+    margin-top: 4px;
+  }
+  > div {
+    position: absolute;
+    bottom: 19px;
+    left: 19px;
+    right: 19px;
+    display: flex;
+    gap: 10px;
+    .v-btn {
+      min-height: 52px;
+      font-size: 14px;
+    }
+  }
+  &.pm-empty {
+    display: grid;
+    place-content: center;
+  }
+}
+
+.app-shell:has(.pm-map[data-area="mangwon"]) .v-tabs a[aria-current="page"] {
+  background: #1c1c1e;
+  color: white;
+  img {
+    filter: invert(1);
+  }
+}

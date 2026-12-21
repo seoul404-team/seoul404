@@ -1,0 +1,86 @@
+@use "../../../shared/styles/tokens" as *;
+
+.hotteok-place {
+  .tv-cover {
+    height: 400px;
+    > img {
+      object-position: center -370px;
+    }
+    > button {
+      border: none;
+      background: url(/v8/travel/hotteok-control.svg);
+      &[aria-pressed="true"] {
+        background: $lime;
+      }
+    }
+  }
+  .tv-title h1 {
+    margin-left: -1px;
+    letter-spacing: -0.025em;
+  }
+  .hotteok-open {
+    display: grid;
+    place-items: center;
+    background: $ink;
+    width: 43px;
+    height: 28px;
+    border-radius: 14px;
+  }
+  .tv-surface > p {
+    margin: 2px 0 0 -1px;
+    line-height: 20px;
+    letter-spacing: -0.02em;
+  }
+  .tv-facts {
+    margin-top: 14px;
+    > div {
+      min-height: 62px;
+      margin: 0;
+      &:first-child {
+        min-height: 78px;
+      }
+    }
+    img {
+      background: url(/v8/travel/hotteok-circle.svg);
+    }
+    h2,
+    p {
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      position: relative;
+      top: -1px;
+    }
+  }
+  .tv-actions {
+    grid-template-columns: 150px 1fr;
+    .light {
+      background: $paper;
+      border: none;
+    }
+  }
+}
+.hotteok-item {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: $paper;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  > span:first-child {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-right: 13px;
+    border-radius: 20px;
+    border: $border;
+    background: white;
+  }
+  > span:last-child {
+    margin-left: 8px;
+  }
+}

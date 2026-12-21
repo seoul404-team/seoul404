@@ -1,58 +1,82 @@
 // @vitest-environment jsdom
-import { render, fireEvent, screen, cleanup } from "@testing-library/react";
-import { it, expect, afterEach } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, expect, it } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
-import { createDemoServices } from "../src/demo/services";
+import { href, paths, tabs } from "../src/shared/navigation/paths";
+
+HTMLElement.prototype.scrollTo = () => {};
+function visit(url: string) {
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [url] });
+  render(<RouterProvider router={router} />);
+  return router;
+}
 afterEach(cleanup);
-it("도감 검색 → 물건 → 꾸미기가 주소에 필터를 노출하지 않는다", async () => {
-  const api = createDemoServices();
-  const sig = new AbortController().signal;
-  await api.session.complete("/base", sig);
-  await api.games.submit({ gameId: "g1", runId: "abc", success: true }, sig);
-  const r = createMemoryRouter(createSeoulRoutes(api), {
-    initialEntries: ["/collection"],
-  });
-  render(<RouterProvider router={r} />);
-  fireEvent.click(await screen.findByText("카드 검색"));
-  const input = await screen.findByRole("searchbox");
-  fireEvent.change(input, { target: { value: "없는카드" } });
-  expect(screen.getByRole("status").textContent).toContain("없어요");
-  fireEvent.change(input, { target: { value: "배지" } });
-  expect(r.state.location.search).toBe("");
-  fireEvent.click(screen.getByText("물건 · 별 배지"));
-  fireEvent.click(screen.getByText("방에 놓기"));
-  expect((await screen.findByText("서울템")).getAttribute("aria-pressed")).toBe(
-    "true",
-  );
-  expect(r.state.location.pathname).toBe("/base/customize");
-  expect(r.state.location.search).toBe("");
-  r.dispose();
+
+it("기본 탭과 여권에서만 주 메뉴를 표시한다", async () => {
+  const router = visit(paths.discover);
+  await screen.findByLabelText("서울 발견 지도");
+  expect(router.state.location.pathname).toBe(paths.discover);
+  for (const url of [...tabs.map(({ page }) => paths[page]), paths.passport]) {
+    await act(() => router.navigate(url));
+    const menu = screen.getByRole("navigation", { name: "주 메뉴" });
+    expect([...menu.querySelectorAll("a")].map((a) => a.pathname)).toEqual(
+      tabs.map(({ page }) => paths[page]),
+    );
+    expect(menu.querySelector("a.active")?.getAttribute("href")).toBe(
+      url === paths.passport ? paths.my : url,
+    );
+  }
+  await act(() => router.navigate(paths.saved));
+  expect(screen.queryByLabelText("주 메뉴")).toBeNull();
+  expect(screen.getByRole("heading", { name: "저장한 곳" })).toBeTruthy();
+  router.dispose();
 });
 
-it("첫 방문 → 기지 → 게임 결과 → 카드 → 장소 → 지도", async () => {
-  const api = createDemoServices();
-  const r = createMemoryRouter(createSeoulRoutes(api), {
-    initialEntries: ["/"],
+it("장소 상세에서 뒤로 가면 목록의 필터가 복원되고 주소에는 ID만 표시된다", async () => {
+  const router = visit(paths.placeList);
+  fireEvent.click(screen.getByText("먹거리"));
+  fireEvent.click(await screen.findByText("101번지 남산돈까스"));
+  fireEvent.click(await screen.findByLabelText("101번지 남산돈까스 상세 보기"));
+  await screen.findByText("왜 좋은지");
+  expect(router.state.location).toMatchObject({ pathname: href.placeDetail("tonkatsu"), search: "" });
+  await act(() => router.navigate(-1));
+  expect(router.state.location.pathname).toBe(href.place("tonkatsu"));
+  await act(() => router.navigate(-1));
+  expect(router.state.location).toMatchObject({
+    pathname: paths.placeList,
+    state: { filter: "먹거리" },
+    search: "",
   });
-  render(<RouterProvider router={r} />);
-  const click = async (text: string) => {
-    fireEvent.click(await screen.findByText(text));
-  };
-  await click("그냥 보기 · 기지로");
-  await click("게임하기");
-  await click("끝없는 남산");
-  await click("시작하기");
-  await click("일시정지");
-  await click("계속하기");
-  await click("성공 예시");
-  await click("카드 두 장 보기");
-  await click("해금된 장소 보기");
-  await click("지도에서 보기");
-  expect(
-    await screen.findByText("지도에서 선택한 대상 · 전망 쉼터"),
-  ).toBeTruthy();
-  expect(r.state.location.pathname).toBe("/discover");
-  expect(r.state.location.search).toBe("");
-  r.dispose();
+  expect(screen.queryByText("N서울타워")).toBeNull();
+  router.dispose();
 });
+
+it("보너스 게임으로 바로 진입한 뒤 나가면 같은 게임에 초점을 맞춘다", async () => {
+  const code = "bonus-2";
+  const router = visit(href.play(code));
+  const frame = await screen.findByTitle<HTMLIFrameElement>("bonus-2 미니게임");
+  expect(screen.queryByLabelText("주 메뉴")).toBeNull();
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow,
+      origin: "null",
+      data: { type: "arcade:exit", code },
+    }));
+  });
+  const selected = await screen.findByRole("button", { name: "시장 재료 다듬기", pressed: true });
+  expect(selected).toBeTruthy();
+  expect(router.state.location).toMatchObject({ pathname: paths.exploration, search: "", state: { code } });
+  router.dispose();
+});
+
+it.each(["/404", href.play("unknown"), href.result("missing"), href.cards("missing")])(
+  "없는 주소나 기록 %s 에서 서울 지도로 돌아간다",
+  async (url) => {
+    const router = visit(url);
+    fireEvent.click(screen.getByRole("link", { name: "서울 지도로" }));
+    await screen.findByLabelText("서울 발견 지도");
+    expect(router.state.location.pathname).toBe(paths.discover);
+    router.dispose();
+  },
+);

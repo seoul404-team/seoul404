@@ -1,0 +1,63 @@
+import { tints } from "../../collection";
+import { useGameStore, type Room } from "../../progress";
+import { itemGroup } from "../model/decor";
+import { arrange, countPosition, directions } from "../model/room";
+import { Actions, RoomItem, type RoomEditor } from "./RoomItem";
+import { RoomPopo } from "./RoomPopo";
+
+type SceneProps = {
+  items: string[];
+  mode?: "base" | "dress" | "furnish";
+  draft?: Room;
+  editor?: RoomEditor;
+};
+
+export function Scene({ items, mode = "base", draft, editor }: SceneProps) {
+  const { state } = useGameStore();
+  const { props, popoDirection } = draft ?? arrange(items, state.room);
+  const active = (index: number) => items.find((item) => itemGroup(item) === index);
+  const outfit = active(0);
+  const dress = mode === "dress";
+  const selected = editor?.selected ?? "";
+  const catSelected = (dress && !props[selected]) || selected === "포포";
+  const surface = editor?.selected && itemGroup(editor.selected) >= 3;
+
+  return (
+    <div
+      className={"rm-scene rm-" + mode}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) editor?.select("");
+      }}
+    >
+      <div className="rm-bg">
+        <div style={{ backgroundColor: tints[active(3) ?? ""] }} />
+        <div style={{ backgroundColor: tints[active(4) ?? ""] }} />
+      </div>
+      <div className="rm-stage">
+        <div className="rm-cat" data-direction={popoDirection} data-selected={catSelected}>
+          <button
+            type="button"
+            disabled={!editor}
+            aria-label={dress ? "포포 돌리기" : "포포"}
+            aria-description={[outfit, directions[popoDirection]].filter(Boolean).join(" · ")}
+            onClick={() => (dress && catSelected ? editor?.turn("포포") : editor?.select("포포"))}
+          >
+            <RoomPopo direction={popoDirection} outfit={outfit} color={state.color} />
+          </button>
+          {catSelected && editor && <Actions editor={editor} name={dress ? outfit : undefined} turn />}
+        </div>
+        {Object.entries(props).map(([name, position]) => (
+          <RoomItem key={name} name={name} position={position} editor={editor} />
+        ))}
+        {surface && editor && (
+          <div className="rm-surface" data-floor={itemGroup(editor.selected) === 4}>
+            <Actions editor={editor} name={editor.selected} />
+          </div>
+        )}
+      </div>
+      <span className="rm-count" style={mode === "furnish" ? countPosition(props, selected) : undefined}>
+        꾸민 물건 {items.filter((i) => itemGroup(i) >= 0).length}개
+      </span>
+    </div>
+  );
+}

@@ -1,0 +1,233 @@
+@use "../../shared/styles/tokens" as *;
+
+.ga-cards {
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  p {
+    font-size: 14px;
+    color: #636366;
+  }
+  section > div {
+    margin: 20px auto 0;
+    gap: 16px;
+    a {
+      flex: none;
+      padding: 0 17px;
+      font-weight: 700;
+    }
+  }
+}
+.ga-pair .rm-art {
+  height: auto;
+}
+.ga-pair {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: clamp(46px, 10cqh, 92px) auto clamp(40px, 9.5cqh, 88px);
+  a {
+    background: white;
+    border: $border;
+    border-radius: 20px;
+    width: 44%;
+    padding: 9px 9px 14px;
+    text-align: left;
+    transform: rotate(-5deg);
+  }
+  a + a {
+    transform: rotate(5deg);
+  }
+  strong,
+  small {
+    padding-left: 6px;
+  }
+  strong {
+    display: block;
+    margin: 12px 0 4px;
+    font-weight: 600;
+  }
+  .rm-art {
+    aspect-ratio: 140/156;
+    border-radius: 19px;
+  }
+}
+.ga-clear {
+  h1 {
+    font: 600 64px/1.05 Paperlogy;
+    letter-spacing: -0.04em;
+  }
+  > img {
+    width: 48%;
+    height: auto;
+    aspect-ratio: 184/124;
+    object-fit: contain;
+    margin: 16px auto 12px;
+  }
+  h2 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .ga-meter {
+    margin-top: 55px;
+    padding-bottom: 8px;
+    border-bottom: $border;
+  }
+}
+.ga-circuit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  i {
+    width: 32px;
+    height: 32px;
+    background: #f2f2f3 url("/v8/star.svg") center no-repeat;
+    border-radius: 50%;
+  }
+  small {
+    margin-top: 6px;
+  }
+}
+.ga-comic {
+  height: 100%;
+  position: relative;
+  background: white;
+}
+.ga-skip {
+  position: absolute;
+  right: 16px;
+  top: max(env(safe-area-inset-top), 6%);
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 700;
+  background: white;
+  padding: 9px 26px;
+  border-radius: 12px;
+}
+.ga-scenes {
+  display: block;
+  height: 100%;
+  position: relative;
+  > section {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    img {
+      position: absolute;
+      left: 0;
+    }
+    img:first-child {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    p {
+      position: absolute;
+      background: white;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px;
+      min-height: 6%;
+      width: 39%;
+      &:after {
+        content: "";
+        position: absolute;
+        right: 15%;
+        bottom: -10px;
+        border-width: 11px 8px 0;
+        border-style: solid;
+        border-color: white transparent transparent;
+      }
+    }
+  }
+  section:nth-child(1) {
+    clip-path: polygon(0 0, 100% 0, 100% 23.7%, 0 30.15%);
+    img:first-child {
+      top: -64.8%;
+    }
+    img:nth-child(2) {
+      left: 71%;
+      top: 11%;
+      width: 16.7%;
+    }
+    p {
+      top: 13.3%;
+      left: 25.6%;
+    }
+  }
+  section:nth-child(2) {
+    clip-path: polygon(0 31.2%, 100% 24.8%, 100% 58%, 0 43.2%);
+    img:first-child {
+      top: 16%;
+    }
+    img:nth-child(2) {
+      left: 57.2%;
+      top: 29.2%;
+      width: 30.7%;
+    }
+    p {
+      top: 34.35%;
+      left: 9.3%;
+    }
+  }
+  section:nth-child(3) {
+    clip-path: polygon(0 44.1%, 100% 58.9%, 100% 67.5%, 0 74.6%);
+    img:first-child {
+      top: 8.8%;
+    }
+    img:nth-child(2) {
+      left: 6%;
+      top: 62.6%;
+      width: 22.1%;
+    }
+    p {
+      top: 61.4%;
+      left: 37%;
+      &:after {
+        right: 78%;
+      }
+    }
+  }
+  section:nth-child(4) {
+    clip-path: polygon(0 75.85%, 100% 68.77%, 100% 100%, 0 100%);
+    img:first-child {
+      top: 6.44%;
+    }
+    img:nth-child(2) {
+      left: 65.6%;
+      top: 76.2%;
+      width: 24.2%;
+    }
+    p {
+      top: 80.25%;
+      left: 14%;
+    }
+  }
+  > span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(6%, env(safe-area-inset-bottom));
+    background: $ink;
+    color: $lime;
+    padding: 8px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}

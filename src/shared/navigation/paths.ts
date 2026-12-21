@@ -1,5 +1,5 @@
 import { generatePath } from "react-router";
-// 여러 기능에서 참조하는 URL과 식별자만 둡니다. 화면과 loader는 기능 폴더에 있습니다.
+// 여러 기능에서 참조하는 URL과 식별자만 둡니다. 화면 등록은 각 기능의 routes.tsx에서 관리합니다.
 export const paths = {
   onboarding: "/onboarding",
   discover: "/discover",
@@ -9,6 +9,7 @@ export const paths = {
   guides: "/discover/guides",
   guide: "/discover/guides/:guideId",
   place: "/places/:placeId",
+  placeDetail: "/places/:placeId/detail",
 
   base: "/base",
   tripDates: "/base/trip-dates",
@@ -28,6 +29,8 @@ export const paths = {
   search: "/collection/search",
 
   my: "/my",
+  passport: "/my/passport",
+  saved: "/my/saved",
   profile: "/my/profile",
   emergency: "/my/emergency",
   nationality: "/my/nationality",
@@ -63,6 +66,8 @@ export const href = {
     generatePath(paths.guide, { guideId: segment(guideId) }),
   place: (placeId: string) =>
     generatePath(paths.place, { placeId: segment(placeId) }),
+  placeDetail: (placeId: string) =>
+    generatePath(paths.placeDetail, { placeId: segment(placeId) }),
   tutorial: (gameId: string) =>
     generatePath(paths.tutorial, { gameId: segment(gameId) }),
   play: (gameId: string) =>

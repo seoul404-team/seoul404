@@ -1,0 +1,104 @@
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { paths } from "../../../shared/navigation/paths";
+import { LoadingMark } from "../../../shared/ui/LoadingMark";
+import { useGameStore } from "../../progress";
+import { welcomeCopy } from "../model/copy";
+import { Language } from "../ui/Language";
+import { Social } from "../ui/Social";
+import { Entry } from "./Entry";
+
+// V8 3455:45702, 3455:46544의 자동 전환 시간. 탭으로도 건너뛸 수 있습니다.
+function TimedScene({ story, next }: { story: boolean; next: () => void }) {
+  const { state } = useGameStore();
+  const copy = welcomeCopy(state.language);
+  useEffect(() => {
+    const timer = window.setTimeout(next, story ? 2500 : 5400);
+    return () => window.clearTimeout(timer);
+  }, [story, next]);
+
+  if (!story)
+    return (
+      <button className="pr-splash" aria-label="서울404 시작" onClick={next}>
+        <LoadingMark />
+      </button>
+    );
+  return (
+    <div className="pr-film" lang={copy.lang}>
+      <img src="/v8/profile/intro.png" alt={copy.arrival} />
+      <button className="pr-skip" onClick={next}>
+        SKIP
+      </button>
+    </div>
+  );
+}
+
+export function Onboarding({ replay = false }: { replay?: boolean }) {
+  const { state, update } = useGameStore();
+  const navigate = useNavigate();
+  const copy = welcomeCopy(state.language);
+  const restart = useLocation().state?.restartOnboarding === true;
+  const [step, setStep] = useState(restart ? undefined : state.welcomeStep);
+  const showLanguage = useCallback(() => setStep("language"), []);
+  // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
+  const advance = useCallback(
+    (next: "story" | "guest" | "gift") => {
+      setStep(next);
+      if (!state.gift && !state.onboarded) update({ welcomeStep: next });
+    },
+    [state.gift, state.onboarded, update],
+  );
+  // 3455:46785의 네 버튼은 같은 선물 화면으로 이동하며 인증 상태를 변경하지 않습니다.
+  const showGift = () => advance("gift");
+  function receiveGift() {
+    if (!state.onboarded) update({ gift: true, welcomeStep: "discover" });
+    else if (!state.gift) update({ gift: true });
+    if (restart) navigate(paths.discover, { replace: true, state: { welcomeTour: true } });
+  }
+  const endStory = useCallback(() => {
+    if (replay) navigate(paths.my, { replace: true });
+    else advance("guest");
+  }, [navigate, replay, advance]);
+
+  if (replay) return <TimedScene story next={endStory} />;
+  if (!restart && (state.onboarded || state.gift)) return <Entry />;
+  switch (step) {
+    case "language":
+      return <Language next={() => advance("story")} />;
+    case "story":
+      return <TimedScene story next={endStory} />;
+    case "guest":
+      return (
+        <div className="pr-settings pr-welcome pr-guest" lang={copy.lang}>
+          <header>
+            <h1>{copy.welcome}</h1>
+            <p>{copy.transfer}</p>
+          </header>
+          <img src="/v8/profile/stretch.svg" alt="" />
+          <button className="v-btn" onClick={showGift}>
+            {copy.guest}
+          </button>
+          <div>{copy.or}</div>
+          <Social onContinue={showGift} />
+        </div>
+      );
+    case "gift":
+      return (
+        <div className="pr-settings pr-welcome pr-gift" lang={copy.lang}>
+          <h1>{copy.gift}</h1>
+          <p>{copy.from}</p>
+          <section>
+            {!state.gift && <b>NEW</b>}
+            <img src="/v8/room/ticket.png" alt="" />
+            {copy.ticket}
+          </section>
+          <img src="/v8/profile/dance.svg" alt="" />
+          <button className="v-btn" onClick={receiveGift}>
+            {copy.receive}
+          </button>
+        </div>
+      );
+    default:
+      return <TimedScene story={false} next={showLanguage} />;
+  }
+}
