@@ -1,10 +1,29 @@
 import { createRoot } from "react-dom/client";
+import { createBrowserRouter, Navigate } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { createSeoulRouter } from "./app/router";
-import { createDemoServices } from "./demo/services";
-import "./app/app.scss";
-// 배포용 구현에서는 이 한 곳에서 실제 서비스로 전환합니다.
-const router = createSeoulRouter(createDemoServices(window.sessionStorage));
-createRoot(document.getElementById("root")!).render(
-  <RouterProvider router={router} />,
-);
+import "./prototype/common.scss";
+import { Shell, Missing } from "./prototype/ui";
+import { Discover } from "./prototype/Discover";
+import { TravelRoutes } from "./prototype/travel";
+import { RoomRoutes } from "./prototype/room";
+import { ProfileRoutes } from "./prototype/profile";
+import { ArcadeRoutes } from "./prototype/arcade";
+import { paths } from "./shared/navigation/paths";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    Component: Shell,
+    ErrorBoundary: Missing,
+    children: [
+      { index: true, element: <Navigate to={paths.discover} replace /> },
+      { path: paths.discover, Component: Discover },
+      ...TravelRoutes,
+      ...RoomRoutes,
+      ...ProfileRoutes,
+      ...ArcadeRoutes,
+      { path: "*", Component: Missing },
+    ],
+  },
+]);
+createRoot(document.getElementById("root")!).render(<RouterProvider router={router} />);
