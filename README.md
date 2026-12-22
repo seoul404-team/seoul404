@@ -26,11 +26,11 @@ npm run dev
 | `npm test` | 자동화 테스트 실행. 실제 Supabase 연결 검사는 별도 실행 |
 | `npm run build` | 타입 검사 후 `dist/`에 운영 빌드 생성 |
 | `npm run preview` | 빌드 결과를 로컬에서 확인 |
-| `npm run test:supabase` | Supabase GraphQL 서버에 실제 연결해 응답 확인 |
+| `npm run test:supabase` | 실제 Supabase의 GraphQL, 장소 데이터, 게스트 사진·픽셀 아이콘 조회 검사 |
 
 ### 환경변수
 
-V8은 별도 환경변수 없이 실행됩니다. 실제 통신을 확인할 때만 담당자에게 값을 받아 프로젝트 루트의 `.env.local`에 넣습니다.
+환경변수 없이 실행하면 저장소에 포함된 장소 데이터와 픽셀 에셋을 사용합니다. Supabase의 최신 장소와 실사 사진을 조회하려면 담당자에게 아래 두 값을 받아 프로젝트 루트의 `.env.local`에 넣습니다. Netlify에서도 같은 이름의 빌드 환경변수를 사용합니다.
 
 ```dotenv
 VITE_SUPABASE_URL=
@@ -47,46 +47,49 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 | 화면 | Sass(SCSS) · Paperlogy · Galmuri11 |
 | 게임 | Canvas 2D · JavaScript 스테이지 · React와 분리된 iframe |
 | 진행 관리 | React `useSyncExternalStore` · `localStorage` |
-| 서버 통신 | Supabase JS SDK · GraphQL 연결 검사 |
+| 서버 통신 | Supabase JS SDK · PostgreSQL · GraphQL · Storage |
 | 검증 | Vitest · Testing Library |
 | 배포 | GitHub `main` → Netlify 자동 빌드 및 배포 |
 
 **현재 저장 범위** — 진행 기록과 설정은 이 브라우저에 저장됩니다. 브라우저 저장이 차단되면 현재 탭의 메모리만 사용합니다. 다른 기기와 동기화되지 않습니다.
 
-**서버 연결 범위** — GraphQL 연결 검사를 사용할 수 있습니다. 회원 인증, PostgreSQL 서비스 테이블, 사용자별 접근 정책과 서버 저장은 ERD 확정 후 연결합니다. 연결 검사만으로 실제 회원 데이터의 읽기·쓰기를 검증할 수는 없습니다.
+### 장소와 이미지
+
+- 앱은 [장소 스냅샷](./src/features/places/data/places.snapshot.json)을 먼저 표시합니다. Supabase GraphQL에서 `places`를 읽고 검증에 성공하면 화면을 갱신합니다. 연결에 실패하면 스냅샷을 유지합니다.
+- 현재 5개 동네 149곳 중 유명한 곳 117곳은 처음부터 열려 있습니다. 숨은 명소 32곳은 각각 `unlock_game_code`에 연결된 스테이지에서 별을 1개 이상 받아야 열립니다. 목록 열람이나 저장은 개방 수에 영향을 주지 않습니다.
+- 목록과 지도에서는 `place_pixel_icons`의 로컬 WebP 사본(`public/v8/pixels/`)을 우선합니다. 실사가 필요한 화면에서만 게스트도 `place_images`에 등록된 사진을 Storage의 `place-images` 버킷에서 읽습니다. 같은 사진의 중복 요청을 합치고 메모리에 캐시합니다.
+- 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
 
 Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_redirects`의 `/* /index.html 200` 규칙으로 세부 주소를 직접 열거나 새로고침할 수 있습니다.
 
 ## 3. 개발 구조
 
-**현재 진입점** — [src/main.tsx](./src/main.tsx)가 `src/prototype/`의 V8 화면과 라우터를 직접 연결합니다. `src/app/router/`에는 기존 데모용 라우터가 남아 있습니다. 화면을 고칠 때는 진입점에서 실제로 불러오는 파일을 먼저 확인합니다.
+[src/main.tsx](./src/main.tsx)가 라우터를 생성하고 장소 로딩을 시작합니다. [앱 라우터](./src/app/router/index.tsx)는 각 기능의 `routes.tsx`를 [Shell](./src/app/layouts/Shell.tsx) 아래에 조립합니다.
 
-**이전 계획** — 팀 병렬 개발에 앞서 `src/app/router/`에서 기능별 라우트를 조립하도록 바꿉니다. 기능별 페이지와 로직은 `src/features/`로, 공용 도구는 `src/shared/`로 옮깁니다. 각 기능을 옮길 때 진입점, 테스트와 아래 표를 함께 갱신합니다.
-
-| 기능 | 현재 구현 (`src/prototype/` 기준) | 이전할 위치 (`src/` 기준) |
-| --- | --- | --- |
-| 앱 레이아웃·탭 | `ui.tsx`의 `Shell`, `common.scss` | `app/layouts/`, `app/styles/` |
-| 공용 UI | `ui.tsx`의 `Header` 등 | `shared/ui/` |
-| 발견 지도·코스·가이드 | `Discover.tsx`, `map.scss`, `travel/` | `features/discover/` |
-| 장소 상세·장소 데이터 | `travel/` | `features/places/` |
-| 탐사 맵·게임 목록 | `arcade.tsx`의 `Explore`, `GameList` | `features/explore/` |
-| 플레이·결과·엔진 | `arcade.tsx`의 `Play`, `Result`, `engine/` | `features/games/` 및 그 아래 `engine/` |
-| 보상·챕터 완료·컷씬 | `rewards.tsx` | `features/rewards/` |
-| 게임 목록·진행 저장 | `store.ts` | `features/games/data/`, `features/progress/` |
-| 기지·도감·엔딩 | `room/base.tsx`, `room/collection.tsx`, `room/ending.tsx` | `features/base/`, `features/collection/`, `features/ending/` |
-| 온보딩·MY | `profile/` | `features/onboarding/`, `features/my/` |
+| 담당 영역 | 위치 (`src/` 기준) |
+| --- | --- |
+| 라우터, 레이아웃, 공통 스타일 | `app/router/`, `app/layouts/`, `app/styles/` |
+| 경로 생성, 공용 UI, Supabase 연결 | `shared/navigation/`, `shared/ui/`, `shared/api/` |
+| 온보딩과 MY | `features/onboarding/`, `features/my/` |
+| 발견 지도, 코스, 가이드 | `features/discover/` |
+| 장소 목록, 상세, 카탈로그, 이미지 | `features/places/` |
+| 탐사 맵, 게임 목록 | `features/explore/` |
+| 스테이지 정의, 게임 실행, 결과 | `features/games/`, `features/games/engine/` |
+| 진행 판정, 저장과 복원 | `features/progress/` |
+| 카드 보상, 챕터 완료, 컷씬 | `features/rewards/` |
+| 기지, 도감, 엔딩 | `features/base/`, `features/collection/`, `features/ending/` |
 
 기능 안에서는 필요한 폴더만 사용합니다.
 
 | 위치 | 책임 |
 | --- | --- |
 | `pages/`, `routes.ts` 또는 `routes.tsx` | 라우트에 연결되는 페이지와 경로 등록 |
-| `ui/` | 기능 전용 컴포넌트와 같은 이름의 `*.module.scss` |
+| `ui/` | 기능 전용 컴포넌트와 SCSS |
 | `model/`, `hooks/` | 타입, 규칙, 계산, 검증과 React 훅 |
-| `data/`, `api/` | 정적·시연 데이터와 서버 요청 분리 |
+| `data/`, `api/` | 데이터 정의 및 서버 요청 |
 | `index.ts` | 다른 기능에 공개하는 진입점 |
 
-공통 경로는 `src/shared/navigation/`, Supabase와 GraphQL은 `src/shared/api/`에서 관리합니다. V8 화면 에셋은 `public/v8/`, 게임 전용 리소스는 엔진의 `media/`에 있습니다. 폴더 이전 절차와 공통 파일 수정 범위는 [개발 지침](./AGENTS.md)을 따릅니다.
+공통 경로는 `src/shared/navigation/`, Supabase와 GraphQL은 `src/shared/api/`에서 관리합니다. V8 화면 에셋은 `public/v8/`, 게임 전용 리소스는 엔진의 `media/`에 있습니다. 기능별 작업 절차와 공통 파일 수정 범위는 [개발 지침](./AGENTS.md)을 따릅니다.
 
 ## 4. V8 게임 목록과 진행 기준
 
@@ -107,14 +110,14 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 | 4 성수 | `4-2` | 지구 예절 시험 | `mg.quiz` |
 | 4 성수 | `4-3` | 팝업 줄 서기 | `mg.queue` |
 | 5 을지로·종로·명동 | `5-1` | 달고나 뽑기 | `mg.dalgona` |
-| 5 을지로·종로·명동 | `5-2` | 을지로 야장 먹방 | `mg.catch` |
+| 5 을지로·종로·명동 | `5-2` | 명동 먹방 | `mg.catch` |
 | 5 을지로·종로·명동 | `5-3` | 청계천 소원 동전 | `mg.coin` |
 | 보너스 | `bonus-1` | 막차 잡기 | `mg.run` |
 | 보너스 | `bonus-2` | 시장 재료 다듬기 | `mg.slice` |
 
 ### 진행과 보상
 
-- 게임별로 별을 1개 이상 받으면 성공합니다. 정규 게임을 처음 성공하면 장소·물건 카드 각 1장을, 보너스 게임을 처음 성공하면 물건 카드 1장을 받습니다. 도감에서 모을 수 있는 카드는 총 32장입니다.
+- 정규 게임은 순서대로 진행합니다. 별을 1개 이상 받으면 해당 게임에 성공하고, 챕터 사이에는 컷씬 확인 후 다음 챕터가 열립니다. 정규 게임을 처음 성공하면 장소·물건 카드 각 1장을, 보너스 게임을 처음 성공하면 물건 카드 1장을 받습니다. 도감에서 모을 수 있는 카드는 총 32장입니다.
 - 한 챕터의 정규 게임을 모두 성공하면 도장 1개를 받습니다. 정규 게임 15개로 도장 5개를 모을 수 있습니다.
 - **엔딩까지 진행하려면 보너스 2개를 포함한 17개 게임에서 각각 별을 1개 이상 받아야 합니다.** 보너스에는 도장이 없습니다.
 - 게임별 최고 별만 합산합니다. 최대치는 정규 45개와 보너스 6개를 합한 51개입니다. 재도전 시 최고 별의 증가분만 반영하고 최초 성공 보상은 다시 지급하지 않습니다.
@@ -122,11 +125,11 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 
 ## 5. 화면과 URL
 
-하단 탭은 **발견 · 기지 · 도감 · MY**입니다. `/`로 열면 `/discover`로 이동합니다. 식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
+하단 탭은 **발견 · 기지 · 도감 · MY**입니다. `/`로 새로 들어오거나 페이지를 새로고침하면 온보딩부터 시작합니다. 저장된 진행 기록은 유지됩니다. 앱 안에서 이동하거나 뒤로 갈 때는 온보딩을 다시 시작하지 않습니다. 식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
 
 | 영역 | 경로 | 화면 |
 | --- | --- | --- |
-| 시작 | `/`, `/onboarding` | 발견으로 이동, 온보딩 |
+| 시작 | `/`, `/onboarding` | 온보딩 시작 |
 | 발견 | `/discover`, `/discover/districts/:districtId` | 지도, 동네 상세 |
 | 장소 | `/discover/places`, `/places/:placeId`, `/places/:placeId/detail` | 목록, 정보, 상세 |
 | 코스 | `/discover/courses/:courseId` | 추천 코스 |
@@ -155,6 +158,6 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 | B | 탐사, 게임, 보상, 기지, 도감 |
 | A·B | 라우터 조립, 진행 저장, API, 공통 UI, 설정, 문서 |
 
-화면 변경은 iPhone Safari를 우선 확인하고 Android Chrome도 검증합니다. 375·390·430px에서 터치와 스크롤을 확인합니다. 넓은 화면에서는 최대 430px의 모바일 화면을 가운데에 배치합니다.
+화면 변경은 iPhone Safari를 우선 확인하고 Android Chrome도 검증합니다. 375·390·430px에서 터치와 스크롤을 확인합니다. 앱 프레임은 430 × 932px이며 모서리 반경은 28px입니다. 화면이 작으면 비율을 유지하며 축소합니다.
 
 작업 전에 [AGENTS.md](./AGENTS.md)에서 파일 중복 확인, 브랜치 생성, 검증, PR 제출 규칙을 읽어 주세요.

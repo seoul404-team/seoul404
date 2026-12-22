@@ -4,8 +4,8 @@
 
 ## 1. 기준과 작업 범위
 
-- 화면과 게임 구성, 진행 및 보상은 팀 Figma 메인시안 V8을 기준으로 한다. 게임을 수정할 때는 README 4장과 해당 스테이지 파일을 대조한다. 기능별 이전에서도 이 기준을 유지한다.
-- 기술 구조는 `src/app/`, `src/features/`, `src/shared/`로 나눈다. 팀 병렬 개발에 앞서 V8의 동작을 보존하며 기능별로 이전한다. 이전 작업과 신규 기능·디자인 변경은 분리한다.
+- 화면과 게임 구성, 진행 및 보상은 팀 Figma 메인시안 V8을 기준으로 한다. 게임을 수정할 때는 README 4장과 해당 스테이지 파일을 대조한다.
+- 기술 구조는 `src/app/`, `src/features/`, `src/shared/`로 나눈다. 현재 기능별 구조와 V8 동작을 유지한다. 구조 변경과 신규 기능·디자인 변경은 분리한다.
 - Issue에 적힌 작업과 관련 검증만 수행한다. 무관한 리팩터링, 파일 이동·이름 변경, 일괄 포맷은 하지 않는다. 승인된 구조 이전은 해당 Issue의 범위에서만 진행한다.
 - 새 라이브러리, 게임·챕터·장소·아이템·카드 ID, 저장 형식, 게임 규칙, 운영 환경 변경은 팀이 합의한 별도 작업으로 다룬다. 기존 규칙에 없는 결정은 영향과 선택지를 사람에게 알린다.
 
@@ -15,7 +15,7 @@
 2. 담당 Issue, Assignee, 변경할 파일을 확인한다. 구현 Issue가 없으면 담당자에게 알린다. 등록을 요청받은 경우 해당 범위로 Issue를 만든다. 읽기 전용 검토와 설명은 바로 진행한다.
 3. 작업 트리와 브랜치를 확인한다. 미커밋 변경은 보존한다. 기존 작업 브랜치에서는 새 브랜치를 중복 생성하지 않는다.
 4. 열린 PR의 파일 목록과 진행 중인 Issue를 대조한다. GitHub CLI를 사용할 수 없으면 GitHub 화면에서 확인한다. 확인하지 못한 사항은 명시한다.
-5. 다른 작업과 파일이 겹치면 해당 파일 수정 전에 담당자와 범위를 조율한다. 특히 `arcade.tsx`, `store.ts`, `room/room.scss`처럼 여러 기능이 함께 쓰는 파일을 확인한다.
+5. 다른 작업과 파일이 겹치면 해당 파일 수정 전에 담당자와 범위를 조율한다. 특히 `src/app/router/index.tsx`, `src/features/progress/store.ts`, `src/shared/navigation/paths.ts`처럼 여러 기능이 함께 쓰는 파일을 확인한다.
 
 ```bash
 git status -sb
@@ -33,17 +33,14 @@ PR별 변경 파일은 `gh pr view 123 --json files`에서 `123`을 실제 PR �
 git switch --no-track -c game/katsu origin/main
 ```
 
-## 3. 기능별 이전과 공통 파일
+## 3. 기능별 개발과 공통 파일
 
-### 한 기능을 이전하는 순서
+### 한 기능을 수정하는 순서
 
-1. README의 이전 표와 실제 import를 대조한다. `src/features/`에 같은 이름의 데모가 있으면 호출부와 테스트를 확인하고 재사용할 부분을 고른다.
-2. 이전 전의 URL, 직접 진입, 뒤로 가기, 화면 상태, 저장 결과를 기록한다. 빠진 회귀 테스트를 추가한다.
-3. 한 기능의 페이지·UI·로직·스타일·테스트를 함께 이전한다. 폴더 이동만으로 경로, 저장 키, 식별자를 변경하지 않는다. 에셋 주소, 동적 import, SCSS 참조도 확인한다.
-4. 해당 라우트가 이전한 구현 한 곳만 사용하도록 연결한다. 기존 데모의 진입 가드나 리다이렉트가 V8 시작 화면을 바꾸지 않는지 검증한다.
-5. 이전한 기능의 중복 구현을 정리하고 README의 위치 표를 갱신한다. 모든 참조와 관련 테스트를 이전한 후에만 `src/prototype/`, `src/demo/`의 남은 코드를 제거한다.
-
-공통 라우터 연결과 문서 변경이 필요한 이전은 해당 범위를 **공통 이전 Issue**에 명시한다. 일반 화면 PR에서 공통 수정이 필요하면 해당 부분을 멈추고 공통 PR을 먼저 조율한다.
+1. README 3장의 담당 영역과 실제 import를 대조한다. `src/app/router/index.tsx`에서 기능별 `routes.tsx`를 거쳐 페이지와 UI를 확인한다.
+2. 변경 전 URL, 직접 진입, 뒤로 가기, 화면 상태, 저장 결과를 기록한다. 빠진 회귀 테스트를 추가한다.
+3. 담당 기능의 페이지·UI·로직·스타일·테스트를 함께 관리한다. 경로와 저장 키, 식별자, 에셋 주소, 동적 import, SCSS 참조를 검증한다.
+4. 공통 라우터나 문서 변경이 필요하면 해당 범위를 Issue에 명시한다. 일반 화면 PR에서 공통 수정이 필요하면 해당 부분을 멈추고 공통 PR을 먼저 조율한다.
 
 ### 역할과 의존 방향
 
@@ -54,23 +51,23 @@ git switch --no-track -c game/katsu origin/main
 | `src/features/progress/` | 진행 상태, 결과 계산, 저장과 이전을 관리한다. 게임 엔진과 화면에 의존하지 않는다. |
 | `src/shared/` | 여러 기능이 쓰는 통신, 경로, UI, 타입과 유틸리티를 관리한다. 앱이나 특정 기능을 import하지 않는다. |
 
-이전한 기능에서는 다른 기능의 내부 파일을 직접 import하지 않는다. 필요한 기능은 해당 기능의 `index.ts`를 통해 공개한다. 순환 참조가 생기면 공용 타입과 순수 함수를 분리한다. `WelcomeTour`를 조립하는 `Shell`은 앱 레이아웃에 둔다. 기능에 의존하지 않는 `Header` 등만 `shared/ui/`로 옮긴다.
+다른 기능의 내부 파일을 직접 import하지 않는다. 필요한 기능은 해당 기능의 `index.ts`를 통해 공개한다. 순환 참조가 생기면 공용 타입과 순수 함수를 분리한다. `WelcomeTour`를 조립하는 `Shell`은 앱 레이아웃에 둔다. 기능에 의존하지 않는 `Header` 등만 `shared/ui/`에 둔다.
 
 ### 공통 관리 대상
 
 - `src/main.tsx`, `src/app/`, `src/shared/`, 진행 저장소, 게임 목록, 공용 ID 및 디자인 토큰
-- 이전 전 `src/prototype/`의 `store.ts`, `ui.tsx`, `common.scss`와 각 기능의 공용 라우트 등록부
+- `src/app/layouts/Shell.tsx`, `src/app/styles/common.scss`와 기능별 라우트 등록부
 - 엔진의 `GameEngine.tsx`, `stageDocument.ts`, `frame.html`, `runtime.js` 및 여러 게임이 공유하는 리소스
 - `package.json`, `package-lock.json`, `.nvmrc`, Vite·TypeScript·품질 도구 설정, `public/_redirects`, CI·배포·DB 설정, 프로젝트 문서
 
 ## 4. 라우터와 상태
 
-- 이전 후에는 React Router의 기능별 라우트를 `src/app/router/`에서 조립한다. 이전 중에는 `main.tsx`에서 `Discover`, `TravelRoutes`, `RoomRoutes`, `ProfileRoutes`, `ArcadeRoutes`의 실제 연결을 확인한다.
+- React Router의 기능별 라우트를 `src/app/router/index.tsx`에서 조립한다. 각 기능의 `routes.tsx`와 `src/shared/navigation/paths.ts`를 함께 확인한다.
 - 정적 주소는 `src/shared/navigation/paths.ts`의 `paths`, 동적 주소 생성은 `href`를 사용한다. `href.play(game.code)`와 `href.result(run.id)`를 구분한다. ID를 문자열로 이어 붙이지 않는다.
-- 현재 별도로 등록된 `/my/passport`, `/my/saved`, `/places/:placeId/detail`은 경로 정리 시 기존 주소를 보존해 공통 정의로 옮긴다. `/my/saved`의 현재 등록 위치는 `TravelRoutes`다.
+- `/my/passport`는 `my/routes.tsx`, `/my/saved`와 `/places/:placeId/detail`은 `places/routes.tsx`에서 등록한다.
 - 앱 화면 URL에 쿼리 스트링을 넣지 않는다. 리소스 식별자는 Path Parameter로 전달한다. 필터·탭·모달은 화면 상태로, 일회성 전환 정보는 라우터 `state`로 처리한다.
 - 직접 진입과 새로고침 때 `state`가 없어도 동작해야 한다. 잘못된 ID, 만료되거나 다른 브라우저에서 만든 기록, 보상 대상이 아닌 기록에는 안전한 안내와 복귀 경로를 제공한다.
-- 시작 경로는 `/`에서 `/discover`로 이동한다. 웹 문서 제목은 `seoul404`로 유지한다.
+- `/` 신규 진입과 문서 새로고침은 `/onboarding`에서 시작한다. 앱 내부 이동과 뒤로 가기는 구분하고 진행 데이터를 초기화하지 않는다. 웹 문서 제목은 `seoul404`로 유지한다.
 
 ## 5. 게임 엔진과 진행 저장
 
@@ -78,18 +75,18 @@ git switch --no-track -c game/katsu origin/main
 
 - 라우트의 `:gameId`, 게임별 저장 키, 실행 파일명에는 `game.code`를 쓴다. 예를 들어 남산 돈까스의 코드는 `1-2`이고 실행 파일은 `stages/1-2.js`다. 엔진 내부 `id`는 `mg.katsu`다.
 - `chapterId`는 1~5다. `bonus-1`과 `bonus-2`는 보너스 분류에 속하며 별도 챕터와 도장을 만들지 않는다. `runId`는 플레이 한 회의 식별자다.
-- 기능별 이전 시 `best`, `plays`, `highs`, `runs`와 기존 링크·장소·아이템 연결을 보존한다. 탐사 맵 좌표와 목표 점수가 게임 배열 순서에 의존하므로 기존 순서도 검증한다.
+- 구조 변경 시 `best`, `plays`, `highs`, `runs`와 기존 링크·장소·아이템 연결을 보존한다. 탐사 맵 좌표와 목표 점수가 게임 배열 순서에 의존하므로 기존 순서도 검증한다.
 
 ### 현재 V8 게임 실행
 
-- `stageDocument.ts`가 `import.meta.glob`으로 스테이지와 미디어를 로드한다. 파일 자동 탐색과 서비스 목록 등록은 별개다. README 4장과 `store.ts`의 각 코드에 `stages/<code>.js`가 하나씩 대응하는지 확인한다.
+- `stageDocument.ts`가 `import.meta.glob`으로 스테이지와 미디어를 로드한다. 파일 자동 탐색과 서비스 목록 등록은 별개다. README 4장과 `src/features/games/data/games.ts`의 각 코드에 `stages/<code>.js`가 하나씩 대응하는지 확인한다.
 - `GameEngine`은 `code`로 게임을 실행한다. 유효한 완료 메시지는 `onFinish({ stars, score, unit })`로 한 번 전달하고, 중도 이탈은 `onExit()`로 처리한다. 저장과 라우팅은 React 쪽에서 담당한다.
 - `sandbox="allow-scripts"` 격리를 유지한다. 수신 프레임, origin, 게임 코드, 메시지 유형과 결과값 검사를 생략하지 않는다. 종료·재시작 시 중복 리스너, 애니메이션, 오디오가 남지 않게 한다.
 - `init`, `step`, `draw`, 난이도와 점수 단위를 임의로 바꾸지 않는다. 별 판정은 `runtime.js`의 공통 계산을 유지한다. 정수 점수가 목표의 1배·1.4배·2.2배 이상일 때 각각 별 1·2·3개다.
 
 ### 저장과 보상
 
-현재 `src/prototype/store.ts`의 공개 동작을 보존한다. 화면은 `useGameStore()`를 통해 상태를 구독한다. 화면이나 스테이지에서 `localStorage`에 직접 쓰지 않는다.
+현재 `src/features/progress/store.ts`의 공개 동작을 보존한다. 화면은 `useGameStore()`를 통해 상태를 구독한다. 화면이나 스테이지에서 `localStorage`에 직접 쓰지 않는다.
 
 1. `onFinish`에서만 React가 새 `runId`를 한 번 만들고 `finish(game, runId, result)`를 호출한다.
 2. `recordRun`은 보관 중인 같은 ID를 다시 처리하지 않는다. 시도 횟수와 최고 점수, 최고 별을 기록하고 최근 50회의 상세 결과를 보관한다.
@@ -98,7 +95,7 @@ git switch --no-track -c game/katsu origin/main
 
 저장 키는 `seoul404:local-v8:1`이다. 형식 변경이 승인되면 이전 데이터 변환과 실패 시 보존 방안을 포함한다. 저장 불가 환경에서는 탭 내 메모리 동작을 유지한다.
 
-| 현재 V8 및 구조 이전 시 검증 | 기대 결과 |
+| V8 회귀 검증 | 기대 결과 |
 | --- | --- |
 | 첫 시도에서 별 0개 | 시도와 점수를 기록하고 완료와 최초 보상은 처리하지 않는다. |
 | 동일 게임에서 별 2 → 1 → 3개 | 누적 기여는 별 3개다. 최초 보상은 한 번이다. |
@@ -106,17 +103,20 @@ git switch --no-track -c game/katsu origin/main
 | 보너스까지 17개 성공 | 전체 완료, 최대 별 51개다. |
 | 중도 이탈 및 결과 재방문 | 새 기록이나 추가 보상이 생기지 않는다. |
 | 도감 완성 | 정규 15개에서 카드 30장, 보너스 2개에서 물건 카드 2장으로 총 32장이다. |
-| 맵·결과·기록의 일치 | 해방촌 108계단은 남산 `1-4`, 을지로 야장 먹방은 `5-2`다. |
+| 맵·결과·기록의 일치 | 해방촌 108계단은 남산 `1-4`, 명동 먹방은 `5-2`다. |
 
 ## 6. UI와 스타일
 
 - Figma Dev Mode에서 V8 프레임과 도형·게임 컴포넌트의 실제 치수, 색, 여백, 글꼴, 행간을 확인한다. 화면 PR에는 참조한 시안명과 노드 번호를 적는다. 팀 내부 링크와 비공개 자료의 공개 범위를 먼저 확인한다.
 - 기존 에셋과 공통 UI를 재사용한다. 픽셀 그래픽을 임의의 아이콘이나 이모지로 바꾸지 않는다. 누락된 디자인은 결정이 필요한 부분으로 표시한다.
 - 새 기능 UI에는 Sass 기반 `*.module.scss`를 컴포넌트 옆에 둔다. 기존 SCSS는 해당 기능 이전 범위에서만 정리한다. 전역 초기화·폰트·공통 변수는 공통 영역에서 관리한다.
-- 375·390·430px, `100dvh`, Safe Area, 터치와 스크롤을 확인한다. iPhone Safari를 먼저 보고 Android Chrome도 확인한다. 데스크톱은 최대 430px 너비로 가운데 정렬한다.
+- 375·390·430px, `100dvh`, Safe Area, 터치와 스크롤을 확인한다. iPhone Safari를 먼저 보고 Android Chrome도 확인한다. 공통 프레임은 430 × 932px, 반경은 28px이다. 화면이 작으면 공통 스타일에서 비율을 유지하며 축소한다.
 
 ## 7. GraphQL과 데이터 보호
 
+- 장소는 `features/places/data/catalog.ts`에서 스냅샷을 먼저 제공한 뒤 GraphQL 응답을 검증해 갱신한다. 장소 조회·저장으로 개방 수를 바꾸지 않는다. 유명한 곳은 처음부터 개방하고 숨은 명소는 지정 스테이지의 성공 기록으로 판정한다.
+- 동네 목록과 지도를 오갈 때 동네·필터·구역을 유지한다. 미개방 장소의 개별 핀은 숨기고 좌표가 없는 장소에 다른 장소의 좌표를 사용하지 않는다.
+- 픽셀 아이콘을 우선하며 실사가 지정된 화면에서만 `features/places/data/photos.ts`로 WebP 사진을 불러온다. 게스트의 이미지 조회와 사용자 개인 기록은 분리한다.
 - `src/shared/api/supabase.ts`의 `getSupabase()`와 `graphql.ts`의 `graphql<T>(query, { variables, signal })`을 재사용한다. 기능별 요청은 `api/`에 두고 실패·취소·빈 결과를 구분한다.
 - 시연용 데이터와 실제 응답을 구분한다. ERD에서 확정되지 않은 테이블, 필드, 인증 기능을 구현된 것으로 가정하지 않는다. 시연용 계정 상태를 실제 인증에 사용하지 않는다.
 - 브라우저에는 프로젝트 URL과 공개 키만 제공한다. 비밀번호, 서버 전용 키, 세션 토큰, 실제 환경변수 값은 코드·로그·PR·스크린샷에 남기지 않는다.
