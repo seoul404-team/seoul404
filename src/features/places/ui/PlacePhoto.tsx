@@ -31,7 +31,7 @@ function Photo({ placeId, ...props }: Props) {
       {...props}
       src={src}
       fetchPriority="high"
-      decoding="async"
+      decoding="sync"
       data-image-kind="photo"
       data-placeholder={src === placePlaceholder}
       onError={() => {

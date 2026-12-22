@@ -24,7 +24,7 @@ export function startGallery(packs: PhotoPack[], districts: typeof districtPhoto
   const id = district ? districts[district] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const byId = new Map<string, PhotoPack>();
   for (const pack of packs) for (const key of Object.keys(pack.sizes)) byId.set(key, pack);
-  const area = district ?? (id && byId.get(id)?.area);
+  const area = district ?? Object.keys(districts).find((key) => districts[key] === id) ?? (id && byId.get(id)?.area);
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
   const ready = new Map<string, Blob>();
@@ -59,10 +59,9 @@ export function startGallery(packs: PhotoPack[], districts: typeof districtPhoto
     return pack && read(pack, "high").then(() => ready.get(id));
   }
   window.placeGallery = { ready, request, prioritize };
-  if (id) void request(id);
+  const first = id ? request(id) : undefined;
   prioritize(area ?? "");
   function image(href: string, important: boolean) {
-    if (save && !important) return;
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
@@ -72,14 +71,17 @@ export function startGallery(packs: PhotoPack[], districts: typeof districtPhoto
   }
   if (path === "/" || path === "/onboarding") image("/v8/profile/splash.svg", true);
   const sheet = !!id && !district && !path.includes("/detail");
-  image("/v8/onboarding/gangnam.webp", path === "/discover" || (sheet && area !== "namsan"));
-  image("/v8/travel/map.webp", sheet && area === "namsan");
+  const maps = ["/v8/onboarding/gangnam.webp", "/v8/travel/map.webp"];
+  const activeMap = sheet ? (area === "namsan" ? maps[1] : maps[0]) : path === "/discover" ? maps[0] : undefined;
+  if (activeMap) image(activeMap, true);
   if (save) return;
-  // 스크립트와 스타일시트를 발견한 뒤 요청 슬롯을 사용한다. 선택한 묶음은 대기열을 건너뛴다.
+  // HTML 파싱 직후에는 모듈과 첫 사진이 아직 전송 중일 수 있다.
   async function worker() {
     while (queue.length) await read(queue[0], "low");
   }
-  document.addEventListener("readystatechange", () => {
-    for (let i = 0; i < 5; i++) void worker();
+  document.addEventListener("DOMContentLoaded", async () => {
+    await first;
+    for (const map of maps) if (map !== activeMap) image(map, false);
+    for (let i = 0; i < 3; i++) void worker();
   }, { once: true });
 }
