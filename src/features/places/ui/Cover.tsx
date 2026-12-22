@@ -9,6 +9,7 @@ import { PlaceImage } from "./PlaceImage";
 import { PlacePhoto } from "./PlacePhoto";
 import { PlacePopo } from "./PlacePopo";
 
+// 동네 표지는 Storage 등록본과 동일한 정적 WebP 한 장으로 유지한다.
 const districtCovers: Record<string, string> = {
   namsan: asset("namsan"),
   mangwon: asset("market"),
@@ -20,10 +21,20 @@ const districtCovers: Record<string, string> = {
 export function Cover({ place, area }: { place?: Place; area: string }) {
   const { back, saved, toggle } = useTravel();
   const src = districtCovers[area] ?? placePlaceholder;
-  const photoId = place?.id ?? (src.startsWith("/v8/places/") ? src.split("/").at(-1)?.replace(/\.webp$/, "") : undefined);
   return (
     <div className="tv-cover">
-      {photoId ? <PlacePhoto placeId={photoId} alt="" /> : <PlaceImage src={src} alt="" data-image-kind="illustration" />}
+      {place ? (
+        <PlacePhoto placeId={place.id} alt="" />
+      ) : (
+        <PlaceImage
+          src={src}
+          alt=""
+          width={430}
+          height={310}
+          fetchPriority="high"
+          data-image-kind={src.startsWith("/v8/places/") ? "photo" : "illustration"}
+        />
+      )}
       {place && <PlacePopo key={place.id} id={place.id} />}
       <button aria-label="뒤로" onClick={back}>
         <img src={backIcon} alt="" />

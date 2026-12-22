@@ -1,26 +1,42 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
 import { areas, places } from "../data/catalog";
+import { getPlacePhoto } from "../data/photos";
 import { title } from "../model/place";
 import { District } from "./District";
 
-afterEach(cleanup);
+vi.mock("../data/photos", () => ({ getPlacePhoto: vi.fn(async () => undefined) }));
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 const images = new Set(Object.keys(import.meta.glob("/public/v8/{travel,places}/*.webp")));
 
 it.each(areas)("%s 동네 표지는 해당 동네의 원화나 공개 장소 사진을 사용한다", (area) => {
   const router = createMemoryRouter([{ path: "/", element: <District area={area} /> }]);
   const { container } = render(<RouterProvider router={router} />);
-  const src = container.querySelector(".tv-cover > img")?.getAttribute("src");
+  const cover = container.querySelector<HTMLImageElement>(".tv-cover > img")!;
+  const src = cover.getAttribute("src");
+  expect([cover.width, cover.height]).toEqual([430, 310]);
+  expect(cover.getAttribute("fetchpriority")).toBe("high");
+  expect(getPlacePhoto).not.toHaveBeenCalled();
   expect(images.has("/public" + src)).toBe(true);
   if (area === "namsan") expect(src).toBe("/v8/travel/namsan.webp");
   else if (area === "mangwon") expect(src).toBe("/v8/travel/market.webp");
   else expect(places.some((p) => p.area === area && !p.game && p.cover === src)).toBe(true);
 
   const scroll = container.querySelector(".tv-district-scroll")!;
+  const gallery = scroll.querySelectorAll<HTMLImageElement>(".tv-gallery img");
+  const visible = area === "mangwon" ? 3 : 4;
+  expect(gallery.length).toBeGreaterThan(visible);
+  gallery.forEach((image, index) => {
+    expect(image.getAttribute("loading")).toBe(index < visible ? "eager" : "lazy");
+    expect([image.width, image.height]).toEqual(area === "mangwon" ? [142, 124] : [112, 112]);
+  });
   const bar = screen.getByRole("progressbar", { name: title(area) + " 열린 곳" });
   const rows = places.filter((p) => p.area === area);
   expect(bar.getAttribute("aria-valuenow")).toBe(String(rows.filter((p) => !p.game).length));
