@@ -46,7 +46,7 @@ it("방에서 다시 누르면 편집할 수 있고 목록에서 다시 누르�
   click("갓");
   expect(button("포포 돌리기").getAttribute("aria-description")).toBe("정면");
   click("저장");
-  await screen.findByText("포포의 기지");
+  await screen.findByRole("heading", { name: "Ch.1 남산" });
   expect(load().equipped).toEqual(["벤치"]);
   expect(Object.keys(load().room!.props)).toEqual(["벤치"]);
   router.dispose();
@@ -117,7 +117,7 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
   expect(screen.queryByRole("button", { name: "배치한 망원경" })).toBeNull();
   expect(load().equipped).toEqual([]);
   click("저장");
-  await screen.findByText("포포의 기지");
+  await screen.findByRole("heading", { name: "Ch.1 남산" });
   expect(load().room?.props).toEqual({ 벤치: { x: 144, y: 184, direction: 1 } });
   expect(button("배치한 벤치").parentElement?.style.left).toBe("144px");
   fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
@@ -127,7 +127,7 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
   expect(button("배치한 벤치").parentElement?.style.left).toBe("147px");
   click("빼기");
   fireEvent.click(screen.getByRole("link", { name: "취소" }));
-  await screen.findByText("포포의 기지");
+  await screen.findByRole("heading", { name: "Ch.1 남산" });
   expect(button("배치한 벤치").parentElement?.style.left).toBe("144px");
   router.dispose();
 });
@@ -156,7 +156,7 @@ it("포포의 여덟 방향과 착용 상태는 함께 저장되고, 잠긴 옷�
   click("착용");
   click("갓");
   click("저장");
-  await screen.findByText("포포의 기지");
+  await screen.findByRole("heading", { name: "Ch.1 남산" });
   expect(load().equipped).toEqual(["갓"]);
   expect(load().room?.popoDirection).toBe(1);
   expect(button("포포").getAttribute("aria-description")).toBe("갓 · 왼쪽 앞");

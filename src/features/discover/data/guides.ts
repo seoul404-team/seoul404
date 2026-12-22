@@ -1,3 +1,5 @@
+import type { GameCode } from "../../games";
+
 type GuideData = {
   id: string;
   label: string;
@@ -5,7 +7,8 @@ type GuideData = {
   type: string;
   steps: [string, string][];
   tip: string;
-  placeholder?: string;
+  practice?: GameCode;
+  illustrated?: boolean;
 };
 
 export const guides: GuideData[] = [
@@ -22,7 +25,8 @@ export const guides: GuideData[] = [
       ["내린 역에서 보증금 받기", "환급기에 카드를 넣어요"],
     ],
     tip: "카드는 들어갈 때와 나올 때 모두 찍어요.",
-    placeholder: "환급기",
+    practice: "bonus-1",
+    illustrated: true,
   },
   {
     id: "kiosk",
@@ -37,7 +41,8 @@ export const guides: GuideData[] = [
       ["번호표 받기", "번호가 불리면 받으러 가요"],
     ],
     tip: "현금을 안 받는 키오스크도 있어요. 그럴 땐 직원에게 말해요.",
-    placeholder: "번호표",
+    practice: "2-2",
+    illustrated: true,
   },
   {
     id: "cash",
@@ -45,11 +50,28 @@ export const guides: GuideData[] = [
     title: "시장에서 현금 내는 법",
     type: "결제",
     steps: [
-      ["가격 묻기", "얼마예요?"],
-      ["현금 건네기", "현금으로 계산할게요."],
-      ["거스름돈 확인하기", "영수증도 부탁드려요."],
+      ["현금 찾기", "Global 표시가 있는 ATM이면 해외 카드도 돼요"],
+      ["가격표 보기", "2,000이라고 쓰여 있으면 2천 원이에요"],
+      ["현금 건네기", "천 원짜리를 챙겨 가면 편해요"],
+      ["거스름돈 받기", "그 자리에서 금액을 확인해요"],
     ],
     tip: "교환이나 환불이 필요할 때를 위해 영수증을 챙겨요.",
+    practice: "2-1",
+    illustrated: true,
+  },
+  {
+    id: "subway",
+    label: "지하철 타기",
+    title: "지하철 타기",
+    type: "교통",
+    steps: [
+      ["교통카드 찍고 들어가기", "동그란 단말기에 카드를 대요"],
+      ["방향 확인하기", "호선 색과 다음 역 이름을 봐요"],
+      ["내릴 때도 찍기", "나갈 때 한 번 더 찍어야 해요"],
+    ],
+    tip: "교통카드는 들어갈 때와 나올 때 모두 찍어요.",
+    practice: "bonus-1",
+    illustrated: true,
   },
   {
     id: "taxi",

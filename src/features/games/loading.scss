@@ -3,3 +3,22 @@
   width: 100%;
   background: #1c1c1e;
 }
+
+.ga-offline {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  background: #fff;
+  color: #1c1c1e;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 28px;
+  gap: 12px;
+  text-align: center;
+  img { width: 174px; height: 148px; object-fit: contain; }
+  h1 { font-size: 28px; margin: 0; }
+  p { color: #666; font-size: 15px; margin: 0; }
+  button { position: absolute; bottom: 40px; left: 26px; width: calc(100% - 52px); }
+}

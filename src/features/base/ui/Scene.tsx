@@ -42,7 +42,9 @@ export function Scene({ items, mode = "base", draft, editor }: SceneProps) {
             aria-description={[outfit, directions[popoDirection]].filter(Boolean).join(" · ")}
             onClick={() => (dress && catSelected ? editor?.turn("포포") : editor?.select("포포"))}
           >
-            <RoomPopo direction={popoDirection} outfit={outfit} color={state.color} />
+            {mode === "base" && !outfit && !state.color && popoDirection === 0
+              ? <img src="/v8/confirmed/popo.webp" alt="포포" />
+              : <RoomPopo direction={popoDirection} outfit={outfit} color={state.color} />}
           </button>
           {catSelected && editor && <Actions editor={editor} name={dress ? outfit : undefined} turn />}
         </div>

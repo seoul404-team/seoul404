@@ -109,7 +109,7 @@ export function Explore() {
           {zone} {chapters[zone - 1]}
         </h1>
         <span>
-          <img src="/v8/map-star.svg" width="16" alt="별" />
+          <img src="/v8/confirmed/star-small.webp" width="16" alt="별" />
           {stars} / {maxStars}
         </span>
         <Link to={paths.gameList} state={{ chapter: selected.chapter }}>

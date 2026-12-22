@@ -327,3 +327,20 @@ $line: #d1d1d4;
     width: 92px;
   }
 }
+
+.tv-guide-pick-label { font-size: 12px; color: #636366; margin-bottom: 8px; }
+.tv-guides .tv-illustrated-picks {
+  margin-right: -24px;
+  padding-right: 24px;
+  a {
+    flex: 0 0 300px; width: 300px; height: 150px; min-height: 150px;
+    display: flex; align-items: end; overflow: hidden; isolation: isolate;
+    > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+    &::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 20%, #000b); z-index: -1; }
+    strong { font-size: 18px; }
+  }
+}
+.tv-guides .tv-guide-item .tv-guide-icon { background: transparent; }
+.tv-guides .tv-filters button { border-radius: 12px; }
+
+.tv-guides .tv-guide-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }

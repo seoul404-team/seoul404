@@ -24,8 +24,10 @@ export function Shell() {
         <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">
           {tabs.map(({ page }) => (
             <NavLink end={page !== "my"} key={page} to={paths[page]}>
-              <img src={`/v8/${page}.svg`} alt="" />
-              {copy.tabs[page]}
+              {({ isActive }) => <>
+                <img src={`/v8/confirmed/tab-${page}${isActive ? "-active" : ""}.webp`} alt="" />
+                {copy.lang === "ko" ? page === "collection" ? "저장" : page === "my" ? "MY" : copy.tabs[page] : copy.tabs[page]}
+              </>}
             </NavLink>
           ))}
         </nav>

@@ -967,7 +967,20 @@
     else failTune();
 
     endAt = performance.now();
-    endFn = () => report("arcade:finish", { stars: sn, score, unit });
+    // Capture only the current game canvas for the transient result background.
+    // No screenshot or gameplay state is persisted.
+    let preview;
+    try {
+      const snapshot = document.createElement("canvas");
+      snapshot.width = Math.min(430, cv.width);
+      snapshot.height = Math.min(932, Math.round(cv.height * snapshot.width / cv.width));
+      const ctx = snapshot.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cv, 0, 0, snapshot.width, snapshot.height);
+      const data = snapshot.toDataURL("image/webp", 0.8);
+      if (data.length <= 350000) preview = data;
+    } catch {}
+    endFn = () => report("arcade:finish", { stars: sn, score, unit, preview });
     endT = setTimeout(endSkip, OUT * 1000, 1);
   }
   const release = () => {

@@ -1,7 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
 
-type Result = { stars: number; score: number; unit: string };
+type Result = { stars: number; score: number; unit: string; preview?: string };
+
+export function validPreview(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 350000 &&
+    /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
 
 type GameEngineProps = {
   code: string;
@@ -32,18 +37,20 @@ function sizeStage(frame: HTMLIFrameElement) {
 
 // A new route owns a fresh canvas and input listeners, even for a replay.
 export function GameEngine(props: GameEngineProps) {
-  return <Stage key={props.code} {...props} />;
+  const [attempt, setAttempt] = useState(0);
+  return <Stage key={`${props.code}:${attempt}`} {...props} onRetry={() => setAttempt((n) => n + 1)} />;
 }
 
 function Stage({
   code,
   onFinish,
   onExit,
+  onRetry,
   colorIndex = 0,
   bestScore = 0,
   sound = true,
   showTutorial = true,
-}: GameEngineProps) {
+}: GameEngineProps & { onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState("");
   const [failed, setFailed] = useState(false);
@@ -74,7 +81,7 @@ function Stage({
         if (!validResult(message)) return fail();
         const { stars, score, unit } = message;
         closed = true;
-        finish({ stars, score, unit });
+        finish({ stars, score, unit, ...(validPreview(message.preview) ? { preview: message.preview } : {}) });
       } else if (message.type === "arcade:error") {
         fail();
       }
@@ -109,6 +116,15 @@ function Stage({
     return () => observer.disconnect();
   }, [html, failed]);
 
+  if (failed && navigator.onLine === false)
+    return (
+      <section className="ga-offline" role="alert">
+        <img src="/v8/confirmed/offline.webp" alt="" />
+        <h1>신호가 끊겼냥</h1>
+        <p>연결되면 바로 이어서 할 수 있어요</p>
+        <button className="v-btn" type="button" onClick={onRetry}>다시 시도</button>
+      </section>
+    );
   if (failed)
     return (
       <section role="alert">
