@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from "react";
 import pin from "./icons/pin.svg?inline";
-import { placePlaceholder } from "../data/catalog";
+import { placeArtSrc, placePlaceholder } from "../data/catalog";
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError"> & {
   src: string;
@@ -14,7 +14,8 @@ function ImageWithFallback({ src, fallback, ...props }: Props) {
   return (
     <img
       {...props}
-      src={current ?? pin}
+      src={current ? placeArtSrc(current) : pin}
+      data-art={current}
       data-placeholder={!current || current === placePlaceholder}
       data-fallback={current !== src}
       onError={() => current && setFailed((previous) => [...previous, current])}

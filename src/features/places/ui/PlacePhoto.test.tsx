@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { places, placePlaceholder } from "../data/catalog";
+import { placeArtSrc, places, placePlaceholder } from "../data/catalog";
 import { PlacePhoto, PlaceVisual } from "./PlacePhoto";
 import { previewIntent } from "../data/photoIntent";
 import { Thumb } from "./PlaceRow";
@@ -41,7 +41,7 @@ it("실사만 Storage에서 가져오고 화면을 떠날 때 임시 URL을 해�
 it("망원시장 시안용 원화는 사진 요청 없이 그대로 렌더링한다", () => {
   const place = places.find((p) => p.id === "market")!;
   const { container } = render(<PlaceVisual place={place} src="/v8/travel/market.webp" alt="" />);
-  expect(container.querySelector("img")?.getAttribute("src")).toBe("/v8/travel/market.webp");
+  expect(container.querySelector("img")?.getAttribute("src")).toBe(placeArtSrc("/v8/travel/market.webp"));
   expect(container.querySelector("img")?.dataset.imageKind).toBe("illustration");
   expect(getPlacePhoto).not.toHaveBeenCalled();
 });
@@ -49,7 +49,7 @@ it("망원시장 시안용 원화는 사진 요청 없이 그대로 렌더링한
 it("잠긴 장소의 썸네일에서 실제 사진을 요청하지 않는다", () => {
   const place = places.find((p) => p.game)!;
   const { container } = render(<Thumb place={place} locked />);
-  expect(container.querySelector("img")?.getAttribute("src")).toBe(place.lockedThumb ?? placePlaceholder);
+  expect(container.querySelector("img")?.getAttribute("src")).toBe(placeArtSrc(place.lockedThumb ?? placePlaceholder));
   expect(getPlacePhoto).not.toHaveBeenCalled();
 });
 
@@ -104,4 +104,15 @@ it("응답을 기다릴 때는 핀도 실사도 요청하지 않고 실패가 �
   expect(img.getAttribute("src")).toBeNull();
   await waitFor(() => expect(img.getAttribute("src")).toBe(placePlaceholder));
   expect(container.querySelector("img")).toBe(img);
+});
+
+it("손을 떼기 전에 사진을 요청하고 데이터 절약 모드에서는 선취를 생략한다", () => {
+  const p = places.find((place) => place.id === "hotteok")!;
+  const { getByText } = render(<a {...previewIntent(p)}>호떡</a>);
+  const link = getByText("호떡");
+  fireEvent.pointerDown(link, { pointerType: "touch", button: 0 });
+  expect(getPlacePhoto).toHaveBeenCalledExactlyOnceWith(p.id);
+  vi.stubGlobal("navigator", { connection: { saveData: true } });
+  fireEvent.pointerDown(link, { pointerType: "touch", button: 0 });
+  expect(getPlacePhoto).toHaveBeenCalledTimes(1);
 });

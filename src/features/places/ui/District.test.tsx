@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, places } from "../data/catalog";
+import { areas, places, placeArtSrc } from "../data/catalog";
 import { districtPhotos } from "../data/photoIntent";
 import { getPlacePhoto } from "../data/photos";
 import { title } from "../model/place";
@@ -36,7 +36,7 @@ it.each(areas)("%s 동네 표지는 해당 동네의 원화나 공개 장소 사
     expect(container.querySelector(".tv-cover > img")).toBe(cover);
   } else {
     expect(getPlacePhoto).not.toHaveBeenCalled();
-    expect(src).toBe(area === "namsan" ? "/v8/travel/namsan.webp" : "/v8/travel/market.webp");
+    expect(src).toBe(placeArtSrc(area === "namsan" ? "/v8/travel/namsan.webp" : "/v8/travel/market.webp"));
   }
 
   const scroll = container.querySelector(".tv-district-scroll")!;
@@ -65,4 +65,34 @@ it.each(areas)("%s 동네 표지는 해당 동네의 원화나 공개 장소 사
     expect(card?.getAttribute("href")).toBe(href.place(place.id));
   }
   router.dispose();
+});
+
+it("화면에 머문 실사 링크 중 두 곳만 준비하고 이동하면 예약을 해제한다", () => {
+  vi.useFakeTimers();
+  let notify!: (entries: { target: Element; intersectionRatio: number }[]) => void;
+  const observe = vi.fn();
+  const disconnect = vi.fn();
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(cb: typeof notify) { notify = cb; }
+    observe = observe;
+    unobserve = vi.fn();
+    disconnect = disconnect;
+  });
+  try {
+    const router = createMemoryRouter([{ path: "/", element: <District area="mangwon" /> }]);
+    const { unmount } = render(<RouterProvider router={router} />);
+    const targets: HTMLElement[] = observe.mock.calls.map(([link]) => link);
+    expect(targets.length).toBeGreaterThan(3);
+    expect(targets.some((link) => link.dataset.place === "market")).toBe(false);
+    notify(targets.map((target) => ({ target, intersectionRatio: 1 })));
+    notify([{ target: targets[0], intersectionRatio: 0 }]);
+    expect(getPlacePhoto).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(201);
+    expect(vi.mocked(getPlacePhoto).mock.calls).toEqual(targets.slice(1, 3).map((link) => [link.dataset.place]));
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    router.dispose();
+  } finally {
+    vi.useRealTimers();
+  }
 });

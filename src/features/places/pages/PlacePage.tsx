@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -15,7 +15,8 @@ import { MapActions } from "../ui/MapActions";
 import { Thumb } from "../ui/PlaceRow";
 import { hasPlaceScene } from "../ui/PlacePopo";
 import { PlaceFacts } from "../ui/PlaceFacts";
-import { photoIntent } from "../data/photoIntent";
+import { getPlacePhoto } from "../data/photos";
+import { canPrefetch, photoIntent } from "../data/photoIntent";
 import { PlaceVisual } from "../ui/PlacePhoto";
 
 export function PlacePage({ detail = false }: { detail?: boolean }) {
@@ -26,6 +27,10 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const { locked, back } = useTravel();
   const navigate = useNavigate();
   const action = useNavigationType();
+  const detailPhoto = !detail && place?.preview && !locked(place) ? place.id : undefined;
+  useEffect(() => {
+    if (detailPhoto && canPrefetch()) void getPlacePhoto(detailPhoto);
+  }, [detailPhoto]);
   const expandable = place && !locked(place) && hasPlaceScene(place.id);
   const { handleProps, sheetProps } = useSheetDrag(back, expandable ? () => {
     void navigate(href.placeDetail(place.id), { state: { ...state, fromSheet: place.id } });

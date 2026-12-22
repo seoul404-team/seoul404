@@ -1,3 +1,5 @@
+import { placeArtSrc } from "../data/catalog";
+
 // 종합 3638:86597 · 도트가 지정된 상세 화면만 연결한다. 장소 목록의 정렬이나 분류는 바뀔 수 있다.
 const poses = {
   peek: { text: "여기야!", ids: ["tower", "cable", "hanok", "library", "market-shinheung", "stair", "books"] },
@@ -27,7 +29,7 @@ export function PlacePopo({ id }: { id: string }) {
       <i className="tv-spark" />
       <i className="tv-spark" />
       <div className="tv-popo-line">
-        <img src={`/v8/confirmed/place-${sprite}.webp`} alt="" />
+        <img src={placeArtSrc(`/v8/confirmed/place-${sprite}.webp`)} alt="" />
         <span>{text}</span>
       </div>
     </div>

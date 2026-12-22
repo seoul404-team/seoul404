@@ -1,3 +1,4 @@
+import { usePreviewWarmup } from "../hooks/usePreviewWarmup";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
@@ -14,6 +15,7 @@ import "./district.scss";
 
 export function District({ area }: { area: string }) {
   const { locked, countOpen } = useTravel();
+  const panel = usePreviewWarmup(area);
   const district = places.filter((p) => p.area === area);
   if (!areas.includes(area)) return <Missing />;
   const found = countOpen(district);
@@ -26,7 +28,7 @@ export function District({ area }: { area: string }) {
   return (
     <article className={mangwon ? "tv-district seoul-mangwon" : "tv-district"}>
       <Cover area={area} />
-      <div className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
+      <div ref={panel} className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
         <Link to={paths.placeList} state={{ area }} className="tv-title">
           <h1>{title(area)}</h1>
           <span>

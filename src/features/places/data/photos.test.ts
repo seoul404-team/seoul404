@@ -1,46 +1,34 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { getPlacePhoto, loadPhotoPaths } from "./photos";
+import { getPlacePhoto } from "./photos";
+import { districtPhotos, startFirstPhoto } from "./firstPhoto";
 
-const { download, from, range } = vi.hoisted(() => {
+const { download, from } = vi.hoisted(() => {
   const download = vi.fn();
-  const range = vi.fn(async () => ({
-    data: [
-      { place_id: "market", object_path: "photo-market.webp" },
-      { place_id: "hotteok", object_path: "hotteok.webp" },
-    ],
-    error: null,
-  }));
-  return { download, range, from: vi.fn(() => ({ download })) };
+  return { download, from: vi.fn(() => ({ download })) };
 });
 vi.mock("../../../shared/api/supabase", () => ({
-  getSupabase: () => ({ client: {
-    from: () => ({ select: () => ({ order: () => ({ range }) }) }),
-    storage: { from },
-  } }),
+  getSupabase: () => ({ client: { storage: { from } } }),
 }));
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
-it("동시 요청은 DB 경로와 사진을 한 번씩만 읽고 만료되면 다시 받는다", async () => {
+it("경로 목록을 별도로 기다리지 않고 등록된 파일을 한 번만 요청한다", async () => {
   vi.useFakeTimers();
   const data = new Blob(["webp"], { type: "image/webp" });
   download.mockResolvedValue({ data, error: null });
-  const paths = loadPhotoPaths();
   const load = () => getPlacePhoto("market");
-  expect(await Promise.all([load(), load()])).toEqual([data, data]);
+  const pair = [load(), load()];
+  expect(download).toHaveBeenCalledExactlyOnceWith("market.webp");
+  expect(await Promise.all(pair)).toEqual([data, data]);
   expect(await load()).toBe(data);
-  await paths;
-  expect(range).toHaveBeenCalledTimes(1);
-  expect(from).toHaveBeenCalledWith("place-images");
-  expect(download).toHaveBeenCalledWith("photo-market.webp");
-  expect(download).toHaveBeenCalledTimes(1);
+  expect(from).toHaveBeenCalledExactlyOnceWith("place-images");
   vi.advanceTimersByTime(30 * 60_000);
   expect(await load()).toBe(data);
   expect(download).toHaveBeenCalledTimes(2);
-  expect(range).toHaveBeenCalledTimes(2);
 });
 
 it("잘못된 경로는 요청하지 않고 일시적인 실패는 캐시하지 않는다", async () => {
@@ -52,4 +40,29 @@ it("잘못된 경로는 요청하지 않고 일시적인 실패는 캐시하지 
   expect(await getPlacePhoto("hotteok")).toBeUndefined();
   expect(await getPlacePhoto("hotteok")).toBe(data);
   expect(download).toHaveBeenCalledTimes(2);
+});
+
+it("직접 진입 시 공개 사진 요청을 재사용하고 잠금 장소와 새로고침은 건너뛴다", async () => {
+  const data = new Blob(["webp"], { type: "image/webp" });
+  const fetch = vi.fn(async () => new Response(data));
+  const navigation = { type: "navigate" };
+  vi.stubGlobal("window", {});
+  vi.stubGlobal("performance", { getEntriesByType: () => [navigation] });
+  vi.stubGlobal("fetch", fetch);
+  const visit = (pathname: string) => {
+    vi.stubGlobal("location", { pathname });
+    startFirstPhoto("https://example.test", "test", districtPhotos, ["gangnam-03", "tower"], ["tower"]);
+  };
+  visit("/places/ilmi/detail");
+  visit("/discover/districts/mangwon");
+  expect(fetch).not.toHaveBeenCalled();
+  visit("/discover/districts/gangnam");
+  expect((await getPlacePhoto("gangnam-03"))?.size).toBe(data.size);
+  expect(window.firstPlacePhoto).toBeUndefined();
+  expect(download).not.toHaveBeenCalled();
+  visit("/places/tower/detail");
+  expect(fetch).toHaveBeenLastCalledWith("https://example.test/storage/v1/object/place-images/tower.webp", expect.anything());
+  navigation.type = "reload";
+  visit("/places/tower");
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

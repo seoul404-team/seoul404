@@ -1,9 +1,10 @@
+import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { districtPhotos, filterPlaces, filters, photoIntent, places, title, useTravel } from "../../places";
-import { pinImage } from "../data/map";
+import { canPrefetch, districtPhotos, getPlacePhoto, filterPlaces, filters, photoIntent, places, title, useTravel } from "../../places";
+import { guideIcon, pinImage, positionIcon } from "../data/map";
 import { featured, overviewPins } from "../data/seoul";
 import { useMapView } from "../hooks/useMapView";
 import { RecommendationSheet } from "./RecommendationSheet";
@@ -19,6 +20,12 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
   const results = filterPlaces(places, filter, saved);
   const pins = overviewPins(results);
   const listState = { area: "all", filter };
+
+  useEffect(() => {
+    if (filter !== "전체" || !canPrefetch()) return;
+    // 추천 목록과 표지에서 함께 사용하는 세 장(약 101KB).
+    for (const id of Object.values(districtPhotos)) if (id) void getPlacePhoto(id);
+  }, [filter]);
 
   function changeSheet(open: boolean) {
     navigate(paths.discover, { replace: true, state: { ...state, expanded: open } });
@@ -40,7 +47,7 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
         <div className="sm-layer">
           {centered && (
             <span className="sm-position" role="img" aria-label="포포 · 내 위치">
-              <img src="/v8/discover/position.svg" alt="" />
+              <img src={positionIcon} alt="" />
             </span>
           )}
           {pins.map((pin) => {
@@ -120,7 +127,7 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
       {!expanded && (
         <div className="sm-actions">
           <Link to={paths.guides} aria-label="여행 가이드">
-            <img src="/v8/discover/guide.svg" alt="" />
+            <img src={guideIcon} alt="" />
           </Link>
           <button
             type="button"
