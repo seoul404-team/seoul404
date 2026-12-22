@@ -22,15 +22,19 @@ export default defineConfig(({ mode }) => {
       {
         name: "place-photo-start",
         apply: "build",
-        transformIndexHtml() {
-          if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(origin ?? "") || !/^sb_publishable_[\w-]+$/.test(key ?? "")) return;
-          const open = places.filter((p) => !p.unlock_game_code).map((p) => p.id);
-          const namsan = places.filter((p) => p.area_id === "namsan" && !p.unlock_game_code).map((p) => p.id);
-          const args = JSON.stringify([origin, key, districtPhotos, open, namsan]).replaceAll("<", "\\u003c");
-          return [
-            { tag: "link", attrs: { rel: "preconnect", href: origin, crossorigin: "" }, injectTo: "head-prepend" },
-            { tag: "script", children: `(${startFirstPhoto})(...${args})`, injectTo: "head" },
-          ];
+        // 스타일시트 뒤의 일반 script는 CSS가 올 때까지 실행되지 않는다.
+        transformIndexHtml: {
+          order: "pre",
+          handler() {
+            if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(origin ?? "") || !/^sb_publishable_[\w-]+$/.test(key ?? "")) return;
+            const open = places.filter((p) => !p.unlock_game_code).map((p) => p.id);
+            const namsan = places.filter((p) => p.area_id === "namsan" && !p.unlock_game_code).map((p) => p.id);
+            const args = JSON.stringify([origin, key, districtPhotos, open, namsan]).replaceAll("<", "\\u003c");
+            return [
+              { tag: "link", attrs: { rel: "preconnect", href: origin, crossorigin: "" }, injectTo: "head-prepend" },
+              { tag: "script", children: `(${startFirstPhoto})(...${args})`, injectTo: "head" },
+            ];
+          },
         },
       },
     ],
