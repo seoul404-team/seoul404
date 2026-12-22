@@ -14,6 +14,20 @@
   font-display: swap;
   src: url("/v8/fonts/Galmuri11.ttf") format("truetype");
 }
+// 5장 게임 결과의 점수와 안내 문구에 필요한 글자만 포함한다.
+@font-face {
+  font-family: Galmuri9;
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/v8/fonts/Galmuri9.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Seoul404 Noto KR";
+  font-weight: 400 700;
+  font-display: optional;
+  src: url("../../features/games/engine/media/NotoSansKR.woff2") format("woff2");
+}
 :root {
   color-scheme: only light;
   --app-width: 430px;
@@ -117,6 +131,8 @@ a:active {
   &.light {
     border: 1.5px solid #d1d1d4;
     color: #1c1c1e;
+  }
+  &.soft {
     background: #f2f2f3;
   }
   &.light {

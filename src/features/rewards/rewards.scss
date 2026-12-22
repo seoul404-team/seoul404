@@ -1,102 +1,181 @@
 @use "../../shared/styles/tokens" as *;
 
-.ga-cards {
-  h1 {
-    font-size: 26px;
-    font-weight: 800;
+.ga-celebrate {
+  --confetti-top: 0px;
+  font-family: "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  text-align: center;
+  color: white;
+  background: linear-gradient(#0e0c20bd, #0e0c20bd),
+    url("/v8/explore/fog-lock.webp"), url("/v8/explore/lights.webp"), url("/v8/explore/landmarks.webp"),
+    url("/v8/explore/near.webp"), url("/v8/explore/mid.webp"),
+    url("/v8/explore/far.webp"), url("/v8/explore/sky.webp"), #0e0c20;
+  background-size: 100% 3850px;
+  background-position: center -2300px;
+  background-repeat: no-repeat;
+
+  .ga-celebration-heading, .ga-celebration-popo, .ga-stamp {
+    display: block;
+    margin-inline: auto;
+    image-rendering: pixelated;
   }
-  h2 {
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 8px;
+  .ga-celebration-heading, &.ga-clear > h1 {
+    margin-top: 100px;
+    height: 71px;
+    line-height: 71px;
+    width: auto;
   }
-  p {
-    font-size: 14px;
-    color: #636366;
+  .ga-celebration-popo {
+    position: absolute;
+    inset: 650px 0 auto;
+    width: 120px;
+    height: 104px;
+    object-fit: contain;
   }
-  section > div {
-    margin: 20px auto 0;
-    gap: 16px;
+  footer {
+    position: absolute;
+    inset: auto 20px 34px;
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 10px;
     a {
-      flex: none;
-      padding: 0 17px;
+      display: grid;
+      place-items: center;
+      height: 58px;
+      background: white;
+      color: $ink;
+      font-size: 15px;
       font-weight: 700;
+      border-radius: 29px;
+      &:last-child { background: #ffe05c; }
     }
   }
 }
-.ga-pair .rm-art {
-  height: auto;
+.ga-cards {
+  .ga-celebration-heading { width: 186px; }
+  > h1 {
+    margin: 21px 0 32px;
+    font-family: Paperlogy, sans-serif;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 500;
+  }
 }
 .ga-pair {
-  width: 100%;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   justify-content: center;
-  margin: clamp(46px, 10cqh, 92px) auto clamp(40px, 9.5cqh, 88px);
+  gap: 18px;
+
   a {
-    background: white;
-    border: $border;
-    border-radius: 20px;
-    width: 44%;
-    padding: 9px 9px 14px;
+    position: relative;
+    isolation: isolate;
+    padding: 12px;
+    width: 168px;
+    height: 216px;
     text-align: left;
-    transform: rotate(-5deg);
-  }
-  a + a {
-    transform: rotate(5deg);
-  }
-  strong,
-  small {
-    padding-left: 6px;
-  }
-  strong {
-    display: block;
-    margin: 12px 0 4px;
-    font-weight: 600;
+    color: $ink;
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      --edge: 12px;
+      --end: calc(100% - var(--edge));
+      --step: calc(100% - 4px);
+      clip-path: polygon(
+        0 var(--edge), 4px var(--edge), 4px 4px, var(--edge) 4px, var(--edge) 0,
+        var(--end) 0, var(--end) 4px, var(--step) 4px, var(--step) var(--edge), 100% var(--edge),
+        100% var(--end), var(--step) var(--end), var(--step) var(--step), var(--end) var(--step), var(--end) 100%,
+        var(--edge) 100%, var(--edge) var(--step), 4px var(--step), 4px var(--end), 0 var(--end)
+      );
+    }
+    &::before { inset: -4px; background: $ink; }
+    &::after { inset: 0; background: white; --edge: 8px; }
   }
   .rm-art {
-    aspect-ratio: 140/156;
-    border-radius: 19px;
+    width: 144px;
+    height: 136px;
+    border-radius: 0;
+    > img:not(.rm-photo, .rm-cable, .rm-street) { width: 112px; height: 80px; }
+    img.rm-street {
+      width: 294.52%;
+      height: 597.44%;
+      left: -194.52%;
+      top: -358.97%;
+    }
   }
+  strong, small {
+    display: block;
+    margin-inline: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  strong { margin-top: 10px; font-size: 16px; line-height: 22px; }
+  small { margin-top: 4px; font-size: 12px; line-height: 16px; color: $gray; }
+}
+.ga-reward-info, .ga-meter {
+  display: flex;
+  justify-content: space-between;
+  background: #121024c7;
+  border: 2px solid #ffffff38;
+  border-radius: 14px;
+  text-align: left;
+  padding: 14px 18px;
+  margin-inline: 20px;
+  color: white;
+}
+.ga-reward-info {
+  margin-top: 30px;
+  min-height: 86px;
+  align-items: center;
+  gap: 8px;
+  h2 { font-size: 17px; line-height: 24px; color: #ffe05c; }
+  p { margin-top: 6px; font-size: 13px; line-height: 19px; color: #fffc; }
+  > :last-child { flex-shrink: 0; filter: invert(1); }
 }
 .ga-clear {
-  h1 {
-    font: 600 64px/1.05 Paperlogy;
-    letter-spacing: -0.04em;
-  }
-  > img {
-    width: 48%;
-    height: auto;
-    aspect-ratio: 184/124;
-    object-fit: contain;
-    margin: 16px auto 12px;
-  }
-  h2 {
+  background-position: center -1500px;
+  .ga-celebration-heading { width: 253px; }
+  .ga-stamp { margin-top: 15px; width: 192px; height: 192px; }
+  > h2 { margin-top: 8px; font-size: 22px; line-height: 30px; }
+  > small { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: #fffc; }
+  .ga-celebration-popo { top: 618px; }
+}
+.ga-meter {
+  margin-top: 16px;
+  height: 136px;
+  flex-direction: column;
+  p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-size: 16px;
-    margin-bottom: 4px;
+    font-weight: 700;
+    b { color: #ffe05c; font-size: 18px; }
   }
-  .ga-meter {
-    margin-top: 55px;
-    padding-bottom: 8px;
-    border-bottom: $border;
-  }
+  small { color: #fffc; font-size: 13px; line-height: 18px; }
 }
-.ga-circuit {
+.ga-chapter-circuit {
+  position: relative;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 24px 16px;
-  font-size: 14px;
-  font-weight: 700;
-  i {
-    width: 32px;
-    height: 32px;
-    background: #f2f2f3 url("/v8/star.svg") center no-repeat;
-    border-radius: 50%;
+  &::before, span {
+    position: absolute;
+    left: 18px;
+    height: 8px;
+    background: #ffffff38;
   }
-  small {
-    margin-top: 6px;
-  }
+  &::before { content: ""; right: 18px; }
+  span { background: #ffe05c; }
+  img { position: relative; width: 36px; height: 36px; image-rendering: pixelated; }
 }
+
 .ga-comic {
   height: 100%;
   position: relative;
@@ -219,186 +298,7 @@
       left: 14%;
     }
   }
-  > span {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: max(6%, env(safe-area-inset-bottom));
-    background: $ink;
-    color: $lime;
-    padding: 8px 14px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
 }
-
-// 5-7 / 5-8: 실제 획득 기록을 원화 위에 표시하는 확정 보상 화면.
-// 탐사 맵의 원화 레이어를 재사용하고, 챕터 위치만 변경합니다.
-.ga-celebrate {
-  --map-position: bottom;
-  &[data-chapter="2"] { --map-position: 74%; }
-  &[data-chapter="3"] { --map-position: 58%; }
-  &[data-chapter="4"] { --map-position: 45%; }
-  &[data-chapter="5"] { --map-position: 18%; }
-  min-height: 100%;
-  height: 100%;
-  position: relative;
-  isolation: isolate;
-  padding: 100px 20px 34px;
-  color: white;
-  background-color: #0e0c20;
-  background-image: linear-gradient(#0e0c20bd, #0e0c20bd),
-    url("/v8/explore/lights.webp"), url("/v8/explore/landmarks.webp"), url("/v8/explore/near.webp"),
-    url("/v8/explore/mid.webp"), url("/v8/explore/far.webp"), url("/v8/explore/sky.webp");
-  background-size: 100% 100%, 100% 3850px, 100% 3850px, 100% 3850px, 100% 3850px, 100% 3850px, 100% 3850px;
-  background-position: center,
-    center var(--map-position), center var(--map-position), center var(--map-position),
-    center var(--map-position), center var(--map-position), center var(--map-position);
-  background-repeat: no-repeat;
-  overflow: hidden;
-
-  > h1 { font-size: 22px; margin-top: 10px; font-weight: 500; }
-  > .ga-celebration-heading {
-    width: 186px;
-    height: 71px;
-    object-fit: contain;
-    image-rendering: pixelated;
-    margin: 0;
-    aspect-ratio: auto;
-    flex: none;
-  }
-  > .ga-celebration-popo {
-    width: 120px;
-    height: 104px;
-    object-fit: contain;
-    image-rendering: pixelated;
-    margin: 32px auto 0;
-    aspect-ratio: auto;
-    flex: none;
-  }
-  footer {
-    grid-template-columns: 150fr 230fr;
-    gap: 10px;
-    padding: 0;
-    margin-top: auto;
-    position: relative;
-    > a, > a:not(.v-btn) {
-      min-height: 58px;
-      height: 58px;
-      border-radius: 29px;
-      background: white;
-      color: $ink;
-      font-weight: 700;
-      font-size: 16px;
-      padding-inline: 8px;
-    }
-    > .v-btn { background: #ffe05c; color: $ink; }
-  }
-}
-.ga-cards.ga-celebrate {
-  .ga-pair {
-    margin: 28px 0 28px;
-    gap: 16px;
-    a, a + a {
-      color: $ink;
-      transform: none;
-      border: 3px solid #1c1c1e;
-      box-shadow: 0 3px #1c1c1e;
-      border-radius: 12px;
-      width: 170px;
-      padding: 9px;
-      min-height: 228px;
-    }
-    .rm-art { aspect-ratio: 1; border-radius: 5px; }
-    strong { margin-top: 8px; font-size: 15px; line-height: 1.3; }
-  }
-  section {
-    width: 100%;
-    border: 2px solid #ffffff38;
-    border-radius: 14px;
-    background: #121024c7;
-    text-align: left;
-    padding: 14px 16px;
-    h2 { font-size: 16px; color: #ffe05c; margin-bottom: 8px; }
-    p { color: #ffffffc9; font-size: 13px; }
-    > div {
-      margin-top: 10px;
-      justify-content: flex-start;
-      gap: 8px;
-      a, .v-btn {
-        background: transparent;
-        color: white;
-        border: 1px solid #ffffff38;
-        padding: 0 10px;
-        height: 32px;
-        min-height: 32px;
-        border-radius: 12px;
-        font-size: 12px;
-      }
-    }
-  }
-}
-.ga-clear.ga-celebrate {
-  > .ga-celebration-heading { width: 253px; }
-  > img:nth-child(2) {
-    width: 192px;
-    height: 192px;
-    object-fit: contain;
-    margin: 12px auto 10px;
-    aspect-ratio: 1;
-  }
-  > h2 { font-size: 20px; }
-  > small { color: #ffffffc9; }
-  .ga-meter {
-    margin-top: 30px;
-    padding: 16px 18px 5px;
-    border: 2px solid #ffffff38;
-    border-radius: 14px;
-    background: #121024c7;
-    b { color: #ffe05c; }
-  }
-  .ga-chapter-circuit {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: transparent;
-    height: 36px;
-    margin: 12px 0;
-    overflow: visible;
-    &::before {
-      content: "";
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      top: 14px;
-      height: 8px;
-      z-index: -1;
-      background: #8e8e93;
-    }
-    span {
-      position: absolute;
-      left: 18px;
-      top: 14px;
-      height: 8px;
-      max-width: calc(100% - 36px);
-      background: #ffe05c;
-      z-index: -1;
-    }
-    img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
-  }
-  .ga-circuit {
-    color: white;
-    margin-top: 8px;
-    padding: 6px 18px;
-    small { color: #ffffffb5; }
-    i { display: none; }
-  }
-  > .ga-celebration-popo { margin-top: 20px; }
-}
-
-
 .ga-comic[data-node-id="3188:12227"] {
   .ga-skip { top: 24px; right: 16px; width: 84px; height: 32px; text-align: center; padding: 8px 0; }
   .ga-confirmed-comic {
@@ -410,6 +310,4 @@
     object-fit: cover;
     image-rendering: pixelated;
   }
-  // 원화의 마지막 컷을 가리지 않고, 클릭할 수 있다는 안내는 하단 여백에서 유지합니다.
-  .ga-scenes > span { bottom: 20px; background: transparent; color: $ink; }
 }

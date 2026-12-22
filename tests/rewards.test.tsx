@@ -20,13 +20,19 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("1-4")] });
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("받은 카드 보기"));
-  const stamp = await screen.findByText("스탬프 받기");
+  const stamp = await screen.findByText("다음으로");
   expect(document.querySelectorAll('.ga-cards > [aria-hidden="true"] > i')).toHaveLength(34);
+  expect(stamp.getAttribute("href")).toBe(href.chapterClear("1"));
+  const cards = document.querySelectorAll(".ga-pair a");
+  expect(cards).toHaveLength(2);
+  cards.forEach((card) => expect(card.getAttribute("href")).toBe(paths.collection));
   fireEvent.click(stamp);
   expect(await screen.findByText("남산 스탬프를 받았어요!")).toBeTruthy();
   expect(document.querySelectorAll('.ga-clear > [aria-hidden="true"] > i')).toHaveLength(34);
   expect(router.state.location.pathname).toBe(href.chapterClear("1"));
-  expect(screen.getByText("여권에서 보기").getAttribute("href")).toBe(paths.passport);
+  expect(screen.getByText("18% → 24%")).toBeTruthy();
+  expect(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }).querySelectorAll("img")).toHaveLength(5);
+  expect(screen.getByText("마이에서 보기").getAttribute("href")).toBe(paths.my);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
   expect(document.querySelector('.ga-celebrate')).toBeNull();
@@ -69,5 +75,23 @@ it("마지막 보너스 보상에서 엔딩과 전체 기록을 열고 도감으
   expect(screen.getByText("51")).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: /모은 물건/ }));
   expect(await screen.findByText("32 / 32")).toBeTruthy();
+  router.dispose();
+});
+
+it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내를 구분한다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, finishComic } = await import("../src/features/progress");
+  for (const game of games.filter((game) => game.chapter === 1)) {
+    finish(game, game.code, { stars: 1, score: 300, unit: "점" });
+  }
+  finishComic(1);
+  finish(games.find((game) => game.code === "2-1")!, "market-run", { stars: 1, score: 2500, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("market-run")] });
+  render(<RouterProvider router={router} />);
+  expect(await screen.findByRole("link", { name: "훈훈호떡 장소 카드 도감에서 보기" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!.*빈 병/ }));
+  await screen.findByRole("heading", { name: "알맹상점 망원점" });
+  expect(router.state.location.pathname).toBe(paths.discover);
   router.dispose();
 });

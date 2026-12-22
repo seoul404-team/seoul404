@@ -20,7 +20,6 @@
   function codeOf() {
     return options.code.startsWith("bonus-") ? "보너스" : options.code;
   }
-  const num = (v) => Math.floor(v).toLocaleString("ko-KR");
   window.addEventListener("error", () => report("arcade:error"));
   const assets = [];
   function img(src) {
@@ -175,25 +174,6 @@
     x.fillStyle = c;
     x.fillText(t, a, b);
   };
-  const spr = (n, a, b, k = 1.5) => {
-    const im = IM[n];
-    if (im.naturalWidth)
-      x.drawImage(im, Math.round(a), Math.round(b), im.naturalWidth * k, im.naturalHeight * k);
-  };
-  const pbox = (a, b, w, h, f) => {
-    x.fillStyle = INK;
-    x.fillRect(a + 3, b, w - 6, h);
-    x.fillRect(a, b + 3, w, h - 6);
-    x.fillStyle = f;
-    x.fillRect(a + 3, b + 3, w - 6, h - 6);
-  };
-  const cover = (im, ay = 0.5, ax = 0.5) => {
-    if (!im.naturalWidth) return;
-    const s = Math.max(W / im.naturalWidth, VH / im.naturalHeight),
-      w = im.naturalWidth * s,
-      h = im.naturalHeight * s;
-    x.drawImage(im, (W - w) * ax, (VH - h) * ay, w, h);
-  };
   const dim = (a) => {
     x.fillStyle = `rgb(8 8 34/${a})`;
     x.fillRect(0, 0, W, VH);
@@ -309,15 +289,14 @@
       POPO.url = cv.toDataURL();
     } catch (e) {}
     document
-      .querySelectorAll(".ppic,#mp")
+      .querySelectorAll(".ppic")
       .forEach((e) => (e.style.backgroundImage = "url(" + POPO.url + ")"));
   }
   if (IM.coco.complete) popoPaint();
   else IM.coco.addEventListener("load", popoPaint);
   /* 게임 안 포포(모든 게임): 눈과 얼굴은 그대로, 바깥 모양만 반 칸 도트로 다듬은 그림(POPO.hd, 60x52 한 칸). cocoAt 마지막에 1을 넣으면 화면 픽셀에 딱 맞춰 그림(도트 배경 게임용)
-   키를 CAT2로 하면 다듬은 도트 한 칸 = 배경 도트 한 칸. 남산 지도 배경은 CATM */
-  const CAT2 = (48 * W) / 215,
-    CATM = (48 * W) / 201;
+   키를 CAT2로 하면 다듬은 도트 한 칸 = 배경 도트 한 칸. */
+  const CAT2 = (48 * W) / 215;
   /* al = 테두리 없는 원본(투명도), co = 색 입힌 그림, ol = 테두리 밝기. 몸 모양을 두 배로 키우며 계단 모서리만 깎고, 테두리는 1도트(2pt) 두께로 새로 두름 */
   function popoFine(al, co, w, h, ol, K) {
     const c = (POPO.hd = document.createElement("canvas")),
@@ -685,25 +664,8 @@
     for (let i = 0; i < m; i++) heart(22 + i * (m > 3 ? 20 : 23), 58, i < n);
   };
   const hudStar = (a, b, on) => pix(on ? "star" : "star0", a, b);
-  /* 붕어빵 : 모든 게임에서 끝없는 남산과 같은 그림, 같은 크기. 카드나 음식처럼 배율이 걸린 곳에서도 크기가 안 바뀌게 배율을 되돌림(카드 뒤집기는 그대로) */
-  const fish = () => {
-    const v = cv.width / W / Math.abs(x.getTransform().d || 1);
-    x.save();
-    x.scale(v, v);
-    pix("fish");
-    x.restore();
-  };
   /* 비둘기 4컷 (그림/비둘기/bird.js). 왼쪽을 봄, fl이면 오른쪽. t = 시간(초), 몸통 가운데가 0,0 */
   const bird = (t, fl) => sheetAt(IM.pigeon, [(Math.floor(t * 11) % 4) * 42, 42, 42], 0, 21 * DOT, fl);
-  const spark = () => {
-    path("M0-15Q2.5-3.5 14 0Q2.5 3.5 0 15Q-2.5 3.5-14 0Q-2.5-3.5 0-15Z", "#8bf0e0", INK, 2.5);
-    path("M0-7Q1-1.5 6 0Q1 1.5 0 7Q-1 1.5-6 0Q-1-1.5 0-7Z", "#fff");
-  };
-  const drum = () => {
-    path("M-22-30L0-18L22-30V-4L0-12L-22-4Z", "#e0762c", INK, 3);
-    ell(-22, -17, 6, 14, "#fff3da", INK, 3);
-    ell(22, -17, 6, 14, "#fff3da", INK, 3);
-  };
 
   /* 반짝이와 글자 */
   let fx = [],
@@ -1020,10 +982,11 @@
     skipArm = false;
     mode = "play";
     $("over").hidden = true;
+    $("stage").inert = $("pad").inert = false;
     BGM.start(G);
   }
-  function pause(again) {
-    if (mode !== "play" && !again) return;
+  function pause() {
+    if (mode !== "play") return;
     mode = "pause";
     release();
     BGM.stop();
@@ -1069,7 +1032,6 @@
     $("side").hidden = false;
     $("over").hidden = true;
     $("tut").hidden = true;
-    $("game").style.setProperty("--hd", g.hd);
     $("game").style.setProperty("--bg", g.bg);
     buildPad(g);
     start();
@@ -1327,7 +1289,7 @@
       if (!e.repeat) endSkip();
     } else if (!$("over").hidden && (e.key === " " || e.key === "Enter") && e.target.tagName !== "BUTTON") {
       e.preventDefault();
-      if (!e.repeat && !$("over").classList.contains("in")) $("btns").querySelector(".pri")?.click();
+      if (!e.repeat) $("btns").querySelector(".pri")?.click();
     }
   });
   addEventListener("keyup", (e) => {
@@ -1676,38 +1638,25 @@
     $("op").textContent = o.p || "";
     $("lv").hidden = !o.lv;
     if (o.lv) levelBtns();
-    const mk = (t, fn, cls) => {
-      const b = document.createElement("button");
-      b.textContent = t;
-      b.className = cls || "";
-      b.addEventListener("click", fn);
-      return b;
-    };
     $("btns").replaceChildren(
-      ...o.btns.map(([t, fn, pri, nm]) => {
-        const b = mk(t, fn, pri ? "pri" : "sec");
-        if (nm) b.replaceChildren(el("small", "", t), el("b", "", nm));
-        return b;
+      ...o.btns.map(([label, action, primary]) => {
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.className = primary ? "pri" : "sec";
+        button.addEventListener("click", action);
+        return button;
       }),
     );
-    $("mini").replaceChildren(...(o.mini || []).map(([t, fn]) => mk(t, fn, "")));
+    $("stage").inert = $("pad").inert = true;
     $("over").hidden = false;
     $("over").scrollTop = 0;
     setTimeout(() => {
-      $("over").classList.remove("in");
       if (!$("over").hidden) $("btns").querySelector(".pri")?.focus({ preventScroll: true });
     }, 0);
   }
   function restart() {
-    $("over").hidden = true;
     mode = "ready";
-    start();
     play();
-  }
-  function toggleSound() {
-    sound = !sound;
-    if (!sound) BGM.stop();
-    pause(true);
   }
 
   /* 게임 설명 카드 3장 (와이어프레임 5-3~5-5): 뭐 하는지 · 조작 · 조심할 것 */
@@ -2121,47 +2070,6 @@
     g.addColorStop(1, b);
     x.fillStyle = g;
     x.fillRect(0, 0, W, VH);
-  };
-  const padText = (a) =>
-    $("pad")
-      .querySelectorAll("button")
-      .forEach((b, i) => (b.textContent = a[i]));
-  const ARR = ["←", "↑", "↓", "→"],
-    P4 = [
-      { t: "←", a: "왼쪽" },
-      { t: "↑", a: "위" },
-      { t: "↓", a: "아래" },
-      { t: "→", a: "오른쪽" },
-    ],
-    K4 = { ArrowLeft: 0, ArrowUp: 1, ArrowDown: 2, ArrowRight: 3, a: 0, w: 1, s: 2, d: 3 };
-  const P3 = [
-      { t: "←", a: "왼쪽" },
-      { t: "↑", a: "앞으로", c: "#8bdc2f" },
-      { t: "→", a: "오른쪽" },
-    ],
-    K3 = { ArrowLeft: 0, ArrowUp: 1, ArrowDown: 1, " ": 1, ArrowRight: 2, a: 0, w: 1, s: 1, d: 2 };
-  const FOODS = {
-    떡볶이: () => {
-      path("M-20-4H20L15 20H-15Z", "#fff", INK, 3);
-      rr(-14, -15, 10, 16, 4, "#ff6a4d", INK, 2);
-      rr(1, -18, 10, 18, 4, "#e8402a", INK, 2);
-    },
-    붕어빵: fish,
-    호떡: () => {
-      ell(0, 0, 21, 21, "#d08a34", INK, 3);
-      ell(0, 0, 12, 12, null, "#8f5516", 3);
-    },
-    김밥: () => {
-      ell(0, 0, 21, 21, "#1d2b22", INK, 3);
-      ell(0, 0, 16, 16, "#fff");
-      ell(-4, -3, 5, 5, "#ffb52e");
-      ell(5, 2, 5, 5, "#e2453c");
-      ell(-3, 6, 4, 4, "#4fa83c");
-    },
-    만두: () => {
-      path("M-22 10Q-20-18 0-18Q20-18 22 10Q0 20-22 10Z", "#fff6e0", INK, 3);
-      path("M-12-8Q-8-2-10 4M0-11V2M12-8Q8-2 10 4", null, "#d8bf8c", 2.5);
-    },
   };
 
   // One self-contained game definition is inserted per frame.

@@ -8,16 +8,13 @@
     round,
     cool,
     lick,
-    used,
     lastP,
     down,
-    wrong,
     lastT = 0,
     spd = 0;
   const BG = img("@media/5-1-1.webp@"),
     TB = img("@media/5-1-2.webp@"),
     CK = img("@media/5-1-3.webp@"),
-    PR = img("@media/5-1-4.webp@"),
     ND = img("@media/5-1-5.webp@");
   let tod = 0,
     gk = "",
@@ -423,17 +420,10 @@
     id: "mg.dalgona",
     dot: 1,
     title: "달고나 뽑기",
-    sub: "선을 따라 잘라요",
-    hd: "#f0b557",
     bg: "#7a4516",
     goal: 1200,
     unit: "점",
     hint: "빨간 점부터 손가락으로 천천히 그어요",
-    help: "빨간 화살표를 따라 선을 그어요.\n판이 끝없이 이어지고 갈수록 선이 좁아져요.\n4판부터는 너무 빨리 그으면 금이 가요. 천천히!",
-    tips: [
-      "달고나는 설탕을 녹여 만든 옛날 길거리 간식이에요.",
-      "길거리에서 먹은 쓰레기는 가게에 버려도 되는지 물어봐요.",
-    ],
     pad: [],
     init() {
       round = 0;
@@ -466,9 +456,7 @@
       left = st0 = L[2];
       cool = 0;
       lick = 0;
-      used = false;
       down = false;
-      wrong = 0;
     },
     down(a, b) {
       down = true;
@@ -583,12 +571,9 @@
     draw() {
       const cy = Math.round(CY() / DOT),
         ti = Math.floor(tod),
-        tf = tod - ti,
-        end = Math.floor(VH / DOT);
+        tf = tod - ti;
       x.fillStyle = "#8fb8e0";
       x.fillRect(0, 0, W, VH);
-      /* 소품과 포포가 앉는 줄 */ const gap = end - 14 - (cy + 96),
-        base = (this.base = cy + 96 + Math.round(gap * 0.78));
       const sc = (t) => {
         spr(BG, t * 215, 215, 162, 0, cy - 272);
         spr(TB, t * 215, 215, 380, 0, cy - 110);

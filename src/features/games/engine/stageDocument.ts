@@ -7,7 +7,7 @@ const stages = import.meta.glob<string>("./stages/*.js", {
   query: "?raw",
   import: "default",
 });
-const media = import.meta.glob<string>("./media/*.{webp,woff}", {
+const media = import.meta.glob<string>("./media/*.{webp,woff,woff2}", {
   query: "?inline",
   import: "default",
 });

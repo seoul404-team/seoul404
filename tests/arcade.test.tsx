@@ -29,6 +29,9 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
       }),
     );
   });
+  expect(await screen.findByText("420m")).toBeTruthy();
+  expect(screen.getByText("별 3개까지 240m 더")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText(/근처 여행지/, { selector: "summary" }));
   const nearby = within(await screen.findByRole("navigation", { name: "근처 여행지" }));
   expect(nearby.getByRole("link", { name: /잠두봉 포토아일랜드/ }).getAttribute("href")).toBe(
     href.place("jamdubong"),
@@ -37,7 +40,7 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
   fireEvent.click(await screen.findByText("받은 카드 보기"));
   expect(await screen.findByText("자물쇠")).toBeTruthy();
   expect(screen.getByText("일미집")).toBeTruthy();
-  fireEvent.click(screen.getByText("서울 지도에서 보기"));
+  fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요/ }));
   expect(await screen.findByText("열린 곳 25 / 29")).toBeTruthy();
   expect(router.state.location.search).toBe("");
   fireEvent.click(screen.getByText("정보 보기"));

@@ -1,15 +1,40 @@
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { Unlock } from "../../base";
 import { NearbyChoices } from "../../places";
 import { useGameStore } from "../../progress";
 import { games } from "../data/games";
+import { resultTips } from "../data/resultTips";
 import { validPreview } from "../engine/GameEngine";
+import popo from "../engine/media/pause-popo.webp";
 import { gameTitle, maxStars, pointsToNextStar } from "../model/game";
 import styles from "./Result.module.scss";
 
 const graphic = (name: string) => "/v8/confirmed/" + name + ".webp";
+
+function RewardMeter({ total, delta }: { total: number; delta: number }) {
+  // 착용 아이템은 별 다섯 개마다 열립니다. 다섯 번째 칸은 자물쇠입니다.
+  const unlocked = Math.floor(total / 5) > Math.floor((total - delta) / 5) && total - delta < 15;
+  const complete = total >= 15;
+  const open = unlocked || complete;
+  const progress = open ? 5 : total % 5;
+  return (
+    <div className={styles.meter}>
+      <div><b>별 +{delta}</b><span>전체 {total} / {maxStars}</span></div>
+      <div className={styles.tier} data-open={open} data-unlocked={unlocked}>
+        <div role="img" aria-label={`착용 아이템 해금 진행 ${progress} / 5`}>
+          {[1, 2, 3, 4].map((n) => (
+            <img key={n} className={n > progress ? styles.empty : undefined} src={graphic(n <= progress ? "star-small" : "star-empty-small")} alt="" />
+          ))}
+          <img className={styles.lock} src={graphic(open ? "result-open" : "result-lock")} alt="" />
+        </div>
+        <span>{unlocked ? "꾸미기 아이템이 열렸어요!" : complete ? "모두 획득" : `${5 - progress}개 더 모으면 꾸미기 열림`}</span>
+      </div>
+    </div>
+  );
+}
 
 export function Result() {
   const { runId } = useParams();
@@ -20,53 +45,61 @@ export function Result() {
   if (!run || !game || !canPlay(game.code) || (run.stars > 0 && !cleared(game.code))) return <Missing />;
   const { code } = game;
   const preview = validPreview(location.state?.preview) ? location.state.preview : undefined;
-  const points = run.score.toLocaleString("ko-KR");
-  const need = Math.max(0, pointsToNextStar(code, run.stars, run.score));
+  const points = (score: number) => score.toLocaleString("ko-KR") + run.unit;
+  const need = pointsToNextStar(code, run.stars, run.score);
   const win = run.stars > 0;
-  const tier = Math.floor(run.total / 5);
-  const towards = run.total >= 15 ? 5 : run.total % 5;
-  const nextTitle = games.find((g) => g.code === next);
+  const recordHint = need > 0
+    ? `별 ${run.stars + 1}개까지 ${points(need)} 더${win ? "" : "!"}`
+    : `최고 ${points(Math.max(state.highs[code] ?? 0, run.score))}`;
+  const nextGame = games.find((g) => g.code === next)!;
   const primary = run.first
     ? { to: href.cards(run.id), label: "받은 카드 보기", sub: `카드 ${game.place ? 2 : 1}장 획득` }
     : pendingChapter
       ? { to: href.comic(String(pendingChapter)), label: "다음 이야기 보기" }
       : completed === games.length
         ? { to: paths.ending, label: "엔딩 보기" }
-        : { to: href.tutorial(next), label: "다음 게임 하기", sub: nextTitle && gameTitle(nextTitle) };
+        : { to: href.tutorial(next), label: gameTitle(nextGame), sub: "다음 게임" };
 
   return (
-    <section className={styles.page} data-win={win} data-node-id={win ? run.stars === 3 ? "3624:20365" : "3624:20429" : "3624:20491"}>
+    <section
+      className={styles.page}
+      aria-label={gameTitle(game) + " 결과"}
+      data-node-id={win ? run.stars === 3 ? "3624:20365" : "3624:20429" : "3624:20491"}
+    >
       {preview && <img className={styles.background} src={preview} alt="" />}
       <header className={styles.header}>
-        <Link to={paths.exploration} state={{ code }} replace aria-label="탐사 맵으로">‹</Link>
-        <h1>{gameTitle(game)}</h1>
+        <Link to={paths.exploration} state={{ code }} replace aria-label="탐사 맵으로">
+          <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">
+            <path d="M16.5 4.5 8 13l8.5 8.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </svg>
+        </Link>
+        {!preview && <h1>{gameTitle(game)}</h1>}
       </header>
       {win ? (
         <>
           <Unlock total={run.total} delta={run.delta} />
+          {run.stars === 3 && <Confetti />}
           <div className={styles.stars} role="img" aria-label={`별 ${run.stars}개`}>
             {run.stars === 3 ? <img className={styles.wholeStars} src={graphic("result-stars")} alt="" /> :
               [1, 2, 3].map((n) => <img key={n} src={graphic(n <= run.stars ? "result-star" : "result-empty-star")} alt="" />)}
           </div>
           <img className={styles.heading} src={graphic("result-clear")} alt="CLEAR!" />
-          <img className={styles.popo} src={graphic(run.stars === 3 ? "result-happy" : "result-popo")} alt="" />
+          <img className={styles.popo} src={run.stars === 3 ? graphic("result-happy") : popo} alt="" />
           <div className={styles.score}>
-            <strong>{points}{run.unit === "점" ? "" : run.unit}</strong>
-            <small>{run.stars < 3 ? `별 ${run.stars + 1}개까지 ${need.toLocaleString("ko-KR")}${run.unit} 더` : run.record ? "최고 기록" : "별 3개를 모았어요!"}</small>
+            <strong>{points(run.score)}</strong>
+            <small>{recordHint}</small>
           </div>
-          <div className={styles.meter}>
-            <div><b>획득한 별 +{run.delta}</b><span>전체 ★ {run.total} / {maxStars}</span></div>
-            <div className={styles.tier} aria-label={`착용 아이템 해금 진행 ${towards} / 5`}>
-              {[1, 2, 3, 4, 5].map((n) => <img key={n} src={graphic(n <= towards ? "star-small" : "star-empty-small")} alt="" />)}
-              <small>{tier >= 3 ? "모두 획득" : `${5 - towards}개 더 모으면 열려요`}</small>
-            </div>
-          </div>
-          <p className={styles.tip}>💡 {game.tip}</p>
-          <div className={styles.nearby}><NearbyChoices code={code} /></div>
+          <RewardMeter total={run.total} delta={run.delta} />
+          {game.chapter ? (
+            <details className={styles.nearby}>
+              <summary className={styles.tip} aria-label={resultTips[code] + " 근처 여행지"}>{resultTips[code]}</summary>
+              <NearbyChoices code={code} />
+            </details>
+          ) : <p className={styles.tip}>{resultTips[code]}</p>}
           <footer className={styles.actions}>
             <Link to={href.play(code)} replace>다시 플레이</Link>
             <Link to={primary.to} replace className={styles.primary}>
-              {primary.label}{primary.sub && <small>{primary.sub}</small>}
+              {primary.sub && <small>{primary.sub}</small>}{primary.label}
             </Link>
           </footer>
         </>
@@ -80,8 +113,8 @@ export function Result() {
           <img className={styles.popo} src={graphic("result-sad")} alt="속상한 포포" />
           <div className={styles.failureText}>
             <h2>아깝다냥!</h2>
-            <p>이번 기록 {points}{run.unit} · 별 0개</p>
-            <p>별 1개까지 {need.toLocaleString("ko-KR")}{run.unit} 더!</p>
+            <p>이번 기록 {points(run.score)} · 별 0개</p>
+            <p>{recordHint}</p>
           </div>
           <footer className={styles.actions}>
             <Link className={styles.primary} to={href.play(code)} replace>다시 하기</Link>

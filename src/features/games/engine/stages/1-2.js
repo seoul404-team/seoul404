@@ -222,19 +222,11 @@ Object.assign(IM, {
     },
     id: "mg.katsu",
     title: "남산 돈까스",
-    sub: "튀김이 잘 익었을 때 꺼내요",
-    hd: "#ffcf6b",
     bg: "#8a4a1f",
     goal: 3000,
     unit: "점",
     hint: "「덜 익음」이 사라지면 콕! ⚠가 뜨면 빨리!",
     how: "「빨리!」 붙은 새우는 먼저! 점수도 더 줘요",
-    help: "돈까스를 튀겨요. 레벨이 오르면 새우, 오징어도 나와요.\n「덜 익음」 글자가 사라지면 다 익은 거예요. 눌러서 꺼내요!\n덜 익은 걸 누르면 하트가 줄고, ⚠가 깜빡이면 곧 타요.\n레벨이 오를수록 튀김이 많아지고 빨라져요.",
-    tips: [
-      "남산 돈까스는 접시만큼 커서 유명해요.",
-      "한국식 돈까스는 소스를 부어서 나와요.",
-      "분식집에서는 새우튀김, 오징어튀김도 많이 팔아요. 떡볶이 국물에 찍어 먹어요.",
-    ],
     pad: [],
     init() {
       lf = [];
@@ -614,7 +606,7 @@ Object.assign(IM, {
         x.imageSmoothingEnabled = false;
         x.drawImage(O, 0, 0, Math.round(215 * z * DOT), Math.round(NH * z * DOT));
       });
-      for (const [s, X, Y, h] of lab) {
+      for (const [s, X, Y] of lab) {
         if (s.t >= WARN) continue;
         if (s.t < RAW) txt("덜 익음", X, Y + 6, 15, "#5a3c1e", { sans: 1, w: 900, st: "#fae4b4", lw: 5 });
         else if (made < 4 && s.t >= OK && s.t < GOLD) txt("지금!", X, Y + 8, 24, "#fff", { st: INK });

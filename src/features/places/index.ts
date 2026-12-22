@@ -1,9 +1,7 @@
 export { areas, filters, places, usePlaces, type Place } from "./data/catalog";
-export { recommendationsFor } from "./data/recommendations";
 export { useTravel } from "./hooks/useTravel";
 export { title, byId, filterPlaces, findPlace, unlock } from "./model/place";
 export { District } from "./ui/District";
-export { MapActions } from "./ui/MapActions";
 export { Row } from "./ui/PlaceRow";
 export { SeoulRow } from "./ui/SeoulRow";
 export { NearbyChoices } from "./ui/NearbyChoices";

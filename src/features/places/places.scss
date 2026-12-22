@@ -37,7 +37,6 @@ $line: #d1d1d4;
 
 .tv-surface {
   position: relative;
-  margin-top: -30px;
   padding: 26px 20px 0;
   background: white;
   border-radius: 20px 20px 0 0;
@@ -146,7 +145,6 @@ $line: #d1d1d4;
 }
 .tv-district {
   background: white;
-  min-height: 100%;
   h2 {
     display: flex;
     align-items: center;
@@ -175,12 +173,6 @@ $line: #d1d1d4;
     padding: 5px 10px;
     font-weight: 600;
   }
-  footer {
-    position: sticky;
-    bottom: 0;
-    background: white;
-    padding: 16px 0 max(30px, env(safe-area-inset-bottom));
-  }
 }
 .tv-gallery {
   display: flex;
@@ -203,11 +195,13 @@ $line: #d1d1d4;
   }
 }
 
+.tv-course,
+.tv-guides {
+  min-height: 100%;
+}
 .tv-list,
 .tv-course,
-.tv-guides,
-.tv-guide {
-  min-height: 100%;
+.tv-guides {
   padding: 0 24px 40px;
   .v-header {
     margin: 0 -24px;
@@ -223,16 +217,19 @@ $line: #d1d1d4;
     color: $gray;
     font-weight: 400;
   }
+}
+.tv-list,
+.tv-course {
   .v-header button span {
     border-width: 1.5px 0 0 1.5px;
     width: 9px;
     height: 9px;
   }
+}
+.tv-list {
   .tv-row + .tv-row {
     margin-top: 10px;
   }
-}
-.tv-list {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   height: 100%;
@@ -327,7 +324,6 @@ $line: #d1d1d4;
     > p { line-height: 20px; }
   }
   .tv-title h1 { overflow-wrap: anywhere; }
-  .tv-badge { flex: none; }
   .tv-actions {
     margin-top: auto;
     grid-template-columns: 150px 1fr;

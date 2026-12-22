@@ -26,8 +26,8 @@ it("지도에서 잠긴 지점을 누르면 선택이나 게임 이동 없이 �
   expect(getPoint(0).getAttribute("aria-pressed")).toBe("true");
   expect(getPoint(1).getAttribute("aria-disabled")).toBe("true");
   expect(screen.getByText("0 / 51")).toBeTruthy();
-  const height = getFog();
   fireEvent.click(getPoint(6));
+  const height = getFog();
   expect(getPoint(6).getAttribute("aria-pressed")).toBe("false");
   expect(screen.queryByText("게임하러 가기")).toBeNull();
   expect(screen.getByRole("status").textContent).toContain("1-1 끝없는 남산");
@@ -67,13 +67,16 @@ it("게임 목록의 잠긴 행과 챕터는 안내만 하고 보너스는 별�
   expect(screen.queryByRole("link", { name: /1-2/ })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /1-2 남산 돈까스/ }));
   expect(screen.getByRole("status").textContent).toContain("1-1 끝없는 남산");
-  const button = screen.getByRole("button", { name: /2 망원동/ });
-  fireEvent.click(button);
-  expect(button.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByRole("region", { name: "다음 동네" })).toBeTruthy();
   expect(screen.queryByText("2-1 시장 카드 뒤집기")).toBeNull();
   expect(screen.getByRole("link", { name: /막차 잡기/ }).getAttribute("href")).toBe(
     href.tutorial("bonus-1"),
   );
+  fireEvent.click(screen.getByRole("link", { name: "망원동 잠금 해제 방법" }));
+  expect((await screen.findByRole("status")).textContent).toContain("남산의 마지막 이야기를 보면 망원동 탐사");
+  expect(router.state.location).toMatchObject({ pathname: paths.exploration, state: { code: "2-1" } });
+  expect(document.querySelector(".ga-explore")?.getAttribute("data-node-id")).toBe("3188:12409");
+  expect(screen.queryByText("게임하러 가기")).toBeNull();
   router.dispose();
 });
 
@@ -84,7 +87,7 @@ it("챕터를 마치고 나갔다가 돌아와도 다음 이야기로 이어져�
   const router = await visit(href.play("2-1"));
   expect((await screen.findByRole("status")).textContent).toContain("남산의 마지막 이야기");
   fireEvent.click(screen.getByText("다음 이야기 보기"));
-  fireEvent.click(await screen.findByText(/탭하면 망원동 탐사/));
+  fireEvent.click(await screen.findByRole("link", { name: "망원동 탐사 열기" }));
   await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
   router.dispose();
   cleanup();
@@ -108,6 +111,7 @@ it("완료하지 않은 이야기와 엔딩으로 직접 들어가도 진행 보
 
 it("스크롤로 선택한 지점이 화면에서 사라지면 시작 패널이 남지 않는다", async () => {
   const router = await visit(paths.exploration);
+  fireEvent.click(getPoint(0));
   const scroll = document.querySelector(".ga-scroll")!;
   Object.defineProperties(scroll, { clientHeight: { value: 932 }, scrollHeight: { value: 3851 } });
   Object.defineProperty(getPoint(0), "offsetTop", { value: 3549 });
@@ -147,5 +151,54 @@ it("강남 숨은 명소의 목표 3-2와 실제 진행 단계를 구분하고 �
   expect(notice.textContent).not.toContain("이 장소는");
   fireEvent.click(screen.getByText("현재 단계로 돌아가기"));
   expect(screen.getByText("게임하러 가기").getAttribute("href")).toBe(href.tutorial("1-2"));
+  router.dispose();
+});
+
+it("5-1 지도에서 도감을 열 수 있고 안개를 꺼도 잠금·진행도는 유지된다", async () => {
+  const router = await visit(paths.exploration);
+  expect(document.querySelector(".ga-explore")?.getAttribute("data-node-id")).toBe("3188:12355");
+  expect(screen.getByRole("link", { name: "도감" }).getAttribute("href")).toBe(paths.collection);
+  expect(screen.queryByText("게임하러 가기")).toBeNull();
+  const toggle = screen.getByRole("button", { name: "안개", pressed: false });
+  expect(document.querySelector(".ga-fog")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  const height = getFog();
+  fireEvent.click(toggle);
+  expect(document.querySelector(".ga-fog")).toBeNull();
+  expect(toggle.getAttribute("aria-pressed")).toBe("false");
+  expect(getPoint(1).getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(getPoint(1));
+  expect(screen.getByRole("status").textContent).toContain("1-2 남산 돈까스");
+  expect(screen.queryByText("게임하러 가기")).toBeNull();
+  fireEvent.click(toggle);
+  expect(getFog()).toBe(height);
+  expect(screen.getByText("0 / 51")).toBeTruthy();
+  router.dispose();
+});
+
+it("5-10은 플레이 기록에 따라 스탬프와 별을 표시하고 다음 동네와 보너스를 구분한다", async () => {
+  const { finish, finishComic } = await import("../src/features/progress");
+  for (const [index, stars] of [3, 2, 3, 2].entries()) {
+    finish(games[index], games[index].code, { stars, score: 5000, unit: "점" });
+  }
+  finishComic(1);
+  finish(games[4], "market", { stars: 2, score: 5000, unit: "점" });
+  const router = await visit(paths.exploration);
+  fireEvent.click(screen.getByRole("link", { name: "목록" }));
+  await screen.findByRole("heading", { name: "게임 목록" });
+  expect(screen.getByText("12 / 51")).toBeTruthy();
+  expect(screen.getByText("10 / 12")).toBeTruthy();
+  expect(screen.getByText("2 / 9")).toBeTruthy();
+  expect(screen.getByText("0 / 6")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "남산 스탬프 보기" }).getAttribute("href")).toBe(href.chapterClear("1"));
+  expect(screen.queryByRole("link", { name: "망원동 스탬프 보기" })).toBeNull();
+  expect(screen.getAllByRole("img", { name: /별 [123]개/ })).toHaveLength(5);
+  expect(screen.getByRole("link", { current: "step" }).getAttribute("href")).toBe(href.tutorial("2-2"));
+  expect(screen.getByText("이어서 하기 · 2-2 한강 라면").getAttribute("href")).toBe(href.tutorial("2-2"));
+  expect(screen.getAllByRole("link", { name: /잠금 해제 방법/ })).toHaveLength(3);
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  await screen.findByRole("link", { name: "목록" });
+  expect(router.state.location.pathname).toBe(paths.exploration);
   router.dispose();
 });

@@ -20,25 +20,23 @@ export const tiles: Record<string, Tile> = {
   달고나: [sweets, 176, 120, 135, 1, 20, 26],
   포장마차: [food, 88, 120, 0, 4, 46, 37],
   "소원 동전": [bike, 621, 58, 550, 1, 15, 15],
+  신호등: ["/v8/room/directions/signal.webp", 192, 24, 0, 0, 24, 24],
+  도마: ["/v8/room/directions/board.webp", 192, 24, 0, 0, 24, 24],
+  교통카드: ["/v8/room/directions/card.webp", 192, 24, 0, 0, 24, 24],
   벤치: [bike, 621, 58, 278, 0, 39, 26],
 };
 
 export const icons: Record<string, string> = {
-  갓: "hat-small.svg",
   노리개: "nori.svg",
   선글라스: "glasses.svg",
-  한복: "hanbok.svg",
+  한복: "hanbok-earned.svg",
   자물쇠: "padlock.svg",
   "돈까스 접시": "cutlet.svg",
   케이블카: "cable.webp",
   "계단 블록": "../travel/stair.webp",
   "호떡 쿠션": "hotteok.svg",
-  "한강 라면": "ramen.svg",
   드론: "drone.svg",
-  신호등: "../stamp-3.webp",
   책장: "../travel/books.webp",
-  교통카드: "ticket.webp",
-  도마: "food.svg",
   망원경: "telescope.svg",
 };
 

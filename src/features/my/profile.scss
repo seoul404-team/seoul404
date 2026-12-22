@@ -280,13 +280,15 @@ $line: #d1d1d6;
 }
 .pr-location,
 .pr-status {
-  margin-top: 72px;
   border: 1.5px solid $line;
   padding: 16px 18px;
   border-radius: 20px;
   display: grid;
   gap: 4px;
   align-content: center;
+}
+.pr-location {
+  margin-top: 72px;
   min-height: 76px;
   .pr-switch {
     grid-area: 1 / 2 / 3 / 3;
@@ -460,8 +462,10 @@ $line: #d1d1d6;
     display: flex;
     background: #f2f2f3;
     padding: 12px 16px;
-    font-size: 14px;
     border-radius: 12px;
+  }
+  .pr-embassy a {
+    font-size: 14px;
     min-height: 44px;
   }
   p {

@@ -51,7 +51,6 @@
     position: absolute;
     max-width: none;
     max-height: none;
-    object-fit: fill;
   }
   img.rm-photo {
     inset: 0;
@@ -60,6 +59,7 @@
     object-fit: cover;
   }
   img.rm-cable {
+    object-fit: fill;
     left: -146.51%;
     top: -240%;
     width: 250%;

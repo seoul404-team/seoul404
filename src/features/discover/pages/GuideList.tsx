@@ -34,7 +34,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
         />
       </label>
       <p className="tv-guide-pick-label">여행 중 필요한 가이드예요</p>
-      <HorizontalScroll className="tv-picks tv-illustrated-picks">
+      <HorizontalScroll className="tv-picks">
         {[
           ["cash", "시장에서 현금 내는 법", "guide-cash-3"],
           ["subway", "지하철 타기", "guide-subway-1"],
@@ -57,7 +57,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
         <Link key={g.id} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList: { type, query } }}>
           <span className="tv-guide-icon" aria-hidden="true">
             {["metro", "kiosk", "cash", "taxi", "store", "emergency", "subway"].includes(g.id)
-              ? <img src={`/v8/confirmed/guide-icon-${g.id}.webp`} alt="" loading="lazy" />
+              ? <img src={`/v8/confirmed/guide-icon-${g.id === "subway" ? "metro" : g.id}.webp`} alt="" loading="lazy" />
               : <LineIcon name="map-pin" />}
           </span>
           <div>

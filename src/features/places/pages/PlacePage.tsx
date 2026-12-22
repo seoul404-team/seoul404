@@ -115,7 +115,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
           </>
         )}
         <h2>가는 법</h2>
-        <p>{p.access ?? p.directions}</p>
+        <p>{p.directions}</p>
         <h2>여기서 쓰는 팁</h2>
         <p>
           {guide ? (

@@ -4,7 +4,7 @@
   .tv-cover {
     > button {
       border: none;
-      background: url(/v8/travel/hotteok-control.svg);
+      background: url(/v8/travel/district-button.svg);
       &[aria-pressed="true"] {
         background: $lime;
       }
