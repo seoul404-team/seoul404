@@ -7,6 +7,7 @@ import backIcon from "./icons/back.svg?inline";
 import bookmarkIcon from "./icons/mark.svg?inline";
 import { PlaceImage } from "./PlaceImage";
 import { PlacePhoto } from "./PlacePhoto";
+import { PlacePopo } from "./PlacePopo";
 
 const districtCovers: Record<string, string> = {
   namsan: asset("namsan"),
@@ -23,6 +24,7 @@ export function Cover({ place, area }: { place?: Place; area: string }) {
   return (
     <div className="tv-cover">
       {photoId ? <PlacePhoto placeId={photoId} alt="" /> : <PlaceImage src={src} alt="" data-image-kind="illustration" />}
+      {place && <PlacePopo key={place.id} id={place.id} />}
       <button aria-label="뒤로" onClick={back}>
         <img src={backIcon} alt="" />
       </button>

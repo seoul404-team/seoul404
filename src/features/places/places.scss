@@ -1,4 +1,5 @@
 @use "../../shared/styles/tokens" as *;
+@use "./ui/PlacePopo";
 $line: #d1d1d4;
 
 .tv-cover {
@@ -409,7 +410,7 @@ $line: #d1d1d4;
 .tv-sheet {
   position: relative;
   margin-top: -20px;
-  margin-bottom: calc(-1 * var(--sheet-drag, 0px));
+  transform: translateY(var(--sheet-drag, 0px));
   padding: 32px 24px 16px;
   border-radius: 20px 20px 0 0;
   background: white;
@@ -656,4 +657,31 @@ $line: #d1d1d4;
   }
   small { margin-left: auto; }
   > span { color: #636366; }
+}
+
+// 3638:86607 등 25개 시트의 ON_DRAG → MOVE_IN TOP
+.tv-sheet[data-expandable] {
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 48px;
+    background: white;
+  }
+}
+.tv-sheet-transition {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  > [inert] { position: absolute; inset: 0; }
+  > .tv-detail { position: relative; }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-entering] > .tv-detail { animation: tv-detail-enter 300ms ease-out; }
+  }
+}
+@keyframes tv-detail-enter {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }

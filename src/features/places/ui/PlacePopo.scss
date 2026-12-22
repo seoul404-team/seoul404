@@ -1,0 +1,107 @@
+// 실사 + 도트 (B) · 실사 높이가 줄어도 포포는 시트 끝선, 하늘은 사진에 맞춘다.
+.tv-popo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(transparent 52.5%, #0000004d);
+  .tv-cloud {
+    position: absolute;
+    left: 34px;
+    top: 24%;
+    width: 40px;
+    height: 15px;
+    background: white;
+    clip-path: polygon(0 10px, 5px 10px, 5px 5px, 10px 5px, 10px 0, 25px 0, 25px 5px, 30px 5px, 30px 10px, 100% 10px, 100% 100%, 0 100%);
+  }
+  .tv-spark {
+    position: absolute;
+    left: 318px;
+    top: 23%;
+    width: 5px;
+    height: 5px;
+    margin: 10px;
+    background: white;
+    color: #d4fc4f;
+    box-shadow: 1em 0, 2em 0, -1em 0, -2em 0, 0 1em, 0 2em, 0 -1em, 0 -2em;
+    font-size: 5px;
+    & + .tv-spark {
+      font-size: 3px;
+      width: 3px;
+      height: 3px;
+      margin: 6px;
+      left: 366px;
+      top: 36.5%;
+      color: white;
+    }
+    &:last-of-type { left: 170px; top: 56.5%; color: #d4fc4f; }
+  }
+  .tv-popo-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    position: absolute;
+    left: 20px;
+    bottom: 48px;
+    img { image-rendering: pixelated; }
+    span {
+      position: relative;
+      margin-top: -10px;
+      padding: 0 10px;
+      min-width: 77px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 28px;
+      border: 3px solid #1c1c1e;
+      background: white;
+      box-shadow: 3px 3px #1c1c1e;
+      &::before {
+        content: "";
+        position: absolute;
+        left: -9px;
+        top: 17px;
+        width: 9px;
+        height: 6px;
+        background: #1c1c1e;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        left: -15px;
+        top: 23px;
+        width: 6px;
+        height: 6px;
+        background: #1c1c1e;
+      }
+    }
+  }
+  &[data-pose="peek"] .tv-popo-line { bottom: 18px; }
+  @media (prefers-reduced-motion: no-preference) {
+    @each $pose in peek, run, hop, walk, jump {
+      &[data-pose="#{$pose}"] img { animation: tv-#{$pose} 2s step-end infinite; }
+    }
+  }
+}
+
+// 3638:87319 외 24개 레이어 · 2초 타임라인의 포즈별 노출 구간
+@keyframes tv-peek {
+  0%, 47.5%, 100% { opacity: 0; }
+  7% { opacity: 1; }
+}
+@keyframes tv-hop {
+  0%, 60%, 100% { opacity: 0; }
+  47.5% { opacity: 1; }
+}
+@keyframes tv-run {
+  0%, 63.635%, 72.725%, 81.82%, 87.5%, 100% { opacity: 0; }
+  60%, 68.18%, 77.275%, 86.365% { opacity: 1; }
+}
+@keyframes tv-walk {
+  0%, 68.18%, 77.275%, 86.365%, 100% { opacity: 0; }
+  63.635%, 72.725%, 81.82% { opacity: 1; }
+}
+@keyframes tv-jump {
+  0%, 100% { opacity: 0; }
+  87.5% { opacity: 1; }
+}

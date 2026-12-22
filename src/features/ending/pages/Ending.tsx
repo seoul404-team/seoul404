@@ -14,7 +14,7 @@ function Farewell() {
   const [intro, setIntro] = useState(true);
   useEffect(() => {
     if (!intro) return;
-    const timer = window.setTimeout(() => setIntro(false), 3200);
+    const timer = window.setTimeout(() => setIntro(false), 3000);
     return () => window.clearTimeout(timer);
   }, [intro]);
   if (intro)

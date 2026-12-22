@@ -337,10 +337,11 @@
   }
 }
 
-.app-shell:has(.pm-map[data-area="mangwon"]) .v-tabs a[aria-current="page"] {
-  background: #1c1c1e;
-  color: white;
-  img {
-    filter: invert(1);
+.app-shell:has(.pm-map[data-area="mangwon"]) .v-tabs {
+  --tab-fill: #1c1c1e;
+  --tab-moving-fill: #1c1c1ed9;
+  a[aria-current="page"] {
+    color: white;
+    img { filter: invert(1); }
   }
 }

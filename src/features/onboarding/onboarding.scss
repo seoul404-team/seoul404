@@ -1,6 +1,19 @@
 @use "../../shared/styles/tokens" as *;
 $line: #d1d1d4;
 
+// 프로토타입의 등장·선물 동작을 복원하고 야경은 3732:85100의 자동 전환에 맞춘다.
+@media (prefers-reduced-motion: no-preference) {
+  .pr-film img { animation: pr-arrive 2.5s ease-out both; }
+  .pr-gift > img { animation: pr-hop 1.25s ease-in-out infinite; }
+}
+@keyframes pr-arrive {
+  from { opacity: .15; transform: scale(.93); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pr-hop {
+  50% { transform: translateY(-9px); }
+}
+
 // V8 확정 시안 1-1~1-5. 고정 430 × 932 프레임 안에서 실제 Figma 좌표를 사용합니다.
 .pr-splash,
 .pr-film {
