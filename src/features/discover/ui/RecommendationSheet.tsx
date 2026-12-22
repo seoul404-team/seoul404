@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -14,31 +14,80 @@ type Props = {
 };
 
 export function RecommendationSheet({ expanded, changeSheet, filter, items }: Props) {
-  const start = useRef<{ id: number; x: number; y: number } | null>(null);
+  const sheet = useRef<HTMLElement>(null);
+  const start = useRef<{ id: number; x: number; y: number; scale: number; offset: number } | null>(null);
   const dragged = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const [showContent, setShowContent] = useState(expanded);
   const swipe = useRef<{ x: number; y: number } | null>(null);
+
+  // 닫는 동안에도 목록이 시트와 함께 내려가도록 유지한다. 모션 감소 시에는 바로 정리한다.
+  useLayoutEffect(() => {
+    const panel = sheet.current!;
+    if (dragging) return;
+    panel.style.removeProperty("--sm-drag-y");
+    if (expanded) {
+      setShowContent(true);
+      return;
+    }
+    const transition = panel.getAnimations?.()[0];
+    if (!transition) {
+      setShowContent(false);
+      return;
+    }
+    let active = true;
+    const finish = () => { if (active) setShowContent(false); };
+    transition.finished.then(finish, finish);
+    return () => { active = false; };
+  }, [expanded, dragging]);
+
+  function cancelDrag() {
+    start.current = null;
+    dragged.current = true;
+    setDragging(false);
+  }
+
   return (
-    <article className="sm-sheet" aria-label="추천 장소">
+    <article className="sm-sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
       <button
         type="button"
         className="sm-handle"
         aria-expanded={expanded}
         onPointerDown={(event) => {
           if (event.button !== 0 || !event.isPrimary) return;
-          start.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+          const panel = sheet.current!;
+          const rect = panel.getBoundingClientRect();
+          const scale = rect.width / panel.offsetWidth || 1;
+          const offset = (rect.top - panel.parentElement!.getBoundingClientRect().top) / scale - panel.offsetTop;
+          start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, scale, offset };
           dragged.current = false;
           event.currentTarget.setPointerCapture?.(event.pointerId);
         }}
-        onPointerCancel={() => {
-          start.current = null;
-          dragged.current = true;
+        onPointerMove={(event) => {
+          const origin = start.current;
+          if (!origin || origin.id !== event.pointerId) return;
+          const dy = event.clientY - origin.y;
+          if (!dragged.current && Math.abs(dy) <= Math.max(8, Math.abs(event.clientX - origin.x))) return;
+          if (!dragged.current) {
+            dragged.current = true;
+            setDragging(true);
+            setShowContent(true);
+          }
+          sheet.current!.style.setProperty("--sm-drag-y", `${origin.offset + dy / origin.scale}px`);
+        }}
+        onPointerCancel={(event) => {
+          if (start.current?.id === event.pointerId) cancelDrag();
+        }}
+        onLostPointerCapture={(event) => {
+          if (start.current?.id === event.pointerId) cancelDrag();
         }}
         onPointerUp={(event) => {
           if (start.current?.id !== event.pointerId) return;
           const dx = Math.abs(event.clientX - start.current.x);
           const dy = event.clientY - start.current.y;
           start.current = null;
-          dragged.current = Math.max(dx, Math.abs(dy)) > 8;
+          setDragging(false);
+          dragged.current ||= Math.max(dx, Math.abs(dy)) > 8;
           if (Math.abs(dy) < 18 || dx >= Math.abs(dy)) return;
           const opening = dy < 0;
           if (expanded !== opening) changeSheet(opening);
@@ -48,12 +97,13 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
           dragged.current = false;
         }}
       >
-        이런 곳 어때요?
+        <span>이런 곳 어때요?</span>
       </button>
-      {expanded && (
+      {(expanded || showContent) && (
         <div
           key={filter}
           className="sm-content"
+          inert={!expanded}
           data-restore-scroll="recommendations"
           onTouchStart={(event) => {
             const finger = event.touches[0];

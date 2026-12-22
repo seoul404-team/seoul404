@@ -166,6 +166,7 @@ a:active {
   }
 }
 .v-tabs {
+  $slide: 240ms cubic-bezier(.32, .72, 0, 1);
   position: absolute;
   z-index: 12;
   bottom: 28px;
@@ -190,14 +191,78 @@ a:active {
     align-items: center;
     justify-content: center;
     height: 54px;
+    padding-top: 4px;
     color: #1c1c1e;
     font-size: 12px;
     line-height: 1.4;
     font-weight: 500;
     border-radius: 27px;
+    &:first-of-type {
+      padding-left: 4px;
+      &[aria-current="page"] .v-tab-icon { transform: translateX(1px); }
+    }
+    &:last-of-type {
+      padding-right: 4px;
+      &[aria-current="page"] .v-tab-icon { transform: translateX(-1px); }
+    }
   }
-  a[aria-current="page"] { background: #ececee; font-weight: 600; }
-  img { display: block; object-fit: contain; width: 34px; height: 24px; }
+  .v-tab-indicator {
+    position: absolute;
+    pointer-events: none;
+    top: calc(50% - 27px);
+    left: calc(50% - 196px);
+    width: 104px;
+    height: 54px;
+    transform: translateX(0);
+    &[data-page="base"] { transform: translateX(95px); }
+    &[data-page="collection"] { transform: translateX(193px); }
+    &[data-page="my"] { transform: translateX(288px); }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--tab-fill, #ececee);
+      border: 1px solid transparent;
+      border-radius: 27px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform $slide;
+      &::before { transition: all 160ms cubic-bezier(.4, 0, .2, 1); }
+      &[data-moving="true"]::before {
+        inset: -2px;
+        background-color: var(--tab-moving-fill, #ffffff1f);
+        border-radius: 29px;
+        border-color: #ffffffe6;
+        box-shadow: 0 2px 8px #0000001f;
+        transition: all $slide;
+      }
+    }
+  }
+  .v-tab-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 24px;
+    @media (prefers-reduced-motion: no-preference) { transition: transform $slide; }
+    img {
+      grid-area: 1 / 1;
+      display: block;
+      object-fit: contain;
+      width: 34px;
+      height: 24px;
+      @media (prefers-reduced-motion: no-preference) { transition: opacity $slide; }
+    }
+    img:last-child { opacity: 0; }
+  }
+  a:nth-of-type(1) img:last-child { width: 22.4px; height: 21.9px; }
+  a:nth-of-type(2) img:last-child { width: 24.2px; height: 22.4px; }
+  a:nth-of-type(3) img:last-child { width: 27.1px; height: 21.8px; }
+  a:nth-of-type(4) img:last-child { width: 25px; height: 19px; }
+  a[aria-current="page"] {
+    font-weight: 600;
+    img:first-child { opacity: 0; }
+    img:last-child { opacity: 1; }
+  }
 }
 .app-shell[data-touring="true"] .v-tabs { z-index: 15; }
 .v-loading-mark {

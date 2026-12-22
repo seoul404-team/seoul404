@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useGameStore } from "../../features/progress";
@@ -5,14 +6,36 @@ import { TourScene, tourPages, WelcomeTour, welcomeCopy } from "../../features/o
 import { paths, tabs } from "../../shared/navigation/paths";
 import { catalogSource, usePlaces } from "../../features/places/data/catalog";
 
+type TabPage = (typeof tabs)[number]["page"];
+
+function TabIndicator({ page }: { page: TabPage }) {
+  const previous = useRef(page);
+  const [moving, setMoving] = useState(false);
+
+  useLayoutEffect(() => {
+    if (previous.current === page) return;
+    previous.current = page;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setMoving(false);
+      return;
+    }
+    // 3732:114678 이동 240ms 후 1ms 대기. 새 탭을 누르면 정착 시점을 다시 잡는다.
+    setMoving(true);
+    const timer = window.setTimeout(() => setMoving(false), 241);
+    return () => window.clearTimeout(timer);
+  }, [page]);
+
+  return <span className="v-tab-indicator" data-page={page} data-moving={moving} aria-hidden="true" />;
+}
+
 export function Shell() {
   usePlaces();
   const loc = useLocation();
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
   const ref = usePageScroll(state.welcomeStep);
-  const tabsShown =
-    loc.pathname === paths.passport || tabs.some(({ page }) => paths[page] === loc.pathname);
+  const activeTab =
+    loc.pathname === paths.passport ? "my" : tabs.find(({ page }) => paths[page] === loc.pathname)?.page;
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
@@ -20,14 +43,16 @@ export function Shell() {
       <main className="viewport" ref={ref}>
         {tourPage ? <TourScene page={tourPage} /> : <Outlet />}
       </main>
-      {tabsShown && (
+      {activeTab && (
         <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">
+          <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
             <NavLink end={page !== "my"} key={page} to={paths[page]}>
-              {({ isActive }) => <>
-                <img src={`/v8/confirmed/tab-${page}${isActive ? "-active" : ""}.webp`} alt="" />
-                {copy.lang === "ko" ? page === "collection" ? "저장" : page === "my" ? "MY" : copy.tabs[page] : copy.tabs[page]}
-              </>}
+              <span className="v-tab-icon" aria-hidden="true">
+                <img src={`/v8/confirmed/tab-${page}.webp`} alt="" />
+                <img src={`/v8/confirmed/tab-${page}-active.webp`} alt="" />
+              </span>
+              {copy.lang === "ko" && page === "collection" ? "저장" : copy.tabs[page]}
             </NavLink>
           ))}
         </nav>

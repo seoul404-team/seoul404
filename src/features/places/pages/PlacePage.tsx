@@ -1,4 +1,5 @@
-import { Link, useLocation, useParams } from "react-router";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { HotteokPlace } from "../ui/HotteokPlace";
@@ -12,6 +13,7 @@ import { Cover } from "../ui/Cover";
 import { District } from "../ui/District";
 import { MapActions } from "../ui/MapActions";
 import { Thumb } from "../ui/PlaceRow";
+import { hasPlaceScene } from "../ui/PlacePopo";
 import { PlaceFacts } from "../ui/PlaceFacts";
 import { getPlacePhoto } from "../data/photos";
 import { PlaceVisual } from "../ui/PlacePhoto";
@@ -22,7 +24,12 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const place = byId(placeId ?? "");
   const { canPlay, cleared } = useGameStore();
   const { locked, back } = useTravel();
-  const handleProps = useSheetDrag(back);
+  const navigate = useNavigate();
+  const action = useNavigationType();
+  const expandable = place && !locked(place) && hasPlaceScene(place.id);
+  const { handleProps, sheetProps } = useSheetDrag(back, expandable ? () => {
+    void navigate(href.placeDetail(place.id), { state: { ...state, fromSheet: place.id } });
+  } : undefined);
   if (!place) return <Missing />;
   const p = place;
   const handle = (
@@ -35,7 +42,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
           <District area={p.area} />
         </div>
         <button className="tv-dim" aria-label="닫기" onClick={back} />
-        <section className="tv-sheet tv-lock">
+        <section className="tv-sheet tv-lock" {...sheetProps}>
           {handle}
           <Thumb place={p} locked />
           <h1>{p.hint}</h1>
@@ -66,63 +73,63 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
     </div>
   );
   const guide = p.guide && guides.find((g) => g.id === p.guide);
-  if (!detail)
-    return (
-      <div className="tv-summary" data-place={p.id} data-area={p.area}>
-        <button className="tv-map-back" onClick={back} aria-label="닫기">
-          <span>
-            <LineIcon name="map-pin" size={20} />
-            {title(p.area)} · {p.name}
-          </span>
-        </button>
-        <section className="tv-sheet">
-          {handle}
-          {heading}
-          <p>{p.info}</p>
-          <Link
-            className="tv-summary-link"
-            onPointerEnter={() => void getPlacePhoto(p.id)}
-            onFocus={() => void getPlacePhoto(p.id)}
-            onPointerDown={() => void getPlacePhoto(p.id)}
-            to={href.placeDetail(p.id)}
-            state={state}
-            aria-label={p.name + " 상세 보기"}
-          >
-            <PlaceVisual
-              preview
-              className="tv-preview"
-              src={p.preview ?? p.thumb}
-              place={p}
-              alt=""
-            />
-          </Link>
-          {p.hours && (
-            <div className="tv-hours">
-              {!market && <h2>영업시간</h2>}
-              {p.hours}
-            </div>
-          )}
-          {p.price && (
-            <>
-              <h2>대표 가격</h2>
-              <p>{p.price}</p>
-            </>
-          )}
-          <h2>가는 법</h2>
-          <p>{p.access ?? p.directions}</p>
-          <h2>여기서 쓰는 팁</h2>
-          <p>
-            {guide ? (
-              <Link to={href.guide(guide.id)}>
-                {guide.title} <LineIcon name="chevron-right" size={14} />
-              </Link>
-            ) : p.tip ?? p.summary}
-          </p>
-          <MapActions place={p} summary />
-        </section>
-      </div>
-    );
-  return (
+  const summary = (
+    <div className="tv-summary" data-place={p.id} data-area={p.area}>
+      <button className="tv-map-back" onClick={back} aria-label="닫기">
+        <span>
+          <LineIcon name="map-pin" size={20} />
+          {title(p.area)} · {p.name}
+        </span>
+      </button>
+      <section className="tv-sheet" data-expandable={expandable || undefined} {...sheetProps}>
+        {handle}
+        {heading}
+        <p>{p.info}</p>
+        <Link
+          className="tv-summary-link"
+          onPointerEnter={() => void getPlacePhoto(p.id)}
+          onFocus={() => void getPlacePhoto(p.id)}
+          onPointerDown={() => void getPlacePhoto(p.id)}
+          to={href.placeDetail(p.id)}
+          state={state}
+          aria-label={p.name + " 상세 보기"}
+        >
+          <PlaceVisual
+            preview
+            className="tv-preview"
+            src={p.preview ?? p.thumb}
+            place={p}
+            alt=""
+          />
+        </Link>
+        {p.hours && (
+          <div className="tv-hours">
+            {!market && <h2>영업시간</h2>}
+            {p.hours}
+          </div>
+        )}
+        {p.price && (
+          <>
+            <h2>대표 가격</h2>
+            <p>{p.price}</p>
+          </>
+        )}
+        <h2>가는 법</h2>
+        <p>{p.access ?? p.directions}</p>
+        <h2>여기서 쓰는 팁</h2>
+        <p>
+          {guide ? (
+            <Link to={href.guide(guide.id)}>
+              {guide.title} <LineIcon name="chevron-right" size={14} />
+            </Link>
+          ) : p.tip ?? p.summary}
+        </p>
+        <MapActions place={p} summary />
+      </section>
+    </div>
+  );
+  if (!detail) return summary;
+  const full = (
     <article className="tv-detail">
       <Cover area={p.area} place={p} />
       <div className="tv-surface">
@@ -133,5 +140,32 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         <MapActions place={p} />
       </div>
     </article>
+  );
+  if (action === "PUSH" && state?.fromSheet === p.id) {
+    return <SheetTransition underlay={summary}>{full}</SheetTransition>;
+  }
+  return full;
+}
+
+// 드래그로 진입할 때만 원래 시트를 남긴다. 전환 중에는 뒤쪽 버튼을 누르거나 읽을 수 없다.
+function SheetTransition({ underlay, children }: { underlay: ReactNode; children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [entering, setEntering] = useState(true);
+  useLayoutEffect(() => {
+    const animation = container.current?.querySelector(".tv-detail")?.getAnimations?.()[0];
+    if (!animation) {
+      setEntering(false);
+      return;
+    }
+    let active = true;
+    const finish = () => { if (active) setEntering(false); };
+    animation.finished.then(finish, finish);
+    return () => { active = false; };
+  }, []);
+  return (
+    <div className="tv-sheet-transition" ref={container} data-entering={entering || undefined}>
+      {entering && <div inert>{underlay}</div>}
+      {children}
+    </div>
   );
 }

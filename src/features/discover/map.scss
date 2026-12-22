@@ -202,12 +202,24 @@
   }
 }
 .sm-sheet {
+  // 2-1, 2-1b (3732:87141, 3732:87283). 드래그 중에는 손가락을 따라가고 놓으면 선택한 상태로 전환한다.
+  --sm-open-top: 344px;
+  --sm-travel: calc(781px - var(--sm-open-top));
+  --sm-rest-y: var(--sm-travel);
   position: absolute;
-  inset: 781px 0 0;
+  inset: var(--sm-open-top) 0 0;
+  transform: translateY(clamp(0px, var(--sm-drag-y, var(--sm-rest-y)), var(--sm-travel)));
   background: white;
   border-radius: 20px 20px 0 0;
   .sm-map[data-expanded="true"] & {
-    top: 344px;
+    --sm-rest-y: 0px;
+  }
+  &[data-dragging] .sm-handle { cursor: grabbing; }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([data-dragging]) {
+      transition: transform 350ms ease-out;
+      .sm-handle span { transition: transform 350ms ease-out; }
+    }
   }
 }
 .sm-handle {
@@ -215,7 +227,7 @@
   display: block;
   width: 100%;
   text-align: left;
-  padding: 24px 24px 7px;
+  padding: 24px 24px 17px;
   font-weight: 600;
   font-size: 20px;
   line-height: 24px;
@@ -235,8 +247,9 @@
     border-radius: 2px;
     background: #d1d1d4;
   }
-  &[aria-expanded="true"] {
-    padding-block: 36.59px 4.41px;
+  span { display: block; }
+  &[aria-expanded="true"] span {
+    transform: translateY(12.59px);
   }
 }
 .sm-content {
