@@ -244,6 +244,22 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   resumed.dispose();
 });
 
+it("온보딩에서는 확인 전까지 언어를 저장하지 않고 MY 설정에서는 즉시 저장한다", async () => {
+  localStorage.setItem(key, JSON.stringify({ language: "한국어" }));
+  const router = await openBrowser(paths.onboarding, "navigate");
+  fireEvent.click(screen.getByLabelText("서울404 시작"));
+  const english = screen.getByRole("button", { name: "English" });
+  expect(english.closest(".pr-settings")).toBeNull();
+  fireEvent.click(english);
+  expect(english.getAttribute("aria-pressed")).toBe("true");
+  expect(JSON.parse(localStorage.getItem(key)!).language).toBe("한국어");
+  await act(() => router.navigate(paths.language));
+  expect(screen.queryByText("SKIP")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "日本語" }));
+  expect(JSON.parse(localStorage.getItem(key)!).language).toBe("日本語");
+  router.dispose();
+});
+
 it.each(["카카오", "구글", "애플"])(
   "%s 버튼은 V8 선물 화면으로 이동하고 실제 계정을 연결하지 않는다",
   async (provider) => {
@@ -267,10 +283,13 @@ it("V8 스플래시와 이야기의 자동 전환 시간을 지킨다", async ()
   expect(screen.getAllByRole("main")).toHaveLength(1);
   expect(screen.queryByRole("complementary", { hidden: true })).toBeNull();
   expect(screen.getByAltText("SEOUL404").getAttribute("src")).toBe("/v8/profile/splash.svg");
+  expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/profile/gaze.svg"]')).toBeTruthy();
   expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/onboarding/intro-night.webp"]')).toBeTruthy();
   act(() => vi.advanceTimersByTime(5399));
   expect(screen.getByLabelText("서울404 시작")).toBeTruthy();
   act(() => vi.advanceTimersByTime(1));
+  expect(screen.queryByLabelText("서울404 시작")).toBeNull();
+  expect(screen.getByRole("main").firstElementChild?.getAttribute("data-node-id")).toBe("3188:16021");
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   act(() => vi.advanceTimersByTime(2499));
   expect(screen.getByAltText("서울에 도착한 포포")).toBeTruthy();
