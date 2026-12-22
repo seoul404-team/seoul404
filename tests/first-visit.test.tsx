@@ -267,11 +267,15 @@ it("V8 스플래시와 이야기의 자동 전환 시간을 지킨다", async ()
   expect(screen.getAllByRole("main")).toHaveLength(1);
   expect(screen.queryByRole("complementary", { hidden: true })).toBeNull();
   expect(screen.getByAltText("SEOUL404").getAttribute("src")).toBe("/v8/profile/splash.svg");
+  expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/onboarding/intro-night.webp"]')).toBeTruthy();
   act(() => vi.advanceTimersByTime(5399));
   expect(screen.getByLabelText("서울404 시작")).toBeTruthy();
   act(() => vi.advanceTimersByTime(1));
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  act(() => vi.advanceTimersByTime(2500));
+  act(() => vi.advanceTimersByTime(2499));
+  expect(screen.getByAltText("서울에 도착한 포포")).toBeTruthy();
+  act(() => vi.advanceTimersByTime(1));
+  expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/profile/dance.svg"]')).toBeTruthy();
   expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();
 });

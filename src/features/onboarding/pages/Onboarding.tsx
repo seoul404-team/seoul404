@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { preload } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
@@ -7,6 +8,9 @@ import { welcomeCopy } from "../model/copy";
 import { Language } from "../ui/Language";
 import { Social } from "../ui/Social";
 import { Entry } from "./Entry";
+
+const night = "/v8/onboarding/intro-night.webp";
+const dance = "/v8/profile/dance.svg";
 
 // V8 확정 시안 3188:15075, 3188:15242. 기존 자동 전환 시간과 건너뛰기를 유지합니다.
 function TimedScene({ story, next }: { story: boolean; next: () => void }) {
@@ -25,7 +29,7 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
     );
   return (
     <div className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
-      <img src="/v8/onboarding/intro-night.webp" alt={copy.arrival} />
+      <img src={night} fetchPriority="high" alt={copy.arrival} />
       <button className="pr-skip" onClick={next}>
         SKIP
       </button>
@@ -62,6 +66,9 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
 
   if (replay) return <TimedScene story next={endStory} />;
   if (!restart && (state.onboarded || state.gift)) return <Entry />;
+  // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
+  if (!step || step === "language") preload(night, { as: "image" });
+  if (step === "guest") preload(dance, { as: "image" });
   switch (step) {
     case "language":
       return <Language next={() => advance("story")} />;
@@ -92,7 +99,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
             <img src="/v8/room/ticket.webp" alt="" />
             <span>{copy.ticket}</span>
           </section>
-          <img src="/v8/profile/dance.svg" alt="" />
+          <img src={dance} alt="" />
           <button className="v-btn" onClick={receiveGift}>
             {copy.receive}
           </button>
