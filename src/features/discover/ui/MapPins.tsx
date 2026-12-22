@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { namsanGroups, PlaceVisual, title, useTravel, type Place } from "../../places";
+import { namsanGroups, PlaceVisual, previewIntent, title, useTravel, type Place } from "../../places";
 import { mapPoint } from "../data/map";
 import { overviewPins } from "../data/seoul";
 
@@ -68,6 +68,7 @@ export function MapPins({ area, filter, group, list, active }: Props) {
           <Link
             key={p.id}
             to={href.place(p.id)}
+            {...previewIntent(p)}
             state={{ area, filter, group, fromMap: true, selected: active?.id }}
             aria-label={p.name}
             aria-current={selected ? "location" : undefined}

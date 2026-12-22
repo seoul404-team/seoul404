@@ -566,7 +566,7 @@ $line: #d1d1d4;
 }
 
 .tv-sheet .tv-preview, .tv-cover > img, .tv-thumb {
-  &[data-image-kind="photo"], &[src^="/v8/places/"] {
+  &[data-image-kind="photo"] {
     image-rendering: auto;
     object-fit: cover;
     object-position: center;
@@ -600,13 +600,9 @@ $line: #d1d1d4;
   }
 }
 
-// 사진이 준비되기 전까지 같은 장소의 픽셀 아이콘을 중앙에 표시한다.
-.tv-sheet .tv-preview[src^="/v8/pixels/"],
-.tv-cover > img[src^="/v8/pixels/"]:first-child {
-  object-fit: contain;
+.tv-sheet .tv-preview[data-image-kind="photo"]:not([src]),
+.tv-cover > img[data-image-kind="photo"]:not([src]) {
   background: $paper;
-  image-rendering: pixelated;
-  padding: 24px;
 }
 
 .tv-cover > img[data-placeholder="true"]:first-child,

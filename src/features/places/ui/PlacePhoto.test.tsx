@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { places, placePlaceholder } from "../data/catalog";
 import { PlacePhoto, PlaceVisual } from "./PlacePhoto";
+import { previewIntent } from "../data/photoIntent";
 import { Thumb } from "./PlaceRow";
-import { getPlacePhoto } from "../data/photos";
+import { cachedPhoto, getPlacePhoto } from "../data/photos";
 
 vi.mock("../data/photos", () => ({
+  cachedPhoto: vi.fn(),
+  evictPhoto: vi.fn(),
   getPlacePhoto: vi.fn(async () => new Blob(["photo"], { type: "image/webp" })),
 }));
 afterEach(() => {
@@ -22,12 +25,15 @@ it("실사만 Storage에서 가져오고 화면을 떠날 때 임시 URL을 해�
     static revokeObjectURL = revokeObjectURL;
   });
   const { container, unmount } = render(<PlacePhoto placeId="hotteok" alt="" />);
-  await waitFor(() => expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:hotteok"));
+  const first = container.querySelector("img")!;
+  expect(first.hasAttribute("src")).toBe(false);
+  await waitFor(() => expect(first.getAttribute("src")).toBe("blob:hotteok"));
+  expect(container.querySelector("img")).toBe(first);
   expect(getPlacePhoto).toHaveBeenCalledWith("hotteok");
   const image = container.querySelector("img")!;
   expect(image.dataset.imageKind).toBe("photo");
   fireEvent.error(image);
-  expect(image.getAttribute("src")).toBe("/v8/places/hotteok.webp");
+  expect(image.getAttribute("src")).toBe(placePlaceholder);
   unmount();
   expect(revokeObjectURL).toHaveBeenCalledWith("blob:hotteok");
 });
@@ -51,4 +57,51 @@ it("장소 목록의 모든 썸네일은 실사 서명 요청 없이 픽셀 아�
   const { container } = render(<>{places.map((p) => <Thumb key={p.id} place={p} locked={false} />)}</>);
   expect(container.querySelectorAll('img[data-image-kind="pixel"]')).toHaveLength(places.length);
   expect(getPlacePhoto).not.toHaveBeenCalled();
+});
+
+it("장소가 바뀐 뒤 늦게 도착한 사진이 다음 장소에 노출되지 않는다", async () => {
+  let resolveFirst!: (blob: Blob) => void;
+  vi.mocked(getPlacePhoto).mockReturnValueOnce(new Promise((resolve) => { resolveFirst = resolve; }));
+  const create = vi.fn(() => "blob:second");
+  vi.stubGlobal("URL", class extends URL {
+    static createObjectURL = create;
+    static revokeObjectURL = vi.fn();
+  });
+  const { container, rerender } = render(<PlacePhoto placeId="coex" alt="" />);
+  rerender(<PlacePhoto placeId="market" alt="" />);
+  const current = container.querySelector("img")!;
+  await waitFor(() => expect(current.getAttribute("src")).toBe("blob:second"));
+  await act(async () => resolveFirst(new Blob(["stale"])));
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(current.getAttribute("src")).toBe("blob:second");
+});
+
+it("도트 요약과 잠긴 장소는 미리 받지 않고 실사 장소를 선택할 때만 준비한다", () => {
+  const place = (id: string) => places.find((p) => p.id === id)!;
+  expect(previewIntent(place("market"))).toBeUndefined();
+  expect(previewIntent(place("ilmi"), true)).toBeUndefined();
+  const { getByText } = render(<a {...previewIntent(place("hotteok"))}>호떡</a>);
+  expect(getPlacePhoto).not.toHaveBeenCalled();
+  fireEvent.focus(getByText("호떡"));
+  expect(getPlacePhoto).toHaveBeenCalledExactlyOnceWith("hotteok");
+});
+
+it("이미 받은 사진은 첫 페인트 전에 표시하고 Storage를 다시 요청하지 않는다", () => {
+  vi.mocked(cachedPhoto).mockReturnValueOnce(new Blob(["cache"]));
+  vi.stubGlobal("URL", class extends URL {
+    static createObjectURL = () => "blob:cached";
+    static revokeObjectURL = vi.fn();
+  });
+  const { container } = render(<PlacePhoto placeId="hotteok" alt="" />);
+  expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:cached");
+  expect(getPlacePhoto).not.toHaveBeenCalled();
+});
+
+it("응답을 기다릴 때는 핀도 실사도 요청하지 않고 실패가 확정될 때만 핀을 표시한다", async () => {
+  vi.mocked(getPlacePhoto).mockResolvedValueOnce(undefined);
+  const { container } = render(<PlacePhoto placeId="coex" alt="" />);
+  const img = container.querySelector("img")!;
+  expect(img.getAttribute("src")).toBeNull();
+  await waitFor(() => expect(img.getAttribute("src")).toBe(placePlaceholder));
+  expect(container.querySelector("img")).toBe(img);
 });

@@ -1,31 +1,25 @@
-import { useEffect, useState, type ComponentProps } from "react";
+import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { placePlaceholder, type Place } from "../data/catalog";
-import { getPlacePhoto } from "../data/photos";
-import { byId } from "../model/place";
+import { cachedPhoto, evictPhoto, getPlacePhoto } from "../data/photos";
 import { PlaceImage } from "./PlaceImage";
-
-const localPhotos = new Set(
-  Object.keys(import.meta.glob("/public/v8/places/*.webp")).map((path) => path.slice("/public".length)),
-);
-function localPlacePhoto(id: string) {
-  const path = `/v8/places/${id}.webp`;
-  return localPhotos.has(path) ? path : undefined;
-}
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError" | "ref"> & { placeId: string };
 
 function Photo({ placeId, ...props }: Props) {
-  const [remote, setRemote] = useState<string>();
-  const fallback = localPlacePhoto(placeId) ?? byId(placeId)?.thumb ?? placePlaceholder;
+  const [src, setSrc] = useState<string>();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     let url: string | undefined;
-    void getPlacePhoto(placeId).then((blob) => {
-      if (!active || !blob) return;
-      url = URL.createObjectURL(blob);
-      setRemote(url);
-    });
+    function show(blob?: Blob) {
+      if (!active) return;
+      if (blob) url = URL.createObjectURL(blob);
+      setSrc(url ?? placePlaceholder);
+    }
+    // 캐시 적중 시 첫 페인트 전에 설정하고, 응답 대기 중에는 영역만 확보한다.
+    const cached = cachedPhoto(placeId);
+    if (cached) show(cached);
+    else void getPlacePhoto(placeId).then(show);
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
@@ -33,13 +27,18 @@ function Photo({ placeId, ...props }: Props) {
   }, [placeId]);
 
   return (
-    <PlaceImage
+    <img
       {...props}
+      src={src}
       fetchPriority="high"
-      src={remote ?? fallback}
-      fallback={fallback}
-      data-image-kind={remote || !fallback.startsWith("/v8/pixels/") ? "photo" : "pixel"}
       decoding="async"
+      data-image-kind="photo"
+      data-placeholder={src === placePlaceholder}
+      onError={() => {
+        if (!src || src === placePlaceholder) return;
+        evictPhoto(placeId);
+        setSrc(placePlaceholder);
+      }}
     />
   );
 }

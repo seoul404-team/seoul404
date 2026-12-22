@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { games } from "../../games";
-import { areas, places, placePlaceholder } from "./catalog";
+import { areas, places } from "./catalog";
 import snapshot from "./places.snapshot.json";
 import { byId, filterPlaces } from "../model/place";
 import { hasMapPoint } from "../../discover/data/map";
@@ -39,14 +39,14 @@ it("장소 요약과 상세에 이미 존재하는 V8 원화 및 썸네일을 �
   });
   expect(byId("hotteok")).toMatchObject({
     thumb: "/v8/pixels/hotteok.webp",
-    preview: "/v8/places/hotteok.webp",
-    cover: "/v8/places/hotteok.webp",
+    preview: undefined,
+    cover: undefined,
   });
   expect(byId("tower")).toMatchObject({
     preview: "/v8/travel/tower-preview.webp",
-    cover: placePlaceholder,
+    cover: undefined,
   });
-  const publicImages = new Set(Object.keys(import.meta.glob("/public/v8/{travel,discover,profile,places,pixels}/*.{webp,svg}")));
+  const publicImages = new Set(Object.keys(import.meta.glob("/public/v8/{travel,discover,profile,pixels}/*.{webp,svg}")));
   for (const place of places) {
     expect(place.thumb).toBe(`/v8/pixels/${place.id}.webp`);
     if (place.game) expect(place.lockedThumb).toBe(`/v8/pixels/${place.id}-locked.webp`);
@@ -56,14 +56,9 @@ it("장소 요약과 상세에 이미 존재하는 V8 원화 및 썸네일을 �
   }
 });
 
-it("장소별 WebP 사진은 같은 ID의 요약·상세에 연결된다", () => {
-  const photos = Object.keys(import.meta.glob("/public/v8/places/*.webp"));
-  expect(photos.length).toBeGreaterThanOrEqual(41);
-  for (const file of photos) {
-    const id = file.slice("/public/v8/places/".length, -".webp".length);
-    const url = file.slice("/public".length);
-    expect(byId(id), id).toMatchObject({ thumb: `/v8/pixels/${id}.webp`, preview: url, cover: url });
-  }
+it("실사는 로컬에 복제하지 않고 기존 원화가 지정된 요약만 유지한다", () => {
+  expect(Object.keys(import.meta.glob("/public/v8/places/*.webp"))).toHaveLength(0);
+  expect(places.filter((p) => p.preview)).toHaveLength(29);
 });
 
 it("본편 15편의 보상과 A/B 추천을 분리하고, 다음 게임을 깨야 하는 장소를 미리 추천하지 않는다", async () => {

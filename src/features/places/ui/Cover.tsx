@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { placePlaceholder, type Place } from "../data/catalog";
+import { districtPhotos } from "../data/photoIntent";
 import { useTravel } from "../hooks/useTravel";
 import { asset } from "../model/place";
 import backIcon from "./icons/back.svg?inline";
@@ -9,30 +10,26 @@ import { PlaceImage } from "./PlaceImage";
 import { PlacePhoto } from "./PlacePhoto";
 import { PlacePopo } from "./PlacePopo";
 
-// 동네 표지는 Storage 등록본과 동일한 정적 WebP 한 장으로 유지한다.
-const districtCovers: Record<string, string> = {
+const districtArt: Record<string, string> = {
   namsan: asset("namsan"),
   mangwon: asset("market"),
-  gangnam: "/v8/places/gangnam-03.webp",
-  seongsu: "/v8/places/seongsu-07.webp",
-  euljiro: "/v8/places/euljiro-27.webp",
 };
 
 export function Cover({ place, area }: { place?: Place; area: string }) {
   const { back, saved, toggle } = useTravel();
-  const src = districtCovers[area] ?? placePlaceholder;
+  const photoId = place?.id ?? districtPhotos[area];
   return (
     <div className="tv-cover">
-      {place ? (
-        <PlacePhoto placeId={place.id} alt="" />
+      {photoId ? (
+        <PlacePhoto placeId={photoId} width={430} height={place ? 400 : 310} alt="" />
       ) : (
         <PlaceImage
-          src={src}
+          src={districtArt[area] ?? placePlaceholder}
           alt=""
           width={430}
           height={310}
           fetchPriority="high"
-          data-image-kind={src.startsWith("/v8/places/") ? "photo" : "illustration"}
+          data-image-kind="illustration"
         />
       )}
       {place && <PlacePopo key={place.id} id={place.id} />}

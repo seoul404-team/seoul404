@@ -57,7 +57,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 - 앱은 [장소 스냅샷](./src/features/places/data/places.snapshot.json)을 먼저 표시합니다. Supabase GraphQL에서 `places`를 읽고 검증에 성공하면 화면을 갱신합니다. 연결에 실패하면 스냅샷을 유지합니다.
 - 현재 5개 동네 149곳 중 유명한 곳 117곳은 처음부터 열려 있습니다. 숨은 명소 32곳은 각각 `unlock_game_code`에 연결된 스테이지에서 별을 1개 이상 받아야 열립니다. 목록 열람이나 저장은 개방 수에 영향을 주지 않습니다.
-- 목록과 지도에서는 `place_pixel_icons`의 로컬 WebP 사본(`public/v8/pixels/`)을 우선합니다. 실사가 필요한 화면에서만 게스트도 `place_images`에 등록된 사진을 Storage의 `place-images` 버킷에서 읽습니다. 같은 사진의 중복 요청을 합치고 메모리에 캐시합니다.
+- 목록·지도에는 로컬 픽셀 아이콘을, 도트 시안이 있는 화면에는 지정 원화를 사용합니다. 남산·망원동 동네 표지도 원화를 유지합니다.
+- 강남·성수·을지로 동네 표지와 개별 장소 실사는 게스트도 읽을 수 있는 `place_images.object_path`를 조회해 Supabase Storage의 `place-images` 버킷에서 받습니다. 실사 파일을 앱에 복사하지 않습니다.
+- 발견 탭에서 경로만 미리 읽고 장소 선택 시 필요한 사진을 받습니다. 응답 전에는 이미지 영역 크기를 유지합니다. 동시 요청을 합치고 경로와 사진은 메모리에 최대 30분간 유지합니다. 사진 캐시는 8 MiB까지 사용합니다.
 - 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
 
 Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_redirects`의 `/* /index.html 200` 규칙으로 세부 주소를 직접 열거나 새로고침할 수 있습니다.

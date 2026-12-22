@@ -36,7 +36,7 @@ type PlaceRow = (typeof snapshot)[number];
 
 // 장소 아이콘은 place_pixel_icons의 로컬 사본을 사용해 목록에 사진 요청이 발생하지 않게 한다.
 const images = new Set(
-  Object.keys(import.meta.glob("/public/v8/{travel,discover,places,pixels}/*.webp")).map((p) => p.slice("/public".length)),
+  Object.keys(import.meta.glob("/public/v8/{travel,discover,pixels}/*.webp")).map((p) => p.slice("/public".length)),
 );
 export const placePlaceholder = "/v8/profile/Pin.svg";
 const art = (file: string, folder = "travel") => {
@@ -46,12 +46,11 @@ const art = (file: string, folder = "travel") => {
 
 // V8에서 이미 사용하던 원화와 썸네일의 파일명이 DB의 장소 ID와 다른 경우를 연결합니다.
 function artwork(id: string) {
-  const original = art(id) ?? (id === "forest" ? art("forest-art") : art(id, "places"));
-  const fallback = original ?? art(id, "discover") ?? placePlaceholder;
+  const original = art(id === "forest" ? "forest-art" : id) ?? art(id, "discover");
   return {
     thumb: art(id, "pixels") ?? art(id, "discover") ?? art(id) ?? placePlaceholder,
-    preview: art(id + "-preview") ?? fallback,
-    cover: fallback,
+    preview: art(id + "-preview") ?? original,
+    cover: original,
   };
 }
 

@@ -2,8 +2,7 @@ import { Link, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
-import { byId, Row, useTravel } from "../../places";
-import { title } from "../../places/model/place";
+import { byId, districtPhotos, photoIntent, previewIntent, Row, title, useTravel } from "../../places";
 import { courses, namsanCoursePins } from "../data/courses";
 import "./course.scss";
 
@@ -17,7 +16,7 @@ export function Course() {
   const first = stops[0];
   const areaName = title(first.area);
   const districtLink = (
-    <Link className="v-btn light" to={href.district(first.area)}>
+    <Link className="v-btn light" to={href.district(first.area)} {...photoIntent(districtPhotos[first.area])}>
       {areaName} 둘러보기
     </Link>
   );
@@ -60,7 +59,7 @@ export function Course() {
         <ol>
           {stops.map((place, index) => (
             <li key={place.id}>
-              <Link className="seoul-row seoul-row--list" to={href.place(place.id)}>
+              <Link className="seoul-row seoul-row--list" to={href.place(place.id)} {...previewIntent(place, locked(place))}>
                 <span className="seoul-row-art" data-place={locked(place) ? undefined : place.id} />
                 <div>
                   <strong>{locked(place) ? place.hint : place.name}</strong>
@@ -72,7 +71,7 @@ export function Course() {
           ))}
         </ol>
         {near && (
-          <Link className="tv-near" to={href.place(near.id)}>
+          <Link className="tv-near" to={href.place(near.id)} {...previewIntent(near, locked(near))}>
             코스 근처 숨은 명소 · {locked(near) ? near.hint : near.name}　›
           </Link>
         )}
@@ -97,6 +96,7 @@ export function Course() {
           <Link
             key={p.id}
             to={href.place(p.id)}
+            {...previewIntent(p, locked(p))}
             aria-label={locked(p) ? p.hint : p.name}
             style={{ left: (namsanCoursePins[i][0] / 382) * 100 + "%", top: namsanCoursePins[i][1] }}
           >
@@ -121,7 +121,7 @@ export function Course() {
       ))}
       <p>회현역 4번 출구까지 걸어서 8분</p>
       {near && (
-        <Link className="tv-near" to={href.place(near.id)}>
+        <Link className="tv-near" to={href.place(near.id)} {...previewIntent(near, locked(near))}>
           코스 근처 숨은 명소 · {locked(near) ? near.hint : near.name} ›
         </Link>
       )}
