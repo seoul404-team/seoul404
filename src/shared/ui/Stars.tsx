@@ -6,9 +6,9 @@ export function Stars({ count, large = false }: { count: number; large?: boolean
           key={i}
           alt=""
           src={
-            "/v8/" +
-            (large ? (i <= count ? "star-big" : "star-blank") : i <= count ? "star" : "star-edge") +
-            ".svg"
+            "/v8/confirmed/" +
+            (large ? (i <= count ? "star-gold" : "star-empty") : i <= count ? "star-small" : "star-empty-small") +
+            ".webp"
           }
         />
       ))}

@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { asset } from "../../../shared/assets/room";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
-import { chapters, games } from "../../games";
+import { chapters, gameTitle } from "../../games";
 import { useGameStore } from "../../progress";
 import { useCard } from "../hooks/useCard";
 import { cardCount, cards, collected, kind, region, title } from "../model/cards";
 import { Ticket } from "../ui/Ticket";
 import { Art } from "../ui/Art";
+import { achievements } from "../model/achievements";
+import { Achievements } from "../ui/Achievements";
 
 export function Collection() {
-  const { state, cleared, completed } = useGameStore();
+  const { state, cleared, completed, stars, canPlay } = useGameStore();
+  const [tab, setTab] = useState<"cards" | "achievements">("cards");
+  const awards = achievements({ best: state.best, cleared, stars, canPlay });
   const { open, modal } = useCard();
   const [filter, setFilter] = useState("전체");
   const [intro, setIntro] = useState(completed === 0 && !state.gift);
@@ -21,19 +26,24 @@ export function Collection() {
       <h1>
         도감{" "}
         <small>
-          {collected(cleared)} / {cardCount}
+          {tab === "cards" ? collected(cleared) : awards.filter((a) => a.earned).length} / {tab === "cards" ? cardCount : awards.length}
         </small>
       </h1>
+      <div className="rm-collection-tabs" role="group" aria-label="도감 분류">
+        <button type="button" aria-pressed={tab === "cards"} onClick={() => setTab("cards")}>카드</button>
+        <button type="button" aria-pressed={tab === "achievements"} onClick={() => setTab("achievements")}>업적</button>
+      </div>
+      {tab === "achievements" ? <Achievements items={awards} /> : <>
       <Link className="rm-field" to={paths.search}>
         무엇을 찾고 있냥?
       </Link>
-      <div className="rm-chips">
+      <HorizontalScroll as="nav" className="rm-chips" aria-label="도감 지역 필터">
         {["전체", ...regions].map((label) => (
           <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
             {label}
           </button>
         ))}
-      </div>
+      </HorizontalScroll>
       {filter === "전체" && <Ticket />}
       {regions
         .filter((label) => filter === "전체" || label === filter)
@@ -47,34 +57,26 @@ export function Collection() {
                   카드 {group.filter((c) => cleared(c.game.code)).length} / {group.length}
                 </small>
               </h2>
-              {games
-                .filter((g) => region(g) === label)
-                .map((g) => (
-                  <div key={g.code} className="rm-pair">
-                    <p>
-                      {g.code} {g.name}
-                    </p>
-                    {group
-                      .filter((c) => c.game === g)
-                      .map((c) => (
-                        <button key={kind(c)} onClick={() => open(c)}>
-                          <Art
-                            name={title(c)}
-                            place={c.place ? g : undefined}
-                            locked={!cleared(g.code)}
-                            size="lg"
-                          />
-                          <span>
-                            <b>{cleared(g.code) ? title(c) : "???"}</b>
-                            <small>{kind(c)}</small>
-                          </span>
-                        </button>
-                      ))}
-                  </div>
+              <div className="rm-card-grid">
+                {group.map((c) => (
+                  <button key={c.game.code + kind(c)} onClick={() => open(c)} aria-label={cleared(c.game.code) ? `${title(c)} ${kind(c)} 카드` : `${gameTitle(c.game)} ${kind(c)} 카드 (잠김)`}>
+                    <Art
+                      name={title(c)}
+                      place={c.place ? c.game : undefined}
+                      locked={!cleared(c.game.code)}
+                      size="lg"
+                    />
+                    <span>
+                      <b>{cleared(c.game.code) ? title(c) : "???"}</b>
+                      <small>{kind(c)}</small>
+                    </span>
+                  </button>
                 ))}
+              </div>
             </section>
           );
         })}
+      </>}
       {intro && (
         <Dialog kind="intro" label="도감 안내" close={() => setIntro(false)}>
           <img src={asset("book.webp")} alt="" />

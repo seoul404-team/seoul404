@@ -1,0 +1,29 @@
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 8px;
+  row-gap: 12px;
+  li {
+    min-width: 0;
+    min-height: 168px;
+    text-align: center;
+    font-size: 13px;
+    &[data-earned="false"] b { color: #8e8e93; }
+  }
+  b { display: block; margin: 8px 0 2px; font-weight: 700; }
+  small { display: block; font-size: 11px; color: #636366; }
+}
+.art {
+  height: 104px;
+  border-radius: 14px;
+  background: #f2f2f3;
+  display: grid;
+  place-items: center;
+  > img { width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; }
+  > img[src$="achievement-hotteok.webp"] { width: 82px; }
+  :global(.rm-art) { width: 100%; height: 100%; background: transparent; }
+}
+.silhouette { filter: brightness(0) opacity(.35); }

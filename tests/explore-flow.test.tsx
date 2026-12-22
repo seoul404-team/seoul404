@@ -123,8 +123,7 @@ it("스크롤로 선택한 지점이 화면에서 사라지면 시작 패널이 
 it("도감의 미획득 카드에서도 잠긴 게임을 우회할 수 없다", async () => {
   localStorage.setItem("seoul404:local-v8:1", JSON.stringify({ gift: true }));
   const router = await visit(paths.collection);
-  const row = screen.getByText("2-3 한강 드론쇼").parentElement!;
-  fireEvent.click(row.querySelector("button")!);
+  fireEvent.click(screen.getByRole("button", { name: "2-3 한강 드론쇼 장소 카드 (잠김)" }));
   fireEvent.click(await screen.findByText("잠금 해제 방법 보기"));
   expect((await screen.findByRole("status")).textContent).toContain("1-1 끝없는 남산");
   expect(router.state.location.pathname).toBe(paths.exploration);

@@ -22,10 +22,10 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
       sound={state.sound}
       bestScore={state.highs[code] ?? 0}
       onExit={() => navigate(paths.exploration, { state: { code }, replace: true })}
-      onFinish={(score) => {
+      onFinish={({ preview, ...score }) => {
         const id = Date.now().toString(36);
         if (!finish(game, id, score)) return;
-        navigate(href.result(id), { replace: true });
+        navigate(href.result(id), { replace: true, state: preview ? { preview } : undefined });
       }}
     />
   );

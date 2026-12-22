@@ -1,14 +1,16 @@
 import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Header } from "../../../shared/ui/Header";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { guides } from "../data/guides";
 
-export function GuideList() {
+export function GuideList({ background = false }: { background?: boolean }) {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const type = state?.type ?? "전체";
-  const query: string = state?.query ?? "";
+  const listState = state?.guideList ?? state;
+  const type = listState?.type ?? "전체";
+  const query: string = listState?.query ?? "";
   const search = (patch: { query?: string; type?: string }) => {
     navigate(paths.guides, { replace: true, state: { type, query, ...patch } });
   };
@@ -18,7 +20,7 @@ export function GuideList() {
       [g.title, g.label, g.type, g.tip, ...g.steps.flat()].join(" ").includes(query.trim()),
   );
   return (
-    <article className="tv-guides">
+    <article className="tv-guides" aria-hidden={background || undefined}>
       <Header title="" back={paths.discover} />
       <h1>여행 가이드</h1>
       <label>
@@ -31,20 +33,19 @@ export function GuideList() {
           aria-label="가이드 검색"
         />
       </label>
-      <div className="tv-picks">
-        <Link to={href.guide("cash")}>
-          <small>지금 망원동에 있어요</small>시장에서
-          <br />
-          현금 내는 법
-          <LineIcon name="chevron-right" size={20} />
-        </Link>
-        <Link to={href.guide("metro")}>
-          <small>이동할 때 필요해요</small>교통카드
-          <br />
-          사고 충전하기
-          <LineIcon name="chevron-right" size={20} />
-        </Link>
-      </div>
+      <p className="tv-guide-pick-label">여행 중 필요한 가이드예요</p>
+      <HorizontalScroll className="tv-picks tv-illustrated-picks">
+        {[
+          ["cash", "시장에서 현금 내는 법", "guide-cash-3"],
+          ["subway", "지하철 타기", "guide-subway-1"],
+          ["kiosk", "키오스크로 주문하기", "guide-kiosk-1"],
+        ].map(([id, label, image]) => (
+          <Link key={id} to={href.guide(id)} state={{ guideList: { type, query } }}>
+            <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />
+            <strong>{label}</strong>
+          </Link>
+        ))}
+      </HorizontalScroll>
       <nav className="tv-filters" aria-label="가이드 분류">
         {["전체", "교통", "식당", "결제", "문화", "긴급"].map((t) => (
           <button key={t} aria-pressed={t === type} onClick={() => search({ type: t })}>
@@ -53,14 +54,15 @@ export function GuideList() {
         ))}
       </nav>
       {list.map((g) => (
-        <Link key={g.id} className="tv-guide-item" to={href.guide(g.id)}>
+        <Link key={g.id} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList: { type, query } }}>
           <span className="tv-guide-icon" aria-hidden="true">
-            {g.id === "store" && <LineIcon name="store" />}
-            {g.id === "emergency" && <LineIcon name="pill" />}
+            {["metro", "kiosk", "cash", "taxi", "store", "emergency", "subway"].includes(g.id)
+              ? <img src={`/v8/confirmed/guide-icon-${g.id}.webp`} alt="" loading="lazy" />
+              : <LineIcon name="map-pin" />}
           </span>
           <div>
             <strong>{g.label}</strong>
-            <p>{g.id === "emergency" ? "약국 · 병원" : g.steps.length + "step"}</p>
+            <p>{g.id === "emergency" ? "약국 · 병원" : g.steps.length + "스텝"}</p>
           </div>
         </Link>
       ))}
