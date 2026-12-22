@@ -15,7 +15,7 @@ import { MapActions } from "../ui/MapActions";
 import { Thumb } from "../ui/PlaceRow";
 import { hasPlaceScene } from "../ui/PlacePopo";
 import { PlaceFacts } from "../ui/PlaceFacts";
-import { getPlacePhoto } from "../data/photos";
+import { photoIntent } from "../data/photoIntent";
 import { PlaceVisual } from "../ui/PlacePhoto";
 
 export function PlacePage({ detail = false }: { detail?: boolean }) {
@@ -87,9 +87,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         <p>{p.info}</p>
         <Link
           className="tv-summary-link"
-          onPointerEnter={() => void getPlacePhoto(p.id)}
-          onFocus={() => void getPlacePhoto(p.id)}
-          onPointerDown={() => void getPlacePhoto(p.id)}
+          {...photoIntent(p.preview ? p.id : undefined)}
           to={href.placeDetail(p.id)}
           state={state}
           aria-label={p.name + " 상세 보기"}
@@ -97,6 +95,8 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
           <PlaceVisual
             preview
             className="tv-preview"
+            width={382}
+            height={150}
             src={p.preview ?? p.thumb}
             place={p}
             alt=""

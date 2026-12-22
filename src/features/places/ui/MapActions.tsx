@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router";
 import { paths, href } from "../../../shared/navigation/paths";
 import { type Place } from "../data/catalog";
 import { hasMapPoint } from "../data/mapPoints";
+import { districtPhotos, photoIntent } from "../data/photoIntent";
 import { title } from "../model/place";
 import { useTravel } from "../hooks/useTravel";
 
@@ -28,6 +29,7 @@ export function MapActions({ place, summary }: { place: Place; summary?: boolean
       <Link
         className={"v-btn " + (summary ? "soft" : "light")}
         to={mapped ? paths.discover : href.district(place.area)}
+        {...photoIntent(mapped ? undefined : districtPhotos[place.area])}
         state={mapped ? target : undefined}
         replace={!!state?.fromMap && summary}
         onClick={(event) => {

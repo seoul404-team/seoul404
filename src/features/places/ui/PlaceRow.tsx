@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { placePlaceholder, type Place } from "../data/catalog";
+import { previewIntent } from "../data/photoIntent";
 import { kind, unlock } from "../model/place";
 import { PlaceImage } from "./PlaceImage";
 import { PlaceVisual } from "./PlacePhoto";
@@ -32,7 +33,7 @@ export function Row({
 }) {
   const category = simple && place.clue ? place.clue.split(" · ")[1] : place.category;
   return (
-    <Link className={"tv-row" + (locked ? " muted" : "")} to={href.place(place.id)} state={{ filter, group }}>
+    <Link className={"tv-row" + (locked ? " muted" : "")} to={href.place(place.id)} state={{ filter, group }} {...previewIntent(place, locked)}>
       <Thumb place={place} locked={locked} />
       <div>
         <strong>{locked ? place.hint : place.name}</strong>

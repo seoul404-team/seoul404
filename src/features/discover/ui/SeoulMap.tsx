@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { filterPlaces, filters, places, title, useTravel } from "../../places";
+import { districtPhotos, filterPlaces, filters, photoIntent, places, title, useTravel } from "../../places";
 import { pinImage } from "../data/map";
 import { featured, overviewPins } from "../data/seoul";
 import { useMapView } from "../hooks/useMapView";
@@ -63,6 +63,7 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
                 style={{ left: x, top: y }}
                 aria-label={label}
                 to={grouped ? paths.placeList : href.district(area)}
+                {...photoIntent(grouped ? undefined : districtPhotos[area])}
                 state={{ area, filter }}
                 draggable={false}
               >

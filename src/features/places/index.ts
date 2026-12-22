@@ -8,3 +8,5 @@ export { NearbyChoices } from "./ui/NearbyChoices";
 export { namsanGroups } from "./data/neighborhoods";
 export { hasMapPoint } from "./data/mapPoints";
 export { PlaceVisual } from "./ui/PlacePhoto";
+export { loadPhotoPaths } from "./data/photos";
+export { districtPhotos, photoIntent, previewIntent } from "./data/photoIntent";

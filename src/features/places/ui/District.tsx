@@ -3,6 +3,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { areas, places } from "../data/catalog";
+import { previewIntent } from "../data/photoIntent";
 import { useTravel } from "../hooks/useTravel";
 import { title } from "../model/place";
 import { Cover } from "./Cover";
@@ -51,7 +52,7 @@ export function District({ area }: { area: string }) {
             </h2>
             <HorizontalScroll className="tv-gallery" data-restore-scroll="gallery">
               {famous.map((p, index) => (
-                <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={p.name}>
+                <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={p.name} {...previewIntent(p)}>
                   <PlaceVisual
                     className="tv-thumb"
                     width={mangwon ? 142 : 112}

@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { filterPlaces, filters, hasMapPoint, namsanGroups, places, title, unlock, useTravel } from "../../places";
+import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, useTravel } from "../../places";
 import { namsanFocus } from "../data/map";
 import { useMapView } from "../hooks/useMapView";
 import { MapPins } from "./MapPins";
@@ -79,7 +79,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
           {group ? (
             <strong>{group.name}</strong>
           ) : (
-            <Link to={href.district(area)}>{district}</Link>
+            <Link to={href.district(area)} {...photoIntent(districtPhotos[area])}>{district}</Link>
           )}
           <Link to={paths.placeList} state={selection}>
             열린 곳 {countOpen(all)} / {all.length}
@@ -126,6 +126,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
             <Link
               className={hidden ? "v-btn" : "v-btn soft"}
               to={href.place(active.id)}
+              {...previewIntent(active, hidden)}
               state={{ ...selection, fromMap: true, selected: active.id }}
             >
               {hidden ? "잠금 해제 방법 보기" : "정보 보기"}

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import type { Place } from "../data/catalog";
+import { previewIntent } from "../data/photoIntent";
 import { useTravel } from "../hooks/useTravel";
 import { kind, title, unlock } from "../model/place";
 import { Thumb } from "./PlaceRow";
@@ -32,6 +33,7 @@ export function SeoulRow({
       to={href.place(place.id)}
       state={{ filter }}
       data-locked={hidden}
+      {...previewIntent(place, hidden)}
     >
       <span className="seoul-row-art">
         <Thumb place={place} locked={hidden} />
