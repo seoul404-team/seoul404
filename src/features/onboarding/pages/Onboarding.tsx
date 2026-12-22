@@ -11,7 +11,10 @@ import { Social } from "../ui/Social";
 import { Entry } from "./Entry";
 
 const night = "/v8/onboarding/intro-night.webp";
+const stretch = "/v8/profile/stretch.svg";
+const guestArt = [stretch, "/v8/profile/Kakao.svg", "/v8/profile/Google.svg", "/v8/profile/Apple.svg"];
 const dance = "/v8/profile/dance.svg";
+const ticket = "/v8/room/ticket.webp";
 
 // V8 확정 시안 3188:15075, 3188:15242. 기존 자동 전환 시간과 건너뛰기를 유지합니다.
 function TimedScene({ story, next }: { story: boolean; next: () => void }) {
@@ -70,7 +73,13 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
   if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
   if (!step || step === "language") preload(night, { as: "image" });
-  if (step === "guest") preload(dance, { as: "image" });
+  if (step !== "gift") {
+    if (step !== "guest") {
+      for (const src of guestArt) preload(src, { as: "image", fetchPriority: "low" });
+    }
+    preload(dance, { as: "image", fetchPriority: "low" });
+    preload(ticket, { as: "image", fetchPriority: "low" });
+  }
   switch (step) {
     case "language":
       return <Language next={() => advance("story")} />;
@@ -83,7 +92,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
             <h1>{copy.welcome}</h1>
             <p>{copy.transfer}</p>
           </header>
-          <img src="/v8/profile/stretch.svg" alt="" />
+          <img src={stretch} alt="" />
           <button className="v-btn" onClick={showGift}>
             {copy.guest}
           </button>
@@ -98,7 +107,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
           <p>{copy.from}</p>
           <section>
             {!state.gift && <b>NEW</b>}
-            <img src="/v8/room/ticket.webp" alt="" />
+            <img src={ticket} alt="" />
             <span>{copy.ticket}</span>
           </section>
           <img src={dance} alt="" />

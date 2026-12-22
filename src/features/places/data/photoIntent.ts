@@ -20,5 +20,5 @@ export function photoIntent(id?: string) {
 
 export function previewIntent(place: Place, locked = false) {
   if (locked || place.preview) return;
-  return { "data-preview-photo": place.id, ...photoIntent(place.id) };
+  return photoIntent(place.id);
 }

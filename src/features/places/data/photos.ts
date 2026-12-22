@@ -11,6 +11,7 @@ const pending = new Map<string, Promise<Blob | undefined>>();
 let bytes = 0;
 
 export function evictPhoto(id: string) {
+  if (typeof window !== "undefined") window.placeGallery?.ready.delete(id);
   const entry = cache.get(id);
   if (entry) bytes -= entry.blob.size;
   cache.delete(id);
@@ -18,21 +19,15 @@ export function evictPhoto(id: string) {
 
 async function download(placeId: string) {
   try {
-    // DB의 CHECK(object_path = place_id || '.webp')와 Storage RLS가 등록 여부를 확인한다.
-    // 첫 접속의 공개 사진은 HTML 파싱 중 시작한 동일 요청을 이용한다.
-    const early = typeof window !== "undefined" ? window.firstPlacePhoto : undefined;
-    let data: Blob | undefined;
-    if (early?.id === placeId) {
-      delete window.firstPlacePhoto;
-      data = await early.result;
+    const packed = typeof window !== "undefined" && window.placeGallery?.request(placeId);
+    if (packed) {
+      const image = await packed;
+      if (image) return image;
     }
-    if (!data) {
-      const { client } = getSupabase();
-      const result = await client.storage.from(placeImageBucket).download(placeId + ".webp");
-      if (result.error || !result.data) return undefined;
-      data = result.data;
-    }
-    if (!data.size || data.type !== "image/webp") return undefined;
+    // 신규·게임 해금 장소 또는 묶음 수신 실패 시 등록된 Storage 객체만 요청한다.
+    const { client } = getSupabase();
+    const { data, error } = await client.storage.from(placeImageBucket).download(placeId + ".webp");
+    if (error || !data || !data.size || data.type !== "image/webp") return undefined;
     const expires = Date.now() + ttl;
     if (data.size <= maxBytes) {
       while (bytes + data.size > maxBytes) evictPhoto(cache.keys().next().value!);
@@ -46,6 +41,8 @@ async function download(placeId: string) {
 }
 
 export function cachedPhoto(placeId: string) {
+  const packed = typeof window !== "undefined" && window.placeGallery?.ready.get(placeId);
+  if (packed) return packed;
   const cached = cache.get(placeId);
   if (cached && cached.expires > Date.now()) {
     cache.delete(placeId);

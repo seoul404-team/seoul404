@@ -1,9 +1,8 @@
-import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { canPrefetch, districtPhotos, getPlacePhoto, filterPlaces, filters, photoIntent, places, title, useTravel } from "../../places";
+import { districtPhotos, filterPlaces, filters, photoIntent, places, title, useTravel } from "../../places";
 import { guideIcon, pinImage, positionIcon } from "../data/map";
 import { featured, overviewPins } from "../data/seoul";
 import { useMapView } from "../hooks/useMapView";
@@ -20,12 +19,6 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
   const results = filterPlaces(places, filter, saved);
   const pins = overviewPins(results);
   const listState = { area: "all", filter };
-
-  useEffect(() => {
-    if (filter !== "전체" || !canPrefetch()) return;
-    // 추천 목록과 표지에서 함께 사용하는 세 장(약 101KB).
-    for (const id of Object.values(districtPhotos)) if (id) void getPlacePhoto(id);
-  }, [filter]);
 
   function changeSheet(open: boolean) {
     navigate(paths.discover, { replace: true, state: { ...state, expanded: open } });

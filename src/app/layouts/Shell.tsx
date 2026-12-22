@@ -4,7 +4,8 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { useGameStore } from "../../features/progress";
 import { TourScene, tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { paths, tabs } from "../../shared/navigation/paths";
-import { catalogSource, usePlaces } from "../../features/places/data/catalog";
+import { useUnlockedPhotos } from "../../features/places";
+import { catalogSource } from "../../features/places/data/catalog";
 
 const tabIcons = import.meta.glob<string>("/public/v8/confirmed/tab-*.webp", {
   eager: true, query: "?inline", import: "default",
@@ -33,9 +34,9 @@ function TabIndicator({ page }: { page: TabPage }) {
 }
 
 export function Shell() {
-  usePlaces();
   const loc = useLocation();
-  const { state } = useGameStore();
+  const { state, cleared } = useGameStore();
+  useUnlockedPhotos(cleared);
   const copy = welcomeCopy(state.language);
   const ref = usePageScroll(state.welcomeStep);
   const activeTab =

@@ -1,19 +1,26 @@
+@use "./fonts/ranges";
+
+@mixin app-font($family, $weight, $name) {
+  @font-face {
+    font-family: $family;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("./fonts/#{$name}.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: $family;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("/v8/fonts/#{$name}.ttf") format("truetype");
+    unicode-range: #{ranges.$extra};
+  }
+}
 @each $weight,
   $name in (400: 4Regular, 500: 5Medium, 600: 6SemiBold, 700: 7Bold, 800: 8ExtraBold, 900: 9Black)
 {
-  @font-face {
-    font-family: Paperlogy;
-    font-weight: $weight;
-    font-display: swap;
-    src: url("/v8/fonts/Paperlogy-#{$name}.ttf") format("truetype");
-  }
+  @include app-font(Paperlogy, $weight, "Paperlogy-#{$name}");
 }
-@font-face {
-  font-family: Galmuri11;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/v8/fonts/Galmuri11.ttf") format("truetype");
-}
+@include app-font(Galmuri11, 400, "Galmuri11");
 // 5장 게임 결과의 점수와 안내 문구에 필요한 글자만 포함한다.
 @font-face {
   font-family: Galmuri9;

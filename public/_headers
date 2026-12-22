@@ -1,0 +1,2 @@
+/assets/photos/*
+  Cache-Control: public, max-age=86400, immutable
