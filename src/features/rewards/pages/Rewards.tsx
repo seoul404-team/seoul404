@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { Art } from "../../collection";
 import { games } from "../../games";
@@ -69,6 +70,7 @@ export function Rewards() {
         <Link to={paths.customize} state={{ tab: 1, item: game.item }}>방에 놓기</Link>
         <Link className="v-btn" to={destination} replace>{label}</Link>
       </footer>
+      <Confetti />
     </div>
   );
 }

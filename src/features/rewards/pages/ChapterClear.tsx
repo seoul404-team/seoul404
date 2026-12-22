@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { chapters, games } from "../../games";
 import { useGameStore } from "../../progress";
@@ -48,6 +49,7 @@ export function ChapterClear() {
           {won ? "다음 이야기 보기" : "게임 목록 보기"}
         </Link>
       </footer>
+      {won && <Confetti />}
     </div>
   );
 }

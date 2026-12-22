@@ -244,16 +244,8 @@ $line: #d1d1d4;
 }
 .pr-gift {
   text-align: center;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 86px;
-    left: 0;
-    width: 427px;
-    height: 560px;
-    background: url("/v8/onboarding/confetti.webp") center / contain no-repeat;
-    pointer-events: none;
-  }
+  isolation: isolate;
+  --confetti-top: 86px;
   h1 {
     position: absolute;
     top: 212px;

@@ -130,8 +130,10 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   expect(document.querySelector('[data-node-id="3188:16231"]')).not.toBeNull();
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   expect(document.querySelector('[data-node-id="3188:15262"]')).not.toBeNull();
+  expect(document.querySelectorAll('.pr-gift > [aria-hidden="true"] > i')).toHaveLength(34);
   fireEvent.click(screen.getByText("선물 받기"));
   expect(await screen.findByText("내 위치")).toBeTruthy();
+  expect(document.querySelector(".pr-gift")).toBeNull();
   expect(screen.queryByText("강남역")).toBeNull();
   fireEvent.click(screen.getByText("여기는 발견이야!"));
   expect(await screen.findByText("0%")).toBeTruthy();
