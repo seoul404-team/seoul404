@@ -6,11 +6,11 @@ import { useGameStore } from "../../progress";
 import { type Card } from "../model/cards";
 import { CardDialog } from "../ui/CardDialog";
 
-export function useCard() {
+export function useCard(initialItem?: Card) {
   usePlaces();
   const { cleared } = useGameStore();
   const nav = useNavigate();
-  const [card, setCard] = useState<Card>();
+  const [card, setCard] = useState(initialItem);
   const open = (target: Card) => {
     const dest = findPlace(target.game);
     if (target.place && cleared(target.game.code) && dest) nav(href.place(dest.id));

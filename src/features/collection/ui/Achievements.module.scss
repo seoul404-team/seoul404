@@ -13,8 +13,8 @@
     font-size: 13px;
     &[data-earned="false"] b { color: #8e8e93; }
   }
-  b { display: block; margin: 8px 0 2px; font-weight: 700; }
-  small { display: block; font-size: 11px; color: #636366; }
+  b { display: block; margin: 10px 0 4px; line-height: 16px; font-weight: 700; }
+  small { display: block; font-size: 11px; line-height: 13px; color: #636366; }
 }
 .art {
   height: 104px;
@@ -23,7 +23,8 @@
   display: grid;
   place-items: center;
   > img { width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; }
-  > img[src$="achievement-hotteok.webp"] { width: 82px; }
+  > img[src$="achievement-hotteok.webp"] { width: 82px; height: auto; }
+  > img[src$="-locked.webp"] { width: 62px; height: 52px; }
   :global(.rm-art) { width: 100%; height: 100%; background: transparent; }
 }
 .silhouette { filter: brightness(0) opacity(.35); }

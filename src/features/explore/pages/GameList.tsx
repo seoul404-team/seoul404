@@ -1,92 +1,113 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useBack } from "../../../shared/navigation/useBack";
+import { Stars } from "../../../shared/ui/Stars";
 import { chapters, games, gameTitle, maxStars } from "../../games";
 import { useGameStore } from "../../progress";
 import { LockNotice } from "./LockNotice";
 
+const districts = chapters.map((name, i) => ({
+  name,
+  chapter: i + 1,
+  rows: games.filter((game) => game.chapter === i + 1),
+}));
+const bonus = { name: "보너스 게임", chapter: 0, rows: games.filter((game) => !game.chapter) };
+
 export function GameList() {
   const { state: request } = useLocation();
+  const back = useBack(paths.exploration);
   const { state, next, stars, stamps, canPlay, pendingChapter, completed } = useGameStore();
   const current = games.find((g) => g.code === next)!;
   const finished = completed === games.length;
-  const requested = games.find((g) => g.chapter === request?.chapter);
-  const [notice, setNotice] = useState(() => requested && !canPlay(requested.code) ? requested : undefined);
-  const [expanded, setExpanded] = useState<number[]>(() => [
-    0,
-    ...stamps,
-    ...(pendingChapter ? [] : [current.chapter]),
-  ]);
+  const available = districts.filter(({ rows }) => canPlay(rows[0].code));
+  const locked = districts.slice(available.length);
+  const requested = locked.find((d) => d.chapter === request?.chapter);
+  const [notice, setNotice] = useState(requested?.rows[0]);
+  const focus = useRef<HTMLElement>(null);
+  const target = request?.chapter ?? current.chapter;
+
+  useLayoutEffect(() => {
+    focus.current?.scrollIntoView?.({ block: "nearest" });
+  }, [target]);
+
+  function group({ chapter, name, rows }: typeof bonus) {
+    const total = rows.reduce((n, g) => n + (state.best[g.code] ?? 0), 0);
+    const won = stamps.includes(chapter);
+    return (
+      <section
+        key={chapter}
+        ref={chapter === target ? focus : undefined}
+        className={chapter ? "ga-chapter" : "ga-bonus"}
+        aria-label={name}
+      >
+        <h2>
+          {chapter > 0 && (won ? (
+            <Link to={href.chapterClear(String(chapter))} aria-label={name + " 스탬프 보기"}>
+              <img src={`/v8/stamp-${chapter}.webp`} alt="" />
+            </Link>
+          ) : <img src={`/v8/empty-${chapter}.webp`} alt="" />)}
+          {name}
+          <span>
+            <img src="/v8/confirmed/star-small.webp" width="16" alt="별" /> {total} / {rows.length * 3}
+          </span>
+        </h2>
+        {rows.map((game) =>
+          canPlay(game.code) ? (
+            <Link
+              key={game.code}
+              to={href.tutorial(game.code)}
+              aria-current={chapter > 0 && game.code === next && !finished ? "step" : undefined}
+            >
+              {gameTitle(game)}
+              {state.best[game.code]
+                ? <Stars count={state.best[game.code]} />
+                : <span>{chapter ? "지금 할 차례" : "해 보기"}</span>}
+            </Link>
+          ) : (
+            <button key={game.code} aria-disabled="true" onClick={() => setNotice(game)}>
+              {gameTitle(game)}
+              <span>잠김</span>
+            </button>
+          ),
+        )}
+      </section>
+    );
+  }
+
   return (
     <div className="ga-list" data-node-id="3188:14674">
       <header>
-        <Link to={paths.exploration}>
-          <span>‹</span> 게임 목록
-        </Link>
+        <button type="button" aria-label="뒤로" onClick={back}>
+          <img src="/v8/travel/seoul-back.svg" width="24" alt="" />
+        </button>
+        <h1>게임 목록</h1>
         <span>
-          <img src="/v8/confirmed/star-small.webp" width="16" alt="별" /> {stars} / {maxStars}
+          <img src="/v8/confirmed/star-small.webp" width="22" alt="별" /> {stars} / {maxStars}
         </span>
       </header>
-      {[...chapters.map((_, i) => i + 1), 0].map((c) => {
-        const rows = games.filter((g) => g.chapter === c);
-        const total = rows.reduce((n, g) => n + (state.best[g.code] ?? 0), 0);
-        const blocked = !canPlay(rows[0].code);
-        const shown = !blocked && expanded.includes(c);
-        return (
-          <section key={c} data-locked={blocked}>
-            <button
-              aria-expanded={shown}
-              aria-disabled={blocked}
-              onClick={() => {
-                setNotice(blocked ? rows[0] : undefined);
-                if (!blocked) setExpanded(shown ? expanded.filter((n) => n !== c) : [...expanded, c]);
-              }}
-            >
-              <div className="ga-list-chapter">
-                {!!c && <img src={`/v8/${blocked ? "empty" : "stamp"}-${c}.webp`} alt="" />}
-                {c ? c + " " + chapters[c - 1] : "보너스 게임"}
-              </div>
-              <span>
-                {blocked ? "잠김" : <> <img src="/v8/confirmed/star-small.webp" width="14" alt="별" /> {total} / {rows.length * 3}</>}
-              </span>
-            </button>
-            {shown &&
-              rows.map((g) =>
-                !canPlay(g.code) ? (
-                  <button
-                    key={g.code}
-                    className="ga-locked-row"
-                    aria-disabled="true"
-                    onClick={() => setNotice(g)}
-                  >
-                    {gameTitle(g)}
-                    <span>잠김</span>
-                  </button>
-                ) : (
-                  <Link
-                    key={g.code}
-                    to={href.tutorial(g.code)}
-                    className={!state.best[g.code] ? "active" : ""}
-                  >
-                    {gameTitle(g)}
-                    <span>
-                      {state.best[g.code]
-                        ? <span className="ga-list-rating" aria-label={`별 ${state.best[g.code]}개`}>{[1,2,3].map(n => <img key={n} src={`/v8/confirmed/${n <= state.best[g.code] ? "star-small" : "star-empty-small"}.webp`} alt="" />)}</span>
-                        : c
-                          ? "지금 할 차례  ›"
-                          : "해 보기  ›"}
-                    </span>
-                  </Link>
-                ),
-              )}
-            {shown && stamps.includes(c) && (
-              <Link to={href.chapterClear(String(c))}>
-                스탬프 보기<span>이야기 ›</span>
-              </Link>
-            )}
+      <div className="ga-groups">
+        {available.map(group)}
+        {locked.length > 0 && (
+          <section className="ga-next" ref={requested ? focus : undefined} aria-label="다음 동네">
+            <h2>다음 동네</h2>
+            <div>
+              {locked.map(({ name, chapter, rows }) => (
+                <Link
+                  key={chapter}
+                  to={paths.exploration}
+                  state={{ code: rows[0].code }}
+                  aria-label={name + " 잠금 해제 방법"}
+                >
+                  <img src={`/v8/empty-${chapter}.webp`} alt="" />
+                  {name}
+                </Link>
+              ))}
+            </div>
           </section>
-        );
-      })}
+        )}
+        {group(bonus)}
+      </div>
       <footer>
         {notice && <LockNotice target={notice} next={next} pendingChapter={pendingChapter} />}
         {finished ? (

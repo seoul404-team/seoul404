@@ -1,6 +1,6 @@
 import { getSupabase } from "../../../shared/api/supabase";
 
-export const placeImageBucket = "place-images";
+const placeImageBucket = "place-images";
 type ImageRow = { place_id: string; object_path: string };
 
 export async function fetchPlaceImageRows(): Promise<ImageRow[]> {

@@ -21,8 +21,6 @@ export type Place = {
   preview?: string;
   cover?: string;
   hours?: string;
-  detailHours?: string;
-  access?: string;
   summary?: string;
   location?: string;
   reason?: string;
@@ -34,7 +32,7 @@ export type Place = {
   lockedThumb?: string;
 };
 
-export type PlaceRow = (typeof snapshot)[number];
+type PlaceRow = (typeof snapshot)[number];
 
 // 장소 아이콘은 place_pixel_icons의 로컬 사본을 사용해 목록에 사진 요청이 발생하지 않게 한다.
 const images = new Set(
@@ -53,11 +51,11 @@ function artwork(id: string) {
   return {
     thumb: art(id, "pixels") ?? art(id, "discover") ?? art(id) ?? placePlaceholder,
     preview: art(id + "-preview") ?? fallback,
-    cover: art(id + "-banner") ?? fallback,
+    cover: fallback,
   };
 }
 
-export function toPlace(row: PlaceRow): Place {
+function toPlace(row: PlaceRow): Place {
   const category = row.kind.split(" · ")[0];
   const game = games.find((g) => g.code === row.unlock_game_code)?.code;
   return {

@@ -7,7 +7,7 @@ import { PlaceImage } from "./PlaceImage";
 const localPhotos = new Set(
   Object.keys(import.meta.glob("/public/v8/places/*.webp")).map((path) => path.slice("/public".length)),
 );
-export function localPlacePhoto(id: string) {
+function localPlacePhoto(id: string) {
   const path = `/v8/places/${id}.webp`;
   return localPhotos.has(path) ? path : undefined;
 }

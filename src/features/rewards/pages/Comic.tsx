@@ -38,6 +38,7 @@ export function Comic() {
         to={target}
         state={{ code: next }}
         className="ga-scenes"
+        aria-label={done ? "엔딩으로 이동" : area + " 탐사 열기"}
       >
         {c === 1 ? (
           <img className="ga-confirmed-comic" src="/v8/confirmed/comic-namsan.webp" alt="돈까스 가게, 남산길, 케이블카를 지나 모험을 이어가는 포포" />
@@ -48,7 +49,6 @@ export function Comic() {
             <p>{line}</p>
           </section>
         ))}
-        <span>{done ? "탭하면 엔딩으로 이동해요" : "탭하면 " + area + " 탐사가 열려요"}</span>
       </Link>
     </div>
   );

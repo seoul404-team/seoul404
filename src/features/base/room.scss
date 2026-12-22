@@ -90,11 +90,18 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.rm-prop {
+  width: 72px;
+  height: 72px;
+  > button::before {
+    bottom: 0;
+    left: 10%;
+    width: 80%;
+  }
+}
 .rm-prop,
 .rm-cat {
   position: absolute;
-  width: 72px;
-  height: 72px;
   transform: translate(-50%, -50%);
   > button {
     display: block;
@@ -105,9 +112,6 @@
       content: "";
       position: absolute;
       z-index: -1;
-      bottom: 0;
-      left: 10%;
-      width: 80%;
       height: 13%;
       border-radius: 50%;
       background: #17112f33;
@@ -138,11 +142,6 @@
     .rm-actions {
       top: calc(100% + 22px);
     }
-  }
-  .rm-base & {
-    top: 270px;
-    width: 132px;
-    height: 132px;
   }
 }
 .rm-prop > button:not(:disabled) {
@@ -190,39 +189,32 @@
     top: 388px;
   }
 }
-.rm-title,
 .rm-tools {
   position: absolute;
-  inset: 12cqw 3.25% auto;
+  inset: 14cqw 3.25% auto;
+  justify-content: space-between;
   display: flex;
   align-items: center;
   gap: 3cqw;
   font-weight: 700;
   font-size: min(3cqw, 13px);
-  h1,
   a,
   button {
-    background: white;
     padding: 7px 12px;
     border: $border;
     border-radius: 12px;
   }
+  a,
   h1 {
-    font-size: 4.2cqw;
-    line-height: 1.1;
-    padding: 7px 10px;
-    border: none;
-    border-radius: 0;
+    background: white;
   }
-}
-.rm-tools {
-  top: 14cqw;
-  justify-content: space-between;
   h1 {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
     font-size: 14px;
+    line-height: 1.1;
+    padding: 7px 10px;
     border: $border;
     border-radius: 12px;
   }
@@ -233,7 +225,6 @@
     min-width: 64px;
   }
 }
-.rm-edit,
 .rm-actions {
   position: absolute;
   background: $ink;
@@ -242,16 +233,6 @@
   display: flex;
   font-weight: 700;
   align-items: center;
-}
-.rm-edit {
-  right: 16px;
-  bottom: 7cqw;
-  justify-content: center;
-  height: 34px;
-  width: 72px;
-  font-size: 13px;
-}
-.rm-actions {
   left: 50%;
   top: -52px;
   transform: translateX(-50%);
@@ -270,140 +251,6 @@
       background: #ffffff30;
     }
   }
-}
-.rm-panel {
-  padding: 21px 24px 140px;
-}
-@container (max-height: 876px) {
-  .rm-hero .rm-scene.rm-base {
-    aspect-ratio: auto;
-    height: min(132.8cqw, max(318px, calc(100cqh - 296px - env(safe-area-inset-bottom))));
-    .rm-bg {
-      top: 0;
-      bottom: 0;
-      aspect-ratio: auto;
-      background-position: center 62%;
-    }
-    .rm-stage {
-      top: calc(62% - 283px);
-    }
-  }
-  .rm-panel {
-    padding-top: 14px;
-  }
-}
-.rm-progress {
-  display: block;
-  height: 86px;
-  border-radius: 20px;
-  border: $border;
-  padding: 8px 14px;
-  color: $gray;
-  font-size: 11px;
-  b {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: $ink;
-    font-size: 14px;
-  }
-  strong {
-    font-size: 21px;
-  }
-  span {
-    display: flex;
-    justify-content: space-between;
-    margin: 6px 0;
-    background: linear-gradient($ink, $ink) center/100% 2px no-repeat;
-  }
-  i {
-    width: 12px;
-    height: 12px;
-    background: $gray;
-    display: grid;
-    place-items: center;
-    clip-path: polygon(
-      20% 0,
-      80% 0,
-      80% 20%,
-      100% 20%,
-      100% 80%,
-      80% 80%,
-      80% 100%,
-      20% 100%,
-      20% 80%,
-      0 80%,
-      0 20%,
-      20% 20%
-    );
-    &[data-lit="true"] {
-      background: #d4fc4f;
-    }
-    &:before {
-      content: "";
-      width: 4px;
-      height: 4px;
-      background: $ink;
-    }
-  }
-}
-.rm-play {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 20px;
-  height: 76px;
-  background: $ink;
-  color: white;
-  padding: 0 20px;
-  margin-top: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  small {
-    display: block;
-    color: #c1c1c6;
-    font-size: 12px;
-    font-weight: 400;
-    margin-top: 5px;
-  }
-  b {
-    background: white;
-    color: $ink;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-  }
-}
-.rm-goods,
-.rm-trip {
-  display: flex;
-  align-items: center;
-  gap: 2cqw;
-  height: 72px;
-  padding: 0 16px;
-  font-size: 14px;
-  > span:last-child {
-    margin-left: auto;
-    color: $gray;
-    font-size: 13px;
-  }
-  .rm-art {
-    width: 7cqw;
-    height: 7cqw;
-    background: transparent;
-    border-radius: 5px;
-  }
-  .rm-art img {
-    max-height: 100%;
-    object-fit: contain;
-  }
-}
-.rm-trip {
-  height: 54px;
-  border-top: $border;
-  font-weight: 600;
 }
 .rm-dates {
   display: grid;

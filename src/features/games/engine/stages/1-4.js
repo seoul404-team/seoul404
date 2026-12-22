@@ -1,8 +1,7 @@
 /* 이태원 : 해방촌 108계단 */
 {
-  let st, i, f, pw, dead, ca, cb, chs, stun, fall, fnx, life;
-  const DX = 28 * DOT,
-    DY = 18 * DOT; /* 한 칸 = 28 x 18도트 */
+  let st, i, f, dead, ca, cb, chs, stun, life;
+  const DY = 18 * DOT; /* 한 칸 = 28 x 18도트 */
   const BG = [img("@media/1-4-1.webp@"), img("@media/1-4-2.webp@"), img("@media/1-4-3.webp@")],
     SP = img("@media/1-4-4.webp@"),
     DU = [img("@media/1-4-5.webp@"), img("@media/1-4-6.webp@"), img("@media/1-4-7.webp@")];
@@ -43,29 +42,6 @@
       x.globalAlpha = g;
     }
   };
-  const FK = [
-    ["화분", "#c96a3a"],
-    ["빨래", "#8fd8ff"],
-    ["이불", "#ff9fb8"],
-    ["슬리퍼", "#ffd94a"],
-  ];
-  const fobj = (k) => {
-    const c = FK[k][1];
-    if (k === 0) {
-      path("M-12-6H12L8 12H-8Z", c, INK, 2.5);
-      ell(-4, -12, 6, 7, "#4f9a38", INK, 2);
-      ell(5, -14, 5, 6, "#62b04a", INK, 2);
-    } else if (k === 1) {
-      rr(-12, -14, 24, 26, 4, c, INK, 2.5);
-      path("M-12-14L-18-6M12-14L18-6", null, INK, 2.5);
-    } else if (k === 2) {
-      rr(-18, -10, 36, 22, 6, c, INK, 2.5);
-      path("M-12-2H12M-12 5H12", null, "#fff", 2);
-    } else {
-      rr(-12, -5, 24, 10, 5, c, INK, 2.5);
-      path("M-6-5Q0-12 6-5", null, INK, 2.5);
-    }
-  };
   games.push({
     instructions: {
       g: "해방촌 108계단을 올라가요",
@@ -76,17 +52,10 @@
     id: "mg.stair",
     dot: 1,
     title: "해방촌 108계단",
-    sub: "비둘기 떼를 피해 올라가요",
-    hd: "#ffb38a",
     bg: "#40306b",
     goal: 108,
     unit: "칸",
     hint: "다음 계단 쪽을 빨리빨리! 밑에서 비둘기가 올라와요",
-    help: "밑에서 비둘기 떼가 계속 올라와요!\n다음 계단이 왼쪽에 있으면 ◀, 오른쪽에 있으면 ▶를 눌러요.\n틀리면 하트가 하나 줄어요. 하트 3개를 다 쓰거나 비둘기한테 잡히면 끝!",
-    tips: [
-      "해방촌에는 진짜 108계단이 있고, 옆에 승강기도 있어요.",
-      "해방촌 루프탑에서는 남산타워가 잘 보여요.",
-    ],
     pad: [
       { t: "◀", c: "#ff9fb8" },
       { t: "▶", c: "#8bdc2f" },
@@ -99,13 +68,10 @@
       st = [0];
       i = 0;
       f = 1;
-      pw = 1;
       dead = 0;
       life = 3;
       chs = -6;
       stun = 0;
-      fall = [];
-      fnx = 4;
       this.d = 1;
       this.run = 3;
       while (st.length < 40) this.more();
@@ -156,27 +122,6 @@
         return;
       }
       stun -= dt;
-      if (false && (fnx -= dt) <= 0) {
-        fnx = Math.max(1.3, 3.2 - i * 0.012) * rnd(0.8, 1.2);
-        const k = i + Math.floor(rnd(2, 5));
-        fall.push({ k, t: 1.3, ty: Math.floor(rnd(0, 4)), l: 0 });
-      }
-      for (const o of fall) {
-        if (o.t > 0) {
-          o.t -= dt;
-          if (o.t <= 0) {
-            burst(W / 2 + (st[o.k] - ca) * DX, H * 0.66 - (o.k - cb) * DY, [FK[o.ty][1], "#fff"], 10);
-            beep(160, 60, 0.15, "sawtooth", 0.06);
-            if (i === o.k) {
-              stun = 0.9;
-              shake = 1;
-              bad();
-              pop(FK[o.ty][0] + " 조심!", W / 2, H * 0.3, "#ff8a80", 30);
-            }
-          }
-        } else o.l += dt;
-      }
-      fall = fall.filter((o) => o.l < 0.6 && o.k > i - 8);
       if (i > 0) chs += dt * (1.2 + Math.min(1.8, i * 0.015));
       chs = Math.max(chs, i - 7);
       if (chs >= i) {

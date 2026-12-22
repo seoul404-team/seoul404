@@ -1,33 +1,78 @@
 @use "../../shared/styles/tokens" as *;
 
 .rm-intro[open] {
-  align-items: center;
-  padding: 0 24px 60px;
+  background: #fefefe;
   article {
-    text-align: center;
-    border-radius: 20px;
-    border: $border;
-    padding: 32px 22px 24px;
+    height: 100%;
+    max-height: none;
+    padding: 250px 24px 0;
+    background: none;
   }
+}
+.rm-intro-background {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 158px;
+  gap: 12px 8px;
+  padding: 112px 24px 0;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #00000080;
+  }
+  b {
+    position: absolute;
+    z-index: 1;
+    left: 24px;
+    top: 62px;
+    font-size: 24px;
+    line-height: 28px;
+  }
+  span {
+    opacity: .45;
+    display: grid;
+    place-items: center;
+    padding-bottom: 32px;
+    border: $border;
+    border-radius: 12px;
+  }
+}
+.rm-intro-card {
+  position: relative;
+  z-index: 1;
+  background: white;
+  text-align: center;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px #d1d1d4;
+  padding: 34px 24px 26px;
+  img { display: block; margin: auto; }
   h2 {
-    margin-top: 16px;
+    margin-top: 22px;
+    line-height: 21px;
   }
   ul {
     text-align: left;
-    line-height: 1.6;
-    padding-left: 32px;
-    margin: 18px 0 34px;
-  }
-  li + li {
-    margin-top: 9px;
-  }
-  button {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    width: 36px;
-    height: 36px;
     color: $gray;
-    font-size: 22px;
+    line-height: 18px;
+    padding: 0 0 0 50px;
+    margin: 23px 0 38px;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: $ink;
+    }
+    & + li { margin-top: 12px; }
   }
 }

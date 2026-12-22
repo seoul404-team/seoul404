@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useBack } from "../../../shared/navigation/useBack";
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { asset } from "../../../shared/assets/room";
 import { paths } from "../../../shared/navigation/paths";
 import { Ticket } from "../ui/Ticket";
@@ -7,11 +10,12 @@ import { welcomeCopy } from "../../onboarding";
 import { useGameStore } from "../../progress";
 import { useCard } from "../hooks/useCard";
 import { cards, kind, region, title } from "../model/cards";
-import { Art } from "../ui/Art";
+import { CardArt } from "../ui/CardArt";
 
 export function Search() {
   const { state, cleared, update } = useGameStore();
   const { open, modal } = useCard();
+  const back = useBack(paths.collection);
   const [query, setQuery] = useState("");
   const history = state.recentSearches ?? [];
   const term = query.trim();
@@ -31,17 +35,18 @@ export function Search() {
     if (!term) return;
     update({ recentSearches: [term, ...history.filter((q) => term !== q)].slice(0, 3) });
   };
+  const empty = !!term && !ticket && !results.length;
   return (
-    <div className="rm-page rm-search">
+    <div className="rm-page rm-search" data-node-id={empty ? "3188:14931" : "3188:13613"}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           remember();
         }}
       >
-        <Link to={paths.collection} replace aria-label="뒤로">
-          ‹
-        </Link>
+        <button type="button" onClick={back} aria-label="뒤로">
+          <LineIcon name="chevron-right" />
+        </button>
         <input
           className="rm-field"
           type="search"
@@ -53,19 +58,19 @@ export function Search() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </form>
-      {!term && history.length > 0 && (
+      {history.length > 0 && (
         <>
           <div className="rm-recent">
             <b>최근 찾은 것</b>
             <button onClick={() => update({ recentSearches: [] })}>기록 지우기</button>
           </div>
-          <div className="rm-chips">
+          <HorizontalScroll className="rm-chips">
             {history.map((s) => (
               <button key={s} onClick={() => setQuery(s)}>
                 {s}
               </button>
             ))}
-          </div>
+          </HorizontalScroll>
         </>
       )}
       {term && ticket && <Ticket onOpen={remember} />}
@@ -79,7 +84,7 @@ export function Search() {
               open(c);
             }}
           >
-            <Art name={title(c)} place={c.place ? c.game : undefined} size="sm" />
+            <CardArt card={c} small />
             <span>
               <b>{title(c)}</b>
               <small>
@@ -88,10 +93,10 @@ export function Search() {
             </span>
           </button>
         ))}
-      {term && !ticket && !results.length && (
+      {empty && (
         <>
           <div className="rm-empty">
-            <img src={asset("search.webp")} alt="" />
+            <img src={asset("search.webp")} width="125" height="100" alt="" />
             <h2>찾는 카드가 없어요</h2>
             <p>
               아직 못 얻은 카드는 이름이 안 보여서
@@ -99,7 +104,7 @@ export function Search() {
               검색에도 나오지 않아요
             </p>
           </div>
-          <Link className="v-btn" to={paths.collection} replace>
+          <Link className="v-btn" to={paths.collection} state={{ filter: "전체" }} replace>
             전체 카드 보기
           </Link>
         </>

@@ -9,7 +9,7 @@
   header {
     position: absolute;
     z-index: 1;
-    inset: 0 0 auto;
+    inset: -32px 0 auto;
     height: 141px;
     display: flex;
     gap: 8px;
@@ -22,6 +22,7 @@
     h1 {
       font-size: 16px;
       flex: 1;
+      opacity: 0;
     }
     a {
       display: grid;
@@ -29,8 +30,8 @@
       pointer-events: auto;
     }
     a:first-child {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
     }
     a:last-child {
       width: 62px;
@@ -38,7 +39,7 @@
       background: white;
       border-radius: 20px;
       color: $ink;
-      font-size: 14px;
+      box-shadow: 0 2px #0002;
     }
     span {
       display: flex;
@@ -54,7 +55,7 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  scroll-padding-block: 135px 202px;
+  scroll-padding-block: 112px 202px;
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
@@ -118,7 +119,7 @@
 .ga-markers {
   position: absolute;
   inset: 0;
-  --edge: calc(var(--scroll-offset, 0px) + 98px);
+  --edge: calc(var(--scroll-offset, 0px) + 70px);
   clip-path: inset(var(--edge) 0 0);
   mask-image: linear-gradient(transparent var(--edge), black calc(var(--edge) + 32px));
 }
@@ -160,13 +161,6 @@
   img {
     width: 21px;
   }
-  &.big {
-    gap: 12px;
-    margin: 20px auto 0;
-    img {
-      width: 50px;
-    }
-  }
 }
 .ga-popup {
   z-index: 2;
@@ -203,83 +197,111 @@
     border-radius: 14px;
   }
 }
+.ga-fog-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 66px;
+  right: 12px;
+  width: 58px;
+  height: 32px;
+  border: 2px solid white;
+  border-radius: 10px;
+  color: white;
+  font-size: 12px;
+  background: #14152fd1;
+}
+
+.ga-book {
+  position: absolute;
+  right: 14px;
+  bottom: 72px;
+  width: 86px;
+  height: 90px;
+  color: white;
+  text-shadow: 0 2px 2px #0007;
+  text-align: center;
+  font: 600 20px/24px Paperlogy, sans-serif;
+
+  // 도감과 바닥 그림자는 Figma 3783:29842, 3783:29841의 같은 주기로 움직인다.
+  &::before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 96px;
+    width: 40px;
+    height: 8px;
+    border-radius: 50%;
+    background: #14152f55;
+  }
+  span {
+    position: absolute;
+    inset: 0 0 -4px;
+    background: url("/v8/explore/book.svg") 10px 26px / 64px 68px no-repeat;
+    overflow: visible;
+    padding-right: 2px;
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      background: white;
+      clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%);
+    }
+    &::before { top: 28px; left: 0; width: 15px; height: 15px; }
+    &::after { top: 56px; right: 0; width: 10px; height: 10px; }
+  }
+  img {
+    position: absolute;
+    top: 34px;
+    left: 22px;
+    image-rendering: pixelated;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    span { animation: ga-book-float 2.2s steps(1) infinite; }
+    &::before { animation: ga-book-shadow 2.2s steps(1) infinite; }
+  }
+}
+@keyframes ga-book-float {
+  0%, 86%, 100% { transform: translateY(0); }
+  14%, 74% { transform: translateY(-2px); }
+  26%, 62% { transform: translateY(-4px); }
+  38% { transform: translateY(-6px); }
+}
+@keyframes ga-book-shadow {
+  0%, 86%, 100% { transform: scaleX(1); }
+  14%, 74% { transform: scaleX(.95); }
+  26%, 62% { transform: scaleX(.9); }
+  38% { transform: scaleX(.85); }
+}
+
 .ga-list {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 0 $side;
-  background: #fefefe;
-  color: #303032;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 80px minmax(0, 1fr) auto;
+  background: white;
+  color: $ink;
+  font: 400 15px/1.2 "Seoul404 Noto KR", "Noto Sans KR", system-ui, sans-serif;
+  letter-spacing: normal;
+
   header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 58px 0 10px;
-    height: 112px;
-    font-size: 15px;
-    font-weight: 600;
-    a {
-      font-size: 20px;
+    padding: 0 24px 0 18px;
+
+    button {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin: 6px -2px 0 0;
+    }
+    h1 { font-size: 24px; }
+    span {
       display: flex;
-      gap: 18px;
+      gap: 6px;
       align-items: center;
+      margin-left: auto;
       font-weight: 700;
-      padding-left: 12px;
-      color: $ink;
     }
-    a span {
-      font-weight: 400;
-      font-size: 22px;
-    }
-  }
-  section {
-    padding: 8px 20px 11px;
-    border-bottom: $border;
-  }
-  section:last-of-type {
-    border: 0;
-    margin-bottom: 32px;
-  }
-  section > button,
-  section > a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 32px;
-    width: 100%;
-    text-align: left;
-  }
-  section > button {
-    font-weight: 600;
-    font-size: 16px;
-    span {
-      font-size: 14px;
-    }
-  }
-  button[aria-expanded="false"] {
-    color: #77777d;
-    span {
-      font-size: 12px;
-      font-weight: 400;
-    }
-  }
-  section > a {
-    font-size: 14px;
-    span {
-      font-size: 12px;
-      color: #8e8e93;
-    }
-  }
-  section button[aria-disabled="true"] {
-    color: #8e8e93;
-    span {
-      font-size: 12px;
-      font-weight: 400;
-    }
-  }
-  section .ga-locked-row {
-    font-weight: 400;
-    font-size: 14px;
   }
   .ga-lock-notice {
     padding: 10px 12px;
@@ -287,45 +309,95 @@
     background: $paper;
     margin-bottom: 10px;
   }
-  section > a.active {
-    font-weight: 700;
+  footer {
+    padding: 12px 24px max(40px, env(safe-area-inset-bottom));
+  }
+  .v-btn { font-size: 15px; }
+}
+.ga-groups {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0 24px;
+
+  section {
+    padding: 0 8px 10px;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1px #e5e5ea;
+    + section { margin-top: 12px; }
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 4px 10px 0 6px;
+    gap: 10px;
+    font-size: 17px;
+    > a { display: flex; }
+    > img, > a img { width: 40px; height: 40px; }
     span {
-      color: $ink;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
     }
   }
-  footer {
-    position: sticky;
-    bottom: 0;
-    padding: 8px 0 max(40px, env(safe-area-inset-bottom));
-    margin-top: auto;
-    background: linear-gradient(#fefefea0, #fefefe 20%);
+  .ga-bonus h2 {
+    height: 46px;
+    padding: 0 10px;
   }
-  .v-btn {
-    font-size: 14px;
-  }
-}
-
-
-// 확정 5-10: 챕터별 카드 그룹, 도트 스탬프, 실제 별 획득량.
-.ga-list[data-node-id="3188:14674"] {
-  header > span { display: flex; gap: 5px; align-items: center; }
-  section, section:last-of-type {
-    border: 1px solid #e5e5ea;
-    border-radius: 20px;
-    margin-bottom: 10px;
-    padding: 8px 10px 10px;
-  }
-  section > button:first-child { min-height: 52px; padding: 0 8px; }
-  .ga-list-chapter, section > button > span { display: flex; align-items: center; gap: 6px; }
-  .ga-list-chapter img { width: 42px; height: 42px; object-fit: contain; }
-  section > a, section > .ga-locked-row {
+  section > a,
+  section > button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
     min-height: 38px;
-    border-radius: 12px;
-    padding: 0 10px 0 46px;
-    gap: 8px;
+    text-align: left;
+    span {
+      font-size: 13px;
+      color: $gray;
+    }
+    &[aria-current="step"] {
+      font-weight: 700;
+      background: $paper;
+      border-radius: 12px;
+      span { color: $ink; }
+    }
+    &[aria-disabled="true"] {
+      &, span { color: #aeaeb2; }
+    }
   }
-  section > a.active { background: #f2f2f3; }
-  .ga-list-rating { display: flex; gap: 3px; }
-  .ga-list-rating img { width: 16px; height: 16px; object-fit: contain; }
-  section[data-locked="true"] { opacity: .8; }
+  .ga-chapter > a,
+  .ga-chapter > button {
+    padding-left: 56px;
+  }
+  .ga-stars img { width: 18px; }
+  .ga-next {
+    padding-bottom: 6px;
+    h2 {
+      height: 34px;
+      padding: 6px 10px 0;
+      color: $gray;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    div { display: flex; }
+    a {
+      padding-top: 2px;
+      flex: 0 1 122px;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      height: 84px;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #8e8e93;
+    }
+    img { width: 52px; height: 52px; }
+  }
 }

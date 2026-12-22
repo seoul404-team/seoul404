@@ -8,7 +8,7 @@ export function PlaceFacts({ place }: { place: Place }) {
   const facts = [
     [star, "왜 좋은지", place.reason ?? place.hint],
     [pin, "가는 법", place.directions],
-    [clock, "영업시간", place.detailHours ?? place.hours],
+    [clock, "영업시간", place.hours],
     [star, "대표 가격", place.price],
     [bulb, "여기서 쓰는 팁", place.tip],
   ] as const;

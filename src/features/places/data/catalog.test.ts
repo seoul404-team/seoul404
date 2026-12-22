@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { games } from "../../games";
-import { areas, places } from "./catalog";
+import { areas, places, placePlaceholder } from "./catalog";
 import snapshot from "./places.snapshot.json";
 import { byId, filterPlaces } from "../model/place";
 import { hasMapPoint } from "../../discover/data/map";
@@ -44,7 +44,7 @@ it("장소 요약과 상세에 이미 존재하는 V8 원화 및 썸네일을 �
   });
   expect(byId("tower")).toMatchObject({
     preview: "/v8/travel/tower-preview.webp",
-    cover: "/v8/travel/tower-banner.webp",
+    cover: placePlaceholder,
   });
   const publicImages = new Set(Object.keys(import.meta.glob("/public/v8/{travel,discover,profile,places,pixels}/*.{webp,svg}")));
   for (const place of places) {

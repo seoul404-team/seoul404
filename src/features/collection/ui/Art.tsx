@@ -29,7 +29,7 @@ export function Art({
   name: string;
   place?: Game;
   locked?: boolean;
-  size?: "lg" | "sm" | "normal";
+  size?: "sm" | "normal";
 }) {
   usePlaces();
   const dest = place && findPlace(place);
@@ -40,11 +40,7 @@ export function Art({
       </span>
     );
   }
-  if (
-    locked &&
-    ((place && !["2-2", "2-3"].includes(place.code)) ||
-      ["케이블카", "계단 블록", "책장", "신호등", "교통카드"].includes(name))
-  ) {
+  if (locked && (place || ["케이블카", "계단 블록", "책장"].includes(name))) {
     return (
       <span className="rm-art" data-locked="true">
         <img className="rm-shape" src={place ? "/v8/profile/Pin.svg" : "/v8/collection.svg"} alt="" />
@@ -52,13 +48,8 @@ export function Art({
     );
   }
   let src = asset(icons[name] ?? "book.webp");
-  if (name === "한복" && !locked) src = asset("hanbok-earned.svg");
   if (name === "호떡 쿠션" && size !== "normal") src = asset("hotteok-" + size + ".svg");
-  if (place) {
-    src = dest?.thumb ?? "/v8/profile/Pin.svg";
-    if (locked && place.code === "2-2") src = asset("bench.svg");
-    if (locked && place.code === "2-3") src = asset("telescope.svg");
-  }
+  if (place) src = dest?.thumb ?? "/v8/profile/Pin.svg";
   return (
     <span className="rm-art" data-locked={locked}>
       {name === "OX 팻말" ? (
@@ -66,7 +57,7 @@ export function Art({
           <img alt="" src={rewardSprites.o} />
           <img alt="" src={rewardSprites.x} />
         </span>
-      ) : tiles[name] && !(locked && name === "한강 라면") ? (
+      ) : tiles[name] ? (
         <Sprite tile={tiles[name]} />
       ) : tints[name] ? (
         <span style={{ backgroundColor: tints[name] }} />

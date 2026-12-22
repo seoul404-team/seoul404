@@ -1,43 +1,89 @@
 @use "../../shared/styles/tokens" as *;
 
-.rm-story,
 .rm-buttons {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+.rm-sheet:has(.rm-locked) { background: rgb(28 28 30 / 50%); }
+.rm-sheet:has(.rm-locked, .rm-item) {
+  article {
+    padding: 0;
+    border-radius: 24px 24px 0 0;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: rm-card-up 240ms ease-out;
+    }
+  }
+  .rm-handle::before { transform: translateY(-2px); }
+}
+@keyframes rm-card-up {
+  from { transform: translateY(100%); }
+}
+.rm-item {
+  min-height: 432px;
+  padding: 34px 24px 36px;
+  .rm-sheet & h2 {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+  .rm-sheet & p {
+    margin: 16px 0 23px;
+    line-height: 15px;
+    letter-spacing: -0.01em;
+  }
+}
 .rm-story {
+  display: flex;
   align-items: flex-start;
   margin-bottom: 32px;
   gap: 16px;
   .rm-art {
     background: #e5e5e7;
-    flex: 0 0 min(28vw, 120px);
-    aspect-ratio: 1;
-  }
-  img {
-    width: 80%;
+    flex: 0 0 120px;
+    height: 120px;
+    img.rm-cushion { width: 96px; }
   }
   > div {
     font-size: 13px;
-    line-height: 1.55;
+    letter-spacing: -0.01em;
+    line-height: 20px;
     padding-top: 10px;
+  }
+}
+.rm-card-tip {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  b {
+    flex: 0 0 20px;
+    height: 20px;
+    background: #ffe05c;
+    border: 2px solid $ink;
+    border-radius: 4px;
+    text-align: center;
+    line-height: 16px;
   }
 }
 .rm-locked {
   text-align: center;
-  h2 {
-    justify-content: center;
-    text-align: center;
-  }
+  min-height: 442px;
+  padding: 44px 24px 36px;
   .rm-art {
-    margin: 12px auto 20px;
+    margin: 0 auto 20px;
     width: 96px;
     height: 96px;
+    &[data-locked="true"] img.rm-shadow { width: 72px; }
   }
-  p {
+  .rm-sheet & h2 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+  .rm-sheet & p {
     font-size: 14px;
-    margin-bottom: 28px;
+    line-height: 20px;
+    margin: 16px 0 28px;
   }
   small {
     color: $gray;

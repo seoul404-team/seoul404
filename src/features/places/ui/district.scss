@@ -15,9 +15,7 @@
   }
 
   > .tv-district-scroll {
-    position: relative;
     min-height: 0;
-    margin-top: 0;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
@@ -29,9 +27,8 @@
   }
 
   > .tv-district-actions {
-    position: static;
-    margin-top: 0;
-    padding-inline: 20px;
+    background: white;
+    padding: 16px 20px max(30px, env(safe-area-inset-bottom));
   }
 
   .tv-row > div,
@@ -42,6 +39,9 @@
   }
 
   &.seoul-mangwon {
+    > .tv-district-actions {
+      padding-top: 14px;
+    }
     .tv-surface {
       padding-bottom: 24px;
     }

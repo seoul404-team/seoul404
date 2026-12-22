@@ -23,9 +23,12 @@ export function Explore() {
   const [selected, select] = useState(() =>
     requested && canPlay(requested.code) ? requested : frontier,
   );
-  const [panel, setPanel] = useState<"game" | { target: Game; fromPlace?: boolean } | null>(() =>
-    requested && !canPlay(requested.code) ? { target: requested, fromPlace: !!request?.placeId } : "game",
-  );
+  const [panel, setPanel] = useState<"game" | { target: Game; fromPlace?: boolean } | null>(() => {
+    if (requested && !canPlay(requested.code)) return { target: requested, fromPlace: !!request?.placeId };
+    return request?.placeId || request?.gameId ? "game" : null;
+  });
+  const [fog, setFog] = useState(!!panel && panel !== "game");
+  const focused = panel && panel !== "game" ? panel.target : selected;
   const map = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const point = useRef<HTMLButtonElement>(null);
@@ -34,17 +37,21 @@ export function Explore() {
     const focus = () => {
       const view = map.current;
       if (!view || !point.current) return;
-      view.scrollTop = point.current.offsetTop - view.clientHeight * 0.45;
+      const height = view.clientHeight;
+      // 5-1 첫 구간은 원화의 하단 48px을 남기고, 다른 구간은 선택한 지점을 중심에 둔다.
+      view.scrollTop = focused.code === "1-1" && !panel
+        ? view.scrollHeight - height - 48
+        : point.current.offsetTop - height * 0.45;
       placeMarkers(view);
     };
-    if (panel !== "game" && positioned.current) return;
+    if (!panel && positioned.current) return;
     positioned.current = true;
     focus();
     window.addEventListener("resize", focus);
     return () => window.removeEventListener("resize", focus);
-  }, [selected, panel]);
+  }, [focused, panel]);
   return (
-    <section className="ga-explore">
+    <section className="ga-explore" data-node-id={panel && panel !== "game" ? "3188:12409" : "3188:12355"}>
       <div
         className="ga-scroll"
         ref={map}
@@ -56,14 +63,14 @@ export function Explore() {
           // 다른 구간까지 탐색한 뒤 화면 밖 게임의 시작 버튼이 남지 않도록 한다.
           if (panel === "game" && point.current) {
             const top = point.current.offsetTop - el.scrollTop;
-            if (top + point.current.offsetHeight < 98 || top > el.clientHeight) setPanel(null);
+            if (top + point.current.offsetHeight < 74 || top > el.clientHeight) setPanel(null);
           }
           const y = ((el.scrollTop + el.clientHeight * 0.45) / el.scrollHeight) * 3600;
           setZone(chapterAt(y));
         }}
       >
         <div className="ga-land">
-          {locked && (
+          {locked && fog && (
             <div
               aria-hidden="true"
               className="ga-fog"
@@ -78,14 +85,16 @@ export function Explore() {
                   type="button"
                   key={g.code}
                   aria-label={gameTitle(g)}
-                  ref={selected === g ? point : undefined}
-                  aria-pressed={panel === "game" && selected === g}
+                  ref={focused === g ? point : undefined}
+                  aria-pressed={selected === g}
+                  aria-expanded={!!panel && focused === g}
                   aria-disabled={blocked}
                   className={cleared(g.code) ? "done" : ""}
                   style={mapPosition(g.code)}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (blocked) {
+                      if (g.chapter > frontier.chapter) setFog(true);
                       setPanel({ target: g });
                       return;
                     }
@@ -109,13 +118,32 @@ export function Explore() {
           {zone} {chapters[zone - 1]}
         </h1>
         <span>
-          <img src="/v8/confirmed/star-small.webp" width="16" alt="별" />
+          <img src="/v8/confirmed/star-small.webp" width="24" alt="별" />
           {stars} / {maxStars}
         </span>
-        <Link to={paths.gameList} state={{ chapter: selected.chapter }}>
+        <Link to={paths.gameList} state={{ chapter: focused.chapter }}>
           목록
         </Link>
       </header>
+      {locked && (
+        <button
+          type="button"
+          className="ga-fog-toggle"
+          aria-pressed={fog}
+          aria-label="안개"
+          onClick={() => setFog(!fog)}
+        >
+          {fog ? "안개 켬" : "안개 끔"}
+        </button>
+      )}
+      {!panel && (
+        <Link className="ga-book" to={paths.collection} aria-label="도감">
+          <span>
+            도감
+            <img src="/v8/confirmed/star-small.webp" width="38" alt="" />
+          </span>
+        </Link>
+      )}
       {panel && panel !== "game" && (
         <article className="ga-popup">
           <LockNotice {...panel} next={next} pendingChapter={pendingChapter} />

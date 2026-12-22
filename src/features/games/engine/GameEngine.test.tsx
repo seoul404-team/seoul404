@@ -21,6 +21,7 @@ it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만
     expect(html).not.toContain("@media/");
     expect(html).toContain("data:image/webp;base64,");
     expect(html).toContain("data:font/woff;base64,");
+    expect(html).toContain("data:font/woff2;base64,");
     expect(html).toContain('layout: "paused"');
     expect(html).toContain('id="pause-title" hidden src="data:image/webp;base64,');
     expect(html).toContain('id="pause-popo" hidden src="data:image/webp;base64,');
