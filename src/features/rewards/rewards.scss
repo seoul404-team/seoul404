@@ -231,3 +231,193 @@
     white-space: nowrap;
   }
 }
+
+// 5-7 / 5-8: 실제 획득 기록을 원화 위에 표시하는 확정 보상 화면.
+// 탐사 맵의 원화 레이어를 재사용하고, 챕터 위치만 변경합니다.
+.ga-celebrate {
+  --map-position: bottom;
+  &[data-chapter="2"] { --map-position: 74%; }
+  &[data-chapter="3"] { --map-position: 58%; }
+  &[data-chapter="4"] { --map-position: 45%; }
+  &[data-chapter="5"] { --map-position: 18%; }
+  min-height: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  padding: 100px 20px 34px;
+  color: white;
+  background-color: #0e0c20;
+  background-image: linear-gradient(#0e0c20bd, #0e0c20bd),
+    url("/v8/explore/lights.webp"), url("/v8/explore/landmarks.webp"), url("/v8/explore/near.webp"),
+    url("/v8/explore/mid.webp"), url("/v8/explore/far.webp"), url("/v8/explore/sky.webp");
+  background-size: 100% 100%, 100% 3850px, 100% 3850px, 100% 3850px, 100% 3850px, 100% 3850px, 100% 3850px;
+  background-position: center,
+    center var(--map-position), center var(--map-position), center var(--map-position),
+    center var(--map-position), center var(--map-position), center var(--map-position);
+  background-repeat: no-repeat;
+  overflow: hidden;
+  &::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/v8/onboarding/confetti.webp") center 40px / 100% auto no-repeat;
+    opacity: .7;
+  }
+  > h1 { font-size: 22px; margin-top: 10px; font-weight: 500; }
+  > .ga-celebration-heading {
+    width: 186px;
+    height: 71px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin: 0;
+    aspect-ratio: auto;
+    flex: none;
+  }
+  > .ga-celebration-popo {
+    width: 120px;
+    height: 104px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin: 32px auto 0;
+    aspect-ratio: auto;
+    flex: none;
+  }
+  footer {
+    grid-template-columns: 150fr 230fr;
+    gap: 10px;
+    padding: 0;
+    margin-top: auto;
+    position: relative;
+    > a, > a:not(.v-btn) {
+      min-height: 58px;
+      height: 58px;
+      border-radius: 29px;
+      background: white;
+      color: $ink;
+      font-weight: 700;
+      font-size: 16px;
+      padding-inline: 8px;
+    }
+    > .v-btn { background: #ffe05c; color: $ink; }
+  }
+}
+.ga-cards.ga-celebrate {
+  .ga-pair {
+    margin: 28px 0 28px;
+    gap: 16px;
+    a, a + a {
+      color: $ink;
+      transform: none;
+      border: 3px solid #1c1c1e;
+      box-shadow: 0 3px #1c1c1e;
+      border-radius: 12px;
+      width: 170px;
+      padding: 9px;
+      min-height: 228px;
+    }
+    .rm-art { aspect-ratio: 1; border-radius: 5px; }
+    strong { margin-top: 8px; font-size: 15px; line-height: 1.3; }
+  }
+  section {
+    width: 100%;
+    border: 2px solid #ffffff38;
+    border-radius: 14px;
+    background: #121024c7;
+    text-align: left;
+    padding: 14px 16px;
+    h2 { font-size: 16px; color: #ffe05c; margin-bottom: 8px; }
+    p { color: #ffffffc9; font-size: 13px; }
+    > div {
+      margin-top: 10px;
+      justify-content: flex-start;
+      gap: 8px;
+      a, .v-btn {
+        background: transparent;
+        color: white;
+        border: 1px solid #ffffff38;
+        padding: 0 10px;
+        height: 32px;
+        min-height: 32px;
+        border-radius: 12px;
+        font-size: 12px;
+      }
+    }
+  }
+}
+.ga-clear.ga-celebrate {
+  > .ga-celebration-heading { width: 253px; }
+  > img:nth-child(2) {
+    width: 192px;
+    height: 192px;
+    object-fit: contain;
+    margin: 12px auto 10px;
+    aspect-ratio: 1;
+  }
+  > h2 { font-size: 20px; }
+  > small { color: #ffffffc9; }
+  .ga-meter {
+    margin-top: 30px;
+    padding: 16px 18px 5px;
+    border: 2px solid #ffffff38;
+    border-radius: 14px;
+    background: #121024c7;
+    b { color: #ffe05c; }
+  }
+  .ga-chapter-circuit {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: transparent;
+    height: 36px;
+    margin: 12px 0;
+    overflow: visible;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 14px;
+      height: 8px;
+      z-index: -1;
+      background: #8e8e93;
+    }
+    span {
+      position: absolute;
+      left: 18px;
+      top: 14px;
+      height: 8px;
+      max-width: calc(100% - 36px);
+      background: #ffe05c;
+      z-index: -1;
+    }
+    img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+  }
+  .ga-circuit {
+    color: white;
+    margin-top: 8px;
+    padding: 6px 18px;
+    small { color: #ffffffb5; }
+    i { display: none; }
+  }
+  > .ga-celebration-popo { margin-top: 20px; }
+}
+
+
+.ga-comic[data-node-id="3188:12227"] {
+  .ga-skip { top: 24px; right: 16px; width: 84px; height: 32px; text-align: center; padding: 8px 0; }
+  .ga-confirmed-comic {
+    position: absolute;
+    top: 82px;
+    left: 0;
+    width: 100%;
+    height: 768px;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+  // 원화의 마지막 컷을 가리지 않고, 클릭할 수 있다는 안내는 하단 여백에서 유지합니다.
+  .ga-scenes > span { bottom: 20px; background: transparent; color: $ink; }
+}

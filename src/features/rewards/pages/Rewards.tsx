@@ -16,7 +16,6 @@ export function Rewards() {
   const place = findPlace(game);
   const stamp = run.chapterClear && stamps.includes(game.chapter);
   const finished = completed === games.length;
-  const story = stamp || finished || !!pendingChapter;
   const [destination, label] = stamp
     ? [href.chapterClear(String(game.chapter)), "스탬프 받기"]
     : finished
@@ -24,18 +23,18 @@ export function Rewards() {
       : pendingChapter
         ? [href.comic(String(pendingChapter)), "다음 이야기 보기"]
         : [href.tutorial(next), "다음 게임 하기"];
-  const mapClass = story ? undefined : "v-btn";
   const map = place && (hasMapPoint(place.id) ? (
-    <Link className={mapClass} to={paths.discover} state={{ placeId: place.id }}>
+    <Link to={paths.discover} state={{ placeId: place.id }}>
       서울 지도에서 보기
     </Link>
   ) : (
-    <a className={mapClass} href={place.mapUrl} target="_blank" rel="noopener noreferrer">
+    <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">
       네이버 지도에서 보기
     </a>
   ));
   return (
-    <div className="ga-cards">
+    <div className="ga-cards ga-celebrate" data-node-id="3188:12987" data-chapter={game.chapter}>
+      <img className="ga-celebration-heading" src="/v8/confirmed/reward-new.webp" alt="NEW!" />
       <h1>카드 {place ? 2 : 1}장을 받았어요</h1>
       <div className="ga-pair">
         {place && (
@@ -62,17 +61,13 @@ export function Rewards() {
         <p>{place?.hint ?? "기지에서 포포의 방을 꾸며 보세요"}</p>
         <div>
           <Link to={paths.collection}>도감에서 보기</Link>
-          <Link to={paths.customize} state={{ tab: 1, item: game.item }}>
-            방에 놓기
-          </Link>
+          {map}
         </div>
       </section>
+      <img className="ga-celebration-popo" src="/v8/confirmed/result-happy.webp" alt="" />
       <footer>
-        {!story && map}
-        <Link className={!place || story ? "v-btn" : ""} to={destination} replace>
-          {label}
-        </Link>
-        {story && map}
+        <Link to={paths.customize} state={{ tab: 1, item: game.item }}>방에 놓기</Link>
+        <Link className="v-btn" to={destination} replace>{label}</Link>
       </footer>
     </div>
   );
