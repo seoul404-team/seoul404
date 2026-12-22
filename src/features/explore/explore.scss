@@ -304,3 +304,28 @@
     font-size: 14px;
   }
 }
+
+
+// 확정 5-10: 챕터별 카드 그룹, 도트 스탬프, 실제 별 획득량.
+.ga-list[data-node-id="3188:14674"] {
+  header > span { display: flex; gap: 5px; align-items: center; }
+  section, section:last-of-type {
+    border: 1px solid #e5e5ea;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    padding: 8px 10px 10px;
+  }
+  section > button:first-child { min-height: 52px; padding: 0 8px; }
+  .ga-list-chapter, section > button > span { display: flex; align-items: center; gap: 6px; }
+  .ga-list-chapter img { width: 42px; height: 42px; object-fit: contain; }
+  section > a, section > .ga-locked-row {
+    min-height: 38px;
+    border-radius: 12px;
+    padding: 0 10px 0 46px;
+    gap: 8px;
+  }
+  section > a.active { background: #f2f2f3; }
+  .ga-list-rating { display: flex; gap: 3px; }
+  .ga-list-rating img { width: 16px; height: 16px; object-fit: contain; }
+  section[data-locked="true"] { opacity: .8; }
+}

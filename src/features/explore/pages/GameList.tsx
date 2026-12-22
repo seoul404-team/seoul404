@@ -18,13 +18,13 @@ export function GameList() {
     ...(pendingChapter ? [] : [current.chapter]),
   ]);
   return (
-    <div className="ga-list">
+    <div className="ga-list" data-node-id="3188:14674">
       <header>
         <Link to={paths.exploration}>
           <span>‹</span> 게임 목록
         </Link>
         <span>
-          ★ {stars} / {maxStars}
+          <img src="/v8/confirmed/star-small.webp" width="16" alt="별" /> {stars} / {maxStars}
         </span>
       </header>
       {[...chapters.map((_, i) => i + 1), 0].map((c) => {
@@ -33,7 +33,7 @@ export function GameList() {
         const blocked = !canPlay(rows[0].code);
         const shown = !blocked && expanded.includes(c);
         return (
-          <section key={c}>
+          <section key={c} data-locked={blocked}>
             <button
               aria-expanded={shown}
               aria-disabled={blocked}
@@ -42,9 +42,12 @@ export function GameList() {
                 if (!blocked) setExpanded(shown ? expanded.filter((n) => n !== c) : [...expanded, c]);
               }}
             >
-              {c ? c + " " + chapters[c - 1] : "보너스 게임"}
+              <div className="ga-list-chapter">
+                {!!c && <img src={`/v8/${blocked ? "empty" : "stamp"}-${c}.webp`} alt="" />}
+                {c ? c + " " + chapters[c - 1] : "보너스 게임"}
+              </div>
               <span>
-                {blocked ? "잠김" : shown ? "★ " + total + " / " + rows.length * 3 : "펼치기 ＋"}
+                {blocked ? "잠김" : <> <img src="/v8/confirmed/star-small.webp" width="14" alt="별" /> {total} / {rows.length * 3}</>}
               </span>
             </button>
             {shown &&
@@ -68,7 +71,7 @@ export function GameList() {
                     {gameTitle(g)}
                     <span>
                       {state.best[g.code]
-                        ? "★ " + state.best[g.code]
+                        ? <span className="ga-list-rating" aria-label={`별 ${state.best[g.code]}개`}>{[1,2,3].map(n => <img key={n} src={`/v8/confirmed/${n <= state.best[g.code] ? "star-small" : "star-empty-small"}.webp`} alt="" />)}</span>
                         : c
                           ? "지금 할 차례  ›"
                           : "해 보기  ›"}

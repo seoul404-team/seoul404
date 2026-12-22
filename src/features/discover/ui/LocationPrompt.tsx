@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
-import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useGameStore } from "../../progress";
 import "./locationPrompt.scss";
 
@@ -118,6 +117,7 @@ export function LocationPrompt({ close, locate, unavailable }: Props) {
   return (
     <div
       className="dm-location-issue"
+      data-node-id={off ? "3188:12100" : "3188:12072"}
       role="dialog"
       aria-labelledby="location-issue"
       onKeyDown={(event) => {
@@ -128,7 +128,10 @@ export function LocationPrompt({ close, locate, unavailable }: Props) {
       }}
     >
       <section data-state={step}>
-        <LineIcon name="locate-fixed" size={32} />
+        <div className="dm-location-popo">
+          <img src={`/v8/confirmed/${off ? "location-sleeping" : "location-confused"}.webp`} alt="" />
+          <span aria-hidden="true">{off ? "Z z" : "?"}</span>
+        </div>
         <h2 id="location-issue">{off ? "위치가 꺼져 있어요" : "위치를 못 찾고 있어요"}</h2>
         {off ? (
           <>

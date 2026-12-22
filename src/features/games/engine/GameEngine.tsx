@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { LoadingMark } from "../../../shared/ui/LoadingMark";
 
 type Result = { stars: number; score: number; unit: string; preview?: string };
 
@@ -136,8 +135,10 @@ function Stage({
     );
   if (!html)
     return (
-      <div role="status" className="ga-loading">
-        <LoadingMark />
+      <div role="status" className="ga-loading" data-node-id="3188:14254">
+        <img src="/v8/confirmed/loading-popo.webp" alt="" />
+        <strong>알고 있었냥?</strong>
+        <p>편의점에서 교통카드를 충전할 수 있어</p>
       </div>
     );
   return (

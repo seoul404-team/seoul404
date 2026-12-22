@@ -22,7 +22,7 @@ export function Comic() {
   ];
   const target = done ? paths.ending : paths.exploration;
   return (
-    <div className="ga-comic">
+    <div className="ga-comic" data-node-id={c === 1 ? "3188:12227" : undefined}>
       <Link
         replace
         onClick={() => finishComic(c)}
@@ -39,7 +39,9 @@ export function Comic() {
         state={{ code: next }}
         className="ga-scenes"
       >
-        {dialogue.map((line, i) => (
+        {c === 1 ? (
+          <img className="ga-confirmed-comic" src="/v8/confirmed/comic-namsan.webp" alt="돈까스 가게, 남산길, 케이블카를 지나 모험을 이어가는 포포" />
+        ) : dialogue.map((line, i) => (
           <section key={i}>
             <img src={"/v8/comic-" + (i + 1) + ".webp"} alt="" />
             <img src={"/v8/" + ["wave", "alert", "gaze", "leap"][i] + ".svg"} alt="" />

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
-import { asset } from "../../../shared/assets/room";
 import { paths } from "../../../shared/navigation/paths";
 import { games } from "../../games";
 import { useGameStore } from "../../progress";
@@ -20,9 +19,9 @@ function Farewell() {
   }, [intro]);
   if (intro)
     return (
-      <div className="rm-farewell">
+      <div className="rm-farewell" data-node-id="3188:14118">
         <button onClick={() => setIntro(false)}>SKIP</button>
-        <img src={asset("farewell.webp")} alt="우주선에 돌아온 포포" />
+        <img src="/v8/confirmed/ending-farewell.webp" alt="우주선에 돌아온 포포" />
       </div>
     );
   return (
