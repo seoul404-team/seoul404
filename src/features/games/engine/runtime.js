@@ -1028,24 +1028,13 @@
     release();
     BGM.stop();
     panel({
-      h: "잠깐 쉬는 중",
-      p: "지금 " + num(S) + G.unit,
+      layout: "paused",
+      h: codeOf(G) + " " + G.title,
+      p: "잠깐 쉬는 중이에요",
       btns: [
         ["계속하기", play, 1],
-        ["나가기", menu],
-      ],
-      mini: [
         ["처음부터", restart],
-        [sound ? "소리 끄기" : "소리 켜기", toggleSound],
-        [
-          "설명 다시 보기",
-          () => {
-            $("over").hidden = true;
-            mode = "ready";
-            start();
-            tutStart();
-          },
-        ],
+        ["나가기", menu],
       ],
     });
   }
@@ -1680,7 +1669,9 @@
   );
   addEventListener("pointerdown", () => document.body.classList.remove("kb"), true);
   function panel(o) {
-    $("over").className = "card";
+    $("over").className = o.layout || "card";
+    $("pause-title").hidden = o.layout !== "paused";
+    $("pause-popo").hidden = o.layout !== "paused";
     $("ot").textContent = o.h;
     $("op").textContent = o.p || "";
     $("lv").hidden = !o.lv;
