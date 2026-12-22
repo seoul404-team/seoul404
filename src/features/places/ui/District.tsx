@@ -50,10 +50,14 @@ export function District({ area }: { area: string }) {
               <small>바로 볼 수 있어요</small>
             </h2>
             <HorizontalScroll className="tv-gallery" data-restore-scroll="gallery">
-              {famous.map((p) => (
+              {famous.map((p, index) => (
                 <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={p.name}>
                   <PlaceVisual
                     className="tv-thumb"
+                    width={mangwon ? 142 : 112}
+                    height={mangwon ? 124 : 112}
+                    loading={index < (mangwon ? 3 : 4) ? "eager" : "lazy"}
+                    decoding="async"
                     src={mangwon && p.cover?.startsWith("/v8/travel/") ? p.cover : p.thumb}
                     place={p}
                     alt=""

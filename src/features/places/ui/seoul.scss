@@ -116,9 +116,8 @@
 .seoul-mangwon {
   .tv-cover {
     overflow: hidden;
-    > img {
-      height: auto;
-      transform: translateY(-372px);
+    > img[src="/v8/travel/market.webp"] {
+      object-position: center -372px;
     }
     > button,
     > a {
