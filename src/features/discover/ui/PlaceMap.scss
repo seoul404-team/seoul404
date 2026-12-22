@@ -28,12 +28,21 @@
       height: 50px;
       border-radius: 20px;
       justify-content: space-between;
+      > strong { margin-right: auto; }
       > a {
         height: 100%;
         display: flex;
         align-items: center;
         padding-inline: 19px;
         font-weight: 600;
+        &.pm-overview {
+          padding-inline: 12px;
+          transform: rotate(180deg);
+        }
+        &:nth-child(2) {
+          padding-left: 0;
+          margin-right: auto;
+        }
         &:last-child {
           font-size: 12px;
           font-weight: 400;
@@ -141,22 +150,25 @@
   inset: 0;
   pointer-events: none;
   transform: translate(var(--offset-x), var(--offset-y)) scale(var(--zoom));
-  transform-origin: 50% 42%;
+  transform-origin: 50% 50%;
   &::before {
     content: "";
     position: absolute;
     left: -100px;
-    top: 70px;
+    top: 0;
     width: 1028px;
-    height: 865px;
-    background: url(/v8/onboarding/gangnam.png) center/cover;
+    height: 100%;
+    background: url(/v8/onboarding/gangnam.webp) center/cover;
     [data-area="namsan"] & {
       width: 488px;
       height: 976px;
       top: -44px;
       left: -29px;
-      background-image: url(/v8/travel/map.png);
+      background-image: url(/v8/travel/map.webp);
     }
+  }
+  &:has(> .pm-district)::before {
+    left: -471px;
   }
   > a {
     pointer-events: auto;
@@ -177,6 +189,10 @@
   background: white;
   transform: scale(calc(1 / var(--zoom)));
   transform-origin: top left;
+  &.pm-district {
+    transform: translate(-50%, -50%) scale(calc(1 / var(--zoom)));
+    transform-origin: center;
+  }
 
   span {
     display: grid;
@@ -202,34 +218,13 @@
     }
   }
   .pm-thumb {
+    &[data-image-kind="photo"] { image-rendering: auto; object-fit: cover; }
     display: block;
     width: 36px;
     height: 36px;
     image-rendering: pixelated;
     border: 2px solid white;
     border-radius: 12px;
-  }
-  .pm-hidden,
-  .pm-symbol {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    color: white;
-    font-weight: 700;
-    background: #aeaeb2;
-  }
-  .pm-symbol {
-    width: 44px;
-    height: 44px;
-    background: none;
-    img {
-      position: absolute;
-    }
-  }
-  &[data-discovered="true"] .pm-symbol img {
-    transform: translateY(1px);
   }
   .pm-caption,
   .pm-label {
@@ -241,6 +236,7 @@
     border-radius: 15px;
   }
   .pm-caption {
+    pointer-events: none;
     position: absolute;
     top: calc(100% + 6px);
     left: 50%;
@@ -300,7 +296,7 @@
     font-weight: 600;
     line-height: normal;
     letter-spacing: -0.02em;
-    max-width: 288px;
+    max-width: 274px;
     height: 30px;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -317,6 +313,10 @@
     color: #1c1c1e;
   }
   p + p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     margin-top: 4px;
   }
   > div {

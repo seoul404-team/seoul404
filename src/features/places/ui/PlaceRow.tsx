@@ -1,16 +1,17 @@
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
-import type { Place } from "../data/catalog";
-import { asset, kind, unlock } from "../model/place";
+import { placePlaceholder, type Place } from "../data/catalog";
+import { kind, unlock } from "../model/place";
+import { PlaceImage } from "./PlaceImage";
+import { PlaceVisual } from "./PlacePhoto";
 
 export function Thumb({ place, locked }: { place: Place; locked: boolean }) {
-  const silhouette = locked && place.area === "namsan";
-  return (
-    <img
-      className={"tv-thumb" + (locked ? " locked" : "") + (silhouette ? " silhouette" : "")}
-      alt=""
-      src={silhouette ? asset(place.id + "-locked") : place.thumb}
-    />
+  const silhouette = locked && !!place.lockedThumb;
+  const className = "tv-thumb" + (locked ? " locked" : "") + (silhouette ? " silhouette" : "");
+  return locked ? (
+    <PlaceImage className={className} alt="" src={place.lockedThumb ?? placePlaceholder} />
+  ) : (
+    <PlaceVisual className={className} alt="" place={place} />
   );
 }
 
@@ -20,16 +21,18 @@ export function Row({
   simple,
   course,
   filter,
+  group,
 }: {
   place: Place;
   locked: boolean;
   simple?: boolean;
   course?: boolean;
   filter?: string;
+  group?: string;
 }) {
   const category = simple && place.clue ? place.clue.split(" · ")[1] : place.category;
   return (
-    <Link className={"tv-row" + (locked ? " muted" : "")} to={href.place(place.id)} state={{ filter }}>
+    <Link className={"tv-row" + (locked ? " muted" : "")} to={href.place(place.id)} state={{ filter, group }}>
       <Thumb place={place} locked={locked} />
       <div>
         <strong>{locked ? place.hint : place.name}</strong>

@@ -1,6 +1,6 @@
 Object.assign(IM, {
-  qzO: img("@media/qzO.png@"),
-  qzX: img("@media/qzX.png@"),
+  qzO: img("@media/qzO.webp@"),
+  qzX: img("@media/qzX.webp@"),
 });
 /* 9. 지구 예절 시험 */
 {
@@ -89,8 +89,8 @@ Object.assign(IM, {
     [HARD, [33, 35, 35, 14, 7, 36, 22, 37, 34, 20, 38, 39, 31, 4, 40, 41, 32, 8]],
     [EXPERT, [23, 24, 25, 24, 42, 26, 27, 28, 14, 7, 29, 29, 20, 30, 31, 32]],
   ].forEach(([a, p]) => a.forEach((v, i) => (v[3] = p[i])));
-  const RM = img("@media/4-2-1.png@"),
-    PC = img("@media/4-2-2.png@"),
+  const RM = img("@media/4-2-1.webp@"),
+    PC = img("@media/4-2-2.webp@"),
     PX = 32,
     PY = 118,
     PW = 151,

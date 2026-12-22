@@ -1,6 +1,6 @@
 Object.assign(IM, {
-  carp: img("@media/carp.png@"),
-  stream: img("@media/stream.png@"),
+  carp: img("@media/carp.webp@"),
+  stream: img("@media/stream.webp@"),
 });
 /* 을지로 : 청계천 동전 */
 {

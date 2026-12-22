@@ -1,13 +1,14 @@
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { chapters } from "../../games";
-import { places } from "../../places";
+import { usePlaces } from "../../places";
 import { useGameStore } from "../../progress";
 import { Emergency } from "../ui/Emergency";
 import { Portrait } from "../ui/Portrait";
 import { Switch } from "../ui/Switch";
 
 export function My({ emergency = false }: { emergency?: boolean }) {
+  const places = usePlaces();
   const { state, update, stamps } = useGameStore();
   const savedCount = places.filter((place) => state.saved.includes(place.id)).length;
   const start = new Date(state.started);
@@ -58,7 +59,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
               return (
                 <span key={name} className={earned ? "earned" : ""}>
                   <img
-                    src={"/v8/" + (earned ? "stamp" : "empty") + "-" + (i + 1) + ".png"}
+                    src={"/v8/" + (earned ? "stamp" : "empty") + "-" + (i + 1) + ".webp"}
                     alt={earned ? "획득" : "미획득"}
                   />
                   {name}

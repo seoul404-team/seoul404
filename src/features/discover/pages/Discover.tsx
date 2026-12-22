@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
-import { areas, byId, filters } from "../../places";
+import { areas, byId, filters, usePlaces } from "../../places";
 import { LocationPrompt } from "../ui/LocationPrompt";
 import { PlaceMap } from "../ui/PlaceMap";
 import { SeoulMap } from "../ui/SeoulMap";
 
 export function Discover() {
+  usePlaces();
   const { state } = useLocation();
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
@@ -19,7 +20,9 @@ export function Discover() {
     <div className="dm-map">
       {areas.includes(area) ? (
         <PlaceMap
+          key={area}
           area={area}
+          groupId={state?.group}
           placeId={state?.placeId}
           filter={filter}
           directions={!!state?.directions}

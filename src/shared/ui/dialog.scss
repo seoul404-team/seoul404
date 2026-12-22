@@ -9,9 +9,7 @@
   max-width: none;
   height: 932px;
   max-height: none;
-  @media (min-width: 431px) {
-    border-radius: 60px;
-  }
+  border-radius: var(--app-radius);
 }
 .rm-dialog {
   background: #0006;

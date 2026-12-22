@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Stars } from "../../../shared/ui/Stars";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { chapters, games, gameTitle, maxStars } from "../../games";
+import { chapters, games, gameTitle, maxStars, type Game } from "../../games";
 import { useGameStore } from "../../progress";
 import { chapterAt, fogHeight, mapPosition } from "../data/mapPoints";
 import { LockNotice } from "./LockNotice";
@@ -23,8 +23,8 @@ export function Explore() {
   const [selected, select] = useState(() =>
     requested && canPlay(requested.code) ? requested : frontier,
   );
-  const [panel, setPanel] = useState<"game" | "locked" | null>(() =>
-    requested && !canPlay(requested.code) ? "locked" : "game",
+  const [panel, setPanel] = useState<"game" | { target: Game; fromPlace?: boolean } | null>(() =>
+    requested && !canPlay(requested.code) ? { target: requested, fromPlace: !!request?.placeId } : "game",
   );
   const map = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
@@ -86,7 +86,7 @@ export function Explore() {
                   onClick={(e) => {
                     e.stopPropagation();
                     if (blocked) {
-                      setPanel("locked");
+                      setPanel({ target: g });
                       return;
                     }
                     select(g);
@@ -116,9 +116,9 @@ export function Explore() {
           목록
         </Link>
       </header>
-      {panel === "locked" && (
+      {panel && panel !== "game" && (
         <article className="ga-popup">
-          <LockNotice next={next} pendingChapter={pendingChapter} />
+          <LockNotice {...panel} next={next} pendingChapter={pendingChapter} />
           {pendingChapter ? (
             <Link className="v-btn" to={href.comic(String(pendingChapter))}>
               다음 이야기 보기

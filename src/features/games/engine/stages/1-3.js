@@ -1,9 +1,9 @@
 Object.assign(IM, {
-  cbDay: img("@media/cbDay.png@"),
-  cbEve: img("@media/cbEve.png@"),
-  cbNight: img("@media/cbNight.png@"),
-  cbObj: img("@media/cbObj.png@"),
-  nmObj: img("@media/nmObj.png@"),
+  cbDay: img("@media/cbDay.webp@"),
+  cbEve: img("@media/cbEve.webp@"),
+  cbNight: img("@media/cbNight.webp@"),
+  cbObj: img("@media/cbObj.webp@"),
+  nmObj: img("@media/nmObj.webp@"),
 });
 /* 남산 : 케이블카 내려가기 */
 {

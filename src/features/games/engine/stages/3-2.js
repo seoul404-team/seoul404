@@ -1,8 +1,8 @@
 Object.assign(IM, {
-  lbDay: img("@media/lbDay.png@"),
-  lbEve: img("@media/lbEve.png@"),
-  lbNight: img("@media/lbNight.png@"),
-  lbObj: img("@media/lbObj.png@"),
+  lbDay: img("@media/lbDay.webp@"),
+  lbEve: img("@media/lbEve.webp@"),
+  lbNight: img("@media/lbNight.webp@"),
+  lbObj: img("@media/lbObj.webp@"),
 });
 /* 2. 돌탑 */
 {

@@ -7,20 +7,6 @@ import { kind, title, unlock } from "../model/place";
 import { Thumb } from "./PlaceRow";
 import "./seoul.scss";
 
-function SeoulThumb({ place, locked, district }: { place: Place; locked: boolean; district: boolean }) {
-  const id = place.id;
-  if (locked && (id === "night" || id === "riverside")) {
-    return <img src={`/v8/travel/${id}-${district ? "locked" : "tile"}.svg`} alt="" />;
-  }
-  if (locked) return <Thumb place={place} locked />;
-  if (id === "forest") return <span className="seoul-forest-art" />;
-  if (district && id === "hotteok") return <span className="seoul-hotteok-art" />;
-  if (["market", "hotteok", "tower"].includes(id)) {
-    return <img src={`/v8/discover/${id}.png`} alt="" />;
-  }
-  return <Thumb place={place} locked={false} />;
-}
-
 // V8 3455:48520, 48087, 47773. 동일한 장소를 추천 시트, 서울 목록, 망원동 상세에서 공유한다.
 export function SeoulRow({
   place,
@@ -48,7 +34,7 @@ export function SeoulRow({
       data-locked={hidden}
     >
       <span className="seoul-row-art">
-        <SeoulThumb place={place} locked={hidden} district={district} />
+        <Thumb place={place} locked={hidden} />
       </span>
       <div>
         <strong>{hidden ? place.hint : place.name}</strong>

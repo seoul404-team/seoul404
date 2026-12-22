@@ -31,9 +31,9 @@
       odeng: 10,
       pork: 11,
     },
-    MF = img("@media/5-2-1.png@"),
-    MB = [img("@media/5-2-2.png@"), img("@media/5-2-3.png@"), img("@media/5-2-4.png@")],
-    MP = img("@media/5-2-5.png@");
+    MF = img("@media/5-2-1.webp@"),
+    MB = [img("@media/5-2-2.webp@"), img("@media/5-2-3.webp@"), img("@media/5-2-4.webp@")],
+    MP = img("@media/5-2-5.webp@");
   let tod = 0;
   /* 시간 순서 : 노을 → 밤 → 낮. tod는 0, 1, 2로 가고 SC가 그림 번호(0 낮, 1 노을, 2 밤) */ const SC = [
     1, 2, 0,
@@ -106,7 +106,7 @@
     },
     id: "mg.catch",
     dot: 1,
-    title: "을지로 야장 먹방",
+    title: "명동 먹방",
     sub: "음식은 받고 쓰레기는 피해요",
     hd: "#ff8c78",
     bg: "#57205a",

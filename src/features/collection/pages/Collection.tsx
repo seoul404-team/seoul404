@@ -77,7 +77,7 @@ export function Collection() {
         })}
       {intro && (
         <Dialog kind="intro" label="도감 안내" close={() => setIntro(false)}>
-          <img src={asset("book.png")} alt="" />
+          <img src={asset("book.webp")} alt="" />
           <h2>여기는 내 도감이야!</h2>
           <ul>
             <li>게임을 깨면 장소 카드와 물건 카드가 모여</li>

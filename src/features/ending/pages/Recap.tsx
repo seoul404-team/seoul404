@@ -47,7 +47,7 @@ export function Recap() {
         {[1, 2, 3, 4, 5].map((i) => (
           <img
             key={i}
-            src={"/v8/" + (stamps.includes(i) ? "stamp" : "empty") + "-" + i + ".png"}
+            src={"/v8/" + (stamps.includes(i) ? "stamp" : "empty") + "-" + i + ".webp"}
             alt=""
           />
         ))}

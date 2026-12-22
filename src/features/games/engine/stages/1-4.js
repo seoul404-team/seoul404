@@ -3,9 +3,9 @@
   let st, i, f, pw, dead, ca, cb, chs, stun, fall, fnx, life;
   const DX = 28 * DOT,
     DY = 18 * DOT; /* 한 칸 = 28 x 18도트 */
-  const BG = [img("@media/1-4-1.png@"), img("@media/1-4-2.png@"), img("@media/1-4-3.png@")],
-    SP = img("@media/1-4-4.png@"),
-    DU = [img("@media/1-4-5.png@"), img("@media/1-4-6.png@"), img("@media/1-4-7.png@")];
+  const BG = [img("@media/1-4-1.webp@"), img("@media/1-4-2.webp@"), img("@media/1-4-3.webp@")],
+    SP = img("@media/1-4-4.webp@"),
+    DU = [img("@media/1-4-5.webp@"), img("@media/1-4-6.webp@"), img("@media/1-4-7.webp@")];
   let tod = 0;
   /* 계단 그림 번호 (st_step.png: 0 돌, 1 금 간 돌, 2·3 담쟁이, 4 화분, 5 벽화, 6 노란 계단, 7~18 = 25~300 숫자, 19 = 108) */
   const kind = (k) => {

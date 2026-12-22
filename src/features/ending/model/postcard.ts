@@ -2,7 +2,7 @@ import { asset } from "../../../shared/assets/room";
 
 async function loadImage(name: string) {
   const img = new Image();
-  img.src = asset(name === "seated" ? "cat.svg" : name + ".png");
+  img.src = asset(name === "seated" ? "cat.svg" : name + ".webp");
   await img.decode();
   return img;
 }

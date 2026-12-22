@@ -1,6 +1,6 @@
 import { asset } from "../../../shared/assets/room";
 import { rewardSprites, type Game } from "../../games";
-import { findPlace } from "../../places";
+import { findPlace, usePlaces } from "../../places";
 import { icons, tiles, tints, type Tile } from "../data/art";
 
 function Sprite({ tile: [src, sw, sh, l, t, w, h] }: { tile: Tile }) {
@@ -31,11 +31,12 @@ export function Art({
   locked?: boolean;
   size?: "lg" | "sm" | "normal";
 }) {
+  usePlaces();
   const dest = place && findPlace(place);
-  if (locked && dest?.area === "namsan" && dest.game) {
+  if (locked && dest?.lockedThumb) {
     return (
       <span className="rm-art" data-locked="true">
-        <img className="rm-shadow" src={"/v8/travel/" + dest.id + "-locked.png"} alt="" />
+        <img className="rm-shadow" src={dest.lockedThumb} alt="" />
       </span>
     );
   }
@@ -50,12 +51,11 @@ export function Art({
       </span>
     );
   }
-  let src = asset(icons[name] ?? "book.png");
+  let src = asset(icons[name] ?? "book.webp");
   if (name === "한복" && !locked) src = asset("hanbok-earned.svg");
   if (name === "호떡 쿠션" && size !== "normal") src = asset("hotteok-" + size + ".svg");
   if (place) {
-    src = dest?.thumb ?? "/v8/travel/stair.png";
-    if (place.code === "2-1") src = asset("alley.png");
+    src = dest?.thumb ?? "/v8/profile/Pin.svg";
     if (locked && place.code === "2-2") src = asset("bench.svg");
     if (locked && place.code === "2-3") src = asset("telescope.svg");
   }
@@ -76,9 +76,7 @@ export function Art({
           alt=""
           className={
             place && !locked
-              ? place.code === "2-1"
-                ? "rm-alley"
-                : "rm-photo"
+              ? "rm-photo"
               : name === "케이블카" && !locked
                 ? "rm-cable"
                 : ""

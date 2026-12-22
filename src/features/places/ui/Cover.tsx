@@ -1,21 +1,30 @@
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
-import { areas, type Place } from "../data/catalog";
+import { placePlaceholder, type Place } from "../data/catalog";
 import { useTravel } from "../hooks/useTravel";
 import { asset } from "../model/place";
+import backIcon from "./icons/back.svg?inline";
+import bookmarkIcon from "./icons/mark.svg?inline";
+import { PlaceImage } from "./PlaceImage";
+import { PlacePhoto } from "./PlacePhoto";
+
+const districtCovers: Record<string, string> = {
+  namsan: asset("namsan"),
+  mangwon: asset("market"),
+  gangnam: "/v8/places/gangnam-03.webp",
+  seongsu: "/v8/places/seongsu-07.webp",
+  euljiro: "/v8/places/euljiro-27.webp",
+};
 
 export function Cover({ place, area }: { place?: Place; area: string }) {
   const { back, saved, toggle } = useTravel();
-  const src = place
-    ? place.banner
-      ? asset(place.id + "-banner")
-      : place.thumb
-    : asset(["namsan", "market", "comfortable-banner", "park-banner", "street"][areas.indexOf(area)]);
+  const src = districtCovers[area] ?? placePlaceholder;
+  const photoId = place?.id ?? (src.startsWith("/v8/places/") ? src.split("/").at(-1)?.replace(/\.webp$/, "") : undefined);
   return (
     <div className="tv-cover">
-      <img src={src} alt="" />
+      {photoId ? <PlacePhoto placeId={photoId} alt="" /> : <PlaceImage src={src} alt="" data-image-kind="illustration" />}
       <button aria-label="뒤로" onClick={back}>
-        <img src="/v8/travel/back.svg" alt="" />
+        <img src={backIcon} alt="" />
       </button>
       {place ? (
         <button
@@ -23,11 +32,11 @@ export function Cover({ place, area }: { place?: Place; area: string }) {
           aria-pressed={saved(place.id)}
           onClick={() => toggle(place.id)}
         >
-          <img src="/v8/travel/mark.svg" alt="" />
+          <img src={bookmarkIcon} alt="" />
         </button>
       ) : (
         <Link to={paths.saved} aria-label="저장한 곳">
-          <img src="/v8/travel/mark.svg" alt="" />
+          <img src={bookmarkIcon} alt="" />
         </Link>
       )}
     </div>

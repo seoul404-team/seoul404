@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
-import { findPlace } from "../../places";
+import { findPlace, usePlaces } from "../../places";
 import { useGameStore } from "../../progress";
 import { region, title, type Card } from "../model/cards";
 import { Art } from "./Art";
 
 export function CardDialog({ card, close }: { card: Card; close: () => void }) {
+  usePlaces();
   const { cleared, canPlay } = useGameStore();
   const { game, place } = card;
   const dest = findPlace(game);

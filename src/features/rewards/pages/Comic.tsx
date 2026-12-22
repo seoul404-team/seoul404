@@ -41,7 +41,7 @@ export function Comic() {
       >
         {dialogue.map((line, i) => (
           <section key={i}>
-            <img src={"/v8/comic-" + (i + 1) + ".png"} alt="" />
+            <img src={"/v8/comic-" + (i + 1) + ".webp"} alt="" />
             <img src={"/v8/" + ["wave", "alert", "gaze", "leap"][i] + ".svg"} alt="" />
             <p>{line}</p>
           </section>

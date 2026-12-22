@@ -1,31 +1,26 @@
 import { Link, useLocation, useNavigate } from "react-router";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { chapters } from "../../games";
-import { areas, filterPlaces, filters, places, useTravel } from "../../places";
+import { filterPlaces, filters, places, title, useTravel } from "../../places";
 import { pinImage } from "../data/map";
 import { featured, overviewPins } from "../data/seoul";
 import { useMapView } from "../hooks/useMapView";
 import { RecommendationSheet } from "./RecommendationSheet";
 
-const categories = filters.filter((f) => f !== "카페/바");
-
-// 2-1, 2-1b · 3455:48256, 48412. 시트 상태와 필터는 뒤로가기로 복원한다.
+// 2-1, 2-1b · 3638:79806, 79950. 시트 상태와 필터는 뒤로가기로 복원한다.
 export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () => void }) {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { locked, saved, countDiscovered, discovered } = useTravel();
+  const { saved, countOpen, isOpen } = useTravel();
   const expanded = !!state?.expanded;
   const centered = !!state?.centered;
-  const offset = centered || expanded ? 100 : 471;
-  const map = useMapView({ left: ((1028 - 430 - offset) / 430) * 100, right: (offset / 430) * 100 });
-  const category = categories.includes(filter) ? filter : "전체";
-  const results = filterPlaces(places, category, saved);
-  const pins = overviewPins(results, category);
-  const listState = { area: "all", filter: category };
+  const map = useMapView({ left: 127 / 4.3, right: 127 / 4.3 });
+  const results = filterPlaces(places, filter, saved);
+  const pins = overviewPins(results);
+  const listState = { area: "all", filter };
 
   function changeSheet(open: boolean) {
-    map.reset();
     navigate(paths.discover, { replace: true, state: { ...state, expanded: open } });
   }
 
@@ -39,38 +34,43 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
         {...map.controls}
         data-zoomed={map.view.zoom > 1}
         onClick={(e) => {
-          if (expanded && e.target === e.currentTarget) changeSheet(false);
+          if (expanded && !map.panned.current && e.target === e.currentTarget) changeSheet(false);
         }}
       >
-        <div className="sm-layer" data-centered={centered || expanded}>
+        <div className="sm-layer">
           {centered && (
             <span className="sm-position" role="img" aria-label="포포 · 내 위치">
               <img src="/v8/discover/position.svg" alt="" />
             </span>
           )}
-          {pins.map(({ x, y, icon, district, target }) => {
-            if (expanded && y >= 344) return null;
-            const grouped = district && category !== "전체";
-            const hidden = target && locked(target);
-            const found = target
-              ? discovered(target)
-              : results.some((p) => p.area === district && discovered(p));
-            const label = target
-              ? hidden
-                ? "숨은 명소 · " + target.hint
-                : target.name
-              : chapters[areas.indexOf(district!)] + (grouped ? " 장소 보기" : " 동네 보기");
+          {pins.map((pin) => {
+            const { x, y, icon } = pin;
+            // 확대·이동 후에도 펼친 시트(상단 344px)가 덮는 핀은 탭 순서에서 제외한다.
+            const { zoom, y: offsetY } = map.view;
+            const centerY = 932 / 2;
+            const top = centerY + (y + 22 - centerY) * zoom + (offsetY * 932) / 100;
+            if (expanded && top + 52 > 344) return null;
+            const { area, members } = pin;
+            const found = members.some(isOpen);
+            const grouped = filter !== "전체";
+            const name = title(area);
+            const label = name + (grouped ? " " + filter + " " + members.length + "곳 보기" : " 동네 보기");
             return (
               <Link
                 className="sm-pin"
                 data-discovered={found}
-                key={target?.id ?? district}
+                key={area}
                 style={{ left: x, top: y }}
                 aria-label={label}
-                to={target ? href.place(target.id) : grouped ? paths.discover : href.district(district!)}
-                state={{ area: district ?? target?.area, filter: category }}
+                to={grouped ? paths.placeList : href.district(area)}
+                state={{ area, filter }}
+                draggable={false}
               >
                 <img src={pinImage(icon, found)} alt="" draggable={false} />
+                <span className="sm-pin-label">
+                  {name}
+                  {grouped && <b>{members.length}</b>}
+                </span>
               </Link>
             );
           })}
@@ -93,17 +93,18 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
           state={listState}
           aria-label={expanded ? "열린 곳 목록" : "목록으로 보기"}
         >
-          열린 곳 {countDiscovered(places)} / {places.length}
+          열린 곳 {countOpen(places)} / {places.length}
         </Link>
       </header>
-      <nav className="sm-filters" aria-label="장소 필터">
-        {categories.map((f) => (
+      <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label="장소 필터">
+        {filters.map((f) => (
           <button
             key={f}
             type="button"
-            aria-pressed={f === category}
+            aria-pressed={f === filter}
             onClick={(e) => {
               e.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+              if (f === filter) return;
               map.reset();
               navigate(paths.discover, {
                 replace: true,
@@ -114,7 +115,7 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
             {f}
           </button>
         ))}
-      </nav>
+      </HorizontalScroll>
       {!expanded && (
         <div className="sm-actions">
           <Link to={paths.guides} aria-label="여행 가이드">
@@ -136,8 +137,8 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
       <RecommendationSheet
         expanded={expanded}
         changeSheet={changeSheet}
-        filter={category}
-        items={category === "전체" ? featured : results}
+        filter={filter}
+        items={filter === "전체" ? featured() : results}
       />
     </section>
   );

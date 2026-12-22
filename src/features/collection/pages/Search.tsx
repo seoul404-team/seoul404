@@ -91,7 +91,7 @@ export function Search() {
       {term && !ticket && !results.length && (
         <>
           <div className="rm-empty">
-            <img src={asset("search.png")} alt="" />
+            <img src={asset("search.webp")} alt="" />
             <h2>찾는 카드가 없어요</h2>
             <p>
               아직 못 얻은 카드는 이름이 안 보여서

@@ -1,12 +1,12 @@
 Object.assign(IM, {
-  i_egg: img("@media/i_egg.png@"),
-  i_noodle: img("@media/i_noodle.png@"),
-  i_soup: img("@media/i_soup.png@"),
-  i_water: img("@media/i_water.png@"),
-  rmDay: img("@media/rmDay.png@"),
-  rmEve: img("@media/rmEve.png@"),
-  rmNight: img("@media/rmNight.png@"),
-  rmObj: img("@media/rmObj.png@"),
+  i_egg: img("@media/i_egg.webp@"),
+  i_noodle: img("@media/i_noodle.webp@"),
+  i_soup: img("@media/i_soup.webp@"),
+  i_water: img("@media/i_water.webp@"),
+  rmDay: img("@media/rmDay.webp@"),
+  rmEve: img("@media/rmEve.webp@"),
+  rmNight: img("@media/rmNight.webp@"),
+  rmObj: img("@media/rmObj.webp@"),
 });
 /* 5. 한강 라면 */
 {

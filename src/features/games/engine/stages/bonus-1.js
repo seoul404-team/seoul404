@@ -1,10 +1,10 @@
 Object.assign(IM, {
-  sbT2: img("@media/sbT2.png@"),
-  sbT9: img("@media/sbT9.png@"),
-  sbTK: img("@media/sbTK.png@"),
-  sbTD: img("@media/sbTD.png@"),
-  sbObj: img("@media/sbObj.png@"),
-  sbWall: img("@media/sbWall.png@"),
+  sbT2: img("@media/sbT2.webp@"),
+  sbT9: img("@media/sbT9.webp@"),
+  sbTK: img("@media/sbTK.webp@"),
+  sbTD: img("@media/sbTD.webp@"),
+  sbObj: img("@media/sbObj.webp@"),
+  sbWall: img("@media/sbWall.webp@"),
 });
 /* 6. 막차 잡기 */
 {

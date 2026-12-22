@@ -95,7 +95,7 @@ function CollectionPreview() {
       <ul>
         {state.gift && (
           <li>
-            <img src="/v8/room/ticket.png" alt="" width={97} />
+            <img src="/v8/room/ticket.webp" alt="" width={97} />
             {welcomeCopy(state.language).ticket}
             <small>아이템</small>
           </li>

@@ -22,7 +22,7 @@ function Farewell() {
     return (
       <div className="rm-farewell">
         <button onClick={() => setIntro(false)}>SKIP</button>
-        <img src={asset("farewell.png")} alt="우주선에 돌아온 포포" />
+        <img src={asset("farewell.webp")} alt="우주선에 돌아온 포포" />
       </div>
     );
   return (

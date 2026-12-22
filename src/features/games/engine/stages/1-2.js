@@ -1,5 +1,5 @@
 Object.assign(IM, {
-  kat: img("@media/kat.png@"),
+  kat: img("@media/kat.webp@"),
 });
 /* 남산 : 돈까스 */
 {

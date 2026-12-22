@@ -30,8 +30,8 @@
     return image;
   }
   const IM = {
-    coco: img("@media/coco.png@"),
-    pigeon: img("@media/pigeon.png@"),
+    coco: img("@media/coco.webp@"),
+    pigeon: img("@media/pigeon.webp@"),
   };
   const $ = (id) => document.getElementById(id),
     cv = $("c"),

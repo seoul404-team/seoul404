@@ -57,14 +57,10 @@
     content: "";
     position: absolute;
     width: 1028px;
-    height: 865px;
+    height: 100%;
     left: -471px;
-    top: 46px;
-    background: url("/v8/onboarding/gangnam.png") center/cover no-repeat;
-  }
-  &[data-centered="true"]::before {
-    left: -100px;
-    top: 70px;
+    top: 0;
+    background: url("/v8/onboarding/gangnam.webp") center/cover no-repeat;
   }
 }
 .sm-pin,
@@ -89,12 +85,44 @@
     top: calc(50% + 1px);
   }
 }
+.sm-pin-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 1.5px solid #1c1c1e;
+  border-radius: 18px;
+  color: #1c1c1e;
+}
+.sm-pin-label {
+  top: 46px;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 11px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  &:has(b) { padding: 3px 4px 3px 10px; }
+  b {
+    background: #1c1c1e;
+    color: white;
+    font-size: 12px;
+    padding: 1px 5px;
+    min-width: 20px;
+    border-radius: 12px;
+  }
+}
+.sm-pin:active .sm-pin-label {
+  background: #d4fc4f;
+}
 .sm-position {
   left: 159px;
   top: 352px;
   width: 118px;
   height: 118px;
-  background: url("/v8/discover/scan.png") center/contain no-repeat;
+  background: url("/v8/discover/scan.webp") center/contain no-repeat;
   img {
     left: 30px;
     top: 38.45px;
@@ -135,7 +163,7 @@
   padding: 6px 26px;
   display: flex;
   gap: 4px;
-  overflow: auto;
+  overflow: auto hidden;
   scrollbar-width: none;
   scroll-padding-inline: 26px;
   button {
@@ -238,7 +266,7 @@
 .sm-courses {
   display: flex;
   gap: 8px;
-  overflow: auto;
+  overflow: auto hidden;
   margin: -8px -24px 0;
   padding: 8px 24px 16px;
   scroll-snap-type: x proximity;

@@ -184,7 +184,7 @@ $line: #d1d1d4;
 .tv-gallery {
   display: flex;
   gap: 20px;
-  overflow: auto;
+  overflow: auto hidden;
   scrollbar-width: none;
   margin: 0 -20px 24px;
   padding: 0 20px;
@@ -231,9 +231,15 @@ $line: #d1d1d4;
     margin-top: 10px;
   }
 }
+.tv-list {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
 .tv-list-head {
-  position: sticky;
-  top: 0;
   background: $paper;
   z-index: 1;
   margin: 0 -24px;
@@ -243,14 +249,24 @@ $line: #d1d1d4;
   align-self: flex-start;
   margin-top: 6px;
 }
-.tv-list > .v-btn {
-  margin-top: 20px;
+.tv-list-content {
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+.tv-list-content::-webkit-scrollbar {
+  display: none;
+}
+.tv-list-actions {
+  padding: 20px 0 max(40px, env(safe-area-inset-bottom));
+  background: inherit;
 }
 .tv-filters {
   display: flex;
   align-items: center;
   gap: 8px;
-  overflow: auto;
+  overflow: auto hidden;
   scrollbar-width: none;
   margin: 10px -24px 0;
   padding: 0 24px;
@@ -291,34 +307,45 @@ $line: #d1d1d4;
 }
 .tv-detail {
   background: white;
-  min-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  // 3638:80208 · 정보와 하단 버튼을 먼저 배치하고 남은 높이를 표지에 사용한다.
   .tv-cover {
-    height: clamp(260px, 43cqh, 400px);
-    flex: none;
+    flex: 0 1 400px;
+    min-height: 120px;
+    > img[data-placeholder="true"]:first-child {
+      padding: 24px;
+    }
   }
   .tv-surface {
     margin-top: -26px;
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
+    > p { line-height: 20px; }
   }
+  .tv-title h1 { overflow-wrap: anywhere; }
+  .tv-badge { flex: none; }
   .tv-actions {
     margin-top: auto;
+    grid-template-columns: 150px 1fr;
+    padding-top: 20px;
   }
 }
 .tv-facts {
   margin-top: 16px;
   padding-top: 19px;
   border-top: 1px solid #e5e5e7;
+  display: grid;
+  gap: 18px;
   > div {
     display: flex;
     gap: 14px;
     min-height: 44px;
-    margin-bottom: 18px;
   }
   img {
+    flex: none;
     width: 40px;
     height: 40px;
     background: $paper;
@@ -333,6 +360,7 @@ $line: #d1d1d4;
   p {
     color: $gray;
     white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 }
 .tv-summary,
@@ -341,9 +369,17 @@ $line: #d1d1d4;
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: clip;
 }
 .tv-summary {
   background: white;
+  // 동네 지도와 같은 일러스트를 사용해 요약 패널 뒤까지 지도를 잇는다.
+  &:not([data-area="namsan"]) {
+    background: white url("/v8/onboarding/gangnam.webp") -140px 0 / auto var(--app-height) no-repeat;
+    .tv-map-back {
+      background: #0006;
+    }
+  }
 }
 .tv-map-back {
   text-align: left;
@@ -353,7 +389,7 @@ $line: #d1d1d4;
   position: relative;
   background:
     linear-gradient(#0006, #0006),
-    url("/v8/travel/map.png") center/cover;
+    url("/v8/travel/map.webp") center/cover;
   > span {
     position: absolute;
     top: 58px;
@@ -373,6 +409,7 @@ $line: #d1d1d4;
 .tv-sheet {
   position: relative;
   margin-top: -20px;
+  margin-bottom: calc(-1 * var(--sheet-drag, 0px));
   padding: 32px 24px 16px;
   border-radius: 20px 20px 0 0;
   background: white;
@@ -422,13 +459,22 @@ $line: #d1d1d4;
     grid-column: 1/-1;
   }
 }
+.tv-summary-link {
+  display: block;
+  -webkit-user-drag: none;
+  img { -webkit-user-drag: none; }
+}
 .tv-handle {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  &:active { cursor: grabbing; }
   position: absolute;
   top: 0;
   left: 50%;
   transform: translateX(-50%);
   width: 100px;
-  height: 28px;
+  height: 32px;
   display: flex;
   justify-content: center;
   padding-top: 10px;
@@ -473,7 +519,6 @@ $line: #d1d1d4;
 
 // 3-1 망원시장 · 3455:49323
 .tv-summary[data-place="market"] {
-  background: white url("/v8/onboarding/gangnam.png") -100px 70px / 1028px 865px no-repeat;
   .tv-map-back {
     background: #0006;
     > span {
@@ -499,7 +544,7 @@ $line: #d1d1d4;
         line-height: 24px;
       }
     }
-    .tv-preview {
+    .tv-preview[data-image-kind="illustration"]:not([data-placeholder="true"]):not([data-fallback="true"]) {
       object-position: -48px -490px;
       object-fit: none;
     }
@@ -523,6 +568,14 @@ $line: #d1d1d4;
   }
 }
 
+.tv-sheet .tv-preview, .tv-cover > img, .tv-thumb {
+  &[data-image-kind="photo"], &[src^="/v8/places/"] {
+    image-rendering: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
 // 3-2 망원동 · 3455:49254
 .tv-overlay[data-area="mangwon"] {
   .tv-dim {
@@ -534,11 +587,6 @@ $line: #d1d1d4;
     .tv-thumb {
       display: block;
       margin: 0 auto 20px;
-    }
-    .tv-locked-symbol {
-      background: $paper;
-      border-radius: 20px;
-      object-fit: contain;
     }
     h1 {
       line-height: 24px;
@@ -553,71 +601,59 @@ $line: #d1d1d4;
       line-height: 17px;
     }
   }
-  .seoul-mangwon {
-    .tv-cover {
-      display: none;
-    }
-    .tv-surface {
-      margin: 0;
-      padding: 60px 24px;
-    }
-    .tv-title {
-      height: 44px;
-      margin-bottom: 22px;
-      padding-left: 36px;
-      background: url("/v8/travel/seoul-back.svg") 0 center/20px no-repeat;
-      h1 {
-        font-size: 20px;
-        margin-left: 0;
-      }
-    }
-    h2 {
-      font-size: 18px;
-      line-height: 21px;
-      margin-bottom: 13px;
-    }
-    .tv-gallery {
-      padding: 0;
-      margin: 0 0 30px;
-      a {
-        width: 122px;
-        height: 158px;
-        padding: 122px 0 0 12px;
-        color: $ink;
-        font-size: 13px;
-        font-weight: 600;
-        background: $paper;
-        border: $border;
-        &::after {
-          display: none;
-        }
-      }
-      img {
-        left: 9px;
-        top: 9px;
-        width: 102px;
-        height: 102px;
-        object-fit: none;
-        border-radius: 16px;
-      }
-      [data-place="market"] img {
-        object-position: -188px -484px;
-      }
-      [data-place="river"] img {
-        object-position: -234px -782px;
-      }
-      [data-place="street"] img {
-        object-position: -180px -470px;
-      }
-    }
-    .seoul-row--district {
-      padding: 12px;
-      min-height: 88px;
-      box-shadow: inset 0 -1.5px #e5e5e7;
-      .seoul-row-art {
-        width: 64px;
-        height: 64px;
-      }
-    }
+}
+
+// 사진이 준비되기 전까지 같은 장소의 픽셀 아이콘을 중앙에 표시한다.
+.tv-sheet .tv-preview[src^="/v8/pixels/"],
+.tv-cover > img[src^="/v8/pixels/"]:first-child {
+  object-fit: contain;
+  background: $paper;
+  image-rendering: pixelated;
+  padding: 24px;
+}
+
+.tv-cover > img[data-placeholder="true"]:first-child,
+.tv-preview[data-placeholder="true"],
+.tv-thumb[data-placeholder="true"] {
+  object-fit: contain;
+  background: $paper;
+  object-position: center;
+}
+.tv-preview[data-placeholder="true"] {
+  padding: 48px;
+}
+.tv-thumb[data-placeholder="true"] {
+  padding: 16px;
+}
+.tv-cover > img[data-placeholder="true"]:first-child {
+  padding: 100px;
+}
+
+.tv-nearby {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  margin-top: 18px;
+  font-size: 14px;
+  > a, > span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid $line;
+    border-radius: 12px;
+    font-weight: 600;
   }
+  b {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: #f2f2f3;
+    border-radius: 50%;
+  }
+  small { margin-left: auto; }
+  > span { color: #636366; }
 }

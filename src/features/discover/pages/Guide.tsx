@@ -19,7 +19,7 @@ export function Guide() {
         <section className="tv-step" key={title}>
           {data.placeholder &&
             (i < 4 ? (
-              <img src={"/v8/travel/" + data.id + (i + 1) + ".png"} alt="" />
+              <img src={"/v8/travel/" + data.id + (i + 1) + ".webp"} alt="" />
             ) : (
               <span>{data.placeholder}</span>
             ))}
