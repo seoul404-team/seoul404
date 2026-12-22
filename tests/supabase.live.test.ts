@@ -26,11 +26,12 @@ it.runIf(import.meta.env.MODE === "supabase")(
 it.runIf(import.meta.env.MODE === "supabase")(
   "게스트가 등록된 장소 사진 경로와 WebP 파일을 읽을 수 있다",
   async () => {
-    const { fetchPlaceImageRows, getPlacePhoto } = await import("../src/features/places/data/photos");
+    const { getPlacePhoto } = await import("../src/features/places/data/photos");
     const { getSupabase } = await import("../src/shared/api/supabase");
     const { client } = getSupabase();
     expect((await client.auth.getSession()).data.session).toBeNull();
-    const rows = await fetchPlaceImageRows();
+    const { data: rows } = await client.from("place_images").select("place_id,object_path").throwOnError();
+    for (const row of rows) expect(row.object_path).toBe(row.place_id + ".webp");
     expect(rows.length).toBeGreaterThanOrEqual(149);
     expect(rows.find((row) => row.place_id === "market")?.object_path).toBe("market.webp");
     const { error } = await client.from("place_images").select("source_url").limit(1);

@@ -6,6 +6,10 @@ import { TourScene, tourPages, WelcomeTour, welcomeCopy } from "../../features/o
 import { paths, tabs } from "../../shared/navigation/paths";
 import { catalogSource, usePlaces } from "../../features/places/data/catalog";
 
+const tabIcons = import.meta.glob<string>("/public/v8/confirmed/tab-*.webp", {
+  eager: true, query: "?inline", import: "default",
+});
+
 type TabPage = (typeof tabs)[number]["page"];
 
 function TabIndicator({ page }: { page: TabPage }) {
@@ -49,8 +53,8 @@ export function Shell() {
           {tabs.map(({ page }) => (
             <NavLink end={page !== "my"} key={page} to={paths[page]}>
               <span className="v-tab-icon" aria-hidden="true">
-                <img src={`/v8/confirmed/tab-${page}.webp`} alt="" />
-                <img src={`/v8/confirmed/tab-${page}-active.webp`} alt="" />
+                <img src={tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
+                <img src={tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />
               </span>
               {copy.lang === "ko" && page === "collection" ? "저장" : copy.tabs[page]}
             </NavLink>

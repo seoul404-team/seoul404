@@ -6,8 +6,14 @@ const pinVariants = {
   drone: ["drone-unfound", "drone"],
 } as const;
 
+const icons = import.meta.glob<string>("/public/v8/discover/*.svg", {
+  eager: true, query: "?inline", import: "default",
+});
+export const guideIcon = icons["/public/v8/discover/guide.svg"];
+export const positionIcon = icons["/public/v8/discover/position.svg"];
+
 export function pinImage(icon: keyof typeof pinVariants, found: boolean) {
-  return `/v8/discover/${pinVariants[icon][found ? 1 : 0]}.svg`;
+  return icons[`/public/v8/discover/${pinVariants[icon][found ? 1 : 0]}.svg`];
 }
 
 export { mapPoint, hasMapPoint } from "../../places/data/mapPoints";

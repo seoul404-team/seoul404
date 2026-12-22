@@ -1,46 +1,8 @@
 import { getSupabase } from "../../../shared/api/supabase";
+import { places } from "./catalog";
 
 const placeImageBucket = "place-images";
-type ImageRow = { place_id: string; object_path: string };
-
-export async function fetchPlaceImageRows(): Promise<ImageRow[]> {
-  const { client } = getSupabase();
-  const rows: ImageRow[] = [];
-  // 컬럼 권한으로 허용된 이미지 식별자만 조회한다.
-  for (let offset = 0; ; offset += 200) {
-    const { data, error } = await client
-      .from("place_images")
-      .select("place_id,object_path")
-      .order("place_id")
-      .range(offset, offset + 199);
-    if (error) throw error;
-    rows.push(...data);
-    if (data.length < 200) break;
-  }
-  if (rows.some((row) => !/^[a-z0-9-]+$/.test(row.place_id) || !/^[a-z0-9-]+\.webp$/.test(row.object_path))) {
-    throw new Error("Invalid place image mapping");
-  }
-  return rows;
-}
-
-// 발견 진입 시 경로만 준비하고, 동시에 여러 화면이 요청해도 한 번만 조회한다.
 const ttl = 30 * 60_000;
-let paths: Map<string, string> | undefined;
-let pathsExpireAt = 0;
-let loading: Promise<Map<string, string> | undefined> | undefined;
-
-export async function loadPhotoPaths() {
-  if (paths && Date.now() < pathsExpireAt) return paths;
-  loading ??= fetchPlaceImageRows()
-    .then((rows) => {
-      paths = new Map(rows.map(({ place_id, object_path }) => [place_id, object_path]));
-      pathsExpireAt = Date.now() + ttl;
-      return paths;
-    })
-    .catch(() => undefined)
-    .finally(() => { loading = undefined; });
-  return loading;
-}
 
 // 요약 → 상세 이동 시 같은 사진은 재사용하고 큰 파일이 메모리에 계속 쌓이지 않게 한다.
 const maxBytes = 8 * 1024 * 1024;
@@ -56,12 +18,22 @@ export function evictPhoto(id: string) {
 
 async function download(placeId: string) {
   try {
-    const path = (await loadPhotoPaths())?.get(placeId);
-    if (!path) return undefined;
-    const expires = pathsExpireAt;
-    const { client } = getSupabase();
-    const { data, error } = await client.storage.from(placeImageBucket).download(path);
-    if (error || !data?.size || data.type !== "image/webp") return undefined;
+    // DB의 CHECK(object_path = place_id || '.webp')와 Storage RLS가 등록 여부를 확인한다.
+    // 첫 접속의 공개 사진은 HTML 파싱 중 시작한 동일 요청을 이용한다.
+    const early = typeof window !== "undefined" ? window.firstPlacePhoto : undefined;
+    let data: Blob | undefined;
+    if (early?.id === placeId) {
+      delete window.firstPlacePhoto;
+      data = await early.result;
+    }
+    if (!data) {
+      const { client } = getSupabase();
+      const result = await client.storage.from(placeImageBucket).download(placeId + ".webp");
+      if (result.error || !result.data) return undefined;
+      data = result.data;
+    }
+    if (!data.size || data.type !== "image/webp") return undefined;
+    const expires = Date.now() + ttl;
     if (data.size <= maxBytes) {
       while (bytes + data.size > maxBytes) evictPhoto(cache.keys().next().value!);
       cache.set(placeId, { blob: data, expires });
@@ -84,7 +56,7 @@ export function cachedPhoto(placeId: string) {
 }
 
 export async function getPlacePhoto(placeId: string): Promise<Blob | undefined> {
-  if (!/^[a-z0-9-]+$/.test(placeId)) return undefined;
+  if (!/^[a-z0-9-]+$/.test(placeId) || !places.some((p) => p.id === placeId)) return undefined;
   const cached = cachedPhoto(placeId);
   if (cached) return cached;
   const existing = pending.get(placeId);

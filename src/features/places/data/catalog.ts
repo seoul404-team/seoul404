@@ -34,14 +34,16 @@ export type Place = {
 
 type PlaceRow = (typeof snapshot)[number];
 
-// 장소 아이콘은 place_pixel_icons의 로컬 사본을 사용해 목록에 사진 요청이 발생하지 않게 한다.
-const images = new Set(
-  Object.keys(import.meta.glob("/public/v8/{travel,discover,pixels}/*.webp")).map((p) => p.slice("/public".length)),
+// 작은 도트는 첫 렌더링에 함께 전달한다. 지도 배경과 실사는 포함하지 않는다.
+const images = import.meta.glob<string>(
+  ["/public/v8/{travel,discover,pixels}/*.webp", "/public/v8/confirmed/place-*.webp", "!/public/v8/travel/map.webp"],
+  { eager: true, query: "?inline", import: "default" },
 );
+export const placeArtSrc = (path: string) => images["/public" + path] ?? path;
 export const placePlaceholder = "/v8/profile/Pin.svg";
 const art = (file: string, folder = "travel") => {
   const path = `/v8/${folder}/${file}.webp`;
-  return images.has(path) ? path : undefined;
+  return images["/public" + path] ? path : undefined;
 };
 
 // V8에서 이미 사용하던 원화와 썸네일의 파일명이 DB의 장소 ID와 다른 경우를 연결합니다.

@@ -71,11 +71,12 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   });
   render(<RouterProvider router={router} />);
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
+  const { pinImage } = await import("../discover/data/map");
   const districtPin = () =>
     screen.getByLabelText("망원동 동네 보기").querySelector("img")?.getAttribute("src");
-  expect(districtPin()).toBe("/v8/discover/telescope.svg");
+  expect(districtPin()).toBe(pinImage("telescope", true));
   expect(screen.getByLabelText("남산 동네 보기").querySelector("img")?.getAttribute("src")).toBe(
-    "/v8/discover/drone.svg",
+    pinImage("drone", true),
   );
   fireEvent.click(screen.getByLabelText("목록으로 보기"));
   await screen.findByText("장소 목록");
@@ -87,7 +88,7 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   await act(() => router.navigate(href.place("market")));
   await act(() => router.navigate(paths.discover));
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
-  expect(districtPin()).toBe("/v8/discover/telescope.svg");
+  expect(districtPin()).toBe(pinImage("telescope", true));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ saved: ["tower", "market"] });
   expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
   await act(() => router.navigate(href.placeDetail("tower")));
@@ -185,7 +186,8 @@ it("망원시장 카드는 세로 원화를 쓰고 태그를 눌러도 요약 �
   const router = createMemoryRouter([{ path: "/", element: <District area="mangwon" /> }, ...placesRoutes]);
   render(<RouterProvider router={router} />);
   const card = screen.getByText("망원시장");
-  expect(card.querySelector("img")?.getAttribute("src")).toBe("/v8/travel/market.webp");
+  const { placeArtSrc } = await import("./data/catalog");
+  expect(card.querySelector("img")?.getAttribute("src")).toBe(placeArtSrc("/v8/travel/market.webp"));
   fireEvent.click(card);
   const tag = await screen.findByText("유명한 곳");
   expect(tag.closest("a")).toBeNull();

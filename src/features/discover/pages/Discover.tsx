@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
-import { areas, byId, filters, loadPhotoPaths, usePlaces } from "../../places";
+import { areas, byId, filters, usePlaces } from "../../places";
 import { LocationPrompt } from "../ui/LocationPrompt";
 import { PlaceMap } from "../ui/PlaceMap";
 import { SeoulMap } from "../ui/SeoulMap";
 
 export function Discover() {
   usePlaces();
-  useEffect(() => { void loadPhotoPaths(); }, []);
   const { state } = useLocation();
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);

@@ -116,7 +116,7 @@
 .seoul-mangwon {
   .tv-cover {
     overflow: hidden;
-    > img[src="/v8/travel/market.webp"] {
+    > img[data-art="/v8/travel/market.webp"] {
       object-position: center -372px;
     }
     > button,
@@ -180,17 +180,17 @@
     img[data-placeholder="true"] { object-fit: contain; }
 
     // 3638:79313 · 세로 원화에만 시안의 142 × 124 크롭을 적용한다.
-    img:is([src="/v8/travel/market.webp"], [src="/v8/travel/river.webp"], [src="/v8/travel/street.webp"]) {
+    img:is([data-art="/v8/travel/market.webp"], [data-art="/v8/travel/river.webp"], [data-art="/v8/travel/street.webp"]) {
       width: 407px;
       height: 932px;
       inset: -470px auto auto -151.47px;
       object-fit: fill;
     }
-    img[src="/v8/travel/river.webp"] {
+    img[data-art="/v8/travel/river.webp"] {
       left: -193.12px;
       top: -760px;
     }
-    img[src="/v8/travel/street.webp"] {
+    img[data-art="/v8/travel/street.webp"] {
       left: -166.6px;
     }
   }
