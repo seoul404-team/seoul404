@@ -17,7 +17,7 @@
   padding-top: 69px;
   background:
     url("/v8/onboarding/scan.webp") 98px 292px / 240px 240px no-repeat,
-    url("/v8/onboarding/gangnam.webp") -140px 0 / auto var(--app-height) no-repeat;
+    url("/v8/onboarding/gangnam.webp") -100px 0 / 1028px 932px no-repeat;
   .dm-head {
     display: flex;
     align-items: center;
@@ -218,7 +218,7 @@
     align-items: center;
     height: 120px;
     width: 382px;
-    margin: 16px 0 23px;
+    margin: 16px 0 16px;
     border: $border;
     border-radius: 20px;
     padding: 15px;
@@ -249,7 +249,7 @@
     height: 149px;
     background: #ececee;
     border: $border;
-    border-radius: 20px;
+    border-radius: 12px;
     color: #a2a2a2;
     padding-bottom: 23px;
     &:has(> img, > .rm-art) {
