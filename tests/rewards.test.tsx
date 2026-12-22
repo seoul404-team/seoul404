@@ -20,18 +20,31 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("1-4")] });
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("받은 카드 보기"));
-  fireEvent.click(await screen.findByText("스탬프 받기"));
+  const stamp = await screen.findByText("스탬프 받기");
+  expect(document.querySelectorAll('.ga-cards > [aria-hidden="true"] > i')).toHaveLength(34);
+  fireEvent.click(stamp);
   expect(await screen.findByText("남산 스탬프를 받았어요!")).toBeTruthy();
+  expect(document.querySelectorAll('.ga-clear > [aria-hidden="true"] > i')).toHaveLength(34);
   expect(router.state.location.pathname).toBe(href.chapterClear("1"));
   expect(screen.getByText("여권에서 보기").getAttribute("href")).toBe(paths.passport);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
+  expect(document.querySelector('.ga-celebrate')).toBeNull();
   await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
   expect(router.state.location).toMatchObject({
     pathname: paths.exploration,
     state: { code: "2-1" },
     search: "",
   });
+  router.dispose();
+});
+
+it("획득하지 않은 스탬프에는 컨페티를 표시하지 않는다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.chapterClear("1")] });
+  render(<RouterProvider router={router} />);
+  expect(await screen.findByText("게임 목록 보기")).toBeTruthy();
+  expect(document.querySelector('.ga-clear > [aria-hidden="true"] > i')).toBeNull();
   router.dispose();
 });
 

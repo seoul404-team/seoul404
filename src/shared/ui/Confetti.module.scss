@@ -1,0 +1,43 @@
+.field {
+  position: absolute;
+  inset: var(--confetti-top, 40px) 0 120px;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+
+  i {
+    position: absolute;
+    top: calc(var(--y) * 1px);
+    background: url("/v8/onboarding/confetti.webp") no-repeat;
+    image-rendering: pixelated;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field i {
+    top: 0;
+    --fall: 6.8s;
+    --sway: 19px;
+    --turn: 2.3s;
+    &:nth-child(even) { --sway: -25px; --turn: 2.9s; }
+    &:nth-child(3n) { --fall: 5.4s; --turn: 1.8s; }
+    &:nth-child(3n + 1) { --fall: 8.1s; }
+    animation:
+      fall var(--fall) linear infinite,
+      flutter var(--turn) ease-in-out infinite alternate;
+    animation-delay: calc(var(--fall) * var(--y) / -560);
+  }
+}
+
+@keyframes fall {
+  from { translate: 0 -10px; opacity: 0; }
+  6%, 86% { opacity: 1; }
+  to { translate: 0 100cqh; opacity: 0; }
+}
+
+@keyframes flutter {
+  from { transform: translateX(calc(-1 * var(--sway))) rotate(-35deg) rotateY(0deg); }
+  50% { transform: translateX(0) rotate(45deg) rotateY(150deg); }
+  to { transform: translateX(var(--sway)) rotate(125deg) rotateY(330deg); }
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { preload } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
+import { Confetti } from "../../../shared/ui/Confetti";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
 import { useGameStore } from "../../progress";
 import { welcomeCopy } from "../model/copy";
@@ -104,6 +105,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
           <button className="v-btn" onClick={receiveGift}>
             {copy.receive}
           </button>
+          <Confetti />
         </div>
       );
     default:
