@@ -328,8 +328,7 @@ $line: #d1d1d6;
     gap: 8px;
   }
 }
-.pr-countries button,
-.pr-choices button {
+.pr-countries button {
   display: flex;
   align-items: center;
   width: 100%;
@@ -347,26 +346,6 @@ $line: #d1d1d6;
   &[aria-pressed="true"]::after {
     border: 0;
     background: $ink url("/v8/profile/looking.svg") center no-repeat;
-  }
-}
-.pr-choices {
-  display: grid;
-  gap: 12px;
-  margin-top: 72px;
-  button {
-    border-radius: 20px;
-    height: 56px;
-    padding: 0 18px;
-    border: 1.5px solid $line;
-    &[aria-pressed="true"] {
-      border-color: $ink;
-      background: $ink;
-      color: white;
-      font-weight: 700;
-      &::after {
-        filter: invert(1) brightness(1.15);
-      }
-    }
   }
 }
 .pr-country {
@@ -499,31 +478,5 @@ $line: #d1d1d6;
   small {
     font-size: 12px;
     color: $gray;
-  }
-}
-
-
-// 7-6 언어: 선택된 줄만 테두리가 있고, 언어 변경은 즉시 저장한다.
-.pr-lang:not(.pr-welcome) .pr-choices {
-  margin-top: 32px;
-  gap: 16px;
-  button {
-    background: white;
-    color: #3e3d3d;
-    border: 1.5px solid transparent;
-    border-radius: 12px;
-    height: 52px;
-    padding: 0 24px 0 30px;
-    font-size: 18px;
-    font-weight: 600;
-    &[aria-pressed="true"] {
-      border-color: $ink;
-      color: $ink;
-      &::after {
-        filter: none;
-        border: 1.5px solid $ink;
-        background: radial-gradient(circle, $ink 0 5px, white 5.5px);
-      }
-    }
   }
 }

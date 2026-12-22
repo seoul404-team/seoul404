@@ -67,6 +67,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   if (replay) return <TimedScene story next={endStory} />;
   if (!restart && (state.onboarded || state.gift)) return <Entry />;
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
+  if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
   if (!step || step === "language") preload(night, { as: "image" });
   if (step === "guest") preload(dance, { as: "image" });
   switch (step) {
@@ -76,7 +77,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       return <TimedScene story next={endStory} />;
     case "guest":
       return (
-        <div className="pr-settings pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
+        <div className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
           <header>
             <h1>{copy.welcome}</h1>
             <p>{copy.transfer}</p>
@@ -91,7 +92,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       );
     case "gift":
       return (
-        <div className="pr-settings pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
+        <div className="pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
           <h1>{copy.gift}</h1>
           <p>{copy.from}</p>
           <section>

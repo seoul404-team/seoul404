@@ -1,6 +1,26 @@
 @use "../../shared/styles/tokens" as *;
 $line: #d1d1d4;
 
+// 첫 화면에 필요한 글자는 CSS와 함께 전달해 스플래시를 건너뛰어도 글꼴 교체가 없다.
+@each $weight in 400, 500, 600, 700 {
+  @font-face {
+    font-family: "Paperlogy Welcome";
+    font-weight: $weight;
+    font-display: block;
+    src: url("./fonts/welcome-#{$weight}.woff2?inline") format("woff2");
+  }
+}
+@font-face {
+  font-family: "Galmuri Welcome";
+  font-display: block;
+  src: url("./fonts/welcome-new.woff2?inline") format("woff2");
+}
+.pr-splash,
+.pr-welcome,
+.pr-film {
+  font-family: "Paperlogy Welcome", system-ui, sans-serif;
+}
+
 // 프로토타입의 등장·선물 동작을 복원하고 야경은 3732:85100의 자동 전환에 맞춘다.
 @media (prefers-reduced-motion: no-preference) {
   .pr-film img { animation: pr-arrive 2.5s ease-out both; }
@@ -52,6 +72,43 @@ $line: #d1d1d4;
   font-size: 13px;
   font-weight: 600;
   z-index: 2;
+}
+// 첫 방문과 MY 설정에서 같은 언어 선택 버튼을 사용한다.
+.pr-lang .pr-choices {
+  display: grid;
+  margin-top: 32px;
+  gap: 16px;
+  button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 52px;
+    padding: 0 24px 0 30px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #3e3d3d;
+    background: white;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    &::after {
+      content: "";
+      display: block;
+      width: 22px;
+      height: 22px;
+      box-sizing: border-box;
+      margin-left: auto;
+      border: 1.5px solid #d1d1d6;
+      border-radius: 50%;
+    }
+    &[aria-pressed="true"] {
+      border-color: $ink;
+      color: $ink;
+      &::after {
+        border-color: $ink;
+        background: radial-gradient(circle, $ink 0 5px, white 5.5px);
+      }
+    }
+  }
 }
 .pr-welcome {
   position: relative;
@@ -111,34 +168,15 @@ $line: #d1d1d4;
     color: #000a;
     font-weight: 700;
   }
-  .pr-choices {
-    position: absolute;
-    left: 24px;
-    right: 24px;
-    top: 297px;
-    margin: 0;
-    gap: 32px;
-    button {
-      height: 52px;
-      padding: 0 24px 0 30px;
-      font-size: 18px;
-      color: #3e3d3d;
-      font-weight: 600;
-      background: white;
-      border: 1.5px solid transparent;
-      border-radius: 12px;
-      &[aria-pressed="true"] {
-        border-color: $ink;
-        color: $ink;
-        &::after {
-          filter: none;
-          border: 1.5px solid $ink;
-          background: radial-gradient(circle, $ink 0 5px, white 5.5px);
-        }
-      }
-    }
-  }
   &.pr-lang {
+    .pr-choices {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 297px;
+      margin: 0;
+      gap: 32px;
+    }
     header {
       padding-right: 88px;
     }
@@ -246,7 +284,7 @@ $line: #d1d1d4;
       position: absolute;
       left: 21.5px;
       top: 19px;
-      font: 700 12px/22px Galmuri11, monospace;
+      font: 700 12px/22px "Galmuri Welcome", monospace;
       padding-inline: 6px;
       border-radius: 4px;
       background: $ink;

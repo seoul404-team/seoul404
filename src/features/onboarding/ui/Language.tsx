@@ -9,7 +9,7 @@ export function Language({ next }: { next?: () => void }) {
   const [choice, choose] = useState(state.language);
   const copy = welcomeCopy(choice);
   return (
-    <div lang={copy.lang} className={"pr-settings pr-lang" + (next ? " pr-welcome" : "")} data-node-id={next ? "3188:16021" : "3188:14049"}>
+    <div lang={copy.lang} className={next ? "pr-welcome pr-lang" : "pr-settings pr-lang"} data-node-id={next ? "3188:16021" : "3188:14049"}>
       {next ? (
         <>
           <button className="pr-skip" onClick={next}>
