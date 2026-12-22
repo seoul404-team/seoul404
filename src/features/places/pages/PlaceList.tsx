@@ -1,4 +1,4 @@
-import { usePreviewWarmup } from "../hooks/usePreviewWarmup";
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
@@ -23,7 +23,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const group = area === "namsan" ? namsanGroups.find((g) => g.id === state?.group) : undefined;
   const filter = savedOnly ? "저장한 곳" : filters.includes(state?.filter) ? state.filter : "전체";
   const listKey = `${area}:${group?.id ?? ""}:${filter}`;
-  const panel = usePreviewWarmup(listKey);
+  useEffect(() => window.placeGallery?.prioritize(area), [area]);
   const all = places.filter((p) =>
     (area === "all" || p.area === area) && (!group || group.ids.includes(p.id)),
   );
@@ -56,7 +56,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
           </HorizontalScroll>
         )}
       </div>
-      <div ref={panel} className="tv-list-content" data-restore-scroll="places" key={listKey}>
+      <div className="tv-list-content" data-restore-scroll="places" key={listKey}>
         {list.map((p) =>
           seoul ? (
             <SeoulRow key={p.id} place={p} filter={filter} variant="list" />

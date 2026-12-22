@@ -1,36 +1,85 @@
-// 동네 표지와 추천 장소가 같은 사진을 사용하므로 장소 ID로 요청을 합친다.
 export const districtPhotos: Partial<Record<string, string>> = {
   gangnam: "gangnam-03",
   seongsu: "seongsu-07",
   euljiro: "euljiro-27",
 };
 
+export type PhotoPack = { area: string; url: string; sizes: Record<string, number> };
+
 declare global {
   interface Window {
-    firstPlacePhoto?: { id: string; result: Promise<Blob | undefined> };
+    placeGallery?: {
+      ready: Map<string, Blob>;
+      request: (id: string) => Promise<Blob | undefined> | undefined;
+      prioritize: (area: string) => void;
+    };
   }
 }
 
-// 운영 HTML의 head에서 실행한다. 앱이 시작되기 전에는 공개 장소만 선택할 수 있다.
-export function startFirstPhoto(
-  origin: string,
-  apikey: string,
-  districts: typeof districtPhotos,
-  open: string[],
-  namsan: string[],
-) {
-  if ((performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload") return;
-  const path = location.pathname;
-  if (/^\/discover\/?$/.test(path)) new Image().src = "/v8/onboarding/gangnam.webp";
-  const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path);
-  const id = district ? districts[district[1]] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
-  if (!id || !open.includes(id)) return;
-  if (!district && !path.includes("/detail")) {
-    new Image().src = namsan.includes(id) ? "/v8/travel/map.webp" : "/v8/onboarding/gangnam.webp";
+// HTML head에서 독립적으로 실행한다. 현재 사진은 앱과 병렬로, 나머지는 낮은 우선순위로 받는다.
+export function startGallery(packs: PhotoPack[], districts: typeof districtPhotos) {
+  const path = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload"
+    ? "/" : location.pathname;
+  const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path)?.[1];
+  const id = district ? districts[district] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
+  const byId = new Map<string, PhotoPack>();
+  for (const pack of packs) for (const key of Object.keys(pack.sizes)) byId.set(key, pack);
+  const area = district ?? (id && byId.get(id)?.area);
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
+  const ready = new Map<string, Blob>();
+  const pending = new Map<PhotoPack, Promise<void>>();
+  const queue = packs.slice();
+  function prioritize(target: string) {
+    const rank = (p: PhotoPack) => p.area === "covers" ? 0 : p.area === target ? 1 : 2;
+    queue.sort((a, b) => rank(a) - rank(b));
   }
-  const result = fetch(origin + "/storage/v1/object/place-images/" + id + ".webp", {
-    headers: { apikey },
-    priority: "high",
-  }).then((response) => response.ok ? response.blob() : undefined).catch(() => undefined);
-  window.firstPlacePhoto = { id, result };
+  function read(pack: PhotoPack, priority: "high" | "low") {
+    const existing = pending.get(pack);
+    if (existing) return existing;
+    const index = queue.indexOf(pack);
+    if (index !== -1) queue.splice(index, 1);
+    const request = fetch(pack.url, { priority, signal: AbortSignal.timeout(8000) })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const body = await response.blob();
+        if (body.size !== Object.values(pack.sizes).reduce((sum, size) => sum + size, 0)) return;
+        let offset = 0;
+        for (const [key, size] of Object.entries(pack.sizes)) {
+          ready.set(key, body.slice(offset, offset + size, "image/webp"));
+          offset += size;
+        }
+      })
+      .catch(() => undefined);
+    pending.set(pack, request);
+    return request;
+  }
+  function request(id: string) {
+    const pack = byId.get(id);
+    return pack && read(pack, "high").then(() => ready.get(id));
+  }
+  window.placeGallery = { ready, request, prioritize };
+  if (id) void request(id);
+  prioritize(area ?? "");
+  function image(href: string, important: boolean) {
+    if (save && !important) return;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = href;
+    link.fetchPriority = important ? "high" : "low";
+    document.head.append(link);
+  }
+  if (path === "/" || path === "/onboarding") image("/v8/profile/splash.svg", true);
+  const sheet = !!id && !district && !path.includes("/detail");
+  image("/v8/onboarding/gangnam.webp", path === "/discover" || (sheet && area !== "namsan"));
+  image("/v8/travel/map.webp", sheet && area === "namsan");
+  if (save) return;
+  // 스크립트와 스타일시트를 발견한 뒤 요청 슬롯을 사용한다. 선택한 묶음은 대기열을 건너뛴다.
+  async function worker() {
+    while (queue.length) await read(queue[0], "low");
+  }
+  document.addEventListener("readystatechange", () => {
+    for (let i = 0; i < 5; i++) void worker();
+  }, { once: true });
 }
