@@ -1,7 +1,12 @@
-export { areas, filters, places, type Place } from "./data/catalog";
+export { areas, filters, places, usePlaces, type Place } from "./data/catalog";
+export { recommendationsFor } from "./data/recommendations";
 export { useTravel } from "./hooks/useTravel";
-export { byId, filterPlaces, findPlace, unlock } from "./model/place";
+export { title, byId, filterPlaces, findPlace, unlock } from "./model/place";
 export { District } from "./ui/District";
 export { MapActions } from "./ui/MapActions";
 export { Row } from "./ui/PlaceRow";
 export { SeoulRow } from "./ui/SeoulRow";
+export { NearbyChoices } from "./ui/NearbyChoices";
+export { namsanGroups } from "./data/neighborhoods";
+export { hasMapPoint } from "./data/mapPoints";
+export { PlaceVisual } from "./ui/PlacePhoto";

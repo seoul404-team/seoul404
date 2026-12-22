@@ -18,7 +18,9 @@ it("일반 게임은 장소와 물건을, 보너스 게임은 물건만 보상�
   expect(collected((code) => code === "1-1")).toBe(2);
   expect(collected((code) => code === "bonus-1")).toBe(1);
   expect(collected(() => true)).toBe(cardCount);
-  for (const g of games.filter((g) => g.place)) expect(findPlace(g)?.name).toBe(g.place);
+  for (const g of games.filter((g) => g.place))
+    expect(findPlace(g)?.name).toBe(g.place);
+  for (const g of games.filter((g) => !g.chapter)) expect(findPlace(g)).toBeUndefined();
 });
 
 it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은 기지에 표시됩니다", async () => {
@@ -36,7 +38,7 @@ it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은
   fireEvent.change(search, { target: { value: "드론" } });
   expect(screen.getByText("찾는 카드가 없어요")).toBeDefined();
   fireEvent.change(search, { target: { value: "호떡" } });
-  expect(screen.getByText("꿀호떡 골목")).toBeDefined();
+  expect(screen.getByText("훈훈호떡")).toBeDefined();
   expect(router.state.location.search).toBe("");
   fireEvent.click(screen.getByText("호떡 쿠션"));
   fireEvent.click(screen.getByText("방에 놓기"));

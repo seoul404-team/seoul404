@@ -14,11 +14,11 @@
     wrong,
     lastT = 0,
     spd = 0;
-  const BG = img("@media/5-1-1.png@"),
-    TB = img("@media/5-1-2.png@"),
-    CK = img("@media/5-1-3.png@"),
-    PR = img("@media/5-1-4.png@"),
-    ND = img("@media/5-1-5.png@");
+  const BG = img("@media/5-1-1.webp@"),
+    TB = img("@media/5-1-2.webp@"),
+    CK = img("@media/5-1-3.webp@"),
+    PR = img("@media/5-1-4.webp@"),
+    ND = img("@media/5-1-5.webp@");
   let tod = 0,
     gk = "",
     gb = null;

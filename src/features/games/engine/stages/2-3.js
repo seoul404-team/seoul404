@@ -1,9 +1,9 @@
 Object.assign(IM, {
-  drBld: img("@media/drBld.png@"),
-  drDay: img("@media/drDay.png@"),
-  drEve: img("@media/drEve.png@"),
-  drNight: img("@media/drNight.png@"),
-  drObj: img("@media/drObj.png@"),
+  drBld: img("@media/drBld.webp@"),
+  drDay: img("@media/drDay.webp@"),
+  drEve: img("@media/drEve.webp@"),
+  drNight: img("@media/drNight.webp@"),
+  drObj: img("@media/drObj.webp@"),
 });
 /* 한강 드론쇼 */
 {

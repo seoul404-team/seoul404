@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { href } from "../../../shared/navigation/paths";
-import { findPlace } from "../../places";
+import { findPlace, usePlaces } from "../../places";
 import { useGameStore } from "../../progress";
 import { type Card } from "../model/cards";
 import { CardDialog } from "../ui/CardDialog";
 
 export function useCard() {
+  usePlaces();
   const { cleared } = useGameStore();
   const nav = useNavigate();
   const [card, setCard] = useState<Card>();

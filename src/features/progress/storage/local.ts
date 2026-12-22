@@ -17,7 +17,6 @@ function restore(raw: Partial<State>): State {
   const state = { ...defaults, ...raw, nickname: defaults.nickname };
   state.saved = strings(raw.saved);
   state.equipped = strings(raw.equipped);
-  if (raw.discovered) state.discovered = strings(raw.discovered);
   if (raw.recentSearches) state.recentSearches = strings(raw.recentSearches);
 
   // 이전 버전에는 컷툰 완료 표시가 없다. 이어서 플레이한 기록이 있는 챕터만 이관한다.
@@ -87,9 +86,12 @@ export function load(): State {
   try {
     const raw = localStorage.getItem(key);
     if (raw) {
-      const stored = JSON.parse(raw);
+      // 이전 구현이 단순 열람으로 잘못 만든 discovered 기록은 폐기한다.
+      // 게임 성공 기록, 저장 장소 및 나머지 상태는 유지한다.
+      const { discovered: legacyDiscovery, ...stored } = JSON.parse(raw);
       const state = restore(stored);
-      if (state.nickname !== stored.nickname) save({ ...stored, nickname: state.nickname });
+      if (legacyDiscovery !== undefined || state.nickname !== stored.nickname)
+        save({ ...stored, nickname: state.nickname });
       return state;
     }
   } catch {

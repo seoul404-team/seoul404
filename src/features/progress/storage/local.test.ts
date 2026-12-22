@@ -91,10 +91,11 @@ it("건너뛴 옛 시연 기록을 격리하고 정상적으로 다시 진행해
   expect(state).toMatchObject({
     highs: {},
     saved: ["tower"],
-    discovered: ["tower"],
     viewedChapters: [],
     runs: [],
   });
+  expect(state).not.toHaveProperty("discovered");
+  expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
   expect(progress(state)).toMatchObject({ completed: 1, stars: 2, next: "1-2" });
   save(recordRun(state, games[1], "a", { stars: 1, score: 3000, unit: "점" }));
   expect(progress(load())).toMatchObject({ completed: 2, stars: 3, next: "1-3" });
@@ -132,4 +133,12 @@ it("이전 고정 게스트 이름만 한 번 바꾸고 진행도와 저장 장�
   expect(load().nickname).toBe("호떡 뒤집는 판다");
   random.mockReturnValue(0);
   expect(load()).toMatchObject({ ...old, nickname: "호떡 뒤집는 판다" });
+});
+
+it("이미 이름이 저장된 사용자도 단순 열람 기록만 제거하고 게임과 저장 장소를 보존한다", () => {
+  const state = recordRun(initialState("포포"), games[0], "won", { stars: 1, score: 240, unit: "m" });
+  localStorage.setItem(key, JSON.stringify({ ...state, saved: ["tower"], discovered: ["tower", "ilmi"] }));
+  const restored = load();
+  expect(restored).toEqual({ ...state, saved: ["tower"] });
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(restored);
 });

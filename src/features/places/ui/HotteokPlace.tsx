@@ -3,11 +3,12 @@ import { useCard } from "../../collection";
 import { games } from "../../games";
 import type { Place } from "../data/catalog";
 import { Cover } from "./Cover";
+import { PlaceFacts } from "./PlaceFacts";
 import { MapActions } from "./MapActions";
 import "./HotteokPlace.scss";
 
 function ReceivedItem({ place }: { place: Place }) {
-  const game = games.find((g) => g.code === place.game);
+  const game = games.find((g) => g.code === (place.game ?? "2-1"));
   const { open, modal } = useCard();
   if (!game) return null;
   return (
@@ -31,11 +32,6 @@ function ReceivedItem({ place }: { place: Place }) {
 // 3-3 열린 숨은 명소 · 3455:49363
 export function HotteokPlace({ place }: { place: Place }) {
   const { key } = useLocation();
-  const facts = [
-    ["star", "왜 좋은지", place.reason],
-    ["pin", "가는 법", place.directions],
-    ["bulb", "여기서 쓰는 팁", place.tip],
-  ];
   return (
     <article className="tv-detail hotteok-place">
       <Cover area={place.area} place={place} />
@@ -47,17 +43,8 @@ export function HotteokPlace({ place }: { place: Place }) {
           </span>
         </div>
         <p>{place.location}</p>
-        <div className="tv-facts">
-          {facts.map(([icon, label, value]) => (
-            <div key={icon}>
-              <img src={`/v8/travel/${icon}.svg`} alt="" />
-              <div>
-                <h2>{label}</h2>
-                <p>{value}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <p>{place.summary}</p>
+        <PlaceFacts place={place} />
         <ReceivedItem key={key} place={place} />
         <MapActions place={place} />
       </div>

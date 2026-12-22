@@ -1,4 +1,4 @@
-import { chapters, games, type Game } from "../../games";
+import { chapters, games, type Game, type GameCode } from "../../games";
 import { areas, places, type Place } from "../data/catalog";
 
 export const title = (id: string) => chapters[areas.indexOf(id)];
@@ -7,10 +7,41 @@ export const byId = (id: string) => places.find((p) => p.id === id);
 
 export const kind = (place: Place) => (place.game ? "숨은 명소" : "유명한 곳");
 
-export const asset = (id: string) => "/v8/travel/" + id + ".png";
+export const asset = (id: string) => "/v8/travel/" + id + ".webp";
 
-export const findPlace = (game: Game) =>
-  places.find((p) => p.name === game.place) ?? places.find((p) => p.game === game.code);
+// 기존 게임 보상 카드와 1:1 연결. 새로 배정된 숨은 명소는 같은 게임을 깨면 함께 열린다.
+const rewardIds: Record<Exclude<GameCode, `bonus-${string}`>, string> = {
+  "1-1": "ilmi",
+  "1-2": "dasan",
+  "1-3": "jinsoa",
+  "1-4": "stair",
+  "2-1": "hotteok",
+  "2-2": "riverside",
+  "2-3": "night",
+  "3-1": "coex",
+  "3-2": "starfield",
+  "4-1": "forest",
+  "4-2": "yeonmu",
+  "4-3": "popup",
+  "5-1": "euljiro-34",
+  "5-2": "euljiro-03",
+  "5-3": "euljiro-02",
+};
+
+// 유명한 곳은 초기 개방, 숨은 명소는 명시된 게임 성공 후 개방한다.
+// 카드 보상과 장소 자체의 개방 조건은 별개다.
+export function isPlaceOpen(place: Place, cleared: (code: GameCode) => boolean): boolean {
+  return !place.game || cleared(place.game);
+}
+
+export function countOpenPlaces(list: readonly Place[], cleared: (code: GameCode) => boolean): number {
+  return new Set(list.filter((place) => isPlaceOpen(place, cleared)).map((place) => place.id)).size;
+}
+
+export function findPlace({ code }: Game) {
+  if (code === "bonus-1" || code === "bonus-2") return undefined;
+  return byId(rewardIds[code]);
+}
 
 export function filterPlaces(list: Place[], filter: string, saved: (id: string) => boolean) {
   return list.filter((place) => {

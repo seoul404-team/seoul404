@@ -25,7 +25,7 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
     );
   return (
     <div className="pr-film" lang={copy.lang}>
-      <img src="/v8/profile/intro.png" alt={copy.arrival} />
+      <img src="/v8/profile/intro.webp" alt={copy.arrival} />
       <button className="pr-skip" onClick={next}>
         SKIP
       </button>
@@ -89,7 +89,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
           <p>{copy.from}</p>
           <section>
             {!state.gift && <b>NEW</b>}
-            <img src="/v8/room/ticket.png" alt="" />
+            <img src="/v8/room/ticket.webp" alt="" />
             {copy.ticket}
           </section>
           <img src="/v8/profile/dance.svg" alt="" />

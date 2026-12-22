@@ -1,8 +1,8 @@
 Object.assign(IM, {
-  ppObj: img("@media/ppObj.png@"),
-  ppPost: img("@media/ppPost.png@"),
-  ppSky: img("@media/ppSky.png@"),
-  ppSt: img("@media/ppSt.png@"),
+  ppObj: img("@media/ppObj.webp@"),
+  ppPost: img("@media/ppPost.webp@"),
+  ppSky: img("@media/ppSky.webp@"),
+  ppSt: img("@media/ppSt.webp@"),
 });
 /* 성수 : 팝업 줄 서기 */
 {
@@ -53,7 +53,7 @@ Object.assign(IM, {
     box: { n: "(박스입니다)", v: 1 },
   };
   /* 웃긴 빌런 그림 그림/팝업_원본층/villain.js : 거꾸로 자전거(빠름), 변장(두 번 눌러야 함), 박스(멈추면 그냥 박스라 못 누름) */
-  const VL = img("@media/4-3-1.png@"),
+  const VL = img("@media/4-3-1.webp@"),
     VB = {
       rev0: [0, 56, 62],
       rev1: [57, 56, 62],

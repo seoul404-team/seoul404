@@ -3,6 +3,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { Stars } from "../../../shared/ui/Stars";
 import { Unlock } from "../../base";
+import { NearbyChoices } from "../../places";
 import { Art } from "../../collection";
 import { useGameStore } from "../../progress";
 import { games } from "../data/games";
@@ -83,6 +84,7 @@ export function Result() {
           </div>
         </Link>
       )}
+      <NearbyChoices code={code} />
       <footer>
         {run.first ? (
           <Link className="v-btn" to={href.cards(run.id)} replace>

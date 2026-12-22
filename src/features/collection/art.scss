@@ -47,7 +47,6 @@
     }
   }
   img.rm-cable,
-  img.rm-alley,
   img.rm-photo {
     position: absolute;
     max-width: none;
@@ -65,12 +64,6 @@
     top: -240%;
     width: 250%;
     height: 582.5%;
-  }
-  img.rm-alley {
-    left: -158.08%;
-    top: -668.75%;
-    width: 257.49%;
-    height: 970.83%;
   }
   &[data-locked="true"] img {
     filter: brightness(0) invert(68%);

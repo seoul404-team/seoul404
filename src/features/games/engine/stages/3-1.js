@@ -1,8 +1,8 @@
 Object.assign(IM, {
-  cxDay: img("@media/cxDay.png@"),
-  cxEve: img("@media/cxEve.png@"),
-  cxNight: img("@media/cxNight.png@"),
-  cxObj: img("@media/cxObj.png@"),
+  cxDay: img("@media/cxDay.webp@"),
+  cxEve: img("@media/cxEve.webp@"),
+  cxNight: img("@media/cxNight.webp@"),
+  cxObj: img("@media/cxObj.webp@"),
 });
 /* 강남 : 길 건너기 */
 {

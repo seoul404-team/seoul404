@@ -1,60 +1,86 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
-import { href } from "../../../shared/navigation/paths";
-import { useTravel, type Place } from "../../places";
-import { clusters, mapPoint, pinImage } from "../data/map";
+import { href, paths } from "../../../shared/navigation/paths";
+import { namsanGroups, PlaceVisual, title, useTravel, type Place } from "../../places";
+import { mapPoint } from "../data/map";
+import { overviewPins } from "../data/seoul";
 
 type Props = {
   area: string;
   filter: string;
+  group?: string;
   list: Place[];
   active?: Place;
 };
 
-export function MapPins({ area, filter, list, active }: Props) {
-  const { locked, discovered } = useTravel();
-  const grouped = area === "namsan" && filter === "전체";
-  const pins = grouped ? list.filter((p) => p.game || p === active) : list;
+export function MapPins({ area, filter, group, list, active }: Props) {
+  const { isOpen } = useTravel();
+  const grouped = !group && area === "namsan" && filter === "전체";
+  // 미해금 장소의 개별 좌표는 지도에 표시하지 않는다.
+  const open = list.filter(isOpen);
+  const pins = grouped ? open.filter((p) => p.game || p.id === "tower" || p === active) : open;
+
+  // 개별 좌표가 없으면 서울 개요도의 동네 위치만 표시한다.
+  if (!grouped && open.length && !open.some((p) => mapPoint(p.id))) {
+    const [district] = overviewPins(open);
+    if (!district) return null;
+    return (
+      <Link
+        className="pm-group pm-district"
+        style={{ left: district.x + 22, top: district.y }}
+        to={paths.placeList}
+        state={{ area, filter, group }}
+        aria-label={title(area) + " " + filter + " 장소 목록"}
+        draggable={false}
+      >
+        {title(area)}<span>{list.length}</span>
+      </Link>
+    );
+  }
 
   return (
     <>
       {grouped &&
-        clusters.map(({ name, count, x, y }) => (
-          <Link key={name} className="pm-group" style={{ left: x, top: y }} to={href.district(area)}>
-            {name}
-            <span>{count}</span>
-          </Link>
-        ))}
+        namsanGroups.map(({ id, name, ids, x, y }) => {
+          const count = list.filter((place) => ids.includes(place.id)).length;
+          // 같은 자리에 구역 버튼과 선택한 장소 핀을 겹쳐 놓지 않는다.
+          if (!count || (active && isOpen(active) && mapPoint(active.id) && ids.includes(active.id))) return null;
+          return (
+            <Link
+              key={id}
+              className="pm-group"
+              style={{ left: x, top: y }}
+              to={paths.placeList}
+              state={{ area, filter, group: id }}
+            >
+              {name}<span>{count}</span>
+            </Link>
+          );
+        })}
       {pins.map((p) => {
-        const [x, top] = mapPoint(p.id);
+        const point = mapPoint(p.id);
+        if (!point) return null;
+        const [x, top] = point;
         const left = grouped && p.id === "tower" ? 205 : x;
         const selected = active === p;
-        const hidden = locked(p);
-        const found = discovered(p);
-        const symbol = p.id === "riverside" ? "bench" : p.id === "night" ? "telescope" : undefined;
-        const textOnly = area === "mangwon" || (grouped && !p.game);
+        const textOnly = area === "mangwon" || p.thumb.endsWith("/Pin.svg") || (grouped && !p.game);
         return (
           <Link
             key={p.id}
             to={href.place(p.id)}
-            state={{ area, filter }}
-            aria-label={hidden ? "숨은 명소 · " + p.hint : p.name}
+            state={{ area, filter, group, fromMap: true, selected: active?.id }}
+            aria-label={p.name}
             aria-current={selected ? "location" : undefined}
-            data-discovered={found}
+            data-discovered={true}
             className="pm-pin"
+            draggable={false}
             style={{ left, top, "--pin-x": left + "px" } as CSSProperties}
           >
-            {symbol ? (
-              <span className="pm-symbol">
-                <img src={pinImage(symbol, found)} alt="" draggable={false} />
-              </span>
-            ) : hidden ? (
-              <span className="pm-hidden">?</span>
-            ) : textOnly ? (
+            {textOnly ? (
               <span className="pm-label">{p.name}</span>
             ) : (
               <>
-                <img className="pm-thumb" src={p.thumb} alt="" draggable={false} />
+                <PlaceVisual className="pm-thumb" place={p} alt="" draggable={false} />
                 {selected && (
                   <span className="pm-caption" data-above={top > 566}>
                     {p.name}

@@ -11,7 +11,7 @@ export function GameList() {
   const current = games.find((g) => g.code === next)!;
   const finished = completed === games.length;
   const requested = games.find((g) => g.chapter === request?.chapter);
-  const [notice, setNotice] = useState(() => !!requested && !canPlay(requested.code));
+  const [notice, setNotice] = useState(() => requested && !canPlay(requested.code) ? requested : undefined);
   const [expanded, setExpanded] = useState<number[]>(() => [
     0,
     ...stamps,
@@ -38,7 +38,7 @@ export function GameList() {
               aria-expanded={shown}
               aria-disabled={blocked}
               onClick={() => {
-                setNotice(blocked);
+                setNotice(blocked ? rows[0] : undefined);
                 if (!blocked) setExpanded(shown ? expanded.filter((n) => n !== c) : [...expanded, c]);
               }}
             >
@@ -54,7 +54,7 @@ export function GameList() {
                     key={g.code}
                     className="ga-locked-row"
                     aria-disabled="true"
-                    onClick={() => setNotice(true)}
+                    onClick={() => setNotice(g)}
                   >
                     {gameTitle(g)}
                     <span>잠김</span>
@@ -85,7 +85,7 @@ export function GameList() {
         );
       })}
       <footer>
-        {notice && <LockNotice next={next} pendingChapter={pendingChapter} />}
+        {notice && <LockNotice target={notice} next={next} pendingChapter={pendingChapter} />}
         {finished ? (
           <Link className="v-btn" to={paths.ending}>
             엔딩 보기

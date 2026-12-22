@@ -1,17 +1,29 @@
-import { chapters, games, gameTitle, type GameCode } from "../../games";
+import { chapters, games, gameTitle, type Game, type GameCode } from "../../games";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 
-export function LockNotice({ next, pendingChapter }: { next: GameCode; pendingChapter?: number }) {
-  const target = games.find((g) => g.code === next)!;
+type Props = {
+  target: Game;
+  next: GameCode;
+  pendingChapter?: number;
+  fromPlace?: boolean;
+};
+
+export function LockNotice({ target, next, pendingChapter, fromPlace }: Props) {
+  const current = games.find((g) => g.code === next)!;
+  const goal = fromPlace
+    ? `이 장소는 ${gameTitle(target)}에서 별 1개 이상을 받으면 열려요.`
+    : `${gameTitle(target)} 단계는 아직 잠겨 있어요.`;
+  const guidance = pendingChapter
+    ? `${chapters[pendingChapter - 1]}의 마지막 이야기를 보면 ${chapters[pendingChapter]} 탐사가 열려요.`
+    : `지금은 ${gameTitle(current)}부터 순서대로 진행해 주세요.`;
   return (
     <p role="status" className="ga-lock-notice">
       <LineIcon name="lock" size={18} />
-      {pendingChapter
-        ? chapters[pendingChapter - 1] +
-          "의 마지막 이야기를 보면 " +
-          chapters[pendingChapter] +
-          " 탐사가 열려요."
-        : gameTitle(target) + "에서 별 1개 이상을 받으면 다음 단계가 열려요."}
+      <span>
+        <strong>{goal}</strong>
+        <br />
+        {guidance}
+      </span>
     </p>
   );
 }

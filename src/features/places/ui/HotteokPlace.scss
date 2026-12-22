@@ -2,10 +2,6 @@
 
 .hotteok-place {
   .tv-cover {
-    height: 400px;
-    > img {
-      object-position: center -370px;
-    }
     > button {
       border: none;
       background: url(/v8/travel/hotteok-control.svg);
@@ -33,13 +29,6 @@
   }
   .tv-facts {
     margin-top: 14px;
-    > div {
-      min-height: 62px;
-      margin: 0;
-      &:first-child {
-        min-height: 78px;
-      }
-    }
     img {
       background: url(/v8/travel/hotteok-circle.svg);
     }
@@ -53,7 +42,6 @@
     }
   }
   .tv-actions {
-    grid-template-columns: 150px 1fr;
     .light {
       background: $paper;
       border: none;

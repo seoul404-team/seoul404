@@ -131,3 +131,22 @@ it("도감의 미획득 카드에서도 잠긴 게임을 우회할 수 없다", 
   expect(document.querySelector("iframe")).toBeNull();
   router.dispose();
 });
+
+it("강남 숨은 명소의 목표 3-2와 실제 진행 단계를 구분하고 다른 지점 선택 시 안내를 갱신한다", async () => {
+  const router = await visit(href.place("gangnam-20"));
+  fireEvent.click(await screen.findByText("잠금 해제 방법 보기"));
+  const notice = await screen.findByRole("status");
+  expect(notice.textContent).toContain("이 장소는 3-2 별마당 책 쌓기에서 별 1개 이상");
+  expect(notice.textContent).toContain("지금은 1-1 끝없는 남산부터");
+  expect(screen.queryByText("게임하러 가기")).toBeNull();
+  const { finish } = await import("../src/features/progress");
+  act(() => { finish(games[0], "win", { stars: 1, score: 300, unit: "m" }); });
+  expect(notice.textContent).toContain("3-2 별마당 책 쌓기");
+  expect(notice.textContent).toContain("지금은 1-2 남산 돈까스부터");
+  fireEvent.click(getPoint(6));
+  expect(notice.textContent).toContain(gameTitle(games[6]));
+  expect(notice.textContent).not.toContain("이 장소는");
+  fireEvent.click(screen.getByText("현재 단계로 돌아가기"));
+  expect(screen.getByText("게임하러 가기").getAttribute("href")).toBe(href.tutorial("1-2"));
+  router.dispose();
+});

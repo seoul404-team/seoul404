@@ -1,13 +1,15 @@
 import { Link, useLocation } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
-import { filters, places } from "../data/catalog";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
+import { areas, filters, places } from "../data/catalog";
 import { useTravel } from "../hooks/useTravel";
-import { filterPlaces } from "../model/place";
+import { namsanGroups } from "../data/neighborhoods";
+import { filterPlaces, title } from "../model/place";
 import { Row } from "../ui/PlaceRow";
 import { SeoulRow } from "../ui/SeoulRow";
 
-const seoulOrder = ["market", "hotteok", "tower", "forest", "gwangjang", "riverside", "night"];
+const seoulOrder = ["market", "mangwon-09", "tower", "forest", "riverside", "night"];
 const seoulRank = (id: string) => {
   const rank = seoulOrder.indexOf(id);
   return rank < 0 ? seoulOrder.length : rank;
@@ -15,54 +17,61 @@ const seoulRank = (id: string) => {
 
 export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const { state } = useLocation();
-  const { locked, saved, countDiscovered } = useTravel();
-  const area = savedOnly ? "all" : (state?.area ?? "namsan");
-  const filter = savedOnly ? "저장한 곳" : (state?.filter ?? "전체");
-  const all = places.filter((p) => area === "all" || p.area === area);
+  const { locked, saved, countOpen } = useTravel();
+  const area = !savedOnly && areas.includes(state?.area) ? state.area : "all";
+  const group = area === "namsan" ? namsanGroups.find((g) => g.id === state?.group) : undefined;
+  const filter = savedOnly ? "저장한 곳" : filters.includes(state?.filter) ? state.filter : "전체";
+  const all = places.filter((p) =>
+    (area === "all" || p.area === area) && (!group || group.ids.includes(p.id)),
+  );
   const list = filterPlaces(all, filter, saved);
   const seoul = area === "all" && !savedOnly;
-  const options = seoul ? filters.filter((f) => f !== "카페/바") : filters;
+  const heading = group?.name ?? (area === "all" ? "" : title(area));
+  const mapState = { area, filter, ...(group && { group: group.id }) };
   if (seoul) list.sort((a, b) => seoulRank(a.id) - seoulRank(b.id));
   return (
     <article className={seoul ? "tv-list seoul-list" : "tv-list"}>
       <div className="tv-list-head">
         <Header
-          title={savedOnly ? "저장한 곳" : "장소 목록"}
+          title={savedOnly ? "저장한 곳" : heading ? heading + " 장소 목록" : "장소 목록"}
           back={savedOnly ? paths.my : paths.discover}
-          right={savedOnly ? list.length + "곳" : "열린 곳 " + countDiscovered(all) + " / " + all.length}
+          right={savedOnly ? list.length + "곳" : "열린 곳 " + countOpen(all) + " / " + all.length}
         />
         {!savedOnly && (
-          <nav className="tv-filters" aria-label="장소 필터">
-            {options.map((f) => (
+          <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label="장소 필터">
+            {filters.map((f) => (
               <Link
                 to={paths.placeList}
                 replace
-                state={{ area, filter: f }}
+                state={{ area, filter: f, group: group?.id }}
                 key={f}
                 aria-current={filter === f}
-                onClick={(e) => e.currentTarget.closest(".viewport")?.scrollTo(0, 0)}
               >
                 {f}
               </Link>
             ))}
-          </nav>
+          </HorizontalScroll>
         )}
       </div>
-      {list.map((p) =>
-        seoul ? (
-          <SeoulRow key={p.id} place={p} filter={filter} variant="list" />
-        ) : (
-          <Row key={p.id} place={p} locked={locked(p)} filter={filter} />
-        ),
-      )}
-      {!list.length && (
-        <div className="tv-empty">
-          <p>{filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}</p>
-        </div>
-      )}
-      <Link className="v-btn" to={paths.discover} state={{ area, filter }}>
-        지도에서 보기
-      </Link>
+      <div className="tv-list-content" data-restore-scroll="places" key={`${area}:${group?.id ?? ""}:${filter}`}>
+        {list.map((p) =>
+          seoul ? (
+            <SeoulRow key={p.id} place={p} filter={filter} variant="list" />
+          ) : (
+            <Row key={p.id} place={p} locked={locked(p)} filter={filter} group={group?.id} />
+          ),
+        )}
+        {!list.length && (
+          <div className="tv-empty">
+            <p>{filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}</p>
+          </div>
+        )}
+      </div>
+      <footer className="tv-list-actions">
+        <Link className="v-btn" to={paths.discover} state={mapState}>
+          지도에서 보기
+        </Link>
+      </footer>
     </article>
   );
 }

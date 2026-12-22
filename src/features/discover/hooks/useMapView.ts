@@ -5,6 +5,7 @@ const initial = { zoom: 1, x: 0, y: 0 };
 // 기준 좌표를 지도 너비와 높이에 대한 비율로 관리해 화면 회전 시에도 중심을 유지합니다.
 export function useMapView(horizontal?: { left: number; right: number }) {
   const [view, setView] = useState(initial);
+  const panned = useRef(false);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const { zoom, x, y } = view;
   function move(nextX: number, nextY: number, scale = zoom) {
@@ -22,14 +23,17 @@ export function useMapView(horizontal?: { left: number; right: number }) {
     move((x * scale) / zoom, (y * scale) / zoom, scale);
   }
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    panned.current = false;
     if ((!horizontal && zoom === 1) || e.button !== 0 || !e.isPrimary || e.target !== e.currentTarget)
       return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   }
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
     const pointer = drag.current;
     if (pointer?.id !== e.pointerId) return;
+    if (!panned.current && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) < 5) return;
+    panned.current = true;
     const { width, height } = e.currentTarget.getBoundingClientRect();
     const dx = (e.clientX - pointer.x) / width;
     const dy = (e.clientY - pointer.y) / height;
@@ -49,6 +53,7 @@ export function useMapView(horizontal?: { left: number; right: number }) {
   }
   return {
     view,
+    panned,
     reset: () => setView(initial),
     style: { "--zoom": zoom, "--offset-x": x + "%", "--offset-y": y + "%" } as CSSProperties,
     controls: {

@@ -1,0 +1,54 @@
+.tv-district {
+  display: grid;
+  height: 100%;
+  // 원래의 310px 표지와 30px 패널 겹침을 유지하며, 패널만 스크롤한다.
+  --district-cover-height: 310px;
+  --district-panel-overlap: 30px;
+  grid-template:
+    calc(var(--district-cover-height) - var(--district-panel-overlap))
+    minmax(0, 1fr) auto / minmax(0, 1fr);
+  isolation: isolate;
+  overflow: hidden;
+
+  > .tv-cover {
+    height: var(--district-cover-height);
+  }
+
+  > .tv-district-scroll {
+    position: relative;
+    min-height: 0;
+    margin-top: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-y: contain;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  > .tv-district-actions {
+    position: static;
+    margin-top: 0;
+    padding-inline: 20px;
+  }
+
+  .tv-row > div,
+  .seoul-row > div,
+  .tv-gallery a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &.seoul-mangwon {
+    .tv-surface {
+      padding-bottom: 24px;
+    }
+    .tv-gallery a {
+      padding-right: 10px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}

@@ -13,8 +13,10 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
     initialEntries: [{ pathname: paths.discover, state: { area: "namsan" } }],
   });
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("열린 곳 0 / 29")).toBeTruthy();
-  fireEvent.click(within(screen.getByLabelText("지도 영역")).getByRole("link", { name: /통감자/ }));
+  expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
+  expect(within(screen.getByLabelText("지도 영역")).queryByRole("link", { name: /통감자/ })).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: /열린 곳/ }));
+  fireEvent.click(await screen.findByText(/통감자/));
   fireEvent.click(await screen.findByText("게임으로 열기"));
   const frame = await screen.findByTitle<HTMLIFrameElement>("1-1 미니게임");
   expect(router.state.location.pathname).toBe(href.tutorial("1-1"));
@@ -27,16 +29,21 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
       }),
     );
   });
+  const nearby = within(await screen.findByRole("navigation", { name: "근처 여행지" }));
+  expect(nearby.getByRole("link", { name: /잠두봉 포토아일랜드/ }).getAttribute("href")).toBe(
+    href.place("jamdubong"),
+  );
+  expect(nearby.getByRole("link", { name: /소요쉼터/ }).getAttribute("target")).toBe("_blank");
   fireEvent.click(await screen.findByText("받은 카드 보기"));
   expect(await screen.findByText("자물쇠")).toBeTruthy();
   expect(screen.getByText("일미집")).toBeTruthy();
   fireEvent.click(screen.getByText("서울 지도에서 보기"));
-  expect(await screen.findByText("열린 곳 2 / 29")).toBeTruthy();
+  expect(await screen.findByText("열린 곳 25 / 29")).toBeTruthy();
   expect(router.state.location.search).toBe("");
   fireEvent.click(screen.getByText("정보 보기"));
   expect(await screen.findByText("가는 법")).toBeTruthy();
   expect(router.state.location.pathname).toBe(href.place("ilmi"));
   fireEvent.click(screen.getByText("지도에서 보기"));
-  expect(await screen.findByText("열린 곳 2 / 29")).toBeTruthy();
+  expect(await screen.findByText("열린 곳 25 / 29")).toBeTruthy();
   router.dispose();
 });

@@ -1,10 +1,5 @@
 @use "../../shared/styles/tokens" as *;
 
-// 430×932 기준을 유지하되 짧은 뷰포트에서는 지도만 스크롤한다.
-.app-shell:has(.ga-explore, .ga-list) {
-  --scale: min(1, tan(atan2(100vw, 430px)));
-  height: min(932px, max(520px, calc(100dvh / var(--scale))));
-}
 .ga-explore {
   isolation: isolate;
   height: 100%;
@@ -69,8 +64,8 @@
   aspect-ratio: 402/3600;
   // V8 3455:42604 원화의 여섯 레이어와 별도 안개. 진행 배지는 실제 기록으로 그린다.
   background-image:
-    url("/v8/explore/lights.png"), url("/v8/explore/landmarks.png"), url("/v8/explore/near.png"),
-    url("/v8/explore/mid.png"), url("/v8/explore/far.png"), url("/v8/explore/sky.png");
+    url("/v8/explore/lights.webp"), url("/v8/explore/landmarks.webp"), url("/v8/explore/near.webp"),
+    url("/v8/explore/mid.webp"), url("/v8/explore/far.webp"), url("/v8/explore/sky.webp");
   background-size: 100% 100%;
   image-rendering: pixelated;
   button {
@@ -145,7 +140,7 @@
     aspect-ratio: 402 / 3600;
     min-height: 137%;
     transform: translateY(27%);
-    background: url("/v8/explore/fog-lock.png") center / 100% 100% no-repeat;
+    background: url("/v8/explore/fog-lock.webp") center / 100% 100% no-repeat;
   }
 }
 .ga-lock-notice {

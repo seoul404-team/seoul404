@@ -20,14 +20,19 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
   );
   render(<RouterProvider router={router} />);
   expect(screen.getByText("망원시장")).toBeTruthy();
-  expect(screen.getByText("광장시장").closest("a")?.getAttribute("href")).toBe("/places/gwangjang");
+  expect(screen.queryByText("광장시장")).toBeNull();
   expect(screen.getByText("N서울타워")).toBeTruthy();
-  expect(screen.queryByText("꿀호떡 골목")).toBeNull();
-  expect(screen.queryByRole("link", { name: "카페/바" })).toBeNull();
+  expect(screen.getByText("훈훈호떡")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "카페/바" })).toBeTruthy();
+  const container = screen.getByText("망원시장").closest(".tv-list-content")!;
+  const action = screen.getByRole("link", { name: "지도에서 보기" });
+  expect(container.contains(action)).toBe(false);
+  expect(action.closest(".tv-list-actions")).toBeTruthy();
+  expect(container.getAttribute("data-restore-scroll")).toBe("places");
   fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
   await screen.findByRole("link", { name: "먹거리", current: true });
   expect(screen.queryByText("N서울타워")).toBeNull();
-  expect(screen.getByText("망원시장")).toBeTruthy();
+  expect(screen.getByText("훈훈호떡")).toBeTruthy();
   fireEvent.click(screen.getByText("지도에서 보기"));
   await screen.findByText("지도");
   expect(router.state.location).toMatchObject({ search: "", state: { area: "all", filter: "먹거리" } });
@@ -45,17 +50,17 @@ it("망원동에서 실제로 연 숨은 명소에만 이름과 열린 자물쇠
   const { District } = await import("./ui/District");
   const router = createMemoryRouter([{ path: "/", element: <District area="mangwon" /> }]);
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("열린 곳 1 / 6")).toBeTruthy();
-  expect(screen.getByText("꿀호떡 골목").closest("a")?.getAttribute("href")).toBe("/places/hotteok");
-  expect(screen.queryByText("한강 야경 명소")).toBeNull();
-  expect(screen.getByText("밤에 빛나는 전망 자리").closest("a")?.getAttribute("href")).toBe(
-    "/places/night",
-  );
+  expect(screen.getByText("열린 곳 25 / 29")).toBeTruthy();
+  expect(screen.getByText("훈훈호떡").closest("a")?.getAttribute("href")).toBe("/places/hotteok");
+  expect(screen.queryByText("서울함공원")).toBeNull();
+  expect(
+    screen.getByText("강변에 멈춘 커다란 배 안으로 들어가요").closest("a")?.getAttribute("href"),
+  ).toBe("/places/night");
   expect(screen.getByText("망원동 게임하러 가기").getAttribute("href")).toBe(paths.gameList);
   router.dispose();
 });
 
-it("서울 지도에서는 저장이나 목록 노출로 발견되지 않고, 공개 장소의 요약과 상세를 합쳐 한 번만 집계한다", async () => {
+it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 않는다", async () => {
   const key = "seoul404:local-v8:1";
   localStorage.setItem(key, JSON.stringify({ saved: ["tower"] }));
   const { placesRoutes } = await import("./routes");
@@ -65,49 +70,58 @@ it("서울 지도에서는 저장이나 목록 노출로 발견되지 않고, �
     initialEntries: [paths.discover],
   });
   render(<RouterProvider router={router} />);
-  expect(screen.getByText(`열린 곳 0 / ${places.length}`)).toBeTruthy();
+  expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
   const districtPin = () =>
     screen.getByLabelText("망원동 동네 보기").querySelector("img")?.getAttribute("src");
-  expect(districtPin()).toBe("/v8/discover/telescope-unfound.svg");
+  expect(districtPin()).toBe("/v8/discover/telescope.svg");
   expect(screen.getByLabelText("남산 동네 보기").querySelector("img")?.getAttribute("src")).toBe(
-    "/v8/discover/drone-unfound.svg",
+    "/v8/discover/drone.svg",
   );
   fireEvent.click(screen.getByLabelText("목록으로 보기"));
   await screen.findByText("장소 목록");
-  expect(screen.getByText(`열린 곳 0 / ${places.length}`)).toBeTruthy();
+  expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
   fireEvent.click(screen.getByText("망원시장"));
   fireEvent.click(await screen.findByText("저장하기"));
-  fireEvent.click(screen.getByLabelText("망원시장 상세 보기"));
+  fireEvent.click(screen.getByRole("link", { name: "망원시장 상세 보기" }));
   await screen.findByText("왜 좋은지");
   await act(() => router.navigate(href.place("market")));
   await act(() => router.navigate(paths.discover));
-  expect(screen.getByText(`열린 곳 1 / ${places.length}`)).toBeTruthy();
+  expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
   expect(districtPin()).toBe("/v8/discover/telescope.svg");
-  expect(JSON.parse(localStorage.getItem(key)!).discovered).toEqual(["market"]);
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ saved: ["tower", "market"] });
+  expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
   await act(() => router.navigate(href.placeDetail("tower")));
   await act(() => router.navigate(paths.discover));
-  expect(screen.getByText(`열린 곳 2 / ${places.length}`)).toBeTruthy();
-  expect(JSON.parse(localStorage.getItem(key)!).discovered).toEqual(["market", "tower"]);
+  expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
+  // 지역 목록·동네 상세도 동일한 게임 진행도를 표시한다.
+  await act(() => router.navigate(href.district("namsan")));
+  expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
+  await act(() => router.navigate(paths.placeList, { state: { area: "namsan" } }));
+  fireEvent.click(screen.getByText("N서울타워"));
+  await screen.findByText("지도에서 보기");
+  await act(() => router.navigate(-1));
+  expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
   router.dispose();
 });
 
-it("방문 기록에 잠긴 장소의 ID가 있어도 클리어 전에는 지도 핀이 열리지 않는다", async () => {
+it("옛 단순 열람 기록은 공개 장소와 숨은 명소 어느 쪽의 해금에도 영향을 주지 않는다", async () => {
   localStorage.setItem(
     "seoul404:local-v8:1",
-    JSON.stringify({ discovered: ["night", "night", "unknown"] }),
+    JSON.stringify({ discovered: ["night", "night", "unknown", "market", "tower"] }),
   );
   const { discoverRoutes } = await import("../discover/routes");
   const router = createMemoryRouter(discoverRoutes, {
     initialEntries: [{ pathname: paths.discover, state: { area: "mangwon" } }],
   });
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("열린 곳 0 / 6")).toBeTruthy();
-  const night = screen.getByLabelText(/숨은 명소 · 밤에 빛나는/);
-  expect(night.querySelector("img")?.getAttribute("src")).toBe("/v8/discover/telescope-unfound.svg");
+  expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
+  expect(document.querySelector('.pm-pin[href="/places/night"]')).toBeNull();
+  expect(document.querySelector('.pm-pin[href="/places/riverside"]')).toBeNull();
   router.dispose();
 });
 
-it("공개 장소가 클리어 보상과 방문 기록 양쪽에 있어도 중복 집계하지 않는다", async () => {
+it("이미 개방된 유명한 곳은 게임 보상이거나 열람해도 다시 집계하지 않는다", async () => {
   localStorage.setItem(
     "seoul404:local-v8:1",
     JSON.stringify({
@@ -121,10 +135,74 @@ it("공개 장소가 클리어 보상과 방문 기록 양쪽에 있어도 중�
     initialEntries: [href.district("namsan")],
   });
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("열린 곳 7 / 29")).toBeTruthy();
+  expect(screen.getByText("열린 곳 29 / 29")).toBeTruthy();
   fireEvent.click(screen.getByText("후암동 108계단"));
   await screen.findByText("지도에서 보기");
   await act(() => router.navigate(href.district("namsan")));
-  expect(screen.getByText("열린 곳 7 / 29")).toBeTruthy();
+  expect(screen.getByText("열린 곳 29 / 29")).toBeTruthy();
+  router.dispose();
+});
+
+it.each(["market", "night"])("%s 시트 손잡이는 누르거나 아래로 끌어 닫는다", async (id) => {
+  const { placesRoutes } = await import("./routes");
+  const router = createMemoryRouter(
+    [...placesRoutes, { path: paths.discover, element: <div>지도</div> }],
+    { initialEntries: [href.place(id)] },
+  );
+  render(<RouterProvider router={router} />);
+  const handle = screen.getByRole("button", { name: "장소 정보 닫기" });
+  const sheet = handle.closest("section")!;
+  const from = { pointerId: 1, button: 0, isPrimary: true, clientX: 100, clientY: 400 };
+  for (const end of [
+    { clientY: 420 }, // 짧은 이동
+    { clientY: 300 }, // 위쪽 드래그
+    { clientY: 450, clientX: 260 }, // 가로 드래그
+    { clientY: 490, cancel: true },
+  ]) {
+    const to = { ...from, ...end };
+    fireEvent.pointerDown(handle, from);
+    fireEvent.pointerMove(handle, to);
+    if (end.cancel) fireEvent.pointerCancel(handle, to);
+    fireEvent.pointerUp(handle, to);
+    fireEvent.click(handle, { detail: 1 });
+    expect(sheet.style.getPropertyValue("--sheet-drag")).toBe("");
+    expect(router.state.location.pathname).toBe(href.place(id));
+  }
+  fireEvent.pointerDown(handle, from);
+  fireEvent.pointerMove(handle, { ...from, clientY: 460 });
+  expect(sheet.style.getPropertyValue("--sheet-drag")).toBe("60px");
+  fireEvent.pointerUp(handle, { ...from, clientY: 460 });
+  await screen.findByText("지도");
+  await act(() => router.navigate(href.place(id)));
+  fireEvent.click(screen.getByRole("button", { name: "장소 정보 닫기" }), { detail: 1 });
+  await screen.findByText("지도");
+  router.dispose();
+});
+
+it("망원시장 카드는 세로 원화를 쓰고 태그를 눌러도 요약 화면을 유지한다", async () => {
+  const { District } = await import("./ui/District");
+  const { placesRoutes } = await import("./routes");
+  const router = createMemoryRouter([{ path: "/", element: <District area="mangwon" /> }, ...placesRoutes]);
+  render(<RouterProvider router={router} />);
+  const card = screen.getByText("망원시장");
+  expect(card.querySelector("img")?.getAttribute("src")).toBe("/v8/travel/market.webp");
+  fireEvent.click(card);
+  const tag = await screen.findByText("유명한 곳");
+  expect(tag.closest("a")).toBeNull();
+  const pointer = { pointerId: 1, button: 0, isPrimary: true, clientX: 340, clientY: 400 };
+  fireEvent.pointerDown(tag, pointer);
+  fireEvent.pointerUp(tag, { ...pointer, clientY: 320 });
+  fireEvent.click(tag);
+  fireEvent.click(screen.getByRole("heading", { name: "망원시장" }));
+  expect(router.state.location.pathname).toBe(href.place("market"));
+  const imageLink = screen.getByRole("link", { name: "망원시장 상세 보기" });
+  expect(imageLink.tabIndex).toBe(0);
+  expect(document.querySelectorAll('a[href="/places/market/detail"]')).toHaveLength(1);
+  fireEvent.click(imageLink.querySelector("img")!);
+  await screen.findByText("왜 좋은지");
+  expect(router.state.location.pathname).toBe(href.placeDetail("market"));
+  const icons = document.querySelectorAll(".tv-facts img");
+  expect(icons.length).toBe(5);
+  for (const icon of icons) expect(icon.getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
   router.dispose();
 });

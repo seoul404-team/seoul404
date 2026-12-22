@@ -10,7 +10,7 @@ export function RoomSprite({ name, direction = 0 }: { name: string; direction?: 
       className="rm-object"
       aria-hidden="true"
       style={{
-        backgroundImage: `url("${asset("directions/" + sprites[name] + ".png")}")`,
+        backgroundImage: `url("${asset("directions/" + sprites[name] + ".webp")}")`,
         backgroundPosition: (direction / (directions.length - 1)) * 100 + "% 0",
       }}
     />

@@ -13,7 +13,7 @@ export function ChapterClear() {
   return (
     <div className="ga-clear">
       <h1>{won ? "CLEAR !" : chapters[c - 1]}</h1>
-      <img alt="" src={"/v8/" + (won ? "stamp" : "empty") + "-" + c + ".png"} />
+      <img alt="" src={"/v8/" + (won ? "stamp" : "empty") + "-" + c + ".webp"} />
       <h2>
         {chapters[c - 1]} 스탬프{won ? "를 받았어요!" : ""}
       </h2>

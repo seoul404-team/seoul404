@@ -1,8 +1,8 @@
 Object.assign(IM, {
-  mkDay: img("@media/mkDay.png@"),
-  mkEve: img("@media/mkEve.png@"),
-  mkFood: img("@media/mkFood.png@"),
-  mkNight: img("@media/mkNight.png@"),
+  mkDay: img("@media/mkDay.webp@"),
+  mkEve: img("@media/mkEve.webp@"),
+  mkFood: img("@media/mkFood.webp@"),
+  mkNight: img("@media/mkNight.webp@"),
 });
 /* 8. 시장 카드 뒤집기 */
 {

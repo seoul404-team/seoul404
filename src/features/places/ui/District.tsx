@@ -1,56 +1,70 @@
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { areas, places } from "../data/catalog";
 import { useTravel } from "../hooks/useTravel";
 import { title } from "../model/place";
 import { Cover } from "./Cover";
-import { Row, Thumb } from "./PlaceRow";
+import { PlaceVisual } from "./PlacePhoto";
+import { Row } from "./PlaceRow";
 import { SeoulRow } from "./SeoulRow";
+import "./district.scss";
 
 export function District({ area }: { area: string }) {
-  const { locked, countDiscovered } = useTravel();
+  const { locked, countOpen } = useTravel();
   const district = places.filter((p) => p.area === area);
-  if (!district.length) return <Missing />;
-  const found = countDiscovered(district);
+  if (!areas.includes(area)) return <Missing />;
+  const found = countOpen(district);
   const famous = district.filter((p) => !p.game);
   const hidden = district.filter((p) => p.game);
-  const order = ["ilmi", "jinsoa", "jamdubong", "dasan", "cliff", "lp"];
+  const order = ["ilmi", "jinsoa", "jamdubong", "dasan", "books", "lp"];
   if (area === "namsan") hidden.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const chapter = areas.indexOf(area) + 1;
   const mangwon = area === "mangwon";
   return (
     <article className={mangwon ? "tv-district seoul-mangwon" : "tv-district"}>
       <Cover area={area} />
-      <div className="tv-surface">
+      <div className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
         <Link to={paths.placeList} state={{ area }} className="tv-title">
           <h1>{title(area)}</h1>
           <span>
             열린 곳 {found} / {district.length}
           </span>
-          {!mangwon && <span className="tv-next" />}
+          <span className="tv-next" aria-hidden="true" />
         </Link>
-        {!mangwon && (
-          <div className="tv-progress">
-            <span style={{ width: (found / district.length) * 100 + "%" }} />
-          </div>
-        )}
+        <div
+          className="tv-progress"
+          role="progressbar"
+          aria-label={title(area) + " 열린 곳"}
+          aria-valuenow={found}
+          aria-valuemin={0}
+          aria-valuemax={district.length}
+        >
+          <span style={{ width: (district.length ? found / district.length : 0) * 100 + "%" }} />
+        </div>
         {famous.length > 0 && (
           <>
             <h2>
               유명한 곳 {famous.length}
               <small>바로 볼 수 있어요</small>
             </h2>
-            <div className="tv-gallery">
+            <HorizontalScroll className="tv-gallery" data-restore-scroll="gallery">
               {famous.map((p) => (
-                <Link to={href.place(p.id)} key={p.id} data-place={p.id}>
-                  <Thumb place={p} locked={false} />
+                <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={p.name}>
+                  <PlaceVisual
+                    className="tv-thumb"
+                    src={mangwon && p.cover?.startsWith("/v8/travel/") ? p.cover : p.thumb}
+                    place={p}
+                    alt=""
+                  />
                   {p.name}
                 </Link>
               ))}
-            </div>
+            </HorizontalScroll>
           </>
         )}
+        {!district.length && <p>아직 등록된 장소가 없어요</p>}
         <h2>
           숨은 명소 {hidden.length}
           <small>게임을 깨면 열려요</small>
@@ -62,12 +76,12 @@ export function District({ area }: { area: string }) {
             <Row place={p} key={p.id} locked={locked(p)} simple />
           ),
         )}
-        <footer>
-          <Link className="v-btn" to={paths.gameList} state={{ chapter }}>
-            {title(area)} 게임하러 가기
-          </Link>
-        </footer>
       </div>
+      <footer className="tv-district-actions">
+        <Link className="v-btn" to={paths.gameList} state={{ chapter }}>
+          {title(area)} 게임하러 가기
+        </Link>
+      </footer>
     </article>
   );
 }

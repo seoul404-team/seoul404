@@ -23,7 +23,6 @@ export type State = {
   plays: Record<string, number>;
   highs: Record<string, number>;
   saved: string[];
-  discovered?: string[];
   nickname: string;
   nicknameEdited?: boolean;
   color: number;

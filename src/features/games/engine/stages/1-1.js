@@ -1,9 +1,9 @@
 Object.assign(IM, {
-  nmDay: img("@media/nmDay.png@"),
-  nmEve: img("@media/nmEve.png@"),
-  nmMaple: img("@media/nmMaple.png@"),
-  nmNight: img("@media/nmNight.png@"),
-  nmObj: img("@media/nmObj.png@"),
+  nmDay: img("@media/nmDay.webp@"),
+  nmEve: img("@media/nmEve.webp@"),
+  nmMaple: img("@media/nmMaple.webp@"),
+  nmNight: img("@media/nmNight.webp@"),
+  nmObj: img("@media/nmObj.webp@"),
 });
 /* 11. 끝없는 남산 */
 {

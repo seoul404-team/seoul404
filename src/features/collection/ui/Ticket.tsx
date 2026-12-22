@@ -19,7 +19,7 @@ export function Ticket({ onOpen }: { onOpen?: () => void }) {
           setOpen(true);
         }}
       >
-        <img src="/v8/room/ticket.png" alt="" />
+        <img src="/v8/room/ticket.webp" alt="" />
         <span>
           <b>{ticket}</b>
           <small>포포의 첫 선물</small>
@@ -29,7 +29,7 @@ export function Ticket({ onOpen }: { onOpen?: () => void }) {
       {open && (
         <Dialog label={ticket} close={() => setOpen(false)}>
           <div className="rm-ticket-detail">
-            <img src="/v8/room/ticket.png" alt="" />
+            <img src="/v8/room/ticket.webp" alt="" />
             <h2>{ticket}</h2>
             <p>{state.nickname}님이 서울에 처음 도착했을 때 포포에게 받은 승차권이에요.</p>
             <Link className="v-btn" to={paths.exploration}>

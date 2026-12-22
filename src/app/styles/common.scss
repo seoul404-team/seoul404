@@ -16,6 +16,9 @@
 }
 :root {
   color-scheme: only light;
+  --app-width: 430px;
+  --app-height: 932px;
+  --app-radius: 28px;
 }
 * {
   box-sizing: border-box;
@@ -70,19 +73,19 @@ a:active {
   outline-offset: 2px;
 }
 #root {
-  min-height: 100dvh;
+  height: 100dvh;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
 .app-shell {
   position: relative;
   isolation: isolate;
-  width: 430px;
-  height: 932px;
-  // V8의 단일 프레임을 좁은 기기에서만 같은 비율로 축소합니다.
-  @media (max-width: 429px) {
-    zoom: tan(atan2(100vw, 430px));
-  }
+  width: var(--app-width);
+  height: var(--app-height);
+  border-radius: var(--app-radius);
+  // 모든 화면은 V8의 단일 프레임을 유지하고, 공간이 부족할 때만 비례 축소합니다.
+  zoom: min(1, tan(atan2(100vw, var(--app-width))), tan(atan2(100dvh, var(--app-height))));
   overflow: hidden;
   background: #f2f2f3;
   container-type: size;
@@ -95,17 +98,6 @@ a:active {
 }
 .viewport::-webkit-scrollbar {
   display: none;
-}
-@media (min-width: 431px) {
-  .app-shell {
-    border-radius: 60px;
-    &:has(.pr-splash, .pr-film, .pr-gift) {
-      border-radius: 32px;
-    }
-    &:has(.pr-lang.pr-welcome) {
-      border-radius: 30px;
-    }
-  }
 }
 .v-btn {
   display: flex;

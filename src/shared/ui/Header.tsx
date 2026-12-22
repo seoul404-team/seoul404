@@ -1,15 +1,11 @@
 import { type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { useBack } from "../navigation/useBack";
 
 export function Header({ title, back, right }: { title: string; back: string; right?: ReactNode }) {
-  const navigate = useNavigate();
+  const goBack = useBack(back);
   return (
     <header className="v-header">
-      <button
-        type="button"
-        aria-label="뒤로"
-        onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(back, { replace: true }))}
-      >
+      <button type="button" aria-label="뒤로" onClick={goBack}>
         <span />
       </button>
       <h1>{title}</h1>

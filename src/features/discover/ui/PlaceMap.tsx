@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "react-router";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
-import { chapters } from "../../games";
-import { areas, filterPlaces, filters, places, unlock, useTravel } from "../../places";
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { filterPlaces, filters, hasMapPoint, namsanGroups, places, title, unlock, useTravel } from "../../places";
 import { namsanFocus } from "../data/map";
 import { useMapView } from "../hooks/useMapView";
 import { MapPins } from "./MapPins";
@@ -11,44 +12,44 @@ type Props = {
   area: string;
   filter: string;
   placeId?: string;
+  groupId?: string;
   directions: boolean;
   onLocate: () => void;
 };
 
-// 2-12 망원동 3455:48183, 남산 필터별 3455:51985–52375.
-export function PlaceMap({ area, filter, placeId, directions, onLocate }: Props) {
+// 2-12 망원동 3638:79745, 남산 3638:85005.
+export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate }: Props) {
   const navigate = useNavigate();
   // 그림 지도의 좌우 여분만큼 기본 배율에서도 이동할 수 있습니다.
   const map = useMapView(
     area === "namsan"
       ? { left: 29 / 4.3, right: 29 / 4.3 }
-      : { left: (1028 - 430 - 100) / 4.3, right: 100 / 4.3 },
+      : { left: 100 / 4.3, right: 100 / 4.3 },
   );
-  const { locked, saved, countDiscovered } = useTravel();
-  const district = chapters[areas.indexOf(area)];
-  const all = places.filter((p) => p.area === area);
-  const list = filterPlaces(all, filter, saved);
-  const focus = placeId ?? (area === "namsan" ? namsanFocus[filter] : undefined);
-  const active = list.find((p) => p.id === focus) ?? list[0];
+  const { locked, isOpen, saved, countOpen } = useTravel();
+  const district = title(area);
+  const group = area === "namsan"
+    ? namsanGroups.find((g) => g.id === groupId && (!placeId || g.ids.includes(placeId)))
+    : undefined;
+  const all = places.filter((p) => p.area === area && (!group || group.ids.includes(p.id)));
+  const filtered = filterPlaces(all, filter, saved);
+  // 저장 취소 등으로 이전 필터에서 빠진 장소도 사용자가 고른 대상은 유지한다.
+  const preservePlace = placeId && all.some((p) => p.id === placeId) && !filtered.some((p) => p.id === placeId);
+  const current = preservePlace ? "전체" : filter;
+  const list = preservePlace ? all : filtered;
+  const focus = placeId ?? (area === "namsan" ? namsanFocus[current] : undefined);
+  const active = list.find((p) => p.id === focus)
+    ?? list.find((p) => isOpen(p) && hasMapPoint(p.id))
+    ?? list.find(isOpen)
+    ?? list[0];
   const hidden = active && locked(active);
-  const category = active?.tags.includes(filter)
-    ? filter
-    : hidden && active.clue
-      ? active.clue.split(" · ")[1]
-      : active?.category;
-  const chips =
-    area === "mangwon" && filter !== "카페/바" ? filters.filter((f) => f !== "카페/바") : filters;
+  const category = active?.category;
+  const selection = { area, group: group?.id, filter: current };
 
-  function update(nextFilter: string, showDirections = false) {
-    navigate(paths.discover, {
-      replace: true,
-      state: {
-        area,
-        filter: nextFilter,
-        placeId: nextFilter === filter ? active?.id : undefined,
-        directions: showDirections,
-      },
-    });
+  function update(nextFilter: string) {
+    if (nextFilter === current) return;
+    map.reset();
+    navigate(paths.discover, { replace: true, state: { ...selection, filter: nextFilter } });
   }
 
   return (
@@ -62,25 +63,36 @@ export function PlaceMap({ area, filter, placeId, directions, onLocate }: Props)
         {...map.controls}
       >
         <div className="pm-layer">
-          <MapPins area={area} filter={filter} list={list} active={active} />
+          <MapPins {...selection} list={list} active={active} />
         </div>
       </div>
       <header>
         <div>
-          <Link to={href.district(area)}>{district}</Link>
-          <Link to={paths.placeList} state={{ area, filter }}>
-            열린 곳 {countDiscovered(all)} / {all.length}
+          <Link
+            className="pm-overview"
+            aria-label={group ? "남산 지도 보기" : "서울 지도 보기"}
+            to={paths.discover}
+            state={group ? { area } : { filter: current }}
+          >
+            <LineIcon name="chevron-right" size={20} />
+          </Link>
+          {group ? (
+            <strong>{group.name}</strong>
+          ) : (
+            <Link to={href.district(area)}>{district}</Link>
+          )}
+          <Link to={paths.placeList} state={selection}>
+            열린 곳 {countOpen(all)} / {all.length}
           </Link>
         </div>
         <Link to={paths.guides}>여행 가이드</Link>
       </header>
-      <nav aria-label="장소 필터">
-        {chips.map((f) => (
+      <HorizontalScroll as="nav" aria-label="장소 필터" data-restore-scroll="filters">
+        {filters.map((f) => (
           <button
             key={f}
-            aria-pressed={filter === f}
+            aria-pressed={current === f}
             onClick={(e) => {
-              map.reset();
               update(f);
               e.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
             }}
@@ -88,7 +100,7 @@ export function PlaceMap({ area, filter, placeId, directions, onLocate }: Props)
             {f}
           </button>
         ))}
-      </nav>
+      </HorizontalScroll>
       <button
         className="pm-locate"
         aria-label="내 위치"
@@ -111,27 +123,25 @@ export function PlaceMap({ area, filter, placeId, directions, onLocate }: Props)
             {hidden ? unlock(active) : directions ? active.directions : (active.hours ?? active.hint)}
           </p>
           <div>
-            <Link className="v-btn soft" to={href.place(active.id)} state={{ area, filter }}>
-              정보 보기
+            <Link
+              className={hidden ? "v-btn" : "v-btn soft"}
+              to={href.place(active.id)}
+              state={{ ...selection, fromMap: true, selected: active.id }}
+            >
+              {hidden ? "잠금 해제 방법 보기" : "정보 보기"}
             </Link>
-            {hidden ? (
-              <Link className="v-btn" to={href.place(active.id)} state={{ area, filter }}>
-                길찾기
-              </Link>
+            {!hidden && (active.visitOnHold ? (
+              <button className="v-btn" disabled>방문 보류</button>
             ) : (
-              <button
-                className="v-btn"
-                aria-pressed={directions}
-                onClick={() => update(filter, !directions)}
-              >
+              <a className="v-btn" href={active.mapUrl} target="_blank" rel="noopener noreferrer">
                 길찾기
-              </button>
-            )}
+              </a>
+            ))}
           </div>
         </article>
       ) : (
         <article className="pm-card pm-empty" role="status">
-          {filter === "저장한 곳" ? "이 동네에 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}
+          {current === "저장한 곳" ? "이 동네에 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}
         </article>
       )}
     </section>

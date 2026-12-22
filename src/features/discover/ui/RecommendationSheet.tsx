@@ -1,7 +1,9 @@
 import { useRef } from "react";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { SeoulRow, type Place } from "../../places";
+import { courses } from "../data/courses";
 import { recommendations } from "../data/seoul";
 
 type Props = {
@@ -12,7 +14,7 @@ type Props = {
 };
 
 export function RecommendationSheet({ expanded, changeSheet, filter, items }: Props) {
-  const start = useRef<number | null>(null);
+  const start = useRef<{ id: number; x: number; y: number } | null>(null);
   const dragged = useRef(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   return (
@@ -22,21 +24,23 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
         className="sm-handle"
         aria-expanded={expanded}
         onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          start.current = event.clientY;
+          if (event.button !== 0 || !event.isPrimary) return;
+          start.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
           dragged.current = false;
           event.currentTarget.setPointerCapture?.(event.pointerId);
         }}
         onPointerCancel={() => {
           start.current = null;
+          dragged.current = true;
         }}
         onPointerUp={(event) => {
-          if (start.current === null) return;
-          const distance = event.clientY - start.current;
+          if (start.current?.id !== event.pointerId) return;
+          const dx = Math.abs(event.clientX - start.current.x);
+          const dy = event.clientY - start.current.y;
           start.current = null;
-          if (Math.abs(distance) < 18) return;
-          dragged.current = true;
-          const opening = distance < 0;
+          dragged.current = Math.max(dx, Math.abs(dy)) > 8;
+          if (Math.abs(dy) < 18 || dx >= Math.abs(dy)) return;
+          const opening = dy < 0;
           if (expanded !== opening) changeSheet(opening);
         }}
         onClick={(event) => {
@@ -50,6 +54,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
         <div
           key={filter}
           className="sm-content"
+          data-restore-scroll="recommendations"
           onTouchStart={(event) => {
             const finger = event.touches[0];
             swipe.current =
@@ -67,19 +72,21 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
           }}
         >
           {filter === "전체" && (
-            <div className="sm-courses">
+            <HorizontalScroll className="sm-courses" data-restore-scroll="courses">
               {recommendations.map((card) => (
                 <Link to={href.course(card.id)} key={card.id}>
-                  <strong>{card.name}</strong>
+                  <strong>{courses[card.id].name}</strong>
                   <span>{card.text}</span>
                 </Link>
               ))}
-            </div>
+            </HorizontalScroll>
           )}
           {items.map((p) => (
             <SeoulRow key={p.id} place={p} filter={filter} />
           ))}
-          {!items.length && <p className="sm-empty">아직 저장한 곳이 없어요</p>}
+          {!items.length && <p className="sm-empty">
+            {filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}
+          </p>}
           <Link to={paths.placeList} state={{ area: "all", filter }} className="v-btn">
             목록으로 보기
           </Link>

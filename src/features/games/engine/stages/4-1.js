@@ -1,10 +1,10 @@
 Object.assign(IM, {
-  bkFar: img("@media/bkFar.png@"),
-  bkLamp: img("@media/bkLamp.png@"),
-  bkMid: img("@media/bkMid.png@"),
-  bkObj: img("@media/bkObj.png@"),
-  bkRoad: img("@media/bkRoad.png@"),
-  bkSky: img("@media/bkSky.png@"),
+  bkFar: img("@media/bkFar.webp@"),
+  bkLamp: img("@media/bkLamp.webp@"),
+  bkMid: img("@media/bkMid.webp@"),
+  bkObj: img("@media/bkObj.webp@"),
+  bkRoad: img("@media/bkRoad.webp@"),
+  bkSky: img("@media/bkSky.webp@"),
 });
 /* 성수 : 서울숲 따릉이 */
 {
@@ -65,7 +65,7 @@ Object.assign(IM, {
       });
   };
   /* 배경 사람들 : 잔디길을 지나가기만 함(부딪히지 않음). 그림은 그림/따릉이_원본층/walk.js. wk 목록, wn 다음까지 남은 시간 */
-  const WK = img("@media/4-1-1.png@"),
+  const WK = img("@media/4-1-1.webp@"),
     WB = {
       run00: [0, 26, 52],
       run01: [27, 26, 52],
