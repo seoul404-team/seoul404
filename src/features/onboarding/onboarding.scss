@@ -1,6 +1,7 @@
 @use "../../shared/styles/tokens" as *;
-$line: #d1d1d6;
+$line: #d1d1d4;
 
+// V8 확정 시안 1-1~1-5. 고정 430 × 932 프레임 안에서 실제 Figma 좌표를 사용합니다.
 .pr-splash,
 .pr-film {
   display: block;
@@ -8,17 +9,17 @@ $line: #d1d1d6;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: $ink;
+  background: #1c1c1e;
   color: white;
 }
 .pr-film {
-  background: black;
+  background: #1c1c1f;
   img {
     position: absolute;
-    top: 167px;
-    left: -3px;
-    width: 434px;
-    aspect-ratio: 1080 / 1920;
+    top: 90px;
+    left: 0;
+    width: 430px;
+    height: 766px;
     object-fit: cover;
   }
   .pr-skip {
@@ -26,20 +27,24 @@ $line: #d1d1d6;
     height: 32px;
     right: 20px;
     top: 58px;
+    font-size: 16px;
   }
 }
 .pr-skip {
   position: absolute;
-  top: 51px;
-  right: 21px;
-  width: 64px;
-  height: 44px;
+  top: 56px;
+  right: 4px;
+  width: 80px;
+  height: 36px;
   font-size: 13px;
   font-weight: 600;
+  z-index: 2;
 }
 .pr-welcome {
   position: relative;
-  padding-top: 142px;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
   letter-spacing: normal;
   background: #fefefe;
   &:lang(en) h1,
@@ -55,10 +60,14 @@ $line: #d1d1d6;
     font-weight: 700;
   }
   > header {
-    margin-inline: 14px;
+    position: absolute;
+    top: 142px;
+    left: 38px;
+    right: 38px;
     img {
       position: absolute;
-      right: 30px;
+      right: 0;
+      top: 0;
       width: 87px;
       height: 96px;
       object-fit: contain;
@@ -72,61 +81,80 @@ $line: #d1d1d6;
     line-height: 16px;
   }
   > .v-btn {
-    margin: auto 2px 0;
+    position: absolute;
+    left: 26px;
+    right: 26px;
     width: auto;
-    min-height: 62px;
+    height: 61.45px;
+    min-height: 0;
     font-size: 18px;
     font-weight: 600;
   }
   .pr-skip {
+    right: 24px;
+    top: 58px;
+    width: 66px;
+    height: 30px;
     color: #000a;
     font-weight: 700;
   }
   .pr-choices {
-    margin: 56px 0 36px;
-    gap: 8px;
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 297px;
+    margin: 0;
+    gap: 32px;
     button {
-      height: 76px;
-      padding: 0 24px 0 28px;
+      height: 52px;
+      padding: 0 24px 0 30px;
       font-size: 18px;
       color: #3e3d3d;
       font-weight: 600;
       background: white;
+      border: 1.5px solid transparent;
+      border-radius: 12px;
       &[aria-pressed="true"] {
+        border-color: $ink;
         color: $ink;
         &::after {
           filter: none;
+          border: 1.5px solid $ink;
+          background: radial-gradient(circle, $ink 0 5px, white 5.5px);
         }
       }
     }
   }
   &.pr-lang {
-    padding-bottom: 50px;
     header {
       padding-right: 88px;
-      min-height: 99px;
     }
+    > .v-btn { top: 820px; }
   }
 }
 .pr-guest {
-  padding-top: 143px;
   > header {
-    margin-inline: 16px;
-    min-height: 100px;
+    top: 143px;
+    left: 40px;
+    right: 40px;
   }
   > img {
+    position: absolute;
+    left: 169px;
+    top: 329px;
     display: block;
     width: 96px;
     height: 76px;
-    margin: 86px auto 67px;
-    translate: 2px;
   }
   > div {
+    position: absolute;
+    top: 556px;
+    left: 38px;
+    right: 38px;
     display: flex;
     gap: 16px;
     align-items: center;
     justify-content: center;
-    margin: 21px 14px 0;
     line-height: 17px;
     color: #3e3d3dad;
     font-size: 12px;
@@ -139,7 +167,7 @@ $line: #d1d1d6;
     }
   }
   > .v-btn {
-    margin-top: 0;
+    top: 472px;
     font-size: 20px;
     font-weight: 700;
   }
@@ -149,10 +177,15 @@ $line: #d1d1d6;
     color: #71717a;
   }
   .pr-social {
-    margin-top: 22px;
-    padding-inline: 4px 6px;
+    position: absolute;
+    top: 594px;
+    left: 28px;
+    right: 30px;
+    margin: 0;
+    padding: 0;
     gap: 8px;
     button {
+      height: 54px;
       min-height: 54px;
       font-weight: 500;
     }
@@ -160,63 +193,100 @@ $line: #d1d1d6;
 }
 .pr-gift {
   text-align: center;
-  padding-top: 212px;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 86px;
+    left: 0;
+    width: 427px;
+    height: 560px;
+    background: url("/v8/onboarding/confetti.webp") center / contain no-repeat;
+    pointer-events: none;
+  }
   h1 {
+    position: absolute;
+    top: 212px;
+    left: 24px;
+    right: 24px;
     white-space: normal;
   }
+  > p {
+    position: absolute;
+    top: 258px;
+    left: 24px;
+    right: 24px;
+    margin: 0;
+  }
   > section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    margin: 73px auto 0;
+    position: absolute;
+    top: 346px;
+    left: 132.5px;
     width: 165px;
-    height: 205px;
+    height: 207px;
+    background: white;
     border: 1.5px solid $line;
-    border-radius: 20px;
-    padding: 18px 20px;
-    box-shadow: 0 2px 0 #0002;
+    border-radius: 16px;
+    box-shadow: inset 0 -4px 0 #6a6a6a26;
     font-size: 20px;
     font-weight: 500;
     b {
-      align-self: flex-start;
-      font:
-        700 12px/22px Galmuri11,
-        monospace;
+      position: absolute;
+      left: 21.5px;
+      top: 19px;
+      font: 700 12px/22px Galmuri11, monospace;
       padding-inline: 6px;
       border-radius: 4px;
       background: $ink;
       color: white;
     }
     img {
+      position: absolute;
+      top: 62px;
+      left: 14px;
       width: 135px;
-      align-self: center;
+      height: 70px;
+      object-fit: contain;
+    }
+    span {
+      position: absolute;
+      bottom: 21px;
+      left: 4px;
+      right: 4px;
+      line-height: 1.2;
     }
   }
   > img {
-    margin: 69px auto 30px;
-    width: 92px;
+    position: absolute;
+    left: 179px;
+    top: 620px;
+    width: 72px;
     height: 92px;
     object-fit: contain;
     image-rendering: pixelated;
   }
   > .v-btn {
-    margin-inline: 0;
-    min-height: 56px;
+    top: 836px;
+    left: 24px;
+    right: 24px;
+    height: 56px;
     font-size: 20px;
     font-weight: 700;
   }
 }
-.pr-tour {
+// 확정 첫 안내 1-6~1-8. dialog의 줌은 부모 프레임에서 상속되므로 중복 축소하지 않습니다.
+.pr-tour[data-page] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 430px;
+  height: 932px;
   padding: 0;
   border: 0;
   background: transparent;
   color: white;
+  overflow: hidden;
   &::backdrop {
     background: none;
-  }
-  .pr-skip {
-    right: 3px;
   }
   .pr-bubble {
     display: flex;
@@ -224,20 +294,21 @@ $line: #d1d1d6;
     top: 194px;
     left: 29px;
     width: 380px;
-    min-height: 116px;
+    min-height: 117px;
     text-align: left;
     color: $ink;
     background: white;
     border-radius: 20px;
-    padding: 24px 18px 30px 31px;
+    padding: 26px 20px 22px 31px;
     box-shadow: 0 3px 0 #e5e5e7;
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
     strong {
       font-size: 20px;
-      padding-right: 40px;
+      padding-right: 44px;
       font-weight: 700;
+      line-height: 1.2;
     }
     > span:first-child {
       position: absolute;
@@ -262,6 +333,9 @@ $line: #d1d1d6;
     > span:last-child {
       font-size: 14px;
       color: $gray;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+      padding-right: 12px;
     }
     &::before {
       content: "";
@@ -271,7 +345,7 @@ $line: #d1d1d6;
       width: 80px;
       height: 68px;
       background: url("/v8/profile/guide.svg") center no-repeat;
-      transform: none;
+      pointer-events: none;
     }
     &::after {
       content: "";
@@ -285,7 +359,7 @@ $line: #d1d1d6;
   }
 }
 .pr-tour[data-page="base"] .pr-bubble::before {
-  top: -67px;
+  top: -55px;
   left: auto;
   right: 29px;
   transform: scaleY(-1);

@@ -123,9 +123,13 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   fireEvent.click(await screen.findByLabelText("서울404 시작"));
   expect(router.state.location.pathname).toBe(paths.onboarding);
   expect(screen.queryByLabelText("주 메뉴")).toBeNull();
+  expect(document.querySelector('[data-node-id="3188:16021"]')).not.toBeNull();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
+  expect(screen.getByAltText("서울에 도착한 포포").getAttribute("src")).toBe("/v8/onboarding/intro-night.webp");
   fireEvent.click(screen.getByText("SKIP"));
+  expect(document.querySelector('[data-node-id="3188:16231"]')).not.toBeNull();
   fireEvent.click(screen.getByText("게스트로 시작하기"));
+  expect(document.querySelector('[data-node-id="3188:15262"]')).not.toBeNull();
   fireEvent.click(screen.getByText("선물 받기"));
   expect(await screen.findByText("내 위치")).toBeTruthy();
   expect(screen.queryByText("강남역")).toBeNull();

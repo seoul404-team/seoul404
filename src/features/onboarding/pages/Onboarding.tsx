@@ -8,7 +8,7 @@ import { Language } from "../ui/Language";
 import { Social } from "../ui/Social";
 import { Entry } from "./Entry";
 
-// V8 3455:45702, 3455:46544의 자동 전환 시간. 탭으로도 건너뛸 수 있습니다.
+// V8 확정 시안 3188:15075, 3188:15242. 기존 자동 전환 시간과 건너뛰기를 유지합니다.
 function TimedScene({ story, next }: { story: boolean; next: () => void }) {
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
@@ -19,13 +19,13 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
 
   if (!story)
     return (
-      <button className="pr-splash" aria-label="서울404 시작" onClick={next}>
+      <button className="pr-splash" data-node-id="3188:15075" aria-label="서울404 시작" onClick={next}>
         <LoadingMark />
       </button>
     );
   return (
-    <div className="pr-film" lang={copy.lang}>
-      <img src="/v8/profile/intro.webp" alt={copy.arrival} />
+    <div className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
+      <img src="/v8/onboarding/intro-night.webp" alt={copy.arrival} />
       <button className="pr-skip" onClick={next}>
         SKIP
       </button>
@@ -48,7 +48,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     },
     [state.gift, state.onboarded, update],
   );
-  // 3455:46785의 네 버튼은 같은 선물 화면으로 이동하며 인증 상태를 변경하지 않습니다.
+  // 3188:16231의 네 버튼은 같은 선물 화면으로 이동하며 인증 상태를 변경하지 않습니다.
   const showGift = () => advance("gift");
   function receiveGift() {
     if (!state.onboarded) update({ gift: true, welcomeStep: "discover" });
@@ -69,7 +69,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       return <TimedScene story next={endStory} />;
     case "guest":
       return (
-        <div className="pr-settings pr-welcome pr-guest" lang={copy.lang}>
+        <div className="pr-settings pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
           <header>
             <h1>{copy.welcome}</h1>
             <p>{copy.transfer}</p>
@@ -84,13 +84,13 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       );
     case "gift":
       return (
-        <div className="pr-settings pr-welcome pr-gift" lang={copy.lang}>
+        <div className="pr-settings pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
           <h1>{copy.gift}</h1>
           <p>{copy.from}</p>
           <section>
             {!state.gift && <b>NEW</b>}
             <img src="/v8/room/ticket.webp" alt="" />
-            {copy.ticket}
+            <span>{copy.ticket}</span>
           </section>
           <img src="/v8/profile/dance.svg" alt="" />
           <button className="v-btn" onClick={receiveGift}>
