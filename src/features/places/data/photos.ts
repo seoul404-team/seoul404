@@ -139,7 +139,7 @@ async function localVersions() {
   return Object.fromEntries(places.map(({ id }) => [id, tags.get(id + ".webp") ?? null]));
 }
 
-export function watchPlacePhotos() {
+export function watchPlacePhotos(initialPins: string[] = []) {
   const base = gallery();
   let checking = false;
   let stopped = false;
@@ -157,7 +157,21 @@ export function watchPlacePhotos() {
       checking = false;
     }
   }
-  void refresh(base?.initial);
+  // 공개 핀만 미리 준비한다. 로컬에서는 첫 버전 조회 후 같은 버전의 요청을 합친다.
+  const pins = places.filter(p => !p.game && initialPins.includes(p.id));
+  if (base && pins.length) base.prioritize(pins[0].area);
+  const initial = refresh(base?.initial);
+  if (!base && pins.length) {
+    const queue = pins.values();
+    async function warm() {
+      await initial;
+      for (const p of queue) {
+        if (stopped) return;
+        if (version(p.id)) await getPlacePhoto(p.id);
+      }
+    }
+    for (let i = 0; i < 4; i++) void warm();
+  }
   const resume = () => void refresh();
   const timer = window.setInterval(resume, 300000);
   document.addEventListener("visibilitychange", resume);

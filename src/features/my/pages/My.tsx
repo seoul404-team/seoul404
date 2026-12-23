@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { chapters } from "../../games";
-import { usePlaces } from "../../places";
+import { usePlaces, useTravel } from "../../places";
 import { useGameStore } from "../../progress";
 import { Emergency } from "../ui/Emergency";
 import { Portrait } from "../ui/Portrait";
@@ -10,7 +10,8 @@ import { Switch } from "../ui/Switch";
 export function My({ emergency = false }: { emergency?: boolean }) {
   const places = usePlaces();
   const { state, update, stamps } = useGameStore();
-  const savedCount = places.filter((place) => state.saved.includes(place.id)).length;
+  const { saved } = useTravel();
+  const savedCount = places.filter((place) => saved(place.id)).length;
   const start = new Date(state.started);
   const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   const days = Math.max(0, (day(new Date()) - day(start)) / 86400000);

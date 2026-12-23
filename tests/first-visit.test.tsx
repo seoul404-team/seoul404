@@ -87,7 +87,7 @@ it("게임 주소에서 새로고침하면 스플래시부터 안내를 다시 �
   fireEvent.click(screen.getByText("여기가 내 기지야!"));
   expect(await screen.findByText("모은 카드 2 / 32 · 수집률 6%")).toBeTruthy();
   expect(screen.getByText("자물쇠")).toBeTruthy();
-  expect(screen.getByText("일미집")).toBeTruthy();
+  expect(screen.getByText("잠두봉 포토아일랜드")).toBeTruthy();
   fireEvent.click(await screen.findByText("나랑 같이 서울을 모아보자!"));
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, state: null });
@@ -141,7 +141,21 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   expect(document.querySelector('[data-node-id="3188:16231"]')).not.toBeNull();
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   expect(document.querySelector('[data-node-id="3188:15262"]')).not.toBeNull();
-  expect(document.querySelectorAll('.pr-gift > [aria-hidden="true"] > i')).toHaveLength(34);
+  const pieces = Array.from(document.querySelectorAll<HTMLElement>('.pr-gift > [aria-hidden="true"] > i'));
+  const offset = (piece: HTMLElement, key: string) => parseFloat(piece.style.getPropertyValue(key));
+  expect(pieces).toHaveLength(34);
+  expect(pieces.filter(p => offset(p, "--launch-x") < 0 && offset(p, "--reach") > 0)).toHaveLength(17);
+  expect(pieces.filter(p => offset(p, "--launch-x") === 100 && offset(p, "--reach") < 0)).toHaveLength(17);
+  expect(pieces.every(p => offset(p, "--rise") < 0)).toBe(true);
+  for (const direction of [1, -1]) {
+    const side = pieces.filter(p => Math.sign(offset(p, "--reach")) === direction);
+    const distances = side.map(p => Math.abs(offset(p, "--reach")));
+    expect(Math.min(...distances)).toBeLessThan(50);
+    expect(Math.max(...distances)).toBeGreaterThan(75);
+    for (const duration of ["--ascent", "--descent"]) {
+      expect(new Set(side.map(p => offset(p, duration))).size).toBeGreaterThan(8);
+    }
+  }
   fireEvent.click(screen.getByText("선물 받기"));
   expect(await screen.findByText("내 위치")).toBeTruthy();
   expect(document.querySelector(".pr-gift")).toBeNull();

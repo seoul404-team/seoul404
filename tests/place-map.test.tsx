@@ -17,7 +17,7 @@ function openMap(pathname: string, state?: { filter?: string; directions?: boole
   return router;
 }
 
-it("남산 지도에는 미해금 핀이 표시되지 않고 필터에 따라 장소와 요약이 바뀐다", async () => {
+it("남산 지도에서 잠긴 핀은 이름을 숨기고 필터에 따라 장소와 요약이 바뀐다", async () => {
   const router = openMap(href.districtMap("namsan"));
   const view = screen.getByLabelText("지도 영역");
   const grid = within(view);
@@ -38,8 +38,8 @@ it("남산 지도에는 미해금 핀이 표시되지 않고 필터에 따라 �
     ["먹거리", "101번지 남산돈까스"],
     ["카페/바", "카페 피크닉"],
     ["볼거리", "N서울타워"],
-    ["산책", "백범광장"],
-    ["숨은 명소", "성곽 계단 사이로 서울의 지붕이 펼쳐져요"],
+    ["산책", "남산골한옥마을"],
+    ["숨은 명소", "나무 사이로 도심이 열리는 전망대"],
     ["전체", "N서울타워"],
   ]) {
     fireEvent.click(nav.getByRole("button", { name: filter }));
@@ -49,6 +49,13 @@ it("남산 지도에는 미해금 핀이 표시되지 않고 필터에 따라 �
     expect(screen.getByRole("heading", { name })).toBeTruthy();
     expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
     expect(screen.queryByText("잠두봉 포토아일랜드")).toBeNull();
+    if (filter === "숨은 명소") expect(grid.getAllByRole("link", { name: /숨은 명소/ })).toHaveLength(6);
+    if (filter === "카페/바") {
+      expect(grid.queryByRole("link", { name: "클리프 서울" })).toBeNull();
+      expect(grid.getByRole("link", { name: /남산 언덕에서 즐기는 전망과 브런치/ }).getAttribute("href")).toBe(href.place("cliff"));
+    }
+    if (filter === "볼거리") expect(grid.getByRole("link", { name: "고요서사" })).toBeTruthy();
+    if (filter === "산책") expect(screen.getByText("남산 · 산책")).toBeTruthy();
     expect(router.state.location.search).toBe("");
   }
   fireEvent.click(screen.getByRole("link", { name: /열린 곳/ }));

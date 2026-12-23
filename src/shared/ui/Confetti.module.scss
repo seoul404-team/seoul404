@@ -8,7 +8,8 @@
 
   i {
     position: absolute;
-    top: calc(var(--y) * 1px);
+    left: var(--x);
+    top: var(--y);
     background: url("/v8/onboarding/confetti.webp") no-repeat;
     image-rendering: pixelated;
   }
@@ -16,28 +17,28 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .field i {
-    top: 0;
-    --fall: 6.8s;
-    --sway: 19px;
-    --turn: 2.3s;
-    &:nth-child(even) { --sway: -25px; --turn: 2.9s; }
-    &:nth-child(3n) { --fall: 5.4s; --turn: 1.8s; }
-    &:nth-child(3n + 1) { --fall: 8.1s; }
+    top: 68%;
+    left: var(--launch-x);
     animation:
-      fall var(--fall) linear infinite,
-      flutter var(--turn) ease-in-out infinite alternate;
-    animation-delay: calc(var(--fall) * var(--y) / -560);
+      coast calc(var(--ascent) + var(--descent)) cubic-bezier(.14, .55, .38, .94) forwards,
+      rise var(--ascent) cubic-bezier(.2, .5, .51, 1),
+      fall var(--descent) cubic-bezier(.35, 0, .6, .65) var(--ascent) forwards;
   }
 }
 
-@keyframes fall {
-  from { translate: 0 -10px; opacity: 0; }
-  6%, 86% { opacity: 1; }
-  to { translate: 0 100cqh; opacity: 0; }
+// 수평 속도는 한 방향으로 줄이고, 수직 속도만 정점에서 방향을 바꾼다.
+@keyframes coast {
+  from { transform: translateX(0) rotate(0deg); }
+  to { transform: translateX(var(--reach)) rotate(var(--spin)); }
 }
 
-@keyframes flutter {
-  from { transform: translateX(calc(-1 * var(--sway))) rotate(-35deg) rotateY(0deg); }
-  50% { transform: translateX(0) rotate(45deg) rotateY(150deg); }
-  to { transform: translateX(var(--sway)) rotate(125deg) rotateY(330deg); }
+@keyframes rise {
+  from { translate: 0 0; }
+  to { translate: 0 var(--rise); }
+}
+
+@keyframes fall {
+  from { translate: 0 var(--rise); }
+  75% { opacity: 1; }
+  to { translate: 0 34cqh; opacity: 0; }
 }

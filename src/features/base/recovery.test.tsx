@@ -27,7 +27,7 @@ it("다음 이야기를 보기 전에는 기지와 회로가 이야기로 연결
     "#545457",
   );
   act(() => finishComic(1));
-  expect(screen.getByText("2-1 시장 카드 뒤집기")).toBeTruthy();
+  expect(await screen.findByText("2-1 시장 카드 뒤집기")).toBeTruthy();
   expect(screen.getByRole("link", { name: "게임하러 가기" }).getAttribute("href")).toBe(
     paths.exploration,
   );

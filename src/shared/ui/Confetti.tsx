@@ -12,13 +12,25 @@ const pieces = [
   [281, 372, 4, 4], [357, 372, 8, 4], [381, 400, 8, 8], [153, 408, 4, 4],
   [133, 432, 8, 4], [381, 460, 4, 4], [301, 496, 4, 8], [377, 512, 4, 4],
   [0, 520, 5, 8], [273, 520, 4, 4],
-].map(([x, y, width, height]) => ({
-  left: x,
-  width,
-  height,
-  backgroundPosition: `-${x}px -${y}px`,
-  "--y": y,
-} satisfies CSSProperties & { "--y": number }));
+].map(([x, y, width, height], index) => {
+  // 좌우에서 동시에 출발하되 높이와 거리를 따로 분산해 궤적이 교차하게 한다.
+  const direction = index % 2 === 0 ? 1 : -1;
+  const rise = 18 + (index * 13) % 47;
+  const reach = 12 + ((index * 11) % 34) * 2.5;
+  return {
+    "--x": `${x}px`,
+    "--y": `${y}px`,
+    width,
+    height,
+    backgroundPosition: `-${x}px -${y}px`,
+    "--launch-x": direction > 0 ? `-${width}px` : "100%",
+    "--reach": `${direction * reach}cqw`,
+    "--rise": `-${rise}cqh`,
+    "--ascent": `${220 + rise * 5 + (index * 41) % 155}ms`,
+    "--descent": `${815 + rise * 8 + (index * 139) % 571}ms`,
+    "--spin": `${direction * (180 + (index * 137) % 540)}deg`,
+  } satisfies CSSProperties & Record<`--${string}`, string>;
+});
 
 export function Confetti() {
   return (

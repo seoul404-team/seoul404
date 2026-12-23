@@ -31,6 +31,9 @@
     small { color: $gray; }
   }
   h1 {
+    align-items:center;
+    justify-content:flex-start;
+    small {margin-left:auto;}
     font-size: 24px;
     font-weight: 700;
     line-height: 28px;
@@ -273,3 +276,4 @@
     margin: 28px 0 16px;
   }
 }
+.rm-book-back { width:36px; height:36px; display:grid; place-items:center; transform:rotate(180deg); }

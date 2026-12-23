@@ -21,7 +21,7 @@ export function District({ area }: { area: string }) {
   const found = countOpen(district);
   const famous = district.filter((p) => !p.game);
   const hidden = district.filter((p) => p.game);
-  const order = ["ilmi", "jinsoa", "jamdubong", "dasan", "books", "lp"];
+  const order = ["ilmi", "jinsoa", "jamdubong", "dasan", "cliff", "lp"];
   if (area === "namsan") hidden.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const chapter = areas.indexOf(area) + 1;
   const mangwon = area === "mangwon";

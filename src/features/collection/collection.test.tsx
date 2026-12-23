@@ -70,7 +70,7 @@ it("보상 카드로 진입하면 그 지역과 획득 카드를 찾고, 검색�
     </Routes>
   </MemoryRouter>);
   const dialog = screen.getByRole("dialog", { name: game.item });
-  expect(within(dialog).getByText("같이 받은 장소").getAttribute("href")).toBe("/places/ilmi");
+  expect(within(dialog).getByText("같이 받은 장소").getAttribute("href")).toBe("/places/jamdubong");
   fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
   fireEvent.click(screen.getByText("무엇을 찾고 있냥?"));
   const search = await screen.findByRole("searchbox");

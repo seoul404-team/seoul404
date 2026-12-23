@@ -237,8 +237,8 @@ a:active {
     width: 104px;
     height: 54px;
     transform: translateX(0);
-    &[data-page="base"] { transform: translateX(95px); }
-    &[data-page="collection"] { transform: translateX(193px); }
+    &[data-page="guides"] { transform: translateX(95px); }
+    &[data-page="base"] { transform: translateX(193px); }
     &[data-page="my"] { transform: translateX(288px); }
     &::before {
       content: "";
@@ -278,8 +278,8 @@ a:active {
     img:last-child { opacity: 0; }
   }
   a:nth-of-type(1) img:last-child { width: 22.4px; height: 21.9px; }
-  a:nth-of-type(2) img:last-child { width: 24.2px; height: 22.4px; }
-  a:nth-of-type(3) img:last-child { width: 27.1px; height: 21.8px; }
+  a:nth-of-type(2) img { width: 16.3px; height: 19.9px; }
+  a:nth-of-type(3) img:last-child { width: 24.2px; height: 22.4px; }
   a:nth-of-type(4) img:last-child { width: 25px; height: 19px; }
   a[aria-current="page"] {
     font-weight: 600;

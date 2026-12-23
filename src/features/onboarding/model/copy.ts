@@ -19,7 +19,7 @@ type Copy = {
   guide: string;
   popo: string;
   tour: [[string, string], [string, string], [string, string]];
-  tabs: { discover: string; base: string; collection: string; my: string };
+  tabs: { discover: string; guides: string; base: string; collection: string; my: string };
 };
 
 const copy: Record<(typeof languages)[number], Copy> = {
@@ -46,7 +46,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       ["여기가 내 기지야!", "같이 꾸며볼래? 게임을 깨면 카드도 받고, 방도 꾸밀 수 있어!"],
       ["나랑 같이 서울을 모아보자!", "게임을 깨면 장소 카드랑 물건 카드를 줘"],
     ],
-    tabs: { discover: "발견", base: "기지", collection: "도감", my: "MY" },
+    tabs: { discover: "발견", guides: "가이드", base: "기지", collection: "도감", my: "MY" },
   },
   English: {
     lang: "en",
@@ -71,7 +71,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       ["This is my base!", "Play games to collect cards and decorate my room."],
       ["Let’s collect Seoul!", "Beat a game to collect cards for places and items."],
     ],
-    tabs: { discover: "Discover", base: "Base", collection: "Collection", my: "MY" },
+    tabs: { discover: "Discover", guides: "Guide", base: "Base", collection: "Collection", my: "MY" },
   },
   日本語: {
     lang: "ja",
@@ -96,7 +96,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       ["ここが私の基地！", "ゲームでカードを集めて、部屋を飾ってみてね！"],
       ["ソウルを集めよう！", "ゲームをクリアすると場所やアイテムのカードがもらえるよ。"],
     ],
-    tabs: { discover: "発見", base: "基地", collection: "図鑑", my: "MY" },
+    tabs: { discover: "発見", guides: "ガイド", base: "基地", collection: "図鑑", my: "MY" },
   },
   中文: {
     lang: "zh-Hans",
@@ -121,7 +121,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       ["这是我的基地！", "玩游戏收集卡片，装饰房间吧！"],
       ["一起收藏首尔吧！", "通关就可以获得地点卡和物品卡。"],
     ],
-    tabs: { discover: "发现", base: "基地", collection: "图鉴", my: "MY" },
+    tabs: { discover: "发现", guides: "指南", base: "基地", collection: "图鉴", my: "MY" },
   },
 };
 

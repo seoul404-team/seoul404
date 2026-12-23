@@ -70,14 +70,9 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
     initialEntries: [paths.discover],
   });
   render(<RouterProvider router={router} />);
+  fireEvent.focus(screen.getByLabelText("장소 검색"));
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
-  const { pinImage } = await import("../discover/data/map");
-  const districtPin = () =>
-    screen.getByLabelText("망원동 동네 보기").querySelector("img")?.getAttribute("src");
-  expect(districtPin()).toBe(pinImage("telescope", true));
-  expect(screen.getByLabelText("남산 동네 보기").querySelector("img")?.getAttribute("src")).toBe(
-    pinImage("drone", true),
-  );
+  expect(screen.getByLabelText("N서울타워").dataset.saved).toBe("true");
   fireEvent.click(screen.getByLabelText("목록으로 보기"));
   await screen.findByText("장소 목록");
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
@@ -87,12 +82,13 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   await screen.findByText("왜 좋은지");
   await act(() => router.navigate(href.place("market")));
   await act(() => router.navigate(paths.discover));
+  fireEvent.focus(screen.getByLabelText("장소 검색"));
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
-  expect(districtPin()).toBe(pinImage("telescope", true));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ saved: ["tower", "market"] });
   expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
   await act(() => router.navigate(href.placeDetail("tower")));
   await act(() => router.navigate(paths.discover));
+  fireEvent.focus(screen.getByLabelText("장소 검색"));
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
   expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
   // 지역 목록·동네 상세도 동일한 게임 진행도를 표시한다.
@@ -126,7 +122,7 @@ it("이미 개방된 유명한 곳은 게임 보상이거나 열람해도 다시
   localStorage.setItem(
     "seoul404:local-v8:1",
     JSON.stringify({
-      best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1 },
+      best: { "1-1": 3, "1-2": 1, "1-3": 1, "1-4": 1 },
       viewedChapters: [1],
     }),
   );

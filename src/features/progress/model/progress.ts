@@ -9,6 +9,8 @@ export function initialState(nickname = guestName()): State {
     plays: {},
     highs: {},
     saved: [],
+    savedIn: {},
+    saveGroups: [],
     nickname,
     color: 0,
     language: "한국어",
@@ -30,7 +32,7 @@ const bonus = games.filter((game) => !game.chapter);
 
 export function progress(state: State) {
   const available = new Set<string>(bonus.map((game) => game.code));
-  const cleared = (code: string) => available.has(code) && (state.best[code] ?? 0) > 0;
+  const cleared = (code: string, minimum = 1) => available.has(code) && (state.best[code] ?? 0) >= minimum;
   const stamps: number[] = [];
   let pendingChapter: number | undefined;
 

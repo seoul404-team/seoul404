@@ -363,8 +363,8 @@
     "summary": "남산 언덕에서 즐기는 전망과 브런치",
     "reason": "높은 곳에서 도시를 바라보며 커피와 한 끼를 함께 즐길 수 있어요.",
     "tip": "음료와 식사 주문 마감이 다를 수 있어요. 늦은 식사라면 주방 시간을 물어보세요.",
-    "lock_hint": null,
-    "unlock_game_code": null,
+    "lock_hint": "남산 언덕에서 즐기는 전망과 브런치",
+    "unlock_game_code": "1-4",
     "map_url": "https://map.naver.com/p/search/용산구 클리프 서울"
   },
   {
@@ -379,8 +379,8 @@
     "summary": "골목 안에서 천천히 고르는 문학 한 권",
     "reason": "작은 독립서점에서 서점 주인이 고른 소설과 에세이를 가까이 살펴봐요.",
     "tip": "오후 2시에 열어요. 신흥시장에서 점심을 먹고 들르면 동선이 짧아요.",
-    "lock_hint": "작은 골목에서 다음에 읽을 소설을 찾아봐요",
-    "unlock_game_code": "1-4",
+    "lock_hint": null,
+    "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/고요서사"
   },
   {
@@ -395,7 +395,7 @@
     "summary": "통감자와 등뼈를 끓여 낸 감자탕",
     "reason": "돼지 등뼈에 붙은 살을 발라 국물에 밥을 말아 먹는 재미가 있어요.",
     "tip": "혼자라면 여러 명이 나눠 먹는 냄비 대신 감자탕 백반을 찾아보세요.",
-    "lock_hint": "통감자 옆에 푹 익은 등뼈가 숨어 있어요",
+    "lock_hint": "통감자와 등뼈를 푹 끓인 감자탕",
     "unlock_game_code": "1-1",
     "map_url": "https://map.naver.com/p/search/일미집 후암로 1-1"
   },
@@ -411,7 +411,7 @@
     "summary": "나무 사이로 도심이 열리는 전망대",
     "reason": "남산 정상까지 가지 않아도 성곽길 중간에서 빌딩과 산을 함께 볼 수 있어요.",
     "tip": "회현역에서 오르막을 따라가요. 해가 진 뒤에는 계단이 잘 보이는 길로 돌아오세요.",
-    "lock_hint": "성곽 계단 사이로 서울의 지붕이 펼쳐져요",
+    "lock_hint": "나무 사이로 도심이 열리는 전망대",
     "unlock_game_code": "1-1",
     "map_url": "https://map.naver.com/p/search/남산 잠두봉 포토아일랜드"
   },

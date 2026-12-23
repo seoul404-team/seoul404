@@ -13,6 +13,8 @@ it.runIf(import.meta.env.MODE === "supabase")(
     const pending = new Set(["mangwon-22", "mangwon-23", "euljiro-30", "euljiro-31"]);
     const expected = places.filter((p) => !p.unlock_game_code && !pending.has(p.id));
     expect(new Set(points.keys())).toEqual(new Set(expected.map((p) => p.id)));
+    expect(points.has("books")).toBe(true);
+    expect(points.has("cliff")).toBe(false);
     expect(points.get("tower")).toEqual({ lat: 37.5513, lng: 126.98826 });
     expect(points.get("stair")).toEqual({ lat: 37.5463203, lng: 126.9823606 });
     for (const { lat, lng } of points.values()) {
@@ -93,6 +95,23 @@ it.runIf(import.meta.env.MODE === "supabase")(
         // PostgreSQL bytea의 hex 표현에서 RIFF, WEBP 헤더 확인
         expect(icon?.webp).toMatch(/^\\x52494646[0-9a-f]{8}57454250/);
       }
+    }
+  },
+  30_000,
+);
+
+it.runIf(import.meta.env.MODE === "supabase")(
+  "게스트가 읽는 남산 필터와 개방 조건은 오프라인 데이터와 같다",
+  async () => {
+    const { fetchDiscoveryRules } = await import("../src/features/places/api/discoveryRules");
+    const { places } = await import("../src/features/places/data/catalog");
+    const rules = await fetchDiscoveryRules();
+    const namsan = places.filter(p => p.area === "namsan");
+    expect(rules.size).toBe(namsan.length);
+    for (const place of namsan) {
+      const rule = rules.get(place.id);
+      expect(new Set(rule?.tags), place.id).toEqual(new Set(place.tags));
+      expect(rule?.min_stars, place.id).toBe(place.minStars);
     }
   },
   30_000,

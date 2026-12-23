@@ -35,7 +35,7 @@ export const namsanGroups = [
       "space",
       "typewriter",
       "mooni",
-      "cliff",
+      "books",
     ],
     x: 217,
     y: 509,

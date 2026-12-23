@@ -2,9 +2,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { getPlacePhoto } from "./photos";
 import { districtPhotos, startGallery, type PhotoPack } from "./firstPhoto";
 
-const { download, from } = vi.hoisted(() => {
+const { download, from, list } = vi.hoisted(() => {
   const download = vi.fn();
-  return { download, from: vi.fn(() => ({ download })) };
+  const list = vi.fn();
+  return { download, list, from: vi.fn(() => ({ download, list })) };
 });
 vi.mock("../../../shared/api/supabase", () => ({
   getSupabase: () => ({ client: { storage: { from } } }),
@@ -122,4 +123,43 @@ it("절약 모드에서 시트 사진만 받고 목록 장애 중에도 표시�
   expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/sheet/gangnam-03", "/media/versions"]);
   expect(download).not.toHaveBeenCalled();
+});
+
+it("발견 카드가 개별 응답을 기다리는 중에 같은 사진 묶음이 도착하면 즉시 사용한다", async () => {
+  let signal: AbortSignal | undefined;
+  const fetch = vi.fn(async (url: string, options: RequestInit) => {
+    if (url !== "/media/sheet/place-0") return data(url);
+    signal = options.signal!;
+    return new Promise<Response>((_, reject) => signal!.addEventListener("abort", () => reject(new Error("cancelled"))));
+  });
+  vi.stubGlobal("fetch", fetch);
+  const { start, gallery, headers } = visit("/discover");
+  const result = gallery.request("place-0")!;
+  expect(signal?.aborted).toBe(false);
+  await gallery.initial;
+  expect(headers).toContainEqual(expect.objectContaining({ href: "/v8/discovery/map.webp", fetchPriority: "high" }));
+  expect(fetch).toHaveBeenCalledWith("/pack-0", expect.anything());
+  await start();
+  expect(await (await result)?.text()).toBe("abcd");
+  expect(signal?.aborted).toBe(true);
+  expect(gallery.ready.get("place-0")).toBe(await result);
+});
+
+it("로컬에서도 공개 지도 핀을 먼저 받아 두며 잠긴 곳과 지도 밖은 제외한다", async () => {
+  vi.resetModules();
+  const { cachedPhoto, getPlacePhoto, watchPlacePhotos } = await import("./photos");
+  vi.stubGlobal("window", { setInterval, clearInterval });
+  vi.stubGlobal("document", new EventTarget());
+  list.mockResolvedValue({ data: ["mokmyeok", "ilmi", "market"].map(id =>
+    ({ name: id + ".webp", metadata: { eTag: tag } })) });
+  const photo = new Blob(["photo"], { type: "image/webp" });
+  download.mockResolvedValue({ data: photo, error: null });
+  const stop = watchPlacePhotos(["mokmyeok", "ilmi"]);
+  try {
+    await vi.waitFor(() => expect(cachedPhoto("mokmyeok")).toBe(photo));
+    expect(await getPlacePhoto("mokmyeok")).toBe(photo);
+    expect(download).toHaveBeenCalledExactlyOnceWith("mokmyeok.webp", { cacheNonce: tag });
+  } finally {
+    stop();
+  }
 });

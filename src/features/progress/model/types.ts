@@ -16,7 +16,12 @@ export type Run = Score & {
   record: boolean;
 };
 
+export const groupShapes = ["paw", "heart", "fish", "cat", "yarn"] as const;
+export type SaveGroup = { id: string; name: string; memo: string; shape: typeof groupShapes[number] };
+
 export type State = {
+  saveGroups?: SaveGroup[];
+  savedIn?: Record<string, string>;
   trip?: { start: string; end: string };
   viewedChapters?: number[];
   best: Record<string, number>;

@@ -28,7 +28,7 @@ export function Discover() {
           onLocate={onLocate}
         />
       ) : (
-        <SeoulMap filter={filter} onLocate={onLocate} />
+        <SeoulMap filter={filter} />
       )}
     </div>
   );

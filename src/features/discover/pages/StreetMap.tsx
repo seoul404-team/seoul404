@@ -15,7 +15,7 @@ import {
 import { LocationPrompt } from "../ui/LocationPrompt";
 import "./streetMap.scss";
 
-function Tiles({ view }: { view: View }) {
+export function Tiles({ view }: { view: View }) {
   const [failed, setFailed] = useState(new Set<string>());
   const tiles = visibleTiles(view);
   return (
@@ -44,7 +44,7 @@ function Tiles({ view }: { view: View }) {
   );
 }
 
-function mapPins(view: View, points: MapPoints, isOpen: (place: Place) => boolean, selected?: Place) {
+export function mapPins(view: View, points: MapPoints, isOpen: (place: Place) => boolean, selected?: Place) {
   const pins: { left: number; top: number; places: Place[]; point: Coordinates }[] = [];
   // 선택한 장소가 묶음의 기준점이 되도록 한다. 같은 건물의 다른 매장으로 중심을 옮기지 않는다.
   const ordered = [...points];
