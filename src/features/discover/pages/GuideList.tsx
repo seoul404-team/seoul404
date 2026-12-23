@@ -59,8 +59,8 @@ export function GuideList({ background = false }: { background?: boolean }) {
           </button>
         ))}
       </nav>
-      {list.map((g) => (
-        <Link key={g.id} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList: { area, type, query } }}>
+      {list.map((g, i) => (
+        <Link key={g.id} data-tour={i ? undefined : "guide-item"} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList: { area, type, query } }}>
           <span className="tv-guide-icon" aria-hidden="true">
             {["metro", "kiosk", "cash", "taxi", "store", "emergency", "subway"].includes(g.id)
               ? <img src={`/v8/confirmed/guide-icon-${g.id === "subway" ? "metro" : g.id}.webp`} alt="" loading="lazy" />

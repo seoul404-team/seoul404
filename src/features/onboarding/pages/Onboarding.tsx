@@ -24,7 +24,7 @@ function preloadWelcome(step?: string) {
   preload(ticket, { as: "image", fetchPriority: "low" });
 }
 
-// 3188:15075는 고정된 재생 시간만 사용한다. SKIP은 다음 화면부터 제공한다.
+// 3188:15075는 재생이 끝나거나 화면을 누르면 다음으로 넘어간다. SKIP은 다음 화면부터 제공한다.
 function TimedScene({ story, next }: { story: boolean; next: () => void }) {
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
@@ -51,7 +51,7 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
   if (!story)
     return (
       <div className="pr-splash" data-node-id="3188:15075" role="status" aria-label="서울404 시작"
-        onContextMenu={(event) => event.preventDefault()}>
+        onClick={next} onContextMenu={(event) => event.preventDefault()}>
         <LoadingMark />
       </div>
     );

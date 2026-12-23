@@ -4,7 +4,7 @@ import styles from "./Achievements.module.scss";
 
 export function Achievements({ items }: { items: ReturnType<typeof achievements> }) {
   return (
-    <ul className={styles.grid} aria-label="업적">
+    <ul className={styles.grid} data-tour="achievements" aria-label="업적">
       {items.map(({ title, earned, detail, art, lockedArt, item }) => {
         const graphic = earned ? art : lockedArt ?? art;
         return (

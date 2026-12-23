@@ -75,8 +75,10 @@ $line: #d1d1d4;
   right: 4px;
   width: 80px;
   height: 36px;
+  font-family: "Paperlogy Welcome", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: normal;
   z-index: 2;
 }
 // 첫 방문과 MY 설정에서 같은 언어 선택 버튼을 사용한다.
@@ -89,7 +91,9 @@ $line: #d1d1d4;
     align-items: center;
     width: 100%;
     height: 52px;
-    padding: 0 24px 0 30px;
+    padding: 0 23.5px 0 28.5px;
+    // 고른 언어의 글꼴과 자간이 다른 언어 이름에 옮지 않게 한다.
+    &:not(:lang(zh)) { font-family: "Paperlogy Welcome", system-ui, sans-serif; letter-spacing: normal; }
     font-size: 18px;
     font-weight: 600;
     color: #3e3d3d;
@@ -181,12 +185,19 @@ $line: #d1d1d4;
       right: 24px;
       top: 297px;
       margin: 0;
-      gap: 32px;
+      gap: 8px;
     }
+    .pr-skip { right: 20px; }
+    h1 { letter-spacing: 0; }
     header {
       padding-right: 88px;
+      img { right: -8px; }
     }
-    > .v-btn { top: 820px; }
+    > .v-btn {
+      top: 820px;
+      padding-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
   }
 }
 .pr-guest {
@@ -323,7 +334,7 @@ $line: #d1d1d4;
   }
 }
 // 확정 첫 안내 1-6~1-8. dialog의 줌은 부모 프레임에서 상속되므로 중복 축소하지 않습니다.
-.pr-tour[data-page] {
+.pr-tour {
   position: fixed;
   inset: 0;
   margin: auto;
@@ -331,7 +342,6 @@ $line: #d1d1d4;
   height: 932px;
   padding: 0;
   border: 0;
-  background: transparent;
   color: white;
   overflow: hidden;
   &::backdrop {
@@ -384,7 +394,6 @@ $line: #d1d1d4;
       color: $gray;
       line-height: 1.4;
       letter-spacing: -0.02em;
-      padding-right: 12px;
     }
     &::before {
       content: "";
@@ -407,9 +416,22 @@ $line: #d1d1d4;
     }
   }
 }
-.pr-tour[data-page="base"] .pr-bubble::before {
+.pr-tour[data-side="above"] .pr-bubble::before {
   top: -55px;
   left: auto;
   right: 29px;
   transform: scaleY(-1);
 }
+
+// 중국어는 획이 많아 한 단계 가볍게, 자간은 넓게 쓴다. 글꼴은 common.scss에서 정한다.
+.pr-lang .pr-choices button:lang(zh) { font-weight: 500; letter-spacing: 0.04em; }
+.pr-welcome:lang(zh) {
+  h1 { font-weight: 500; letter-spacing: 0.02em; }
+  .v-btn { font-weight: 500; letter-spacing: 0.04em; }
+}
+.pr-tour:lang(zh) .pr-bubble {
+  strong { font-weight: 500; }
+  > span:first-child { font-weight: 500; }
+  > span:last-child { letter-spacing: 0.02em; }
+}
+.pr-settings.pr-lang:lang(zh) .v-header h1 { font-weight: 500; }
