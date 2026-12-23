@@ -1,5 +1,5 @@
 import type { MapPoints } from "./mapPoints";
-import { project } from "../model/streetMap";
+import { project, screenPoint, viewport } from "../model/streetMap";
 
 // place-coordinates.csv에서 2026-12-23 기준 공개 장소 좌표만 추린다.
 export const publicPoints: MapPoints = new Map([
@@ -121,3 +121,13 @@ export const publicPoints: MapPoints = new Map([
 ]);
 
 export const towerView = project(publicPoints.get("tower")!, 15);
+
+// 첫 남산 화면의 검색창과 하단 조작부 사이에 보이는 공개 카드만 우선한다.
+export function initialDiscoveryPins() {
+  const ids: string[] = [];
+  for (const [id, point] of publicPoints) {
+    const { left, top } = screenPoint(towerView, point);
+    if (left >= 18 && left <= viewport.width - 18 && top >= 177 && top <= 720) ids.push(id);
+  }
+  return ids;
+}
