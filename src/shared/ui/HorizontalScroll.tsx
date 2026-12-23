@@ -1,14 +1,29 @@
-import { useRef, type ComponentPropsWithoutRef, type PointerEvent } from "react";
+import { useEffect, useRef, type ComponentPropsWithoutRef, type PointerEvent } from "react";
 import "./horizontalScroll.scss";
 
-type Props = ComponentPropsWithoutRef<"div"> & { as?: "div" | "nav" };
+type Props = ComponentPropsWithoutRef<"div"> & { as?: "div" | "nav"; wheel?: boolean };
 type Drag = { id: number; x: number; y: number; left: number; scale: number; moving: boolean };
 
 // 모바일/트랙패드는 브라우저의 네이티브 가로 스크롤을 사용한다.
 // 데스크톱에서는 클릭과 드래그를 구분해 링크와 필터를 그대로 조작할 수 있게 한다.
-export function HorizontalScroll({ as: Tag = "div", className, children, ...props }: Props) {
+export function HorizontalScroll({ as: Tag = "div", className, children, wheel, ...props }: Props) {
+  const strip = useRef<HTMLElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
+
+  useEffect(() => {
+    const el = strip.current;
+    if (!wheel || !el) return;
+    function scroll(event: WheelEvent) {
+      if (!el || event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1;
+      const before = el.scrollLeft;
+      el.scrollLeft += event.deltaY * unit;
+      if (el.scrollLeft !== before) event.preventDefault();
+    }
+    el.addEventListener("wheel", scroll, { passive: false });
+    return () => el.removeEventListener("wheel", scroll);
+  }, [wheel, Tag]);
 
   function stop(event: PointerEvent<HTMLElement>) {
     if (drag.current?.id !== event.pointerId) return;
@@ -20,6 +35,7 @@ export function HorizontalScroll({ as: Tag = "div", className, children, ...prop
   return (
     <Tag
       {...props}
+      ref={element => { strip.current = element; }}
       className={["horizontal-scroll", className].filter(Boolean).join(" ")}
       onPointerDown={(event) => {
         suppressClick.current = false;
