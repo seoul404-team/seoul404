@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { paths } from "../src/shared/navigation/paths";
@@ -43,8 +43,9 @@ it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은
   fireEvent.click(screen.getByText("호떡 쿠션"));
   fireEvent.click(screen.getByText("방에 놓기"));
   fireEvent.click(await screen.findByText("저장"));
+  // 꾸미기에도 같은 문구가 있으므로 기지로 이동한 뒤에 확인한다.
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.base));
   expect(await screen.findByText("꾸민 물건 1개")).toBeDefined();
-  expect(router.state.location.pathname).toBe(paths.base);
   router.dispose();
 });
 

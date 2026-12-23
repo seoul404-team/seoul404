@@ -43,12 +43,12 @@ export function Profile() {
               type="button"
               aria-pressed={i === color}
               aria-label={popoColors[i].name}
-              style={{ background: popoColors[i].hex }}
+              style={{ backgroundColor: popoColors[i].chip }}
               onClick={() => select(i)}
             />
           ))}
         </div>
-        <p>고른 색은 기지, 탐사, 여권 사진에 모두 적용돼요</p>
+        <p>고른 색은 기지, 탐사, 마이 사진에 모두 적용돼요</p>
         <button className="v-btn" type="submit" disabled={!nickname.trim()}>
           저장
         </button>

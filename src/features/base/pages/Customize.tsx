@@ -8,7 +8,6 @@ import { useGameStore } from "../../progress";
 import { availableDecor, categories, decor, itemGroup } from "../model/decor";
 import { arrange, equip, nextDirection, sprites } from "../model/room";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
-import { RoomAccessory } from "../ui/RoomPopo";
 import { Scene } from "../ui/Scene";
 
 export function Customize() {
@@ -88,17 +87,18 @@ export function Customize() {
       <div className="rm-hero">
         <Scene items={items} draft={room} mode={dress ? "dress" : "furnish"} editor={editor} />
         <div className="rm-tools">
-          <Link to={paths.base} replace>
-            취소
+          <Link to={paths.base} replace aria-label="취소">
+            <span>취소</span>
           </Link>
           <h1>꾸미기</h1>
           <button
+            aria-label="저장"
             onClick={() => {
               update({ equipped: items, room });
               nav(paths.base, { replace: true });
             }}
           >
-            저장
+            <span>저장</span>
           </button>
         </div>
       </div>
@@ -113,7 +113,7 @@ export function Customize() {
                 setSelected("");
               }}
             >
-              {label}
+              {i === 1 ? "기념품" : label}
             </button>
           ))}
         </div>
@@ -125,14 +125,16 @@ export function Customize() {
               aria-label={item}
               onClick={() => choose(item)}
             >
-              {dress || sprites[item] ? (
-                <span className="rm-art" data-locked={!owned.has(item)}>
-                  {dress ? <RoomAccessory name={item} /> : <RoomSprite name={item} />}
+              {!owned.has(item) ? (
+                <span className="rm-art rm-option-lock" aria-hidden="true" />
+              ) : sprites[item] ? (
+                <span className="rm-art">
+                  <RoomSprite name={item} />
                 </span>
               ) : (
-                <Art name={item} locked={!owned.has(item)} />
+                <Art name={item} />
               )}
-              {dress && !owned.has(item) ? "★ " + i * 5 : item}
+              {!owned.has(item) ? (dress ? "★ " + i * 5 : "???") : item}
             </button>
           ))}
         </div>
@@ -140,8 +142,10 @@ export function Customize() {
           {dress
             ? "별을 5개 모을 때마다 하나씩 열려요"
             : tab === 1
-              ? "서울템은 게임을 깨면 하나씩 받아요"
-              : "원하는 " + categories[tab] + "를 골라 보세요"}
+              ? "기념품은 게임을 깨면 하나씩 받아요"
+              : tab === 2
+                ? "가구를 원하는 곳에 놓아 보세요"
+                : tab === 3 ? "벽지를 누르면 바로 미리 보여요" : "바닥을 누르면 바로 미리 보여요"}
         </p>
       </section>
       {info && (

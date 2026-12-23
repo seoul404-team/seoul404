@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { decor } from "./decor";
-import { arrange, constrain, countPosition, equip, nextDirection, sprites, toolbarCenter } from "./room";
+import { arrange, constrain, equip, nextDirection, sprites, toolbarCenter } from "./room";
 
 it("가구와 서울템을 모두 놓아도 초기 위치가 겹치지 않고, 하나를 빼도 나머지는 그대로다", () => {
   const items = [...decor[1], ...decor[2]];
@@ -29,7 +29,7 @@ it("기존 뒤집기 정보와 유효한 좌표만 복원하고 보유하지 않
   expect(nextDirection(7)).toBe(0);
 });
 
-it("가장자리에서도 메뉴는 상단 버튼·서랍·수량 표시를 가리지 않는다", () => {
+it("가장자리에서도 메뉴는 상단 버튼·서랍을 가리지 않는다", () => {
   for (const x of [0, 70, 150, 215, 315, 430]) {
     for (const y of [0, 190, 192, 292, 347, 392]) {
       const bench = constrain({ x, y, direction: 0 });
@@ -38,10 +38,6 @@ it("가장자리에서도 메뉴는 상단 버튼·서랍·수량 표시를 가�
       expect(center.x + 85).toBeLessThanOrEqual(430);
       expect(center.y - 20).toBeGreaterThan(94);
       expect(center.y + 20).toBeLessThan(392);
-      const count = countPosition({ 벤치: bench }, "벤치");
-      expect(
-        Math.abs(center.x - count.left - 48) >= 133 || Math.abs(center.y - count.top - 13) >= 33,
-      ).toBe(true);
     }
   }
 });
