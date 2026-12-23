@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import backIcon from "./icons/back.svg?inline";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -13,8 +14,9 @@ import { Row } from "./PlaceRow";
 import { SeoulRow } from "./SeoulRow";
 import "./district.scss";
 
-export function District({ area }: { area: string }) {
-  const { locked, countOpen } = useTravel();
+export function District({ area, fromPin = false }: { area: string; fromPin?: boolean }) {
+  const { locked, countOpen, back } = useTravel();
+  const { key } = useLocation();
   useEffect(() => window.placeGallery?.prioritize(area), [area]);
   const district = places.filter((p) => p.area === area);
   if (!areas.includes(area)) return <Missing />;
@@ -25,27 +27,37 @@ export function District({ area }: { area: string }) {
   if (area === "namsan") hidden.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const chapter = areas.indexOf(area) + 1;
   const mangwon = area === "mangwon";
+  const compact = fromPin && area === "namsan";
+  const origin = { districtKey: key, fromPin };
+  const count = <span>열린 곳 {found} / {district.length}</span>;
+  const size = compact ? 102 : mangwon ? 142 : 112;
   return (
-    <article className={mangwon ? "tv-district seoul-mangwon" : "tv-district"}>
-      <Cover area={area} />
+    <article className={mangwon ? "tv-district seoul-mangwon" : "tv-district"} data-pin-district={compact || undefined}>
+      {compact ? <header className="tv-pin-header">
+        <button aria-label="뒤로" onClick={back}><img src={backIcon} width={24} height={24} alt="" /></button>
+        <h1>{title(area)}</h1>
+        <Link to={href.districtPlaces(area)}>{count}</Link>
+      </header> : <Cover area={area} />}
       <div className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
-        <Link to={href.districtPlaces(area)} className="tv-title">
-          <h1>{title(area)}</h1>
-          <span>
-            열린 곳 {found} / {district.length}
-          </span>
-          <span className="tv-next" aria-hidden="true" />
-        </Link>
-        <div
-          className="tv-progress"
-          role="progressbar"
-          aria-label={title(area) + " 열린 곳"}
-          aria-valuenow={found}
-          aria-valuemin={0}
-          aria-valuemax={district.length}
-        >
-          <span style={{ width: (district.length ? found / district.length : 0) * 100 + "%" }} />
-        </div>
+        {!compact && (
+          <>
+            <Link to={href.districtPlaces(area)} className="tv-title">
+              <h1>{title(area)}</h1>
+              {count}
+              <span className="tv-next" aria-hidden="true" />
+            </Link>
+            <div
+              className="tv-progress"
+              role="progressbar"
+              aria-label={title(area) + " 열린 곳"}
+              aria-valuenow={found}
+              aria-valuemin={0}
+              aria-valuemax={district.length}
+            >
+              <span style={{ width: (district.length ? found / district.length : 0) * 100 + "%" }} />
+            </div>
+          </>
+        )}
         {famous.length > 0 && (
           <>
             <h2>
@@ -57,8 +69,8 @@ export function District({ area }: { area: string }) {
                 <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={p.name} {...previewIntent(p)}>
                   <PlaceVisual
                     className="tv-thumb"
-                    width={mangwon ? 142 : 112}
-                    height={mangwon ? 124 : 112}
+                    width={size}
+                    height={mangwon ? 124 : size}
                     loading={index < (mangwon ? 3 : 4) ? "eager" : "lazy"}
                     decoding="async"
                     src={mangwon && p.cover?.startsWith("/v8/travel/") ? p.cover : p.thumb}
@@ -78,9 +90,9 @@ export function District({ area }: { area: string }) {
         </h2>
         {hidden.map((p) =>
           mangwon ? (
-            <SeoulRow key={p.id} place={p} variant="district" />
+            <SeoulRow key={p.id} place={p} variant="district" origin={origin} />
           ) : (
-            <Row place={p} key={p.id} locked={locked(p)} simple />
+            <Row place={p} key={p.id} locked={locked(p)} origin={origin} />
           ),
         )}
       </div>

@@ -32,25 +32,33 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
     if (detailPhoto && canPrefetch()) void getPlacePhoto(detailPhoto);
   }, [detailPhoto]);
   const expandable = place && !locked(place) && hasPlaceScene(place.id);
-  const { handleProps, sheetProps } = useSheetDrag(back, expandable ? () => {
+  function close() {
+    if (place && locked(place) && !state?.districtKey) {
+      // 공유 링크나 목록에서 곧장 연 카드도 닫으면 뒤에 보이는 동네가 남는다.
+      void navigate(href.district(place.area), { replace: true });
+    } else back();
+  }
+  const { handleProps, sheetProps } = useSheetDrag(close, expandable ? () => {
     void navigate(href.placeDetail(place.id), { state: { ...state, fromSheet: place.id } });
   } : undefined);
   if (!place) return <Missing />;
   const p = place;
+  const isLocked = !!p.game && locked(p);
   const handle = (
-    <button type="button" className="tv-handle" aria-label="장소 정보 닫기" {...handleProps} />
+    <button type="button" autoFocus={isLocked} className="tv-handle" aria-label="장소 정보 닫기" {...handleProps} />
   );
-  if (p.game && locked(p))
+  if (p.game && isLocked)
     return (
-      <div className="tv-overlay" data-area={p.area}>
-        <div inert>
-          <District area={p.area} />
+      <div className="tv-overlay" data-area={p.area} data-node-id="3916:27808"
+        onKeyDown={event => { if (event.key === "Escape") close(); }}>
+        <div inert aria-hidden="true">
+          <District area={p.area} fromPin={state?.fromPin === true} />
         </div>
-        <button className="tv-dim" aria-label="닫기" onClick={back} />
-        <section className="tv-sheet tv-lock" {...sheetProps}>
+        <button className="tv-dim" aria-label="닫기" onClick={close} />
+        <section className="tv-sheet tv-lock" role="dialog" aria-modal="true" aria-labelledby="locked-title" {...sheetProps}>
           {handle}
           <Thumb place={p} locked />
-          <h1>{p.hint}</h1>
+          <h1 id="locked-title">{p.hint}</h1>
           <p>
             {p.clue ?? title(p.area) + " · " + p.category}
             <br />

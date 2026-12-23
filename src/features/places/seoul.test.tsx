@@ -140,10 +140,11 @@ it("이미 개방된 유명한 곳은 게임 보상이거나 열람해도 다시
   router.dispose();
 });
 
-it.each(["market", "night"])("%s 시트 손잡이는 누르거나 아래로 끌어 닫는다", async (id) => {
+it.each([["market", "지도"], ["night", "망원동"]])("%s 시트 손잡이는 누르거나 아래로 끌어 닫는다", async (id, background) => {
   const { placesRoutes } = await import("./routes");
   const router = createMemoryRouter(
-    [...placesRoutes, { path: paths.discover, element: <div>지도</div> }],
+    [...placesRoutes, { path: paths.discover, element: <div>지도</div> },
+      { path: href.district("mangwon"), element: <div>망원동</div> }],
     { initialEntries: [href.place(id)] },
   );
   render(<RouterProvider router={router} />);
@@ -169,10 +170,10 @@ it.each(["market", "night"])("%s 시트 손잡이는 누르거나 아래로 끌�
   fireEvent.pointerMove(handle, { ...from, clientY: 460 });
   expect(sheet.style.getPropertyValue("--sheet-drag")).toBe("60px");
   fireEvent.pointerUp(handle, { ...from, clientY: 460 });
-  await screen.findByText("지도");
+  await screen.findByText(background);
   await act(() => router.navigate(href.place(id)));
   fireEvent.click(screen.getByRole("button", { name: "장소 정보 닫기" }), { detail: 1 });
-  await screen.findByText("지도");
+  await screen.findByText(background);
   router.dispose();
 });
 

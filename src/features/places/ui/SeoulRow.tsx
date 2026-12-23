@@ -5,7 +5,7 @@ import type { Place } from "../data/catalog";
 import { previewIntent } from "../data/photoIntent";
 import { useTravel } from "../hooks/useTravel";
 import { kind, title, unlock } from "../model/place";
-import { Thumb } from "./PlaceRow";
+import { Thumb, type DistrictOrigin } from "./PlaceRow";
 import "./seoul.scss";
 
 // V8 3455:48520, 48087, 47773. 동일한 장소를 추천 시트, 서울 목록, 망원동 상세에서 공유한다.
@@ -13,10 +13,12 @@ export function SeoulRow({
   place,
   filter,
   variant = "sheet",
+  origin,
 }: {
   place: Place;
   filter?: string;
   variant?: "sheet" | "list" | "district";
+  origin?: DistrictOrigin;
 }) {
   const { locked } = useTravel();
   const hidden = locked(place);
@@ -31,7 +33,7 @@ export function SeoulRow({
     <Link
       className={`seoul-row seoul-row--${variant}`}
       to={href.place(place.id)}
-      state={{ filter }}
+      state={hidden && origin ? origin : { filter }}
       data-locked={hidden}
       {...previewIntent(place, hidden)}
     >

@@ -68,7 +68,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   function resetSearch() { setQuery(""); setSearching(false); }
   function choose(p: Place) {
     resetSearch();
-    if (!isOpen(p)) return navigate(href.place(p.id), { state: { filter, fromMap:paths.discover } });
+    if (!isOpen(p)) return navigate(href.district(p.area), { state: { lockedPin: p.id } });
     change({ focus:p.id, area:p.area, detail:false, reveal:false }, !active);
   }
   function close() {

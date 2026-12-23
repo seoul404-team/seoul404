@@ -491,26 +491,32 @@ $line: #d1d1d4;
 .tv-dim {
   position: absolute;
   inset: 0;
-  background: #0007;
+  background: #1c1c1e80;
 }
 .tv-lock {
+  min-height: 442px;
   margin-top: auto;
   text-align: center;
   padding: 44px 24px 78px;
+  border-radius: 24px 24px 0 0;
   .tv-thumb {
+    display: block;
     width: 96px;
     height: 96px;
-    padding: 12px;
-    margin-bottom: 14px;
+    padding: 12.72px;
+    margin: 0 auto 20px;
   }
+  h1 { line-height: 24px; }
   p {
-    margin: 12px 0 28px;
+    margin: 16px 0 28px;
   }
+  .v-btn { min-height: 56px; font-weight: 600; }
   small {
     display: block;
     margin-top: 22px;
     color: $gray;
     font-size: 12px;
+    line-height: 17px;
   }
 }
 
@@ -570,33 +576,6 @@ $line: #d1d1d4;
     image-rendering: auto;
     object-fit: cover;
     object-position: center;
-  }
-}
-
-// 3-2 망원동 · 3455:49254
-.tv-overlay[data-area="mangwon"] {
-  .tv-dim {
-    background: #1c1c1e80;
-  }
-  .tv-lock {
-    min-height: 442px;
-    padding-bottom: 72px;
-    .tv-thumb {
-      display: block;
-      margin: 0 auto 20px;
-    }
-    h1 {
-      line-height: 24px;
-    }
-    p {
-      margin: 16px 0 28px;
-    }
-    .v-btn {
-      font-weight: 600;
-    }
-    small {
-      line-height: 17px;
-    }
   }
 }
 
