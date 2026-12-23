@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type MouseEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type MouseEvent, type WheelEvent } from "react";
 import { move, viewport, zoomAt, type Pixel, type View } from "../model/streetMap";
 
 // 앱 프레임은 CSS zoom으로 축소되므로 포인터도 430px 기준 좌표로 바꾼다.
@@ -19,16 +19,20 @@ function gesture(pointers: Map<number, Pixel>) {
   };
 }
 
-export function useStreetMap(initial: View) {
+export function useStreetMap(initial: View, onManualMove?: () => void) {
   const [view, setView] = useState(initial);
   const pointers = useRef(new Map<number, Pixel>());
   const span = useRef(0);
+  const panned = useRef(false);
+  const wheelAt = useRef(-Infinity);
   function zoom(delta: number, anchor?: Pixel) {
+    onManualMove?.();
     setView((prev) => zoomAt(prev, delta, anchor));
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || pointers.current.size >= 2 || event.target !== event.currentTarget) return;
+    panned.current = pointers.current.size > 0;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     pointers.current.set(event.pointerId, offset(event));
     span.current = gesture(pointers.current).span;
@@ -40,6 +44,9 @@ export function useStreetMap(initial: View) {
     const prev = gesture(active);
     active.set(event.pointerId, offset(event));
     const next = gesture(active);
+    if (next.x === prev.x && next.y === prev.y && next.span === prev.span) return;
+    panned.current = true;
+    onManualMove?.();
     const ratio = span.current ? next.span / span.current : 1;
     const delta = ratio > 1.6 ? 1 : ratio < 0.625 ? -1 : 0;
     if (delta) span.current = next.span;
@@ -56,6 +63,7 @@ export function useStreetMap(initial: View) {
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const { key } = event;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) onManualMove?.();
     if (key === "+" || key === "=") zoom(1);
     else if (key === "-") zoom(-1);
     else if (key === "ArrowLeft") setView((prev) => move(prev, -80, 0));
@@ -67,10 +75,15 @@ export function useStreetMap(initial: View) {
   }
 
   return {
-    view, setView, zoom,
+    view, setView, zoom, panned,
     controls: {
       onPointerDown, onPointerMove, onKeyDown, onPointerUp: release,
       onPointerCancel: release, onLostPointerCapture: release,
+      onWheel(event: WheelEvent<HTMLDivElement>) {
+        if (event.ctrlKey || event.metaKey || !event.deltaY || event.timeStamp - wheelAt.current < 150) return;
+        wheelAt.current = event.timeStamp;
+        zoom(event.deltaY < 0 ? 1 : -1, offset(event));
+      },
       onDoubleClick(event: MouseEvent<HTMLDivElement>) {
         if (event.target === event.currentTarget) zoom(1, offset(event));
       },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigationType, useParams } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -8,6 +8,7 @@ import { byId, PlaceVisual, useTravel, type Place } from "../../places";
 import { fetchMapPoints, type MapPoints } from "../data/mapPoints";
 import { positionIcon } from "../data/map";
 import { useStreetMap } from "../hooks/useStreetMap";
+import { styleMapTile } from "../model/mapDesign";
 import {
   accuracyRadius, maxZoom, minZoom, project, screenPoint, seoul,
   tileSize, viewport, visibleTiles, type Coordinates, type Fix, type View,
@@ -15,24 +16,43 @@ import {
 import { LocationPrompt } from "../ui/LocationPrompt";
 import "./streetMap.scss";
 
-export function Tiles({ view }: { view: View }) {
+function Tile({ src, left, top, quiet, onError }: {
+  src: string; left: number; top: number; quiet: boolean; onError: () => void;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [fallback, setFallback] = useState(false);
+  const simplify = quiet && !fallback;
+  // 같은 타일을 옮기는 동안에는 다시 그리지 않는다.
+  function draw(image: HTMLImageElement) {
+    const ctx = canvas.current?.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    try {
+      ctx.drawImage(image, 0, 0, tileSize, tileSize);
+      const pixels = ctx.getImageData(0, 0, tileSize, tileSize);
+      styleMapTile(pixels.data, tileSize);
+      ctx.putImageData(pixels, 0, 0);
+    } catch {
+      setFallback(true);
+    }
+  }
+  return <>
+    <img key={String(simplify)} className="osm-tile" crossOrigin={simplify ? "anonymous" : undefined}
+      src={src} alt="" width={tileSize} height={tileSize} style={{ left, top }} draggable={false}
+      referrerPolicy="strict-origin-when-cross-origin"
+      onLoad={simplify ? event => draw(event.currentTarget) : undefined}
+      onError={simplify ? () => setFallback(true) : onError} />
+    {simplify && <canvas ref={canvas} aria-hidden="true" width={tileSize} height={tileSize} style={{ left, top }} />}
+  </>;
+}
+
+export function Tiles({ view, quiet = false }: { view: View; quiet?: boolean }) {
   const [failed, setFailed] = useState(new Set<string>());
   const tiles = visibleTiles(view);
   return (
     <>
       {tiles.map(({ src, left, top }) => !failed.has(src) && (
-        <img
-          key={src}
-          className="osm-tile"
-          src={src}
-          alt=""
-          width={tileSize}
-          height={tileSize}
-          style={{ left, top }}
-          draggable={false}
-          referrerPolicy="strict-origin-when-cross-origin"
-          onError={() => setFailed((previous) => new Set(previous).add(src))}
-        />
+        <Tile key={src} src={src} left={left} top={top} quiet={quiet}
+          onError={() => setFailed((previous) => new Set(previous).add(src))} />
       ))}
       {tiles.some(({ src }) => failed.has(src)) && (
         <div className="osm-issue" role="status">
@@ -44,7 +64,7 @@ export function Tiles({ view }: { view: View }) {
   );
 }
 
-export function mapPins(view: View, points: MapPoints, isOpen: (place: Place) => boolean, selected?: Place) {
+function mapPins(view: View, points: MapPoints, isOpen: (place: Place) => boolean, selected?: Place) {
   const pins: { left: number; top: number; places: Place[]; point: Coordinates }[] = [];
   // 선택한 장소가 묶음의 기준점이 되도록 한다. 같은 건물의 다른 매장으로 중심을 옮기지 않는다.
   const ordered = [...points];
@@ -54,7 +74,7 @@ export function mapPins(view: View, points: MapPoints, isOpen: (place: Place) =>
     if (!place || place.visitOnHold || !isOpen(place)) continue;
     const { left, top } = screenPoint(view, point);
     if (left < 0 || top < 0 || left > viewport.width || top > viewport.height) continue;
-    const group = pins.find((pin) => Math.abs(pin.left - left) < 70 && Math.abs(pin.top - top) < 64);
+    const group = pins.find(pin => Math.abs(pin.left - left) < 70 && Math.abs(pin.top - top) < 64);
     if (group) group.places.push(place);
     else pins.push({ left, top, places: [place], point });
   }

@@ -55,7 +55,7 @@ it("잠긴 장소는 드래그하거나 상세 주소로 들어가도 포포와 
   expect(router.state.location.pathname).toBe(href.place("ilmi"));
   await act(() => router.navigate(href.placeDetail("ilmi")));
   expect(document.querySelector(".tv-detail, .tv-popo")).toBeNull();
-  expect(screen.getByText("정확한 위치와 이름은 게임을 깨면 보여요")).toBeTruthy();
+  expect(screen.getByText("이름과 장소 정보는 게임을 깨면 보여요")).toBeTruthy();
   router.dispose();
 });
 

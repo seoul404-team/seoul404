@@ -29,11 +29,16 @@
   }
   .walking-map {
     display: block;
+    position: relative;
+    overflow: hidden;
+    flex: none;
     height: 150px;
     margin-top: 12px;
     border-radius: 20px;
-    background: url("/v8/onboarding/gangnam.webp") -260px -330px / 1028px 865px;
+    background: #f8f8f8;
     box-shadow: inset 0 0 0 1.5px #d1d1d4;
+    img { position: absolute; max-width: none; opacity: .24; filter: grayscale(1); }
+    small { position: absolute; bottom: 5px; right: 12px; font-size: 10px; background: #fffe; }
   }
   h2 {
     margin: 20px 0 6px;
@@ -51,15 +56,6 @@
   }
   li:last-child .seoul-row {
     box-shadow: none;
-  }
-  [data-place="market"] {
-    background: url("/v8/travel/market.webp") -88px -235px / 218px auto;
-  }
-  [data-place="river"] {
-    background: url("/v8/travel/river.webp") -252px -800px;
-  }
-  [data-place="street"] {
-    background: url("/v8/travel/street.webp") -198px -488px;
   }
   .walking-number {
     width: 28px;
