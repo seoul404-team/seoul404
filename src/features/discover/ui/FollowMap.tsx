@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { mapIcon, walkingPopo } from "./mapArt";
 import { useTravel, type Place } from "../../places";
 import { useStreetMap } from "../hooks/useStreetMap";
 import { accuracyRadius, project, screenPoint, validCoordinates, viewport, type Fix } from "../model/streetMap";
@@ -64,10 +65,10 @@ export function FollowMap({ start, points, filter, selected, follow, stop, choos
             onClick={() => view.zoom < 17 ? setView(project(point, 17)) : setNearby(places)}>{places.length}곳</button>
           : <DiscoveryPin key={places[0].id} place={places[0]} left={left} top={top} filter={filter}
             selected={selected === places[0]} reveal={false} choose={() => choose(places[0])} />)}
-      {follow && trail.map((p,i) => <img key={i} className="sm-track" alt="" src="/v8/discovery/paw.svg" style={{...screenPoint(view,p),opacity:(i+1)/12}} />)}
+      {follow && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p),opacity:(i+1)/12}} />)}
       <div className="sm-here" role="img" aria-label="포포 · 내 위치" style={screenPoint(view,start)}>
-        {follow ? <><i style={{width:size,height:size}}/><img src="/v8/discovery/popo.webp" alt="" /><b>같이 걷자냥!</b></> :
-          <img src="/v8/discovery/ears.svg" alt=""/>}
+        {follow ? <><i style={{width:size,height:size}}/><img src={walkingPopo} alt="" /><b>같이 걷자냥!</b></> :
+          <img src={mapIcon("ears")} alt=""/>}
       </div>
     </div>
     <aside className="sm-osm-tools">

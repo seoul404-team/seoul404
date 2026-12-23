@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
 import { requestLocation, type LocationIssue } from "../model/location";
 import type { Fix } from "../model/streetMap";
+import { locationPopo } from "./mapArt";
 import "./locationPrompt.scss";
 
 type Props = {
@@ -74,10 +75,7 @@ export function LocationPrompt({ close, locate, follow }: Props) {
       }}
     >
       <section>
-        <img
-          src={`/v8/confirmed/${step === "denied" ? "location-sleeping" : "location-confused"}.webp`}
-          alt=""
-        />
+        <img src={step === "denied" ? locationPopo.denied : locationPopo.ask} alt="" />
         <h2 id="location-request" aria-live="polite">{heading}</h2>
         <p id="location-description">{follow && step === "ask" ? "지도를 움직이거나 발견 화면을 떠날 때까지 포포가 내 위치를 따라가요. 좌표는 저장하지 않아요. 보이는 지역의 지도 이미지는 OpenStreetMap에서 받아요." : description}</p>
         {step === "ask" ? (

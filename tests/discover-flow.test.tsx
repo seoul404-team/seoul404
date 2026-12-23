@@ -259,7 +259,10 @@ it("목멱산방 사진이 늦어도 빈 이미지나 태그가 씌워진 화살
   const router = await visit(paths.discover);
   try {
     const map = within(screen.getByLabelText("지도 영역"));
-    fireEvent.focus(map.getAllByLabelText(/숨은 명소 ·/)[0]);
+    const locked = map.getAllByLabelText(/숨은 명소 ·/)[0];
+    fireEvent.focus(locked);
+    expect(locked.querySelectorAll("img")).toHaveLength(1);
+    expect(locked.querySelector(".sm-focus")).toBeNull();
     expect(request).not.toHaveBeenCalled();
     const pin = map.getByLabelText("목멱산방");
     fireEvent.focus(pin);
@@ -270,7 +273,7 @@ it("목멱산방 사진이 늦어도 빈 이미지나 태그가 씌워진 화살
     const arrow = card.getByRole("button", { name: "목멱산방" }).querySelector('[data-icon="chevron-right"]');
     expect(map.getByText("남산골한옥마을").hasAttribute("data-above")).toBe(true);
     expect(arrow).toBeTruthy();
-    expect(arrow?.closest(".sm-secret-tag")).toBeNull();
+    expect(arrow?.parentElement?.nextElementSibling?.textContent).toBe("먹거리");
     expect(gallery.querySelector("img:not([src])")).toBeNull();
     expect(gallery.querySelector(".sm-photo-pending")).toBeTruthy();
     await act(async () => finish(new Blob(["photo"], { type: "image/webp" })));
@@ -303,11 +306,14 @@ it("핀 카드에서 그룹을 만들고 이동한 뒤 저장한 곳을 그룹�
   expect(stored.saveGroups[0]).toMatchObject({ name: "야경", memo: "저녁에 가기", shape: "heart" });
   expect(stored.savedIn.tower).toBe(stored.saveGroups[0].id);
   const pin = within(screen.getByLabelText("지도 영역")).getByLabelText("N서울타워");
-  expect(pin.querySelector(".sm-shape")?.getAttribute("src")).toContain("heart.svg");
+  const { mapIcon } = await import("../src/features/discover/ui/mapArt");
+  expect(mapIcon("heart")).toMatch(/^data:image\/svg/);
+  expect(pin.querySelector(".sm-shape")?.getAttribute("src")).toBe(mapIcon("heart"));
+  expect(pin.querySelector(".sm-focus")).toBeTruthy();
   fireEvent.click(button("그룹 바꾸기"));
   fireEvent.click(button(/맛집 0곳/));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ saved: ["tower"], savedIn: { tower: "food" } });
-  expect(pin.querySelector(".sm-shape")?.getAttribute("src")).toContain("fish.svg");
+  expect(pin.querySelector(".sm-shape")?.getAttribute("src")).toBe(mapIcon("fish"));
   fireEvent.click(button("닫기"));
   fireEvent.click(button("저장한 곳"));
   const groups = within(await screen.findByLabelText("저장 그룹"));
@@ -360,5 +366,70 @@ it("기기 위치를 따라가다가 지도를 옮기면 추적을 해제하고 
   expect(clear).toHaveBeenCalledWith(42);
   expect(screen.queryByText("같이 걷자냥!")).toBeNull();
   expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/37\.540123|126\.981121/);
+  router.dispose();
+});
+
+it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 요약에는 같은 위치에 분류가 나온다", async () => {
+  localStorage.setItem(key, JSON.stringify({
+    onboarded: true, best: { "1-1": 3, "1-2": 3 }, saved: ["jamdubong"],
+  }));
+  const router = await visit(paths.discover);
+  const map = within(screen.getByLabelText("지도 영역"));
+  for (const [name, category] of [
+    ["일미집", "먹거리"], ["다산성곽길", "산책"], ["잠두봉 포토아일랜드", "볼거리"], ["남산케이블카", "볼거리"],
+  ]) {
+    const pin = map.getByLabelText(name);
+    const secret = pin.querySelector(".sm-secret");
+    fireEvent.click(pin);
+    const card = within(await screen.findByLabelText("장소 요약"));
+    const title = card.getByRole("button", { name });
+    expect(title.nextElementSibling?.tagName).toBe("SMALL");
+    expect(title.nextElementSibling?.textContent).toBe(category);
+    expect(card.queryByText("숨은 명소")).toBeNull();
+    expect(card.getByLabelText("장소 이미지").firstElementChild?.tagName).toBe("BUTTON");
+    expect(card.getByRole("button", { name: "공유" })).toBeTruthy();
+    expect(pin.querySelectorAll(".sm-focus, .sm-secret")).toHaveLength(1);
+    expect(!!pin.querySelector(".sm-focus")).toBe(name === "남산케이블카");
+    if (name !== "남산케이블카") {
+      expect(pin.querySelector(".sm-secret")).toBe(secret);
+      expect(pin.querySelectorAll("[data-art]")).toHaveLength(1);
+      expect(screen.getByLabelText("지도 영역").querySelector("[data-above]")).toBeNull();
+    }
+    if (name === "잠두봉 포토아일랜드") {
+      expect(pin.querySelector(".sm-saved-badge")).toBeTruthy();
+      fireEvent.click(title);
+      const detail = within(await screen.findByLabelText("장소 상세"));
+      const heading = detail.getByRole("heading", { name });
+      expect(heading.nextElementSibling?.tagName).toBe("SMALL");
+      expect(heading.nextElementSibling?.textContent).toBe(category);
+      expect(detail.queryByText("숨은 명소")).toBeNull();
+      expect(detail.getByText(/노을 질 때/).querySelector(".sm-peek")).toBeTruthy();
+      expect(detail.getByLabelText("장소 이미지").firstElementChild?.children).toHaveLength(1);
+      expect(pin.querySelector(".sm-focus")).toBeNull();
+    }
+    fireEvent.click(screen.getByLabelText("닫기"));
+    await screen.findByLabelText("추천 장소");
+  }
+  await act(() => router.navigate(paths.discover, { state: { focus: "jamdubong", reveal: true } }));
+  const found = within(screen.getByLabelText("새로 열린 명소"));
+  expect(found.getByText("볼거리").tagName).toBe("SMALL");
+  expect(found.queryByText("숨은 명소")).toBeNull();
+  expect(found.getByText("찾았다냥!")).toBeTruthy();
+  expect(map.getByLabelText("잠두봉 포토아일랜드").querySelector(".sm-mask")).toBeTruthy();
+  router.dispose();
+});
+
+it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 그린다", async () => {
+  const router = await visit(paths.discover);
+  const map = screen.getByLabelText("서울 발견 지도");
+  const pin = within(map).getByLabelText("N서울타워");
+  fireEvent.click(pin);
+  const card = await screen.findByLabelText("장소 요약");
+  expect(pin.querySelector<HTMLElement>(".sm-focus")?.style.backgroundImage).toContain("data:image/svg+xml");
+  expect(pin.querySelector(".sm-focus-tower")?.getAttribute("src")).toMatch(/^data:image\/svg/);
+  const icons = map.querySelectorAll(".sm-pin img, .sm-popo, .sm-close img, .sm-card footer img");
+  expect(icons.length).toBeGreaterThan(10);
+  for (const img of icons) expect(img.getAttribute("src")).toMatch(/^data:image\//);
+  expect(card.querySelector(".sm-close img")).toBeTruthy();
   router.dispose();
 });

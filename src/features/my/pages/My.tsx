@@ -7,6 +7,12 @@ import { Emergency } from "../ui/Emergency";
 import { Portrait } from "../ui/Portrait";
 import { Switch } from "../ui/Switch";
 
+// 첫 진입과 긴급 연락처 직행 모두 같은 원화를 추가 요청 없이 표시한다.
+const myArt = import.meta.glob<string>([
+  "/public/v8/profile/{gear,Phone,Mark,Flag,Globe,Sound,Pin,Star,Link}.svg",
+  "/public/v8/{stamp,empty}-*.webp",
+], { eager: true, query: "?inline", import: "default" });
+
 export function My({ emergency = false }: { emergency?: boolean }) {
   const places = usePlaces();
   const { state, update, stamps } = useGameStore();
@@ -34,7 +40,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <header>
           <h1>마이</h1>
           <Link to={paths.profile} aria-label="프로필 설정">
-            <img src="/v8/profile/gear.svg" alt="" />
+            <img src={myArt["/public/v8/profile/gear.svg"]} alt="" />
           </Link>
         </header>
         <Link className="pr-pass" to={paths.profile}>
@@ -60,7 +66,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
               return (
                 <span key={name} className={earned ? "earned" : ""}>
                   <img
-                    src={"/v8/" + (earned ? "stamp" : "empty") + "-" + (i + 1) + ".webp"}
+                    src={myArt[`/public/v8/${earned ? "stamp" : "empty"}-${i + 1}.webp`]}
                     alt={earned ? "획득" : "미획득"}
                   />
                   {name}
@@ -73,7 +79,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
           {rows.map(([icon, title, to, info]) => {
             const label = (
               <>
-                <img src={"/v8/profile/" + icon + ".svg"} alt="" />
+                <img src={myArt[`/public/v8/profile/${icon}.svg`]} alt="" />
                 {title}
               </>
             );

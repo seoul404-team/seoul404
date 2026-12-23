@@ -16,13 +16,14 @@ import { DiscoveryPin } from "./DiscoveryPins";
 import { FollowMap, meters } from "./FollowMap";
 import { LocationPrompt } from "./LocationPrompt";
 import { SavedSheet } from "./SavedSheet";
+import { walkingPopo } from "./mapArt";
 
 const chips = ["전체", "저장한 곳", ...filters.filter(f => f !== "전체" && f !== "저장한 곳")];
 
 // 지도만 확대되고 핀은 크기가 고정되므로 화면상 거리로 말풍선과 이름의 겹침을 판단한다.
 function labelAbove(place: Place, selected: Place | undefined, zoom: number) {
   const focus = selected && anchors[selected.id];
-  if (!focus || place.game) return false;
+  if (!focus || selected?.game || place.game) return false;
   const [x, y] = anchors[place.id];
   const gap = (focus[1] - y) * zoom;
   // 선택 핀은 중심 위 8~67px, 일반 이름은 중심 아래 13~29px에 그려진다.
@@ -135,7 +136,7 @@ export function SeoulMap({ filter }: { filter: string }) {
           setAsking(true);
         }}><LineIcon name="locate-fixed" /></button>}
       {active ? <>
-        {!reveal && !state?.detail && !following && <img className="sm-popo" src="/v8/discovery/popo.webp" alt="" />}
+        {!reveal && !state?.detail && !following && <img className="sm-popo" src={walkingPopo} alt="" />}
         <MapCard key={active.id} place={active} detail={!!state?.detail} reveal={reveal}
           close={close} expand={() => change({detail:true, reveal:false})}
           distance={fix && distance ? (meters(fix,distance)/1000).toFixed(1)+"km" : undefined} />

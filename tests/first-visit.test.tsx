@@ -150,6 +150,8 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   const pieces = Array.from(document.querySelectorAll<HTMLElement>('.pr-gift > [aria-hidden="true"] > i'));
   const offset = (piece: HTMLElement, key: string) => parseFloat(piece.style.getPropertyValue(key));
   expect(pieces).toHaveLength(34);
+  expect(pieces.every(p => p.style.backgroundColor && !p.style.backgroundImage)).toBe(true);
+  expect(new Set(pieces.map(p => p.style.backgroundColor)).size).toBe(5);
   expect(pieces.filter(p => offset(p, "--launch-x") < 0 && offset(p, "--reach") > 0)).toHaveLength(17);
   expect(pieces.filter(p => offset(p, "--launch-x") === 100 && offset(p, "--reach") < 0)).toHaveLength(17);
   expect(pieces.every(p => offset(p, "--rise") < 0)).toBe(true);
@@ -163,7 +165,12 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
     }
   }
   fireEvent.click(screen.getByText("선물 받기"));
-  expect(await screen.findByText("내 위치")).toBeTruthy();
+  await screen.findByText("여기는 발견이야!");
+  const map = screen.getByLabelText("서울 발견 지도");
+  expect(map.closest("main")?.hasAttribute("inert")).toBe(true);
+  expect(map.contains(screen.getByLabelText("장소 검색"))).toBe(true);
+  expect(screen.getByLabelText("추천 장소")).toBeTruthy();
+  expect(document.querySelector(".pr-map-example")).toBeNull();
   expect(document.querySelector(".pr-gift")).toBeNull();
   expect(screen.queryByText("강남역")).toBeNull();
   fireEvent.click(screen.getByText("여기는 발견이야!"));
@@ -271,7 +278,11 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   fireEvent.click(await screen.findByText("Continue as guest"));
   fireEvent.click(screen.getByText("Claim gift"));
   await screen.findByText("Discover Seoul");
+  const map = screen.getByLabelText("서울 발견 지도");
   fireEvent.click(screen.getByText("SKIP"));
+  await screen.findByText("Discover");
+  expect(screen.getByLabelText("서울 발견 지도")).toBe(map);
+  expect(map.closest("main")?.hasAttribute("inert")).toBe(false);
   expect(await screen.findByText("Discover")).toBeTruthy();
   resumed.dispose();
 });

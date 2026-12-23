@@ -1,7 +1,8 @@
 import { photoIntent, PlaceVisual, useTravel, type Place } from "../../places";
 import { Shape } from "./SaveGroups";
+import { mapIcon, type CategoryIcon } from "./mapArt";
 
-const icons: Record<string,string> = { "먹거리":"bowl", "카페/바":"cup", "볼거리":"scope", "산책":"yarn" };
+const icons: Record<string,CategoryIcon> = { "먹거리":"bowl", "카페/바":"cup", "볼거리":"scope", "산책":"yarn" };
 
 // 3916:28310–28331. 잠두봉 중심을 기준으로 해 두 번째 명소도 자기 위치에서 열린다.
 const fragments = [
@@ -40,14 +41,16 @@ export function DiscoveryPin({ place, filter, top, left, selected, reveal, inact
       data-active={filter !== "전체" && !hidden && place.tags.includes(filter)}
       data-saved={!!group} data-reveal={reveal} aria-label={hidden ? name + " · " + place.hint : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(hidden || inactive ? undefined : place.id)}>
-      {selected && !reveal && <span className="sm-focus">{place.id === "tower"
-        ? <img alt="" className="sm-focus-tower" src="/v8/discovery/focus.svg" />
-        : <PlaceVisual place={place} alt="" />}</span>}
+      {selected && !place.game && <span className="sm-focus" style={{ backgroundImage: `url("${mapIcon("bubble")}")` }}>
+        {place.id === "tower"
+          ? <img alt="" className="sm-focus-tower" decoding="sync" src={mapIcon("focus")} />
+          : <PlaceVisual place={place} alt="" decoding="sync" />}
+      </span>}
       {place.game ? <span className="sm-secret">
         <PlaceVisual place={place} src={hidden ? place.lockedThumb : place.thumb} alt="" draggable={false} />
         {reveal && <UnlockEffect place={place} />}
       </span> : <span className="sm-dot">
-        {group ? <Shape shape={group.shape} /> : <img src={"/v8/discovery/"+icon+".svg"} alt="" />}
+        {group ? <Shape shape={group.shape} /> : <img src={mapIcon(icon)} alt="" />}
       </span>}
       {!reveal && group && place.game && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
       {!reveal && <small data-above={labelAbove || undefined}>{name}</small>}
