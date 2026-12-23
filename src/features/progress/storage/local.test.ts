@@ -108,12 +108,22 @@ it("게스트 이름 700개 조합은 서로 다르고 프로필의 12자 제한
   for (let i = 0; i < 700; i++) {
     random.mockReturnValue((i + 0.5) / 700);
     const { nickname } = initialState();
+    expect(nickname.endsWith("고양이")).toBe(true);
     expect(nickname.length).toBeLessThanOrEqual(12);
     names.add(nickname);
   }
   expect(names.size).toBe(700);
   expect(names.has("치즈 먹는 고양이")).toBe(true);
-  expect(names.has("호떡 뒤집는 판다")).toBe(true);
+  expect(names.has("호떡 뒤집는 별빛고양이")).toBe(true);
+});
+
+it("이전 자동 이름만 고양이로 바꾸고 직접 정한 같은 이름은 유지한다", () => {
+  const state = { nickname: "치즈 먹는 토끼", saved: ["tower"], best: { "1-1": 2 } };
+  localStorage.setItem(key, JSON.stringify(state));
+  expect(load()).toMatchObject({ ...state, nickname: "치즈 먹는 고양이" });
+  expect(load().nickname).toBe("치즈 먹는 고양이");
+  localStorage.setItem(key, JSON.stringify({ ...state, nicknameEdited: true }));
+  expect(load().nickname).toBe(state.nickname);
 });
 
 it("첫 생성한 이름은 재접속해도 유지하고 직접 저장한 이름은 덮어쓰지 않는다", () => {
@@ -130,9 +140,9 @@ it("이전 고정 게스트 이름만 한 번 바꾸고 진행도와 저장 장�
   const old = { nickname: "게스트 여행자", best: { "1-1": 2 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(old));
   const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
-  expect(load().nickname).toBe("호떡 뒤집는 판다");
+  expect(load().nickname).toBe("호떡 뒤집는 별빛고양이");
   random.mockReturnValue(0);
-  expect(load()).toMatchObject({ ...old, nickname: "호떡 뒤집는 판다" });
+  expect(load()).toMatchObject({ ...old, nickname: "호떡 뒤집는 별빛고양이" });
 });
 
 it("이미 이름이 저장된 사용자도 단순 열람 기록만 제거하고 게임과 저장 장소를 보존한다", () => {
