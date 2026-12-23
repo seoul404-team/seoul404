@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { RouterProvider } from "react-router";
+import { afterEach, expect, it } from "vitest";
+import { createSeoulRouter } from "../src/app/router";
+import { href, paths } from "../src/shared/navigation/paths";
+
+HTMLElement.prototype.scrollTo = function (this: HTMLElement, left: number, top: number) {
+  this.scrollLeft = left;
+  this.scrollTop = top;
+} as typeof HTMLElement.prototype.scrollTo;
+
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+});
+
+function visit(pathname: string) {
+  window.history.replaceState(null, "", pathname);
+  const router = createSeoulRouter();
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+const namsan = href.district("namsan");
+const closeCard = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: "장소 정보 닫기" }));
+  await screen.findByRole("heading", { name: "남산" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+};
+
+it.each([href.place("dasan"), href.placeDetail("dasan")])(
+  "%s 직접 진입 후 잠금 카드를 닫고 남산에서 뒤로 가도 카드가 다시 뜨지 않는다",
+  async (pathname) => {
+    const router = visit(pathname);
+    await closeCard();
+    expect(router.state.location.pathname).toBe(namsan);
+    fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+    await screen.findByLabelText("지도 영역");
+    expect(router.state.location.pathname).toBe(paths.discover);
+    router.dispose();
+  },
+);
+
+it("남산에서 두 번째 잠금 카드를 열고 닫아도 목록과 갤러리 위치가 유지되고 뒤로 한 번에 지도로 돌아간다", async () => {
+  const router = visit(paths.discover);
+  fireEvent.click(within(screen.getByLabelText("지도 영역")).getByLabelText(/모양이 다른 옛 돌/));
+  await closeCard();
+  const districtKey = router.state.location.key;
+  const list = () => document.querySelector<HTMLElement>('[data-restore-scroll="district"]')!;
+  const gallery = () => document.querySelector<HTMLElement>('[data-restore-scroll="gallery"]')!;
+  list().scrollTop = 110;
+  gallery().scrollLeft = 130;
+  fireEvent.click(screen.getByRole("link", { name: /나무 사이로 도심이 열리는 전망대/ }));
+  await screen.findByRole("link", { name: "게임으로 열기" });
+  expect(router.state.location.pathname).toBe(href.place("jamdubong"));
+  expect([list().scrollTop, gallery().scrollLeft]).toEqual([110, 130]);
+  await closeCard();
+  expect(router.state.location).toMatchObject({ pathname: namsan, key: districtKey });
+  expect([list().scrollTop, gallery().scrollLeft]).toEqual([110, 130]);
+  window.history.back();
+  await screen.findByLabelText("지도 영역");
+  expect(router.state.location.pathname).toBe(paths.discover);
+  window.history.forward();
+  await screen.findByRole("heading", { name: "남산" });
+  expect(router.state.location.pathname).toBe(namsan);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  router.dispose();
+});

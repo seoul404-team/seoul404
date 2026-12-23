@@ -24,6 +24,35 @@ function open(pathname: string = paths.discover, state?: object) {
   return router;
 }
 
+it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 네모 핀 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
+  const router = open(paths.discover, { filter: "산책" });
+  const pin = () => within(screen.getByLabelText("지도 영역")).getByLabelText(/모양이 다른 옛 돌/);
+  fireEvent.click(pin());
+  const handle = await screen.findByRole("button", { name: "장소 정보 닫기" });
+  expect(router.state.location.pathname).toBe(href.place("dasan"));
+  expect(screen.queryByText("다산성곽길")).toBeNull();
+  expect(screen.getByText("잠금 해제 방법 보기").getAttribute("href")).toBe(paths.exploration);
+  if (method === "손잡이") fireEvent.click(handle);
+  if (method === "배경") fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+  if (method === "뒤로") await act(() => router.navigate(-1));
+  if (method === "Escape") fireEvent.keyDown(handle, { key: "Escape" });
+  if (method === "아래로 끌기") {
+    const down = { pointerId: 1, isPrimary: true, button: 0, clientX: 215, clientY: 500 };
+    fireEvent.pointerDown(handle, down);
+    fireEvent.pointerMove(handle, { ...down, clientY: 562 });
+    fireEvent.pointerUp(handle, { ...down, clientY: 562 });
+  }
+  await screen.findByRole("heading", { name: "남산" });
+  expect(router.state.location.pathname).toBe(href.district("namsan"));
+  expect(screen.queryByLabelText("장소 정보 닫기")).toBeNull();
+  expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  await screen.findByLabelText("지도 영역");
+  expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { filter: "산책" } });
+  expect(pin().getAttribute("data-locked")).toBe("true");
+  router.dispose();
+});
+
 it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르면 보던 추천으로 돌아온다", async () => {
   const router = open();
   const toggle = () => screen.getByRole("button", { name: "이런 곳 어때요?" });
