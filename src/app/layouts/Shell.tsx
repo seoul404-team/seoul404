@@ -7,7 +7,7 @@ import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
 import { byId, useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
-const tabIcons = import.meta.glob<string>("/public/v8/confirmed/tab-*.webp", {
+const tabIcons = import.meta.glob<string>(["/public/v8/confirmed/tab-*.webp", "/public/v8/discovery/guide*.svg"], {
   eager: true, query: "?inline", import: "default",
 });
 
@@ -48,8 +48,8 @@ export function Shell() {
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
     <div className="app-shell" data-touring={!!tourPage} data-catalog-source={catalogSource}>
-      <main className="viewport" ref={ref}>
-        {tourPage ? <TourScene page={tourPage} /> : <Outlet />}
+      <main className="viewport" ref={ref} inert={!!tourPage}>
+        {tourPage && tourPage !== "discover" ? <TourScene page={tourPage} /> : <Outlet />}
       </main>
       {activeTab && (
         <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">
@@ -58,8 +58,8 @@ export function Shell() {
             <NavLink end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
               state={page === "guides" ? { area: guideArea } : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
-                <img src={page === "guides" ? "/v8/discovery/guide.svg" : tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
-                <img src={page === "guides" ? "/v8/discovery/guide-active.svg" : tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />
+                <img src={page === "guides" ? tabIcons["/public/v8/discovery/guide.svg"] : tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
+                <img src={page === "guides" ? tabIcons["/public/v8/discovery/guide-active.svg"] : tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />
               </span>
               {copy.tabs[page]}
             </NavLink>
