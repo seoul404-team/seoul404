@@ -170,7 +170,9 @@ export function watchPlacePhotos(initialPins: string[] = []) {
         if (version(p.id)) await getPlacePhoto(p.id);
       }
     }
-    for (let i = 0; i < 4; i++) void warm();
+    const path = window.location?.pathname;
+    const limit = path === "/" || path === "/onboarding" ? 1 : 4;
+    for (let i = 0; i < limit; i++) void warm();
   }
   const resume = () => void refresh();
   const timer = window.setInterval(resume, 300000);

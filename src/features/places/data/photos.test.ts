@@ -163,3 +163,63 @@ it("로컬에서도 공개 지도 핀을 먼저 받아 두며 잠긴 곳과 지�
     stop();
   }
 });
+
+it.each(["/", "/onboarding"])("%s 재생 중에는 첫 프레임 이후 유휴 시간에 한 묶음만 요청한다", async (path) => {
+  let finish!: (response: Response) => void;
+  const pending = new Promise<Response>(resolve => { finish = resolve; });
+  const fetch = vi.fn(async (url: string) => url === "/covers" ? pending : data(url));
+  vi.stubGlobal("fetch", fetch);
+  const { start, headers, gallery } = visit(path);
+  const idle: (() => void)[] = [];
+  Object.assign(window, { requestIdleCallback: (callback: () => void) => idle.push(callback) });
+  await gallery.initial;
+  expect(start).toBeUndefined();
+  expect(headers).toHaveLength(0);
+  gallery.warmSplash();
+  gallery.warmSplash();
+  expect(headers).toHaveLength(3);
+  expect(headers[0].href).toBe("/v8/discovery/map.webp");
+  expect(headers.every(h => h.fetchPriority === "low")).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(idle).toHaveLength(1);
+  idle.shift()!();
+  await Promise.resolve();
+  expect(fetch).toHaveBeenLastCalledWith("/covers", expect.objectContaining({ priority: "low" }));
+  expect(fetch).toHaveBeenCalledTimes(2);
+  gallery.finishSplash();
+  gallery.finishSplash();
+  expect(fetch).toHaveBeenCalledTimes(4);
+  finish(new Response("abcd"));
+  await vi.waitFor(() => expect(gallery.ready.size).toBe(11));
+  expect(fetch).toHaveBeenCalledTimes(packs.length + 1);
+});
+
+it("데이터 절약 중에는 스플래시에서 지도와 사진 묶음을 요청하지 않는다", async () => {
+  const fetch = vi.fn(async (url: string) => data(url));
+  vi.stubGlobal("fetch", fetch);
+  const { start, headers, gallery } = visit("/", true);
+  await gallery.initial;
+  gallery.warmSplash();
+  gallery.finishSplash();
+  expect(start).toBeUndefined();
+  expect(headers).toHaveLength(0);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("유휴 콜백이 없는 브라우저도 다음 프레임까지 사진 묶음을 미루고 발견 지도는 한 번만 받는다", async () => {
+  const fetch = vi.fn(async (url: string) => data(url));
+  vi.stubGlobal("fetch", fetch);
+  const { gallery, headers } = visit("/onboarding");
+  const frames: (() => void)[] = [];
+  Object.assign(window, { requestAnimationFrame: (fn: () => void) => frames.push(fn) });
+  gallery.warmSplash();
+  await gallery.initial;
+  expect(headers.filter(h => h.href === "/v8/discovery/map.webp")).toHaveLength(1);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(frames).toHaveLength(1);
+  frames.shift()!();
+  await Promise.resolve();
+  expect(fetch).toHaveBeenCalledTimes(2);
+  gallery.finishSplash();
+  await vi.waitFor(() => expect(gallery.ready.size).toBe(11));
+});

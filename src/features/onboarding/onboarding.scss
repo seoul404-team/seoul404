@@ -1,7 +1,7 @@
 @use "../../shared/styles/tokens" as *;
 $line: #d1d1d4;
 
-// 첫 화면에 필요한 글자는 CSS와 함께 전달해 스플래시를 건너뛰어도 글꼴 교체가 없다.
+// 첫 화면에 필요한 글자는 CSS와 함께 전달해 언어 선택으로 넘어갈 때 글꼴 교체가 없다.
 @each $weight in 400, 500, 600, 700 {
   @font-face {
     font-family: "Paperlogy Welcome";
@@ -46,6 +46,10 @@ $line: #d1d1d4;
 }
 .pr-splash {
   background: #1c1c1e;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  img { pointer-events: none; }
 }
 .pr-film {
   background: #1c1c1f;

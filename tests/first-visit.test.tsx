@@ -13,6 +13,16 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+async function throughSplash(enter: () => ReturnType<typeof open>) {
+  vi.useFakeTimers();
+  const router = await enter();
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  expect(screen.getByLabelText("서울404 시작")).toBeTruthy();
+  act(() => vi.advanceTimersByTime(5400));
+  vi.useRealTimers();
+  return router;
+}
+
 async function open(path = "/") {
   vi.resetModules();
   const { createSeoulRoutes } = await import("../src/app/router");
@@ -71,10 +81,9 @@ it("게임 주소에서 새로고침하면 스플래시부터 안내를 다시 �
     linked: "Google",
   };
   localStorage.setItem(key, JSON.stringify(existing));
-  const router = await openBrowser("/games/1-1/play", "reload");
+  const router = await throughSplash(() => openBrowser("/games/1-1/play", "reload"));
   expect(router.state.location).toMatchObject({ pathname: paths.onboarding, search: "" });
   expect(router.state.historyAction).toBe("REPLACE");
-  fireEvent.click(screen.getByLabelText("서울404 시작"));
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
@@ -100,8 +109,7 @@ it("게임 주소에서 새로고침하면 스플래시부터 안내를 다시 �
 it("안내 중 새로고침해도 이전 단계를 덮어쓰지 않고 스플래시부터 보여 준다", async () => {
   const existing = { onboarded: false, gift: true, welcomeStep: "base", saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(existing));
-  const router = await openBrowser(paths.base, "reload");
-  fireEvent.click(screen.getByLabelText("서울404 시작"));
+  const router = await throughSplash(() => openBrowser(paths.base, "reload"));
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
   router.dispose();
@@ -110,8 +118,7 @@ it("안내 중 새로고침해도 이전 단계를 덮어쓰지 않고 스플래
 it("승차권이 없는 기존 사용자도 수령할 때만 승차권이 저장된다", async () => {
   const existing = { onboarded: true, best: { "1-1": 2 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify({ ...existing, gift: false }));
-  const router = await openBrowser(paths.discover, "reload");
-  fireEvent.click(screen.getByLabelText("서울404 시작"));
+  const router = await throughSplash(() => openBrowser(paths.discover, "reload"));
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
@@ -130,8 +137,7 @@ it.each(["navigate", "back_forward"] as const)("%s 진입은 원래 URL을 유�
 });
 
 it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안내 → 재방문", async () => {
-  const router = await open();
-  fireEvent.click(await screen.findByLabelText("서울404 시작"));
+  const router = await throughSplash(() => open());
   expect(router.state.location.pathname).toBe(paths.onboarding);
   expect(screen.queryByLabelText("주 메뉴")).toBeNull();
   expect(document.querySelector('[data-node-id="3188:16021"]')).not.toBeNull();
@@ -254,8 +260,7 @@ it("여행 날짜와 남산 클리어 기록, 최근에 얻은 카드를 첫 안
 });
 
 it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어로 안내한다", async () => {
-  const first = await open();
-  fireEvent.click(await screen.findByLabelText("서울404 시작"));
+  const first = await throughSplash(() => open());
   fireEvent.click(screen.getByText("English"));
   fireEvent.click(screen.getByText("Use English"));
   fireEvent.click(screen.getByText("SKIP"));
@@ -273,8 +278,7 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
 
 it("온보딩에서는 확인 전까지 언어를 저장하지 않고 MY 설정에서는 즉시 저장한다", async () => {
   localStorage.setItem(key, JSON.stringify({ language: "한국어" }));
-  const router = await openBrowser(paths.onboarding, "navigate");
-  fireEvent.click(screen.getByLabelText("서울404 시작"));
+  const router = await throughSplash(() => openBrowser(paths.onboarding, "navigate"));
   const english = screen.getByRole("button", { name: "English" });
   expect(english.closest(".pr-settings")).toBeNull();
   fireEvent.click(english);
@@ -309,7 +313,7 @@ it("V8 스플래시와 이야기의 자동 전환 시간을 지킨다", async ()
   await act(() => router.navigate(paths.onboarding));
   expect(screen.getAllByRole("main")).toHaveLength(1);
   expect(screen.queryByRole("complementary", { hidden: true })).toBeNull();
-  expect(screen.getByAltText("SEOUL404").getAttribute("src")).toBe("/v8/profile/splash.svg");
+  expect(screen.getByAltText("SEOUL404").getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
   expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/profile/gaze.svg"]')).toBeTruthy();
   expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/onboarding/intro-night.webp"]')).toBeTruthy();
   act(() => vi.advanceTimersByTime(5399));

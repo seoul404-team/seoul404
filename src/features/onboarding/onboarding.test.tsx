@@ -1,17 +1,67 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { onboardingRoutes } from "./routes";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  delete window.placeGallery;
+});
 
-it("게스트 시작부터 첫 선물을 받고 발견 투어로 진입한다", async () => {
+function enter() {
+  vi.useFakeTimers();
   const router = createMemoryRouter([...onboardingRoutes, { path: "/discover", element: <div>지도</div> }], {
-    initialEntries: ["/onboarding"],
+    initialEntries: [{ pathname: "/onboarding", state: { restartOnboarding: true } }],
   });
   render(<RouterProvider router={router} />);
-  fireEvent.click(screen.getByLabelText("서울404 시작"));
+  return router;
+}
+
+it("첫 5.4초 동안만 마우스·터치·키보드 입력을 막고 다음 화면의 SKIP은 즉시 동작한다", () => {
+  const router = enter();
+  const splash = screen.getByRole("status", { name: "서울404 시작" });
+  expect(screen.queryByRole("button")).toBeNull();
+  fireEvent.click(splash);
+  fireEvent.pointerDown(splash);
+  fireEvent.touchStart(splash);
+  fireEvent.keyDown(splash, { key: "Enter" });
+  act(() => vi.advanceTimersByTime(5399));
+  fireEvent.touchEnd(splash);
+  fireEvent.keyDown(splash, { key: " " });
+  fireEvent.click(splash);
+  expect(screen.getByRole("status")).toBe(splash);
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.queryByRole("status")).toBeNull();
+  fireEvent.click(screen.getByText("SKIP"));
+  expect(document.querySelector(".pr-film")).toBeTruthy();
+  router.dispose();
+});
+
+it("이미지 요청이 끝나지 않거나 실패해도 재생 시간을 바꾸지 않는다", () => {
+  const warmSplash = vi.fn();
+  const finishSplash = vi.fn();
+  Object.assign(window, { placeGallery: { initial: new Promise(() => {}), warmSplash, finishSplash } });
+  const router = enter();
+  fireEvent.error(screen.getByAltText("SEOUL404"));
+  act(() => vi.advanceTimersByTime(16));
+  expect(warmSplash).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(16));
+  expect(warmSplash).toHaveBeenCalledTimes(1);
+  act(() => vi.advanceTimersByTime(5399 - 32));
+  expect(finishSplash).not.toHaveBeenCalled();
+  expect(screen.getByRole("status")).toBeTruthy();
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.getByText("이 언어로 할래요")).toBeTruthy();
+  expect(finishSplash).toHaveBeenCalledTimes(1);
+  router.dispose();
+});
+
+it("게스트 시작부터 첫 선물을 받고 발견 투어로 진입한다", async () => {
+  const router = enter();
+  act(() => vi.advanceTimersByTime(5400));
+  vi.useRealTimers();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
