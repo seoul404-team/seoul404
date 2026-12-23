@@ -4,20 +4,8 @@ import { chapters, games } from "../../games";
 import { useGameStore } from "../../progress";
 import { welcomeCopy } from "../model/copy";
 
-// 확정 안내 시안 3188:16350, 3188:16558, 3188:17014에도 실제 플레이 기록만 사용합니다.
 export const tourPages = ["discover", "base", "collection"] as const;
 export type TourPage = (typeof tourPages)[number];
-
-function MapPreview() {
-  return (
-    <section className="pr-map-example">
-      <header className="dm-head">
-        <span>내 위치</span>
-      </header>
-      <img src="/v8/popo.svg" alt="" />
-    </section>
-  );
-}
 
 function countdown(start?: string) {
   if (!start) return null;
@@ -118,10 +106,10 @@ function CollectionPreview() {
   );
 }
 
-export function TourScene({ page }: { page: TourPage }) {
-  const Preview = { discover: MapPreview, base: BasePreview, collection: CollectionPreview }[page];
+export function TourScene({ page }: { page: Exclude<TourPage, "discover"> }) {
+  const Preview = { base: BasePreview, collection: CollectionPreview }[page];
   return (
-    <div className="pr-example" data-node-id={{ discover: "3188:16350", base: "3188:16558", collection: "3188:17014" }[page]} aria-hidden="true">
+    <div className="pr-example" data-node-id={{ base: "3188:16558", collection: "3188:17014" }[page]} aria-hidden="true">
       <Preview />
     </div>
   );

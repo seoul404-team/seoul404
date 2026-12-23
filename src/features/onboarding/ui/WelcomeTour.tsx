@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
@@ -10,7 +10,7 @@ export function WelcomeTour({ page }: { page: TourPage }) {
   const navigate = useNavigate();
   const pane = useRef<HTMLDialogElement>(null);
   const index = tourPages.indexOf(page);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = pane.current;
     if (!dialog) return;
     if (dialog.showModal) dialog.showModal();
