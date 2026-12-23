@@ -42,9 +42,13 @@ it.each([href.place("dasan"), href.placeDetail("dasan")])(
   },
 );
 
-it("남산에서 두 번째 잠금 카드를 열고 닫아도 목록과 갤러리 위치가 유지되고 뒤로 한 번에 지도로 돌아간다", async () => {
+it("힌트 검색으로 남산에 진입한 뒤 두 번째 잠금 카드를 닫아도 스크롤을 유지하고 뒤로 한 번에 지도로 돌아간다", async () => {
   const router = visit(paths.discover);
-  fireEvent.click(within(screen.getByLabelText("지도 영역")).getByLabelText(/모양이 다른 옛 돌/));
+  const map = within(await screen.findByLabelText("지도 영역"));
+  expect(map.queryByLabelText(/모양이 다른 옛 돌|다산성곽길/)).toBeNull();
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "모양이 다른 옛 돌" } });
+  const results = within(await screen.findByLabelText("검색 결과"));
+  fireEvent.click(results.getByRole("button", { name: /모양이 다른 옛 돌/ }));
   await closeCard();
   const districtKey = router.state.location.key;
   const list = () => document.querySelector<HTMLElement>('[data-restore-scroll="district"]')!;

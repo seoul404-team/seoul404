@@ -2,20 +2,30 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, SeoulRow, places, title, type Place } from "../../places";
-import { courses } from "../data/courses";
-import { recommendations } from "../data/seoul";
-import { walkingPopo } from "./mapArt";
+import { areas, districtPhotos, photoIntent, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { caption, courses, recommendations } from "../data/courses";
+import { featured } from "../data/seoul";
+import { mapIcon, walkingPopo } from "./mapArt";
+import { SaveGroups, Shape } from "./SaveGroups";
 
 type Props = {
   expanded: boolean;
   changeSheet: (open: boolean) => void;
   filter: string;
-  items: Place[];
+  area?: string;
+  results: Place[];
+  choose: (place: Place) => void;
   following?: boolean;
+  showDistrict: (area: string) => void;
 };
 
-export function RecommendationSheet({ expanded, changeSheet, filter, items, following }: Props) {
+export function RecommendationSheet({ expanded, changeSheet, filter, area, results, choose, following, showDistrict }: Props) {
+  const { saved, isOpen, groupFor, countOpen } = useTravel();
+  const [saving, setSaving] = useState<string>();
+  const all = filter === "전체";
+  const local = area ? results.filter(p => p.area === area) : results;
+  const items = all ? featured(area, isOpen) : local;
+  const heading = all ? "이런 곳 어때요?" : filter + " " + items.length;
   const sheet = useRef<HTMLElement>(null);
   const start = useRef<{ id: number; x: number; y: number; scale: number; offset: number } | null>(null);
   const dragged = useRef(false);
@@ -51,10 +61,11 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items, foll
 
   return (
     <article className="sm-sheet" data-tour="sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
-      {!following && <img className="sm-popo" src={walkingPopo} alt="" />}
+      {!following && !saving && <img className="sm-popo" src={walkingPopo} alt="" />}
       <button
         type="button"
         className="sm-handle"
+        aria-label={heading}
         aria-expanded={expanded}
         onPointerDown={(event) => {
           if (event.button !== 0 || !event.isPrimary) return;
@@ -100,11 +111,15 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items, foll
           dragged.current = false;
         }}
       >
-        <span>{filter === "전체" ? "이런 곳 어때요?" : filter + " " + items.length}</span>
+        <span>{heading}</span>
       </button>
+      {all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList}
+        state={{ filter }} {...photoIntent(area ? districtPhotos[area] : undefined)}>
+        {area ? title(area) : "서울 전체"} · 열린 곳 {countOpen(local)}/{local.length}
+      </Link>}
       {(expanded || showContent) && (
         <div
-          key={filter}
+          key={area + "/" + filter}
           className="sm-content"
           inert={!expanded}
           data-restore-scroll="recommendations"
@@ -124,36 +139,51 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items, foll
             if (dy > 44 && dy > Math.abs(finger.clientX - origin.x)) changeSheet(false);
           }}
         >
-          {filter === "전체" && (
+          {all && (
             <HorizontalScroll className="sm-courses" data-restore-scroll="courses">
-              {recommendations.map((card) => (
-                <Link to={href.course(card.id)} key={card.id}>
+              {recommendations(area).map((card) => (
+                <Link to={href.course(card.id)} key={card.id} state={{ area }}>
                   <strong>{courses[card.id].name}</strong>
                   <span>{card.text}</span>
                 </Link>
               ))}
             </HorizontalScroll>
           )}
+          {items.map(p => {
+            const locked = !isOpen(p);
+            const group = saved(p.id) ? groupFor(p.id) : undefined;
+            const content = <>
+              <Thumb place={p} locked={locked} />
+              <span>
+                <strong>{locked ? p.hint : p.name}</strong>
+                <small>{locked ? unlock(p) : caption(p)}</small>
+              </span>
+            </>;
+            return <div className="sm-recommendation" key={p.id}>
+              {area ? <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button> :
+                <Link to={href.place(p.id)} state={{ filter }} {...previewIntent(p, locked)}>{content}</Link>}
+              {!locked && <button type="button" className="sm-save" aria-label={p.name + (group ? " 저장 그룹 변경" : " 저장")}
+                aria-haspopup="dialog" onClick={() => setSaving(p.id)}>
+                {group ? <Shape shape={group.shape} /> : <img src={mapIcon("save")} alt="" />}
+              </button>}
+            </div>;
+          })}
+          {!items.length && <p className="sm-empty">이 조건에 맞는 곳이 없어요</p>}
           <HorizontalScroll className="sm-districts">
             <Link to={paths.streetMap}>실제 지도</Link>
             {areas.map(area => {
               const count = places.filter(p => p.area === area && (filter === "숨은 명소" ? p.game : p.tags.includes(filter))).length;
               return filter === "전체"
-                ? <Link key={area} to={href.district(area)}>{title(area)} 동네 보기</Link>
+                ? <button key={area} onClick={() => showDistrict(area)}>{title(area)} 동네 보기</button>
                 : count > 0 && <Link key={area} to={href.districtPlaces(area)} state={{ filter }}>{title(area)} {filter} {count}곳 보기</Link>;
             })}
           </HorizontalScroll>
-          {items.map((p) => (
-            <SeoulRow key={p.id} place={p} filter={filter} />
-          ))}
-          {!items.length && <p className="sm-empty">
-            {filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}
-          </p>}
           <Link to={paths.placeList} state={{ filter }} className="v-btn">
             목록으로 보기
           </Link>
         </div>
       )}
+      {saving && <SaveGroups placeId={saving} close={() => setSaving(undefined)} done={() => setSaving(undefined)} />}
     </article>
   );
 }

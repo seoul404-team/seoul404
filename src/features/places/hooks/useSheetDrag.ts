@@ -26,6 +26,8 @@ export function useSheetDrag(close: () => void, expand?: () => void) {
     onPointerDown(event) {
       if (!event.isPrimary || event.button !== 0) return;
       const target = event.target as HTMLElement;
+      // 가로 목록의 이미지와 간격에서 시작한 입력도 목록이 끝까지 받는다.
+      if (target.closest(".horizontal-scroll")) return;
       const handle = target.closest<HTMLElement>(".tv-handle, [data-sheet-grip]");
       // 본문에서는 시안에 연결된 시트만 위로 펼친다. 태그, 링크와 버튼은 제외한다.
       if (!handle && (!expand || target.closest("a, button, .tv-badge"))) return;

@@ -95,7 +95,10 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   expect(await screen.findByRole("link", { name: "훈훈호떡 장소 카드 도감에서 보기" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!.*빈 병/ }));
-  await screen.findByRole("heading", { name: "알맹상점 망원점" });
-  expect(router.state.location.pathname).toBe(href.placeMap("mangwon-24"));
+  expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("알맹상점 망원점");
+  expect(router.state.location).toMatchObject({
+    pathname: paths.discover,
+    state: { focus: "mangwon-24", area: "mangwon", reveal: true },
+  });
   router.dispose();
 });

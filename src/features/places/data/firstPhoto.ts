@@ -17,7 +17,7 @@ declare global {
       saveData: boolean;
       isPublic: (id: string) => boolean;
       request: (id: string) => Promise<Blob | undefined> | undefined;
-      prioritize: (area: string) => void;
+      prioritize: (area: string, pins?: string[]) => void;
       warmSplash: () => void;
       finishSplash: () => void;
     };
@@ -45,8 +45,9 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   const singles = new Map<string, { result: Promise<Blob | undefined>; packed: (photo: Blob) => void }>();
   const isPublic = (key: string) => Object.hasOwn(areas, key);
   const queue: PhotoPack[] = [];
-  // 첫 발견 지도는 남산 일러스트다. 앱 번들 로드 중에도 해당 사진 묶음부터 준비한다.
+  // 첫 발견 화면의 기본 중심은 N서울타워다. 지도 타일은 화면에서만 요청한다.
   let target = discovery ? areas.tower : area;
+  let visiblePins: string[] = [];
   let started = discovery;
   let queued = false;
   let splash = (path === "/" || path === "/onboarding") && navigation !== "back_forward";
@@ -61,9 +62,11 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     }
   }
 
-  function prioritize(next: string) {
+  function prioritize(next: string, pins: string[] = []) {
     target = next;
-    const rank = (p: PhotoPack) => p.area === "covers" ? 0 : p.area === next ? 1 : 2;
+    visiblePins = pins;
+    const rank = (p: PhotoPack) => pins.some(id => Object.hasOwn(p.sizes, id)) ? 0 :
+      p.area === "covers" ? 1 : p.area === next ? 2 : 3;
     queue.sort((a, b) => rank(a) - rank(b));
   }
 
@@ -136,7 +139,7 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     if (!started || queued || !latest || save) return;
     queued = true;
     queue.push(...Object.values(latest.packs));
-    prioritize(target ?? "");
+    prioritize(target ?? "", visiblePins);
     for (let i = 0; i < (splash ? 1 : 3); i++) void worker(latest);
   }
 
@@ -167,13 +170,13 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     link.fetchPriority = important ? "high" : "low";
     document.head.append(link);
   }
-  const maps = ["/v8/onboarding/gangnam.webp", "/v8/travel/map.webp", "/v8/discovery/map.webp"];
-  const activeMap = sheet || map ? (area === "namsan" ? maps[1] : maps[0]) : discovery ? maps[2] : undefined;
+  const maps = ["/v8/travel/map.webp", "/v8/onboarding/gangnam.webp"];
+  const activeMap = sheet || map ? (area === "namsan" ? maps[0] : maps[1]) : undefined;
   if (activeMap) image(activeMap, true);
   // 온보딩은 문서 로드 시점 대신 스플래시가 첫 프레임을 그린 뒤 시작한다.
   function warmSplash() {
     if (started || save) return;
-    for (const map of [maps[2], maps[1], maps[0]]) image(map, false);
+    for (const map of maps) image(map, false);
     started = true;
     prepare();
   }

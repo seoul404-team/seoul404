@@ -158,8 +158,8 @@ export function watchPlacePhotos(initialPins: string[] = []) {
     }
   }
   // 공개 핀만 미리 준비한다. 로컬에서는 첫 버전 조회 후 같은 버전의 요청을 합친다.
-  const pins = places.filter(p => !p.game && initialPins.includes(p.id));
-  if (base && pins.length) base.prioritize(pins[0].area);
+  const pins = places.filter(p => !p.game && !p.visitOnHold && initialPins.includes(p.id));
+  if (base && pins.length) base.prioritize(pins[0].area, pins.map(p => p.id));
   const initial = refresh(base?.initial);
   if (!base && pins.length) {
     const queue = pins.values();
