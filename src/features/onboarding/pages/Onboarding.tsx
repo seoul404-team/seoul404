@@ -94,6 +94,9 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
 
   if (replay) return <TimedScene story next={endStory} />;
   if (!restart && (state.onboarded || state.gift)) return <Entry />;
+  if (step === "guest" || step === "gift") {
+    preload("/v8/discovery/map.webp", { as: "image", fetchPriority: "high" });
+  }
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
   if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
   if (!step || step === "language") preload(night, { as: "image", fetchPriority: "low" });
