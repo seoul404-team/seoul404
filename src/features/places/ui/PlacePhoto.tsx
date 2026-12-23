@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ComponentProps } from "react";
+import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { placePlaceholder, type Place } from "../data/catalog";
 import { cachedPhoto, evictPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
 import { takePhotoUrl } from "../data/preparePhoto";
@@ -6,7 +6,9 @@ import { PlaceImage } from "./PlaceImage";
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError" | "ref"> & { placeId: string };
 
-function Photo({ placeId, ...props }: Props) {
+type PhotoProps = Props & { pending?: ReactNode };
+
+function Photo({ placeId, pending, ...props }: PhotoProps) {
   const [src, setSrc] = useState<string>();
 
   useLayoutEffect(() => {
@@ -35,9 +37,11 @@ function Photo({ placeId, ...props }: Props) {
     };
   }, [placeId]);
 
+  if (!src && pending !== undefined) return pending;
   return (
     <img
       {...props}
+      alt={src && src !== placePlaceholder ? props.alt : ""}
       src={src}
       fetchPriority="high"
       decoding="sync"
@@ -52,7 +56,7 @@ function Photo({ placeId, ...props }: Props) {
   );
 }
 
-export function PlacePhoto(props: Props) {
+export function PlacePhoto(props: PhotoProps) {
   return <Photo key={props.placeId} {...props} />;
 }
 

@@ -78,7 +78,7 @@
       font-weight: 600;
       background: white;
       border-radius: 12px;
-      border: 1.5px solid #1c1c1e;
+      border: 1.5px solid #e5e5e7;
     }
     button:first-child,
     button:nth-last-child(3) {
@@ -88,7 +88,8 @@
       width: 83px;
     }
     button[aria-pressed="true"] {
-      background: #d4fc4f;
+      background: #1c1c1e;
+      color: white;
     }
   }
   &:not([data-area="mangwon"]) > nav button:nth-child(3) {
@@ -218,6 +219,11 @@
   }
 }
 
+.pm-question {
+  width:40px; height:40px; display:grid; place-items:center;
+  color:white; background:#aeaeb2; border-radius:12px;
+  &[aria-current] { width:48px; height:48px; }
+}
 .pm-pin {
   transform: translate(-50%, -50%) scale(calc(1 / var(--zoom)));
   &[aria-current] {
@@ -273,21 +279,6 @@
   border: var(--line);
   background: white;
   border-radius: 12px;
-  span {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: var(--line);
-    &::after {
-      content: "";
-      background: #111112;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-  }
 }
 
 .pm-card {

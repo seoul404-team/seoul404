@@ -5,6 +5,7 @@ import type { Fix } from "../model/streetMap";
 import "./locationPrompt.scss";
 
 type Props = {
+  follow?: boolean;
   close: () => void;
   locate: (fix: Fix) => void;
 };
@@ -19,9 +20,9 @@ const messages = {
   insecure: ["보안 연결이 필요해요", "HTTPS로 접속한 뒤 다시 시도해 주세요."],
 };
 
-export function LocationPrompt({ close, locate }: Props) {
+export function LocationPrompt({ close, locate, follow }: Props) {
   const { state, update } = useGameStore();
-  const [step, setStep] = useState<"ask" | "pending" | LocationIssue>(state.location ? "pending" : "ask");
+  const [step, setStep] = useState<"ask" | "pending" | LocationIssue>(!follow && state.location ? "pending" : "ask");
   const dialog = useRef<HTMLDialogElement>(null);
   const mounted = useRef(false);
   const started = useRef(false);
@@ -78,11 +79,11 @@ export function LocationPrompt({ close, locate }: Props) {
           alt=""
         />
         <h2 id="location-request" aria-live="polite">{heading}</h2>
-        <p id="location-description">{description}</p>
+        <p id="location-description">{follow && step === "ask" ? "지도를 움직이거나 발견 화면을 떠날 때까지 포포가 내 위치를 따라가요. 좌표는 저장하지 않아요. 보이는 지역의 지도 이미지는 OpenStreetMap에서 받아요." : description}</p>
         {step === "ask" ? (
           <>
-            <button className="v-btn" onClick={() => find(false)}>이번만 확인</button>
-            <button className="v-btn soft" onClick={() => find(true)}>다음부터 안내 생략하고 확인</button>
+            <button className="v-btn" onClick={() => find(false)}>{follow ? "이 화면에서 위치 따라가기" : "이번만 확인"}</button>
+            {!follow && <button className="v-btn soft" onClick={() => find(true)}>다음부터 안내 생략하고 확인</button>}
           </>
         ) : step !== "pending" && step !== "insecure" && step !== "unsupported" && (
           <button className="v-btn" onClick={() => find(remember.current)}>다시 찾기</button>

@@ -311,3 +311,14 @@
     image-rendering: pixelated;
   }
 }
+.ga-cards[data-milestone="true"] {
+  .ga-pair strong { font-size:14px; }
+  .ga-celebration-popo { top:708px; }
+  .ga-secret-more {
+    display:flex; align-items:center; justify-content:space-between; background:#121024c7;
+    border:1px solid #fff4; margin:10px 20px; border-radius:14px; padding:13px 18px; text-align:left;
+    strong { font-size:14px; }
+    p { font-size:13px; color:#fffc; margin-top:7px; }
+    span { color:#ffe05c; }
+  }
+}

@@ -18,6 +18,8 @@ it("게임 성공 후 연결된 숨은 명소만 한 번씩 추가 개방한다"
   const opened = (id: string) => isPlaceOpen(byId(id)!, progress(state).cleared);
 
   expect(count()).toBe(117);
+  expect(opened("books")).toBe(true);
+  expect(opened("cliff")).toBe(false);
   expect(opened("tower")).toBe(true);
   expect(opened("ilmi")).toBe(false);
   expect(opened("hotteok")).toBe(true);
@@ -27,8 +29,9 @@ it("게임 성공 후 연결된 숨은 명소만 한 번씩 추가 개방한다"
   state = recordRun(state, games[0], "failed", { stars: 0, score: 1, unit: "m" });
   expect(count()).toBe(117);
   state = recordRun(state, games[0], "success", { stars: 1, score: 300, unit: "m" });
-  expect(count()).toBe(119);
-  expect(opened("ilmi")).toBe(true);
+  expect(count()).toBe(118);
+  expect(opened("jamdubong")).toBe(true);
+  expect(opened("ilmi")).toBe(false);
   expect(opened("tower")).toBe(true);
   expect(opened("hotteok")).toBe(true);
 
@@ -42,6 +45,8 @@ it("게임 성공 후 연결된 숨은 명소만 한 번씩 추가 개방한다"
   // 1-4 보상 공개 장소인 후암동 108계단을 중복 집계하지 않는다.
   expect(count()).toBe(123);
   expect(opened("stair")).toBe(true);
+  expect(opened("cliff")).toBe(true);
+  expect(opened("books")).toBe(true);
   state = viewChapter(state, 1);
   const mangwon = games.find((game) => game.code === "2-1")!;
   state = recordRun(state, mangwon, "mangwon", { stars: 1, score: 1000, unit: "점" });
@@ -51,10 +56,10 @@ it("게임 성공 후 연결된 숨은 명소만 한 번씩 추가 개방한다"
   expect(opened("market")).toBe(true);
 });
 
-it("모든 본편을 순서대로 클리어하면 전체 장소 149곳이 열린다", () => {
+it("모든 본편의 장소별 별 조건을 채우면 전체 장소 149곳이 열린다", () => {
   let state = initialState();
   for (const game of games) {
-    state = recordRun(state, game, game.code, { stars: 1, score: 1000, unit: "점" });
+    state = recordRun(state, game, game.code, { stars: game.code === "1-1" ? 3 : 1, score: 1000, unit: "점" });
     const { pendingChapter } = progress(state);
     if (pendingChapter !== undefined) state = viewChapter(state, pendingChapter);
   }

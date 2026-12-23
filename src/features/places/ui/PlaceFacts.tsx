@@ -4,12 +4,12 @@ import clock from "./icons/clock.svg?inline";
 import bulb from "./icons/bulb.svg?inline";
 import type { Place } from "../data/catalog";
 
-export function PlaceFacts({ place }: { place: Place }) {
+export function PlaceFacts({ place, compact = false }: { place: Place; compact?: boolean }) {
   const facts = [
     [star, "왜 좋은지", place.reason ?? place.hint],
     [pin, "가는 법", place.directions],
     [clock, "영업시간", place.hours],
-    [star, "대표 가격", place.price],
+    [star, "대표 가격", compact ? undefined : place.price],
     [bulb, "여기서 쓰는 팁", place.tip],
   ] as const;
   return (

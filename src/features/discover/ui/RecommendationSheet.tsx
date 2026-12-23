@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { SeoulRow, type Place } from "../../places";
+import { areas, SeoulRow, places, title, type Place } from "../../places";
 import { courses } from "../data/courses";
 import { recommendations } from "../data/seoul";
 
@@ -11,9 +11,10 @@ type Props = {
   changeSheet: (open: boolean) => void;
   filter: string;
   items: Place[];
+  following?: boolean;
 };
 
-export function RecommendationSheet({ expanded, changeSheet, filter, items }: Props) {
+export function RecommendationSheet({ expanded, changeSheet, filter, items, following }: Props) {
   const sheet = useRef<HTMLElement>(null);
   const start = useRef<{ id: number; x: number; y: number; scale: number; offset: number } | null>(null);
   const dragged = useRef(false);
@@ -49,6 +50,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
 
   return (
     <article className="sm-sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
+      {!following && <img className="sm-popo" src="/v8/discovery/popo.webp" alt="" />}
       <button
         type="button"
         className="sm-handle"
@@ -97,7 +99,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
           dragged.current = false;
         }}
       >
-        <span>이런 곳 어때요?</span>
+        <span>{filter === "전체" ? "이런 곳 어때요?" : filter + " " + items.length}</span>
       </button>
       {(expanded || showContent) && (
         <div
@@ -131,6 +133,15 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
               ))}
             </HorizontalScroll>
           )}
+          <HorizontalScroll className="sm-districts">
+            <Link to={paths.streetMap}>실제 지도</Link>
+            {areas.map(area => {
+              const count = places.filter(p => p.area === area && (filter === "숨은 명소" ? p.game : p.tags.includes(filter))).length;
+              return filter === "전체"
+                ? <Link key={area} to={href.district(area)}>{title(area)} 동네 보기</Link>
+                : count > 0 && <Link key={area} to={href.districtPlaces(area)} state={{ filter }}>{title(area)} {filter} {count}곳 보기</Link>;
+            })}
+          </HorizontalScroll>
           {items.map((p) => (
             <SeoulRow key={p.id} place={p} filter={filter} />
           ))}

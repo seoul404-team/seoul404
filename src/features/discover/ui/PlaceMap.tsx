@@ -39,7 +39,9 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
     ?? list.find(isOpen)
     ?? list[0];
   const hidden = active && locked(active);
-  const category = hidden ? active.category : active?.location?.split(" · ")[1] ?? active?.category;
+  const category = active?.tags.includes(current)
+    ? current
+    : active?.location?.split(" · ")[1] ?? active?.category;
   const selection = { group: group?.id, filter: current };
   const pin = active && !hidden && !hasMapPoint(active.id) ? overviewPins([active])[0] : undefined;
   // 개요도 핀의 중심을 필터 아래와 카드 위 사이(160~632px)에 맞춘다.
@@ -90,7 +92,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
             열린 곳 {countOpen(all)} / {all.length}
           </Link>
         </div>
-        <Link to={paths.guides}>여행 가이드</Link>
+        <Link to={paths.guides} state={{ area }}>여행 가이드</Link>
       </header>
       <HorizontalScroll as="nav" aria-label="장소 필터" data-restore-scroll="filters">
         {filters.map((f) => (
@@ -118,7 +120,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         aria-haspopup="dialog"
         onClick={onLocate}
       >
-        <span />
+        <LineIcon name="locate-fixed" />
       </button>
       {active ? (
         <article className="pm-card" aria-live="polite">

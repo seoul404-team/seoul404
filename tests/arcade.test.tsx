@@ -16,8 +16,11 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
   expect(within(screen.getByLabelText("지도 영역")).queryByRole("link", { name: /통감자/ })).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: /열린 곳/ }));
-  fireEvent.click(await screen.findByText(/통감자/));
+  fireEvent.click(await screen.findByText(/나무 사이로/));
   fireEvent.click(await screen.findByText("게임으로 열기"));
+  expect(await screen.findByText(/별 1개를 받으면/)).toBeTruthy();
+  expect(screen.getByText(/별 3개를 받으면/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "시작하기" }));
   const frame = await screen.findByTitle<HTMLIFrameElement>("1-1 미니게임");
   expect(router.state.location.pathname).toBe(href.tutorial("1-1"));
   act(() => {
@@ -39,14 +42,35 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
   expect(nearby.getByRole("link", { name: /소요쉼터/ }).getAttribute("target")).toBe("_blank");
   fireEvent.click(await screen.findByText("받은 카드 보기"));
   expect(await screen.findByText("자물쇠")).toBeTruthy();
-  expect(screen.getByText("일미집")).toBeTruthy();
-  fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요/ }));
-  expect(await screen.findByText("열린 곳 25 / 29")).toBeTruthy();
-  expect(router.state.location.search).toBe("");
-  fireEvent.click(screen.getByText("정보 보기"));
-  expect(await screen.findByText("가는 법")).toBeTruthy();
-  expect(router.state.location.pathname).toBe(href.place("ilmi"));
+  expect(screen.getByText("잠두봉 포토아일랜드")).toBeTruthy();
+  expect(screen.queryByText("일미집")).toBeNull();
   fireEvent.click(screen.getByText("지도에서 보기"));
-  expect(await screen.findByText("열린 곳 25 / 29")).toBeTruthy();
+  const found = within(await screen.findByLabelText("새로 열린 명소"));
+  expect(router.state.location.search).toBe("");
+  const revealPin = screen.getByLabelText("지도 영역").querySelector(".sm-pin[data-reveal=true]")!;
+  expect(revealPin.querySelector(".sm-mask img")?.getAttribute("data-art")).toBe("/v8/pixels/jamdubong-locked.webp");
+  expect(revealPin.querySelectorAll("i")).toHaveLength(10);
+  expect(revealPin.querySelectorAll(".sm-spark")).toHaveLength(3);
+  fireEvent.click(found.getByRole("button", { name: "잠두봉 포토아일랜드" }));
+  expect(await screen.findByText("가는 법")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("닫기"));
+  await act(() => router.navigate(href.districtMap("namsan")));
+  expect(await screen.findByText("열린 곳 24 / 29")).toBeTruthy();
+  router.dispose();
+});
+
+it("1-1 재도전으로 별 3개를 처음 얻으면 감자탕집만 추가 개방하고 중복 보상을 주지 않는다", async () => {
+  const { games } = await import("../src/features/games");
+  const { finish } = await import("../src/features/progress");
+  finish(games[0], "retry-first", { stars: 1, score: 300, unit: "m" });
+  finish(games[0], "retry-three", { stars: 3, score: 720, unit: "m" });
+  const router = createMemoryRouter(createSeoulRoutes(), {
+    initialEntries: [href.result("retry-three")],
+  });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(await screen.findByText("지도에서 보기"));
+  expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("일미집");
+  await act(() => router.navigate(href.districtMap("namsan")));
+  expect(screen.getByText("열린 곳 25 / 29")).toBeTruthy();
   router.dispose();
 });

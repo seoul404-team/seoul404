@@ -3,7 +3,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { Unlock } from "../../base";
-import { NearbyChoices } from "../../places";
+import { NearbyChoices, gameSecrets, requiredStars } from "../../places";
 import { useGameStore } from "../../progress";
 import { games } from "../data/games";
 import { resultTips } from "../data/resultTips";
@@ -52,7 +52,10 @@ export function Result() {
     ? `별 ${run.stars + 1}개까지 ${points(need)} 더${win ? "" : "!"}`
     : `최고 ${points(Math.max(state.highs[code] ?? 0, run.score))}`;
   const nextGame = games.find((g) => g.code === next)!;
-  const primary = run.first
+  const extra = !run.first && gameSecrets(code).find(p =>
+    requiredStars(p) > run.stars - run.delta && requiredStars(p) <= run.stars
+  );
+  const primary = extra ? { to: paths.discover, label: "지도에서 보기", sub: extra.name + " 열림" } : run.first
     ? { to: href.cards(run.id), label: "받은 카드 보기", sub: `카드 ${game.place ? 2 : 1}장 획득` }
     : pendingChapter
       ? { to: href.comic(String(pendingChapter)), label: "다음 이야기 보기" }
@@ -98,7 +101,7 @@ export function Result() {
           ) : <p className={styles.tip}>{resultTips[code]}</p>}
           <footer className={styles.actions}>
             <Link to={href.play(code)} replace>다시 플레이</Link>
-            <Link to={primary.to} replace className={styles.primary}>
+            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : undefined} replace className={styles.primary}>
               {primary.sub && <small>{primary.sub}</small>}{primary.label}
             </Link>
           </footer>

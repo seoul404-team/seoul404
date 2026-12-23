@@ -1,6 +1,6 @@
 export { areas, filters, places, usePlaces, type Place } from "./data/catalog";
 export { useTravel } from "./hooks/useTravel";
-export { title, byId, filterPlaces, findPlace, unlock } from "./model/place";
+export { title, byId, filterPlaces, findPlace, unlock, requiredStars, gameSecrets } from "./model/place";
 export { District } from "./ui/District";
 export { Row } from "./ui/PlaceRow";
 export { SeoulRow } from "./ui/SeoulRow";

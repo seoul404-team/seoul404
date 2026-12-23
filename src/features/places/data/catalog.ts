@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { games, type GameCode } from "../../games";
+import { fetchDiscoveryRules, type DiscoveryRule } from "../api/discoveryRules";
 import snapshot from "./places.snapshot.json";
 import { graphql } from "../../../shared/api/graphql";
 
@@ -15,8 +16,10 @@ export type Place = {
   hint: string;
   info: string;
   thumb: string;
+  wide?: string;
   directions: string;
   game?: GameCode;
+  minStars?: number;
   clue?: string;
   preview?: string;
   cover?: string;
@@ -51,12 +54,20 @@ function artwork(id: string) {
   const original = art(id === "forest" ? "forest-art" : id) ?? art(id, "discover");
   return {
     thumb: art(id, "pixels") ?? art(id, "discover") ?? art(id) ?? placePlaceholder,
+    wide: art(id + "-wide", "pixels"),
     preview: art(id + "-preview") ?? original,
     cover: original,
   };
 }
 
-function toPlace(row: PlaceRow): Place {
+// 첫 화면과 오프라인에서 사용하는 3916:30044–30364의 보조 분류.
+const secondaryTags: Record<string, string> = {
+  "market-shinheung": "먹거리", bakery: "먹거리",
+  piknic: "볼거리", "huam-art": "볼거리", dasan: "볼거리",
+  hanok: "산책", cable: "산책", stair: "산책", jamdubong: "산책",
+};
+
+function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
   const category = row.kind.split(" · ")[0];
   const game = games.find((g) => g.code === row.unlock_game_code)?.code;
   return {
@@ -64,14 +75,15 @@ function toPlace(row: PlaceRow): Place {
     area: row.area_id,
     name: row.name,
     category,
-    tags: [category],
+    tags: [...new Set([category, ...(rule?.tags ?? [secondaryTags[row.id]]).filter(Boolean)])],
+    minStars: rule?.min_stars ?? (row.id === "ilmi" && game === "1-1" ? 3 : 1),
     hint: row.lock_hint ?? row.summary,
     info: row.kind + " · " + row.summary,
     ...artwork(row.id),
     lockedThumb: art(row.id + "-locked", "pixels") ?? art(row.id + "-locked"),
     directions: row.directions,
     game,
-    clue: row.kind,
+    clue: row.id === "jamdubong" ? "남산 · 전망대 · 성곽길 중턱" : row.kind,
     hours: row.opening_hours,
     summary: row.summary,
     location: row.kind,
@@ -85,7 +97,7 @@ function toPlace(row: PlaceRow): Place {
 }
 
 // 장소 원본 스냅샷으로 즉시 표시하고, 연결에 성공하면 DB 결과 전체로 교체합니다.
-export let places: Place[] = snapshot.map(toPlace);
+export let places: Place[] = snapshot.map((row) => toPlace(row));
 export let catalogSource: "snapshot" | "supabase" = "snapshot";
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
@@ -147,9 +159,9 @@ export async function fetchPlaceRows(): Promise<PlaceRow[]> {
 let loading: Promise<void> | undefined;
 export function loadPlaces() {
   if (!loading)
-    loading = fetchPlaceRows()
-      .then((rows) => {
-        places = rows.map(toPlace);
+    loading = Promise.all([fetchPlaceRows(), fetchDiscoveryRules().catch(() => undefined)])
+      .then(([rows, rules]) => {
+        places = rows.map((row) => toPlace(row, rules?.get(row.id)));
         catalogSource = "supabase";
         listeners.forEach((notify) => notify());
       })

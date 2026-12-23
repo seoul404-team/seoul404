@@ -52,8 +52,8 @@ export const paths = {
 export type Page = keyof typeof paths;
 export const tabs = [
   { page: "discover", label: "발견" },
+  { page: "guides", label: "가이드" },
   { page: "base", label: "기지" },
-  { page: "collection", label: "도감" },
   { page: "my", label: "마이" },
 ] as const satisfies readonly { page: Page; label: string }[];
 

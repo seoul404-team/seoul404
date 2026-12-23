@@ -1,13 +1,13 @@
 import { byId, type Place } from "../../places";
 
 // 2-1 서울 개요도(430×932). 동네별 고정 앵커이며 GPS 좌표가 아니다.
-// 서울 개요도에는 동네별 버튼만 표시한다.
+// 개별 지점이 등록되지 않은 장소에서 동네 위치를 안내한다.
 const districts = [
-  { area: "mangwon", x: 64, y: 244, icon: "telescope" },
-  { area: "euljiro", x: 220, y: 214, icon: "ramen" },
-  { area: "namsan", x: 145, y: 443, icon: "drone" },
-  { area: "seongsu", x: 339, y: 377, icon: "bench" },
-  { area: "gangnam", x: 269, y: 607, icon: "telescope" },
+  { area: "mangwon", x: 64, y: 244 },
+  { area: "euljiro", x: 220, y: 214 },
+  { area: "namsan", x: 145, y: 443 },
+  { area: "seongsu", x: 339, y: 377 },
+  { area: "gangnam", x: 269, y: 607 },
 ] as const;
 
 export const recommendations = [

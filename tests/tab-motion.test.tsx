@@ -27,8 +27,8 @@ function visitTabs(reducedMotion = false) {
 it("빠르게 탭을 바꾸면 마지막 선택에서 240ms 이동과 1ms 대기 후 정착한다", async () => {
   const { router, indicator } = visitTabs();
   expect(indicator.dataset).toMatchObject({ page: "base", moving: "false" });
-  await act(() => router.navigate(paths.collection));
-  expect(indicator.dataset).toMatchObject({ page: "collection", moving: "true" });
+  await act(() => router.navigate(paths.guides));
+  expect(indicator.dataset).toMatchObject({ page: "guides", moving: "true" });
   act(() => { vi.advanceTimersByTime(120); });
   await act(() => router.navigate(paths.my));
   act(() => { vi.advanceTimersByTime(240); });

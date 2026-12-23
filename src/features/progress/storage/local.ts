@@ -1,6 +1,6 @@
 import { games, maxStars } from "../../games";
 import { initialState, progress } from "../model/progress";
-import { type State } from "../model/types";
+import { groupShapes, type State } from "../model/types";
 
 const key = "seoul404:local-v8:1";
 
@@ -16,6 +16,14 @@ function restore(raw: Partial<State>): State {
   const defaults = initialState(hasName ? raw.nickname : undefined);
   const state = { ...defaults, ...raw, nickname: defaults.nickname };
   state.saved = strings(raw.saved);
+  state.saveGroups = Array.isArray(raw.saveGroups) ? raw.saveGroups.filter(g =>
+    g && typeof g.id === "string" && typeof g.name === "string" && g.name.trim() &&
+    g.name.length <= 20 && typeof g.memo === "string" && g.memo.length <= 50 && groupShapes.includes(g.shape)
+  ) : [];
+  state.savedIn = Object.fromEntries(state.saved.flatMap(id => {
+    const group = raw.savedIn?.[id];
+    return typeof group === "string" ? [[id, group]] : [];
+  }));
   state.equipped = strings(raw.equipped);
   if (raw.recentSearches) state.recentSearches = strings(raw.recentSearches);
 

@@ -17,9 +17,10 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
   const { isOpen } = useTravel();
   const { pathname } = useLocation();
   const grouped = !group && area === "namsan" && filter === "전체";
-  // 미해금 장소의 개별 좌표는 지도에 표시하지 않는다.
+  // 잠긴 명소는 남산 필터 시안에 제공된 도식 위치에서만 물음표로 표시한다.
   const open = list.filter(isOpen);
-  const pins = grouped ? open.filter((p) => p.game || p.id === "tower" || p === active) : open;
+  const showHints = area === "namsan" && !group && filter !== "전체" && filter !== "저장한 곳";
+  const pins = showHints ? list : grouped ? open.filter((p) => p.game || p.id === "tower" || p === active) : open;
 
   // 개별 좌표가 없으면 서울 개요도의 동네 위치만 표시한다.
   if (districtPoint) {
@@ -64,6 +65,12 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
         const [x, top] = point;
         const left = grouped && p.id === "tower" ? 205 : x;
         const selected = active === p;
+        if (!isOpen(p)) return (
+          <Link key={p.id} className="pm-pin pm-question" draggable={false}
+            to={href.place(p.id)} state={{ filter, fromMap:pathname }}
+            aria-label={"숨은 명소 · " + p.hint} aria-current={selected ? "location" : undefined}
+            style={{ left, top }}>?</Link>
+        );
         const textOnly = area === "mangwon" || p.thumb.endsWith("/Pin.svg");
         return (
           <Link

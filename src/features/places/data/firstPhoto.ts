@@ -29,6 +29,7 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   const list = /^\/discover\/districts\/([a-z-]+)\/places\/?$/.exec(location.pathname);
   const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
   const path = reload && !map && !list && !street ? "/" : location.pathname;
+  const discovery = /^\/discover\/?$/.test(path);
   const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path)?.[1];
   const id = district ? districts[district] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const sheet = !!id && !district && !path.includes("/detail");
@@ -38,11 +39,12 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
   const ready = new Map<string, Blob>();
   const tags = new Map<string, string>();
-  const singles = new Map<string, Promise<Blob | undefined>>();
+  const singles = new Map<string, { result: Promise<Blob | undefined>; packed: (photo: Blob) => void }>();
   const isPublic = (key: string) => Object.hasOwn(areas, key);
   const queue: PhotoPack[] = [];
-  let target = area;
-  let started = false;
+  // 첫 발견 지도는 남산 일러스트다. 앱 번들 로드 중에도 해당 사진 묶음부터 준비한다.
+  let target = discovery ? areas.tower : area;
+  let started = discovery;
   let queued = false;
 
   function prioritize(next: string) {
@@ -55,23 +57,31 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     if (!isPublic(key)) return;
     if (ready.has(key)) return Promise.resolve(ready.get(key));
     const pending = singles.get(key);
-    if (pending) return pending;
-    const variant = key === id && sheet ? "sheet" : "hero";
+    if (pending) return pending.result;
+    const variant = (key === id && sheet) || /^\/discover\/?$/.test(location.pathname) ? "sheet" : "hero";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    let packed!: (photo: Blob) => void;
+    const pack = new Promise<Blob>(resolve => { packed = resolve; });
     const single = fetch("/media/" + variant + "/" + key, {
-      priority: "high", signal: AbortSignal.timeout(5000),
+      priority: "high", signal: controller.signal,
     }).then(async (response) => {
       const tag = response.headers.get("X-Photo-Tag");
       if (!response.ok || !response.headers.get("content-type")?.startsWith("image/webp") || !tag) return;
       const blob = await response.blob();
-      if (!blob.size || (tags.has(key) && tags.get(key) !== tag)) return;
+      if (controller.signal.aborted || !blob.size || (tags.has(key) && tags.get(key) !== tag)) return;
       tags.set(key, tag);
       ready.set(key, blob);
-    }).catch(() => undefined).then(() => {
+      return blob;
+    }).catch(() => undefined);
+    // 같은 버전의 묶음이 먼저 도착하면 개별 다운로드를 더 기다리지 않는다.
+    const result = Promise.race([single, pack]).finally(() => {
+      clearTimeout(timeout);
+      controller.abort();
       singles.delete(key);
-      return ready.get(key);
     });
-    singles.set(key, single);
-    return single;
+    singles.set(key, { result, packed });
+    return result;
   }
 
   async function worker(catalog: Catalog) {
@@ -86,8 +96,11 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
         if (body.size !== items.reduce((sum, [, size]) => sum + size, 0)) continue;
         let offset = 0;
         for (const [key, size] of items) {
-          if (isPublic(key) && tags.get(key) === catalog.tags[key] && !ready.has(key))
-            ready.set(key, body.slice(offset, offset + size, "image/webp"));
+          if (isPublic(key) && tags.get(key) === catalog.tags[key] && !ready.has(key)) {
+            const photo = body.slice(offset, offset + size, "image/webp");
+            ready.set(key, photo);
+            singles.get(key)?.packed(photo);
+          }
           offset += size;
         }
       } catch {
@@ -133,8 +146,8 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     document.head.append(link);
   }
   if (path === "/" || path === "/onboarding") image("/v8/profile/splash.svg", true);
-  const maps = ["/v8/onboarding/gangnam.webp", "/v8/travel/map.webp"];
-  const activeMap = sheet || map ? (area === "namsan" ? maps[1] : maps[0]) : path === "/discover" ? maps[0] : undefined;
+  const maps = ["/v8/onboarding/gangnam.webp", "/v8/travel/map.webp", "/v8/discovery/map.webp"];
+  const activeMap = sheet || map ? (area === "namsan" ? maps[1] : maps[0]) : discovery ? maps[2] : undefined;
   if (activeMap) image(activeMap, true);
   if (save) return;
   document.addEventListener("DOMContentLoaded", async () => {

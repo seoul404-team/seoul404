@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { asset } from "../../../shared/assets/room";
+import { useBack } from "../../../shared/navigation/useBack";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -49,6 +50,7 @@ export function Collection() {
   const { state, cleared, completed, stars, canPlay } = useGameStore();
   const { state: incoming } = useLocation();
   const navigate = useNavigate();
+  const back = useBack(paths.exploration);
   const reward = cards.find((card) =>
     card.game.code === incoming?.code && card.place === incoming?.place && cleared(card.game.code),
   );
@@ -77,6 +79,7 @@ export function Collection() {
   return (
     <div className="rm-page rm-collection" data-node-id={showCards ? completed ? "3188:13524" : "3645:19926" : "3673:23342"}>
       <h1>
+        <button aria-label="뒤로" className="rm-book-back" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
         {showCards ? "탐사도감" : "도감"}
         <small>{count} / {showCards ? cardCount : awards.length}</small>
       </h1>

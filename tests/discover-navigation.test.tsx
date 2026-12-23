@@ -68,6 +68,7 @@ it("서울 개요의 동네 핀과 추천 장소가 모든 동네를 포함하�
 it.each(areas)("%s 먹거리 핀은 그 동네의 먹거리 목록만 표시한다", async (area) => {
   const router = open();
   fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^먹거리 \d+$/ }));
   const items = places.filter((p) => p.area === area && p.tags.includes("먹거리"));
   const name = title(area) + " 먹거리 " + items.length + "곳 보기";
   fireEvent.click(await screen.findByRole("link", { name }));
@@ -90,7 +91,7 @@ it("남산 네 구역이 각각 자기 장소만 열고 필터로 범위를 넓�
     expect(ids()).toEqual(group.ids.map(href.place).sort());
     fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
     await screen.findByRole("link", { name: "먹거리", current: true });
-    expect(ids()).toEqual(group.ids.filter((id) => byId(id)?.category === "먹거리").map(href.place).sort());
+    expect(ids()).toEqual(group.ids.filter((id) => byId(id)?.tags.includes("먹거리")).map(href.place).sort());
     await act(() => router.navigate(-1));
   }
   router.dispose();
@@ -134,7 +135,7 @@ it.each(["tower", "market", "mangwon-09", "coex", "seongsu-07", "euljiro-27"])(
     const map = href.placeMap(id);
     for (const url of [href.place(id), href.placeDetail(id)]) {
       if (url !== router.state.location.pathname) await act(() => router.navigate(url));
-      const link = screen.getByRole("link", { name: "지도에서 보기" });
+      const link = await screen.findByRole("link", { name: "지도에서 보기" });
       expect(link.getAttribute("href")).toBe(map);
       expect(screen.getByText("길찾기").getAttribute("href")).toBe(place.mapUrl);
       fireEvent.click(link);

@@ -98,3 +98,17 @@ it("본편 15편의 보상과 A/B 추천을 분리하고, 다음 게임을 깨�
   expect(suggestions.size).toBe(30);
   expect(places.filter((p) => p.visitOnHold).map((p) => p.name)).toEqual(["산동교자"]);
 });
+
+it("남산은 시안의 중복 필터를 유지하고 물음표 핀과 공개 핀을 구분한다", () => {
+  const namsan = places.filter(p => p.area === "namsan");
+  const filter = (name: string) => filterPlaces(namsan, name, () => false);
+  expect(filter("숨은 명소").map(p => p.id).sort()).toEqual(["cliff", "dasan", "ilmi", "jamdubong", "jinsoa", "lp"]);
+  for (const [tag, count, locked] of [
+    ["먹거리", 10, 1], ["카페/바", 10, 2], ["볼거리", 12, 3], ["산책", 6, 2],
+  ] as const) {
+    expect(filter(tag)).toHaveLength(count);
+    expect(filter(tag).filter(p => p.game)).toHaveLength(locked);
+  }
+  expect(filter("볼거리").some(p => p.id === "books" && !p.game)).toBe(true);
+  expect(filter("산책").some(p => p.id === "hanok")).toBe(true);
+});

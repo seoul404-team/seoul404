@@ -4,7 +4,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { useGameStore } from "../../features/progress";
 import { TourScene, tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
-import { useUnlockedPhotos } from "../../features/places";
+import { byId, useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
 const tabIcons = import.meta.glob<string>("/public/v8/confirmed/tab-*.webp", {
@@ -37,6 +37,9 @@ export function Shell() {
   const loc = useLocation();
   const { state, cleared } = useGameStore();
   useUnlockedPhotos(cleared);
+  const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
+  const pinId = loc.pathname.match(/^\/discover\/(?:places|map)\/([^/]+)/)?.[1];
+  const guideArea = district ?? (pinId && byId(pinId)?.area) ?? loc.state?.area;
   const copy = welcomeCopy(state.language);
   const ref = usePageScroll(state.welcomeStep);
   const activeTab = isFocusedMap(loc.pathname) ? "discover" :
@@ -52,12 +55,13 @@ export function Shell() {
         <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">
           <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
-            <NavLink end={page !== "my" && page !== "discover"} key={page} to={paths[page]}>
+            <NavLink end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
+              state={page === "guides" ? { area: guideArea } : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
-                <img src={tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
-                <img src={tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />
+                <img src={page === "guides" ? "/v8/discovery/guide.svg" : tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
+                <img src={page === "guides" ? "/v8/discovery/guide-active.svg" : tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />
               </span>
-              {copy.lang === "ko" && page === "collection" ? "저장" : copy.tabs[page]}
+              {copy.tabs[page]}
             </NavLink>
           ))}
         </nav>
