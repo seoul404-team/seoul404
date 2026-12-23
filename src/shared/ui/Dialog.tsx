@@ -24,7 +24,10 @@ export function Dialog({
       ref={ref}
       className={"rm-dialog rm-" + kind}
       aria-label={label}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
