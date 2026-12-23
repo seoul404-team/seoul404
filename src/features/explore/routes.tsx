@@ -1,8 +1,12 @@
-import { screen } from "../../shared/navigation/screen";
-import { Explore } from "./pages/Explore";
-import { GameList } from "./pages/GameList";
+import { deferred } from "../../shared/navigation/screen";
 
 export const exploreRoutes = [
-  screen("exploration", <Explore />),
-  screen("gameList", <GameList />),
+  deferred("exploration", async () => {
+    const { Explore } = await import("./pages/Explore");
+    return <Explore />;
+  }),
+  deferred("gameList", async () => {
+    const { GameList } = await import("./pages/GameList");
+    return <GameList />;
+  }),
 ];

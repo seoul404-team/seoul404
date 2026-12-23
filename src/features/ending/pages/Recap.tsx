@@ -1,3 +1,4 @@
+import "../ending.scss";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";

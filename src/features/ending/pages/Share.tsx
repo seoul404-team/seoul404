@@ -1,3 +1,4 @@
+import "../ending.scss";
 import { useEffect, useState } from "react";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";

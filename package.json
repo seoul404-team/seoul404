@@ -12,6 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/cache": "^4.2.5",
     "@supabase/supabase-js": "^2.120.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

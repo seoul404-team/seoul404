@@ -1,3 +1,4 @@
+import "../rewards.scss";
 import { Link, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";

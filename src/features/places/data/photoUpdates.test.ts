@@ -5,7 +5,7 @@ import { applyPhotoVersions, cachedPhoto, getPlacePhoto, subscribePhoto, watchPl
 const a = "a".repeat(32) + "-1";
 const b = "b".repeat(32) + "-1";
 const c = "c".repeat(32) + "-1";
-const reply = (body: string) => new Response(body, { headers: { "Content-Type": "image/webp" } });
+const reply = (body: string) => new Response(body, { headers: { "Content-Type": "image/webp", "X-Photo-Tag": a } });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -25,10 +25,7 @@ function visit(pathname: string, fetch: typeof globalThis.fetch) {
     removeEventListener: events.removeEventListener.bind(events),
     head: { append: () => {} }, createElement: () => ({}),
   });
-  startGallery([{
-    area: "gangnam", url: "/pack", sizes: { "gangnam-03": 3, "gangnam-19": 3 },
-    tags: { "gangnam-03": a, "gangnam-19": a },
-  }], districtPhotos);
+  startGallery({ "gangnam-03": "gangnam", "gangnam-19": "gangnam" }, districtPhotos);
   return { background, gallery: window.placeGallery! };
 }
 
@@ -46,9 +43,11 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
   const off = subscribePhoto(id, refresh);
   const stop = watchPlacePhotos();
   expect(await (await getPlacePhoto(id))?.text()).toBe("old");
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/assets/photos/gangnam-03-" + a + ".webp", "/media/versions"]);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/hero/gangnam-03", "/media/versions"]);
   const next = { [id]: b, "gangnam-19": a, ilmi: b };
-  finish(Response.json(next));
+  finish(Response.json({ tags: next, packs: { area: {
+    area: "gangnam", url: "/pack", sizes: { [id]: 3, "gangnam-19": 3 },
+  } } }));
   await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
   expect(await (await getPlacePhoto(id))?.text()).toBe("new");
   applyPhotoVersions(next);
@@ -74,7 +73,7 @@ it("다른 화면의 교체분도 미리 받고, 이전 요청이 늦어도 최�
     if (url.endsWith(b)) return slow;
     return reply("newest");
   });
-  visit("/", fetch);
+  visit("/", fetch).gallery.tags.set(id, a);
   applyPhotoVersions({ [id]: b });
   const request = getPlacePhoto(id);
   applyPhotoVersions({ [id]: c });
@@ -89,33 +88,25 @@ it("보이는 탭만 주기적으로 확인하고 서버 오류와 잘못된 버
   vi.useFakeTimers();
   const fetch = vi.fn(async () => new Response("unavailable", { status: 502 }));
   const { gallery } = visit("/", fetch);
+  gallery.tags.set("gangnam-03", a);
   gallery.ready.set("gangnam-03", new Blob(["ok"]));
   const stop = watchPlacePhotos();
-  await vi.advanceTimersByTimeAsync(45000);
+  await vi.advanceTimersByTimeAsync(300000);
   expect(fetch).toHaveBeenCalledTimes(2);
   applyPhotoVersions({ "gangnam-03": "../../invalid" });
   expect(await cachedPhoto("gangnam-03")?.text()).toBe("ok");
   Object.defineProperty(document, "hidden", { value: true });
-  await vi.advanceTimersByTimeAsync(45000);
+  await vi.advanceTimersByTimeAsync(300000);
   stop();
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-it("확인한 변경분을 재방문 때 우선하고 404 오류를 원본으로 우회하지 않고 재시도한다", async () => {
-  const id = "gangnam-03";
-  const saved = JSON.stringify({ [id]: [a, b] });
-  vi.stubGlobal("localStorage", { getItem: () => saved, setItem: vi.fn(), removeItem: vi.fn() });
-  let attempts = 0;
-  const fetch = vi.fn(async (url) => {
-    if (url === "/media/versions") return Response.json({ [id]: b });
-    return ++attempts === 1 ? new Response(null, { status: 404 }) : reply("fixed");
-  });
-  visit("/discover/districts/gangnam", fetch);
-  const stop = watchPlacePhotos();
-  await getPlacePhoto(id);
-  applyPhotoVersions({ [id]: b });
-  await vi.waitFor(() => expect(cachedPhoto(id)).toBeTruthy());
-  expect(await cachedPhoto(id)?.text()).toBe("fixed");
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/versions", ...Array(2).fill("/media/photos/" + id + "/" + b)]);
-  stop();
+it("버전 목록보다 개별 사진이 먼저 도착해도 원본으로 우회하지 않는다", async () => {
+  const id = "tower";
+  const fetch = vi.fn(async (url: RequestInfo | URL) => url === "/media/versions"
+    ? new Response(null, { status: 503 }) : reply("direct"));
+  visit("/", fetch);
+  startGallery({ tower: "namsan" }, districtPhotos);
+  expect(await (await getPlacePhoto(id))?.text()).toBe("direct");
+  expect(fetch.mock.calls.at(-1)?.[0]).toBe("/media/hero/tower");
 });

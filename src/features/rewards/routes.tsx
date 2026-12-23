@@ -1,10 +1,16 @@
-import { screen } from "../../shared/navigation/screen";
-import { ChapterClear } from "./pages/ChapterClear";
-import { Comic } from "./pages/Comic";
-import { Rewards } from "./pages/Rewards";
+import { deferred } from "../../shared/navigation/screen";
 
 export const rewardsRoutes = [
-  screen("cards", <Rewards />),
-  screen("chapterClear", <ChapterClear />),
-  screen("comic", <Comic />),
+  deferred("cards", async () => {
+    const { Rewards } = await import("./pages/Rewards");
+    return <Rewards />;
+  }),
+  deferred("chapterClear", async () => {
+    const { ChapterClear } = await import("./pages/ChapterClear");
+    return <ChapterClear />;
+  }),
+  deferred("comic", async () => {
+    const { Comic } = await import("./pages/Comic");
+    return <Comic />;
+  }),
 ];

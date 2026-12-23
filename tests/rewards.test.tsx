@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { games } from "../src/features/games";
@@ -18,6 +18,7 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   const namsan = games.filter((game) => game.chapter === 1);
   for (const game of namsan) finish(game, game.code, { stars: 1, score: 500, unit: "점" });
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("1-4")] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("받은 카드 보기"));
   const stamp = await screen.findByText("다음으로");
@@ -48,6 +49,7 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
 it("획득하지 않은 스탬프에는 컨페티를 표시하지 않는다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.chapterClear("1")] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   expect(await screen.findByText("게임 목록 보기")).toBeTruthy();
   expect(document.querySelector('.ga-clear > [aria-hidden="true"] > i')).toBeNull();
@@ -65,6 +67,7 @@ it("마지막 보너스 보상에서 엔딩과 전체 기록을 열고 도감으
   const router = createMemoryRouter(createSeoulRoutes(), {
     initialEntries: [href.cards("full-bonus-2")],
   });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   expect(screen.getByText("카드 1장을 받았어요")).toBeTruthy();
   fireEvent.click(screen.getByText("엔딩 보기"));
@@ -87,6 +90,7 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   finishComic(1);
   finish(games.find((game) => game.code === "2-1")!, "market-run", { stars: 1, score: 2500, unit: "점" });
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("market-run")] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   expect(await screen.findByRole("link", { name: "훈훈호떡 장소 카드 도감에서 보기" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();

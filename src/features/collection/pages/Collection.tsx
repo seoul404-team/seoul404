@@ -1,3 +1,4 @@
+import "../intro.scss";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";

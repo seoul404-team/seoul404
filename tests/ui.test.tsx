@@ -74,7 +74,7 @@ it.each(["/404", href.play("unknown"), href.result("missing"), href.cards("missi
   "없는 주소나 기록 %s 에서 서울 지도로 돌아간다",
   async (url) => {
     const router = visit(url);
-    fireEvent.click(screen.getByRole("link", { name: "서울 지도로" }));
+    fireEvent.click(await screen.findByRole("link", { name: "서울 지도로" }));
     await screen.findByLabelText("서울 발견 지도");
     expect(router.state.location.pathname).toBe(paths.discover);
     router.dispose();

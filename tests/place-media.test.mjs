@@ -1,15 +1,16 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import sharp from "sharp";
-import handler from "../netlify/functions/place-media.mjs";
+import { serve } from "../netlify/functions/place-media.mjs";
+import { publish, versions } from "../netlify/media/publish.mjs";
+import { groupOf } from "../netlify/media/store.mjs";
 import places from "../src/features/places/data/places.snapshot.json" with { type: "json" };
 
 const origin = "https://example.supabase.co";
 const tag = "0123456789abcdef0123456789abcdef-1";
 const route = (id, v = tag) => `photos/${id}/${v}`;
-const get = (path) => handler(new Request("https://app.example/media/" + path, {
-  headers: { authorization: "Bearer ignored" },
-}));
+let store;
+const get = (path) => serve(new Request("https://app.example/media/" + path), store);
 const entry = (id) => ({ name: id + ".webp", metadata: { eTag: `"${tag}"`, mimetype: "image/webp" } });
 const open = (rows = [{ id: "tower" }], range = rows.length ? "0-0/1" : "*/0") =>
   Response.json(rows, { headers: { "content-range": range } });
@@ -17,6 +18,18 @@ const source = (bytes, etag = tag) =>
   new Response(bytes, { headers: { ETag: `"${etag}"`, "content-type": "image/webp" } });
 
 beforeEach(() => {
+  const blobs = new Map();
+  store = {
+    getWithMetadata: async key => blobs.get(key),
+    get: async key => blobs.get(key)?.data,
+    set: vi.fn(async (key, data, options) => {
+      if (blobs.has(key) ? blobs.get(key).etag !== options.onlyIfMatch : !options.onlyIfNew)
+        return { modified: false };
+      blobs.set(key, { data, metadata: options.metadata, etag: String(Math.random()) });
+      return { modified: true };
+    }),
+    setJSON: (...args) => store.set(...args),
+  };
   vi.stubEnv("VITE_SUPABASE_URL", origin);
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
   vi.stubGlobal("fetch", vi.fn());
@@ -27,14 +40,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("returns only versions and tombstones, including hidden versions, with a short CDN lifetime", async () => {
+it("returns only versions and tombstones, including hidden versions", async () => {
   fetch.mockResolvedValueOnce(open([{ id: "tower" }, { id: "hanok" }], "0-1/2"))
     .mockResolvedValueOnce(Response.json(["tower", "ilmi", "cable", "unknown"].map(entry)));
-  const response = await get("versions");
-  expect(response.status).toBe(200);
-  expect(response.headers.get("cache-control")).toContain("must-revalidate");
-  expect(response.headers.get("netlify-cdn-cache-control")).toContain("durable, s-maxage=15");
-  const manifest = await response.json();
+  const manifest = await versions();
   expect(Object.keys(manifest)).toEqual(places.map(({ id }) => id));
   expect(manifest).toMatchObject({ tower: tag, ilmi: tag, cable: null, hanok: null });
   expect(fetch.mock.calls[0][0]).toContain("unlock_game_code=is.null");
@@ -55,37 +64,58 @@ it.each([
   [open([{ id: "tower" }], "0-0/2"), Response.json([entry("tower")])],
 ])("never caches incomplete listings as mass deletions (%#)", async (db, listing) => {
   fetch.mockResolvedValueOnce(db).mockResolvedValueOnce(listing);
+  await expect(publish(store)).rejects.toThrow();
+  expect(store.set).not.toHaveBeenCalled();
+});
+
+it("동기화 후 방문 시 원본 조회·변환 없이 필요한 크기로 제공한다", async () => {
+  const bytes = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "red" } }).webp().toBuffer();
+  const listing = () => fetch.mockResolvedValueOnce(open())
+    .mockResolvedValueOnce(Response.json([entry("tower"), entry("ilmi")]));
+  listing().mockResolvedValueOnce(source(bytes));
+  const key = groupOf.get("tower");
+  expect(await publish(store)).toContain("gallery-" + key);
+  const writes = store.set.mock.calls.length;
+  listing();
+  expect(await publish(store)).toEqual([]);
+  expect(store.set).toHaveBeenCalledTimes(writes);
+  fetch.mockClear();
   const response = await get("versions");
-  expect(response.status).toBe(502);
-  expect(response.headers.get("cache-control")).toBe("no-store");
-});
-
-it("blocks unknown and hidden binaries, malformed tags, and newly locked public places", async () => {
-  for (const path of [route("ilmi"), route("unknown"), route("tower", "bad")])
-    expect((await get(path)).status).toBe(404);
+  expect(response.headers.get("netlify-cdn-cache-control")).toContain("durable, s-maxage=60");
+  const { tags, packs } = await response.json();
+  expect(tags.tower).toBe(tag);
+  const pack = packs[key];
+  expect(Object.keys(pack.sizes)).toEqual(["tower"]);
+  const preview = await get("sheet/tower");
+  expect(preview.headers.get("X-Photo-Tag")).toBe(tag);
+  const body = await preview.arrayBuffer();
+  expect((await sharp(body).metadata()).width).toBe(640);
+  expect(await (await get(pack.url.slice(7))).arrayBuffer()).toEqual(body);
+  for (const path of ["hero/tower", route("tower")]) {
+    const photo = await get(path);
+    expect(photo.headers.get("Netlify-Cache-Tag")).toBe("gallery-" + key);
+    expect((await sharp(await photo.arrayBuffer()).metadata()).width).toBe(960);
+  }
+  for (const path of ["hero/ilmi", route("ilmi"), route("unknown"), route("tower", "bad"),
+    route("tower", "b".repeat(32)), "hero/cable", "pack/catalog/" + tag]) {
+    const res = await get(path);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  }
   expect(fetch).not.toHaveBeenCalled();
-  fetch.mockResolvedValueOnce(open([]));
-  expect((await get(route("tower"))).status).toBe(404);
-  expect(fetch).toHaveBeenCalledTimes(1);
+  const next = "e".repeat(32);
+  const change = () => fetch.mockResolvedValueOnce(open()).mockResolvedValueOnce(Response.json([
+    { name: "tower.webp", metadata: { eTag: next, mimetype: "image/webp" } },
+  ]));
+  change().mockResolvedValueOnce(source(bytes));
+  await expect(publish(store)).rejects.toThrow();
+  expect((await get("hero/tower")).headers.get("X-Photo-Tag")).toBe(tag);
+  change().mockResolvedValueOnce(source(bytes, next));
+  expect(await publish(store)).toEqual(["gallery-catalog", "gallery-" + key]);
+  expect(store.set.mock.calls.length).toBe(writes + 2);
+  expect((await get("hero/tower")).headers.get("X-Photo-Tag")).toBe(next);
+  expect((await get(pack.url.slice(7))).status).toBe(404);
+  fetch.mockResolvedValueOnce(open([{ id: "hanok" }])).mockResolvedValueOnce(Response.json([entry("tower")]));
+  await publish(store);
+  expect((await get("hero/tower")).status).toBe(404);
 });
-
-it("does not cache a changed object at the wrong version", async () => {
-  fetch.mockResolvedValueOnce(open()).mockResolvedValueOnce(source("", "e".repeat(32)));
-  const response = await get(route("tower"));
-  expect(response.status).toBe(404);
-  expect(response.headers.get("cache-control")).toBe("no-store");
-});
-
-it.each([[1080, 540, 720, 360], [20, 40, 20, 40]])(
-  "serves versioned WebP at up to 720 px for %i × %i", async (width, height, w, h) => {
-    const bytes = await sharp({ create: { width, height, channels: 3, background: "white" } }).webp().toBuffer();
-    fetch.mockResolvedValueOnce(open()).mockResolvedValueOnce(source(bytes));
-    const response = await get(route("tower"));
-    expect(fetch.mock.calls[1][0]).toBe(origin + "/storage/v1/object/place-images/tower.webp?v=" + tag);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("etag")).toBe(`"${tag}"`);
-    expect(response.headers.get("cache-control")).toContain("max-age=86400");
-    expect(response.headers.get("netlify-cdn-cache-control")).toContain("durable, s-maxage=86400");
-    expect(await sharp(await response.arrayBuffer()).metadata()).toMatchObject({ width: w, height: h, format: "webp" });
-  },
-);

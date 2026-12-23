@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, renderHook, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { paths } from "../../shared/navigation/paths";
@@ -15,10 +15,11 @@ afterEach(() => {
   localStorage.clear();
 });
 
-function openEditor() {
+async function openEditor() {
   const { result } = renderHook(useGameStore);
   act(() => result.current.update({ ...initialState(), room: undefined }));
   const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.customize] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -27,7 +28,7 @@ const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
 
 it("방에서 다시 누르면 편집할 수 있고 목록에서 다시 누르면 배치가 해제된다", async () => {
-  const router = openEditor();
+  const router = await openEditor();
   click("가구");
   click("벤치");
   click("망원경");
@@ -52,8 +53,8 @@ it("방에서 다시 누르면 편집할 수 있고 목록에서 다시 누르�
   router.dispose();
 });
 
-it("끌었다가 돌아오거나 짧게 탭해도 배치와 위치가 유지되고 빼기로 해제된다", () => {
-  const router = openEditor();
+it("끌었다가 돌아오거나 짧게 탭해도 배치와 위치가 유지되고 빼기로 해제된다", async () => {
+  const router = await openEditor();
   click("가구");
   click("벤치");
   const bench = button("배치한 벤치");
@@ -83,7 +84,7 @@ it("끌었다가 돌아오거나 짧게 탭해도 배치와 위치가 유지되�
 });
 
 it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래그는 복원한다", async () => {
-  const router = openEditor();
+  const router = await openEditor();
   click("가구");
   click("벤치");
   const bench = button("배치한 벤치");
@@ -133,7 +134,7 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
 });
 
 it("포포의 여덟 방향과 착용 상태는 함께 저장되고, 잠긴 옷은 착용되지 않는다", async () => {
-  const router = openEditor();
+  const router = await openEditor();
   click("노리개");
   expect(screen.getByText("별 5개를 모으면 열려요.")).toBeTruthy();
   click("확인");

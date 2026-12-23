@@ -1,3 +1,4 @@
+import "../ending.scss";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";

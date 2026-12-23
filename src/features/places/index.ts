@@ -10,3 +10,4 @@ export { hasMapPoint } from "./data/mapPoints";
 export { PlaceVisual } from "./ui/PlacePhoto";
 export { useUnlockedPhotos } from "./hooks/useUnlockedPhotos";
 export { districtPhotos, photoIntent, previewIntent } from "./data/photoIntent";
+export { preparePhoto } from "./data/preparePhoto";

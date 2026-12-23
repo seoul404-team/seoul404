@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import "../rewards.scss";
 import { Link, Navigate, useParams } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
@@ -6,9 +8,10 @@ import { finishComic, useGameStore } from "../../progress";
 
 export function Comic() {
   const c = Number(useParams().chapterId);
+  const redirectState = useMemo(() => ({ chapter: c }), [c]);
   const { completed, next, stamps } = useGameStore();
   if (!chapters[c - 1]) return <Missing />;
-  if (!stamps.includes(c)) return <Navigate replace to={paths.gameList} state={{ chapter: c }} />;
+  if (!stamps.includes(c)) return <Navigate replace to={paths.gameList} state={redirectState} />;
   const done = completed === games.length;
   const goal = games.find((g) => g.code === next)!;
   const area = chapters[goal.chapter - 1] ?? "보너스 게임";

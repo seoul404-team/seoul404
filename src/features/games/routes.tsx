@@ -1,9 +1,16 @@
-import { screen } from "../../shared/navigation/screen";
-import { Play } from "./pages/Play";
-import { Result } from "./pages/Result";
+import { deferred } from "../../shared/navigation/screen";
 
 export const gamesRoutes = [
-  screen("tutorial", <Play tutorial />),
-  screen("play", <Play />),
-  screen("result", <Result />),
+  deferred("tutorial", async () => {
+    const { Play } = await import("./pages/Play");
+    return <Play tutorial />;
+  }),
+  deferred("play", async () => {
+    const { Play } = await import("./pages/Play");
+    return <Play />;
+  }),
+  deferred("result", async () => {
+    const { Result } = await import("./pages/Result");
+    return <Result />;
+  }),
 ];
