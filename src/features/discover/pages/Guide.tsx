@@ -51,9 +51,9 @@ export function Guide() {
           <Link className={styles.practice}
             to={canPlay(practice.code) ? href.tutorial(practice.code) : paths.exploration}
             state={canPlay(practice.code) ? undefined : { code: practice.code }}>
-            <img src={`/v8/confirmed/guide-${data.id}-2.webp`} alt="" />
+            <img src={`/v8/confirmed/guide-${data.id === "metro" ? "subway" : data.id}-2.webp`} alt="" />
             <span><small>게임으로 연습해 봐요</small><strong>{gameTitle(practice)}</strong></span>
-            <b aria-hidden="true">›</b>
+            <b aria-hidden="true" />
           </Link>
         )}
         {data.id === "emergency" && <Link className="v-btn" to={paths.emergency}>긴급 연락처</Link>}
