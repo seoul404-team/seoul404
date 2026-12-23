@@ -8,21 +8,20 @@
 
   i {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    background: url("/v8/onboarding/confetti.webp") no-repeat;
-    image-rendering: pixelated;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .field i {
     top: 68%;
     left: var(--launch-x);
     animation:
       coast calc(var(--ascent) + var(--descent)) cubic-bezier(.14, .55, .38, .94) forwards,
       rise var(--ascent) cubic-bezier(.2, .5, .51, 1),
       fall var(--descent) cubic-bezier(.35, 0, .6, .65) var(--ascent) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field i {
+    animation: none;
+    left: var(--x);
+    top: var(--y);
   }
 }
 
