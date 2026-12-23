@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { PlaceVisual, title, useTravel, type Place } from "../../places";
-import { PlacePhoto } from "../../places/ui/PlacePhoto";
-import { PlaceFacts } from "../../places/ui/PlaceFacts";
-import { useSheetDrag } from "../../places/hooks/useSheetDrag";
+import { placeArtSrc, PlaceFacts, PlacePhoto, PlaceVisual, title, useSheetDrag, useTravel, type Place } from "../../places";
 import { SaveGroups, Shape } from "./SaveGroups";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
@@ -19,11 +16,26 @@ function openingLabel(place: Place) {
     ? starts[0] + "에 열어요" : hours;
 }
 
-export function MapCard({ place, detail, reveal, close, expand, distance }: {
-  place: Place; detail: boolean; reveal: boolean; close: () => void; expand: () => void; distance?: string;
+function GalleryArtwork({ place }: { place: Place }) {
+  const alt = place.name + " 원화";
+  if (place.preview && place.preview !== place.thumb) {
+    return <PlaceVisual place={place} src={place.preview} alt={alt} draggable={false} />;
+  }
+  if (!place.thumb.startsWith("/v8/pixels/")) return null;
+  // 별도 가로 원화가 없는 곳은 첫 컷에 잘린 위아래까지 원본 전체를 보여 준다.
+  return <span className="sm-full-art" role="img" aria-label={alt}>
+    <span style={{ borderImageSource: `url("${placeArtSrc(place.thumb)}")` }} />
+  </span>;
+}
+
+export function MapCard({ place, detail, reveal, close, expand, collapse, distance }: {
+  place: Place; detail: boolean; reveal: boolean; close: () => void; expand: () => void;
+  collapse: () => void; distance?: string;
 }) {
   const { groupFor, saved } = useTravel();
-  const { handleProps, sheetProps } = useSheetDrag(close, detail ? undefined : expand);
+  const toSummary = detail && !place.game;
+  const dismiss = toSummary ? collapse : close;
+  const { handleProps, sheetProps } = useSheetDrag(dismiss, detail ? undefined : expand);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
@@ -45,8 +57,12 @@ export function MapCard({ place, detail, reveal, close, expand, distance }: {
       if ((err as Error).name !== "AbortError") setMessage("공유할 수 없어요");
     } finally { setChanged(false); }
   }
+  function openGroups() {
+    setMessage("");
+    setSaving(true);
+  }
   const actions = <footer>
-    <button className="sm-save" aria-pressed={!!group} onClick={() => setSaving(true)}>
+    <button className="sm-save" aria-pressed={!!group} aria-haspopup="dialog" onClick={openGroups}>
       {group ? <Shape shape={group.shape} /> : <img src={mapIcon("save")} alt="" />}
       {group ? "저장됨" : reveal ? "저장하기" : "저장"}
     </button>
@@ -55,12 +71,14 @@ export function MapCard({ place, detail, reveal, close, expand, distance }: {
       <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">길찾기</a>}
   </footer>;
   const heading = <div className="sm-card-heading" data-sheet-grip={detail || undefined}>
-    {detail ? <h1>{place.name}</h1> : <button onClick={expand}>{place.name}<LineIcon name="chevron-right" size={20} /></button>}
+    {detail ? <h1>{place.name}</h1> : <button onClick={expand} data-sheet-grip={!reveal || undefined}>
+      <span>{place.name}</span><LineIcon name="chevron-right" size={18} />
+    </button>}
     <small>{place.category}</small>
   </div>;
 
   return <>
-    {(detail || reveal) && <button className="sm-shade" aria-label="지도로 돌아가기" onClick={close} />}
+    {(detail || reveal) && <button className="sm-shade" aria-label={toSummary ? "장소 요약으로 돌아가기" : "지도로 돌아가기"} onClick={dismiss} />}
     {reveal ? <article className="sm-found" aria-label="새로 열린 명소">
       <button className="sm-found-popo" onClick={expand}><img src={mapIcon("jump")} alt="" /><b>찾았다냥!</b></button>
       {heading}
@@ -69,21 +87,25 @@ export function MapCard({ place, detail, reveal, close, expand, distance }: {
       {actions}
     </article> : <article className="sm-card" data-detail={detail} {...sheetProps} aria-label={detail ? "장소 상세" : "장소 요약"}>
       <button className="tv-handle" aria-label="장소 정보 닫기" {...handleProps} />
-      <button className="sm-close" aria-label="닫기" onClick={close}><img src={mapIcon("close")} alt="" /></button>
+      <button className="sm-close" aria-label="닫기" onClick={dismiss}><img src={mapIcon("close")} alt="" /></button>
       <div className="sm-card-content" key={String(detail)}>
-        {heading}
-        <p data-sheet-grip><strong>{openingLabel(place)}</strong>{distance && <span> · 여기서 {distance}</span>}</p>
-        <p data-sheet-grip>
-          {detail && <span className="sm-peek"><img src={mapIcon("peek")} alt="" /></span>}
-          “{caption}”
-        </p>
-        <HorizontalScroll className="sm-gallery" aria-label="장소 이미지">
-          <button onClick={detail ? undefined : expand} disabled={detail} aria-label={place.name + " 상세 보기"}>
+        <div className="sm-card-intro">
+          {heading}
+          <p data-sheet-grip><strong>{openingLabel(place)}</strong>{distance && <span> · 여기서 {distance}</span>}</p>
+          <p data-sheet-grip>
+            {detail && <span className="sm-peek"><img src={mapIcon("peek")} alt="" /></span>}
+            “{caption}”
+          </p>
+        </div>
+        <HorizontalScroll className="sm-gallery" role="region" aria-label="장소 이미지" tabIndex={0} wheel>
+          {detail ? <div className="sm-cover">
+            <PlaceVisual place={place} src={place.wide} alt={place.name + " 그림"} draggable={false} />
+          </div> : <button className="sm-cover" onClick={expand} aria-label={place.name + " 상세 보기"}>
             <PlaceVisual place={place} src={place.wide} alt="" draggable={false} />
-          </button>
+          </button>}
           <PlacePhoto placeId={place.id} alt={place.name + " 사진"} draggable={false}
             pending={<span className="sm-photo-pending" aria-hidden="true" />} />
-          {place.preview && place.preview !== place.thumb && <PlaceVisual place={place} src={place.preview} alt={place.name + " 원화"} draggable={false} />}
+          <GalleryArtwork place={place} />
         </HorizontalScroll>
         {detail && <PlaceFacts place={place} compact />}
       </div>
@@ -97,7 +119,7 @@ export function MapCard({ place, detail, reveal, close, expand, distance }: {
     {message && !saving && <div className="sm-toast" role="status" data-detail={detail} data-reveal={reveal}>
       {changed && group && <Shape shape={group.shape} />}
       <strong>{message}</strong>
-      {changed && <button onClick={() => setSaving(true)}>그룹 바꾸기</button>}
+      {changed && <button aria-haspopup="dialog" onClick={openGroups}>그룹 바꾸기</button>}
     </div>}
   </>;
 }

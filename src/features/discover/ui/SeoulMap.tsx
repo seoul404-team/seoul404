@@ -1,126 +1,179 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { areas, byId, filterPlaces, filters, photoIntent, places, title, useTravel, type Place } from "../../places";
+import { areas, byId, filterPlaces, filters, photoIntent, places, PlaceVisual, title, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
-import { featured } from "../data/seoul";
-import { fetchMapPoints, type MapPoints } from "../data/mapPoints";
-import type { Fix } from "../model/streetMap";
-import { useMapView } from "../hooks/useMapView";
+import { areaAtCenter, districtView, useDiscoveryPoints } from "../data/discoveryPoints";
+import { towerView } from "../data/publicPoints";
+import { project, seoul, type Fix } from "../model/streetMap";
+import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
+import { useStreetMap } from "../hooks/useStreetMap";
 import { RecommendationSheet } from "./RecommendationSheet";
 import { MapCard } from "./MapCard";
-import { anchors } from "../data/anchors";
-import { DiscoveryPin } from "./DiscoveryPins";
-import { FollowMap, meters } from "./FollowMap";
+import { DiscoveryMap, meters } from "./DiscoveryMap";
+import { UnlockEffect } from "./DiscoveryPins";
 import { LocationPrompt } from "./LocationPrompt";
 import { SavedSheet } from "./SavedSheet";
 import { walkingPopo } from "./mapArt";
 
 const chips = ["전체", "저장한 곳", ...filters.filter(f => f !== "전체" && f !== "저장한 곳")];
-
-// 지도만 확대되고 핀은 크기가 고정되므로 화면상 거리로 말풍선과 이름의 겹침을 판단한다.
-function labelAbove(place: Place, selected: Place | undefined, zoom: number) {
-  const focus = selected && anchors[selected.id];
-  if (!focus || selected?.game || place.game) return false;
-  const [x, y] = anchors[place.id];
-  const gap = (focus[1] - y) * zoom;
-  // 선택 핀은 중심 위 8~67px, 일반 이름은 중심 아래 13~29px에 그려진다.
-  return gap > 8 + 13 && gap < 67 + 29 + 2 && Math.abs(focus[0] - x) * zoom < 24 + place.name.length * 6;
-}
+const clearPanel = { group: undefined, focus: undefined, expanded: false, reveal: false, detail: false };
 
 export function SeoulMap({ filter }: { filter: string }) {
   const { state } = useLocation();
   const navigate = useNavigate();
+  const navigation = useNavigationType();
   const { saved, isOpen, groupFor, countOpen } = useTravel();
   const { state: progress } = useGameStore();
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [fix, setFix] = useState<Fix>();
-  const [following, setFollowing] = useState(false);
-  const stop = useCallback(() => setFollowing(false), []);
-  const [points, setPoints] = useState<MapPoints>();
-  const map = useMapView({ left: 100 / 4.3, right: 468 / 4.3 });
+  const [allowFollow, setAllowFollow] = useState(false);
+  const points = useDiscoveryPoints();
+  const [browsing, setBrowsing] = useState(false);
+  const gps = useDiscoveryGPS();
+  const { fix, following, issue } = gps;
   const expanded = !!state?.expanded;
   const selected = byId(state?.focus);
   const active = selected && isOpen(selected) ? selected : undefined;
+  const point = active && points.get(active.id);
   const reveal = !!(active?.game && state?.reveal);
+  const detail = !!active && !!state?.detail;
   const savedOnly = filter === "저장한 곳";
   const savedPlaces = [...progress.saved].reverse().flatMap(id => {
     const p = byId(id);
     return p && isOpen(p) && (!state?.group || groupFor(p.id).id === state.group) ? [p] : [];
   });
-  const illustrated = places.filter(p => Object.hasOwn(anchors,p.id));
-  const pins = savedOnly ? savedPlaces.filter(p => Object.hasOwn(anchors,p.id)) :
-    illustrated.filter(p => !p.game || filter === "전체" || filter === "숨은 명소" || p.tags.includes(filter));
-  const results = !fix && filter === "먹거리"
-    ? illustrated.filter(p => !p.game && p.tags.includes(filter))
-    : filterPlaces(fix ? places : illustrated, filter, saved);
-  const distance = active && fix && points?.get(active.id);
-  const nearby = fix && points && Array.from(points, ([id,point]) => ({ place:byId(id), d:meters(fix,point) }))
-    .filter(r => r.place && isOpen(r.place) && r.d < 1500).sort((a,b) => a.d-b.d)[0]?.place?.area;
+  const district = !browsing && areas.includes(state?.mapArea) ? state.mapArea : undefined;
+  const results = (savedOnly ? savedPlaces : filterPlaces(places, filter, saved))
+    .filter(p => !district || p.area === district);
+  const category = !savedOnly && filter !== "전체" && filter !== "숨은 명소";
+  const illustrated = !!district && category;
+  const eligible = new Set((category && !illustrated ? places : results)
+    .filter(p => isOpen(p) || (p.game && points.has(p.id) && (!category || p.tags.includes(filter))))
+    .map(p => p.id));
+  if (active) eligible.add(active.id);
   const term = query.trim().toLowerCase();
+  const districts = areas.filter(area => title(area).includes(term));
   const matches = term ? places.filter(p => (isOpen(p) ? p.name : p.hint).toLowerCase().includes(term) || title(p.area).includes(term)) : [];
+  const [defaultView] = useState(() => state?.mapArea === "seoul" ? seoul :
+    district ? districtView(district, points, filter === "숨은 명소") : towerView);
+  const manualMove = useRef(false);
+  const map = useStreetMap(point ? project(point, 17) : defaultView, () => {
+    manualMove.current = true;
+    if (following) gps.stop();
+    if (issue) gps.reset();
+    setBrowsing(true);
+  });
+  const { setView } = map;
+  const area = district ?? areaAtCenter(map.view, points);
+  const previousView = useRef(defaultView);
+  const previousFocus = useRef(active?.id);
+
   function change(patch: object, push = false) {
     navigate(paths.discover, { replace: !push, state: { ...state, ...patch } });
   }
   function resetSearch() { setQuery(""); setSearching(false); }
+  function showDistrict(area: string) {
+    resetSearch();
+    gps.reset();
+    setBrowsing(false);
+    setView(area === "seoul" ? seoul : districtView(area, points));
+    change({ ...clearPanel, mapArea: area, area: area === "seoul" ? undefined : area, filter: "전체" });
+  }
   function choose(p: Place) {
     resetSearch();
     if (!isOpen(p)) return navigate(href.district(p.area), { state: { lockedPin: p.id } });
-    change({ focus:p.id, area:p.area, detail:false, reveal:false }, !active);
+    if (issue) gps.reset();
+    else gps.stop();
+    if (!active) previousView.current = map.view;
+    if (searching) setBrowsing(true);
+    const destination = points.get(p.id);
+    const zoom = searching ? Math.max(map.view.zoom, 17) : map.view.zoom;
+    setView(destination ? project(destination, zoom) : districtView(p.area, points));
+    change({ focus:p.id, area:p.area, detail:expanded && !searching && !!p.game, reveal:false,
+      ...(searching && { filter:"전체", expanded:false, group:undefined }) }, !active);
   }
   function close() {
-    change({ focus:undefined, detail:false, reveal:false });
+    setView(previousView.current);
+    if (expanded && active) return navigate(-1);
+    change({ focus:undefined, detail:false, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
+  }
+  function collapse() { change({ detail:false }); }
+
+  function locate(position: Fix, follow: boolean) {
+    setAsking(false);
+    setAllowFollow(follow);
+    setBrowsing(true);
+    const view = project(position, 16);
+    change({ ...clearPanel, filter:"전체", area:areaAtCenter(view, points), mapArea:undefined });
+    setView(view);
+    if (follow) gps.start(position);
+    else gps.once(position);
   }
   function selectFilter(next: string) {
     resetSearch();
-    map.reset();
-    if (next === "저장한 곳") { setFix(undefined); stop(); }
-    change({ filter:next === filter ? "전체" : next, group:undefined, focus:undefined, expanded:false, reveal:false, detail:false });
+    const filterName = next === filter ? "전체" : next;
+    if (filterName === "숨은 명소" && area && !following) setView(districtView(area, points, true));
+    else if (active) setView(previousView.current);
+    change({ ...clearPanel, filter:filterName });
   }
+  function stopLocation() {
+    setAllowFollow(false);
+    gps.reset();
+    previousView.current = towerView;
+    setView(towerView);
+    change({ ...clearPanel, area:"namsan", mapArea:undefined, filter:"전체" });
+  }
+
+  // 선택한 장소의 좌표가 바뀔 때 다시 맞춘다.
+  // 일반 카탈로그 갱신이나 시트 조작으로 사용자가 옮긴 지도를 되돌리지 않는다.
+  useLayoutEffect(() => {
+    if (point) setView(prev => project(point, prev.zoom));
+    else if (previousFocus.current && !active && navigation === "POP") setView(previousView.current);
+    previousFocus.current = active?.id;
+  }, [active?.id, point?.lat, point?.lng, setView]);
+  useLayoutEffect(() => {
+    if (following && fix) setView(project(fix, 16));
+    if (issue) setView(towerView);
+  }, [following, fix, issue, setView]);
   useEffect(() => {
-    if (!fix || points) return;
-    const request = new AbortController();
-    void fetchMapPoints(request.signal).then(data => {
-      if (!request.signal.aborted) setPoints(data);
-    }).catch(() => { /* 좌표가 없어도 GPS와 지도 타일은 그대로 사용한다. */ });
-    return () => request.abort();
-  }, [!!fix, points]);
-  useEffect(() => {
-    if (nearby && nearby !== state?.area) change({ area: nearby });
-  }, [nearby]);
+    // 검색으로 이동할 때는 choose가 장소와 동네를 한 번에 기록한다.
+    const syncArea = manualMove.current || following;
+    manualMove.current = false;
+    if (issue) {
+      setAllowFollow(false);
+      if (state?.area !== "namsan") change({ area:"namsan" });
+    } else if (syncArea && !active && area !== state?.area) {
+      change({ area });
+    }
+  }, [map.view, area, following, issue]);
 
   return (
-    <section className="sm-map" data-food={filter === "먹거리"} aria-label="서울 발견 지도" style={map.style} data-expanded={expanded} data-saved={savedOnly}
-      data-selected={!!active} data-detail={!!active && state?.detail} data-reveal={reveal}
-      onKeyDown={e => { if (e.key === "Escape") searching ? resetSearch() : active ? close() : selectFilter("전체"); }}>
-      {fix ? <FollowMap start={fix} points={points} filter={filter} selected={active}
-        follow={following} stop={stop} choose={choose} onFix={setFix} /> :
-        <div className="sm-window" role="group" aria-label="지도 영역" tabIndex={0} {...map.controls}
-          data-zoomed={map.view.zoom > 1} inert={searching || !!state?.detail}
-          onClick={e => {
-            if (map.panned.current || e.target !== e.currentTarget) return;
-            if (active) close();
-            else if (expanded || savedOnly) selectFilter("전체");
-          }}>
-          <div className="sm-layer">
-            {pins.map(p => {
-              const [x,y] = anchors[p.id];
-              const top = 466 + (y-466)*map.view.zoom + map.view.y*9.32;
-              if (p !== active && top + 30 > (active ? 596 : savedOnly ? 428 : expanded ? 344 : 764)) return null;
-              return <DiscoveryPin key={p.id} place={p} filter={filter} top={y} left={x} selected={p === active}
-                labelAbove={!reveal && labelAbove(p, active, map.view.zoom)}
-                inactive={reveal && p !== active} reveal={p === active && reveal} choose={() => reveal ? change({detail:true,reveal:false}) : choose(p)} />;
-            })}
-          </div>
-        </div>}
+    <section className="sm-map" data-food={filter === "먹거리"} aria-label="서울 발견 지도" data-expanded={expanded} data-saved={savedOnly}
+      data-selected={!!active} data-detail={detail} data-reveal={reveal}
+      onKeyDown={e => {
+        if (e.key !== "Escape" || asking) return;
+        if (searching) resetSearch();
+        else if (active && !active.game && state?.detail) collapse();
+        else if (active) close();
+        else selectFilter("전체");
+      }}>
+      <DiscoveryMap map={map} gps={gps} points={points} eligible={eligible} filter={filter} selected={active}
+        illustrated={illustrated}
+        blocked={searching || detail} reveal={reveal} expanded={expanded} detail={detail}
+        choose={p => reveal ? change({detail:true,reveal:false}) : choose(p)}
+        dismiss={() => {
+          if (active) close();
+          else if (expanded || savedOnly) selectFilter("전체");
+        }} />
       <label className="sm-search" data-tour="search" inert={reveal || !!state?.detail}>
         <LineIcon name="search" />
         <input type="search" aria-label="장소 검색" placeholder="가고 싶은 곳을 검색해 보라냥" value={query}
-          onFocus={() => setSearching(true)} onChange={e => { setSearching(true); setQuery(e.target.value); }} />
+          onFocus={() => setSearching(true)} onClick={() => setSearching(true)}
+          onChange={e => { setSearching(true); setQuery(e.target.value); }} />
         {searching && <button aria-label="검색 닫기" onClick={resetSearch}>×</button>}
       </label>
       <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label="장소 필터">
@@ -129,34 +182,45 @@ export function SeoulMap({ filter }: { filter: string }) {
           e.currentTarget.scrollIntoView?.({block:"nearest",inline:"nearest"});
         }}>{f}</button>)}
       </HorizontalScroll>
-      {!reveal && !state?.detail && <button className="sm-locate" aria-label="내 위치" aria-pressed={following}
-        aria-haspopup="dialog" onClick={() => {
-          if (fix && following) { stop(); setFix(undefined); return; }
-          if (fix) setFix(undefined);
+      {!reveal && !state?.detail && (!expanded || active) && <button className="sm-locate" aria-label="내 위치" aria-pressed={following}
+        aria-haspopup={following ? undefined : "dialog"} onClick={() => {
+          resetSearch();
+          if (following) return stopLocation();
           setAsking(true);
         }}><LineIcon name="locate-fixed" /></button>}
       {active ? <>
         {!reveal && !state?.detail && !following && <img className="sm-popo" src={walkingPopo} alt="" />}
+        {!point && !state?.detail && <div className="sm-no-point" role="status" data-reveal={reveal}>
+          {reveal && <span className="sm-secret">
+            <PlaceVisual place={active} alt="" draggable={false} />
+            <UnlockEffect place={active} />
+          </span>}
+          표시할 수 있는 위치 정보가 없어요
+        </div>}
         <MapCard key={active.id} place={active} detail={!!state?.detail} reveal={reveal}
-          close={close} expand={() => change({detail:true, reveal:false})}
-          distance={fix && distance ? (meters(fix,distance)/1000).toFixed(1)+"km" : undefined} />
+          close={close} collapse={collapse} expand={() => change({detail:true, reveal:false})}
+          distance={fix && point ? (meters(fix,point)/1000).toFixed(1)+"km" : undefined} />
       </> : savedOnly ?
-        <SavedSheet list={savedPlaces} group={state?.group} select={group => change({group})} close={() => selectFilter("전체")} choose={choose} /> :
+        <SavedSheet list={results} group={state?.group} select={group => change({group})} close={() => selectFilter("전체")} choose={choose} /> :
         <RecommendationSheet expanded={expanded} changeSheet={open => change({expanded:open})}
-          filter={filter} items={filter === "전체" ? featured() : results} following={following} />}
+          filter={filter} area={area} results={results}
+          choose={choose} following={following} showDistrict={showDistrict} />}
       {searching && <div className="sm-results" role="region" aria-label="검색 결과">
-        {!term && <><Link to={paths.streetMap}>실제 지도</Link>
-          <Link to={paths.placeList} aria-label="목록으로 보기" state={{filter}}>목록으로 보기 <small>열린 곳 {countOpen(places)} / {places.length}</small></Link></>}
-        {areas.filter(area => title(area).includes(term)).map(area =>
-          <Link to={href.district(area)} state={{filter}} key={area} aria-label={title(area)+" 동네 보기"}>{title(area)} 동네 보기</Link>)}
+        {!term && <>
+          <button onClick={() => showDistrict("seoul")}>서울 전체 보기</button>
+          <button onClick={() => navigate(paths.placeList, { state:{ filter } })}>
+            목록으로 보기<small>열린 곳 {countOpen(places)} / {places.length}</small>
+          </button>
+        </>}
+        {districts.map(area =>
+          <button key={area} onClick={() => showDistrict(area)}>{title(area)} 동네 보기</button>)}
         {matches.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(isOpen(p) ? p.id : undefined)}>
           {isOpen(p) ? p.name : p.hint}<small>{title(p.area)} · {isOpen(p) ? p.category : "잠김"}</small>
         </button>)}
-        {term && !matches.length && <p className="sm-empty">일치하는 장소가 없어요</p>}
+        {term && !matches.length && !districts.length && <p className="sm-empty">일치하는 장소가 없어요</p>}
       </div>}
-      {asking && <LocationPrompt follow close={() => setAsking(false)} locate={position => {
-        setAsking(false); setFix(position); setFollowing(true); selectFilter("전체");
-      }} />}
+      {asking && <LocationPrompt follow resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
+        locate={position => locate(position, true)} locateOnce={position => locate(position, false)} />}
     </section>
   );
 }

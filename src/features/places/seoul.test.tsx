@@ -73,7 +73,9 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   fireEvent.focus(screen.getByLabelText("장소 검색"));
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
   expect(screen.getByLabelText("N서울타워").dataset.saved).toBe("true");
-  fireEvent.click(screen.getByLabelText("목록으로 보기"));
+  fireEvent.click(screen.getByLabelText("검색 닫기"));
+  fireEvent.click(screen.getByText("이런 곳 어때요?"));
+  fireEvent.click(await screen.findByRole("link", { name: "목록으로 보기" }));
   await screen.findByText("장소 목록");
   expect(screen.getByText(`열린 곳 117 / ${places.length}`)).toBeTruthy();
   fireEvent.click(screen.getByText("망원시장"));
