@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -8,6 +9,7 @@ import { guides } from "../data/guides";
 export function GuideList({ background = false }: { background?: boolean }) {
   const { state } = useLocation();
   const navigate = useNavigate();
+  const article = useRef<HTMLElement>(null);
   const listState = state?.guideList ?? state;
   const area = areas.includes(listState?.area) ? listState.area as string : undefined;
   const namsan = !area || area === "namsan";
@@ -20,6 +22,29 @@ export function GuideList({ background = false }: { background?: boolean }) {
   picks.sort(([a], [b]) => Number(b === first) - Number(a === first));
   const type = listState?.type ?? "전체";
   const query: string = listState?.query ?? "";
+  const guideList = { area, type, query };
+  const guideScroll = state?.guideScroll;
+
+  useLayoutEffect(() => {
+    if (!background || !guideScroll) return;
+    const list = article.current;
+    const strip = list?.querySelector<HTMLElement>(".tv-picks");
+    if (list?.parentElement) list.parentElement.scrollTop = guideScroll.top;
+    if (strip) strip.scrollLeft = guideScroll.left;
+  }, [background, guideScroll]);
+
+  function openGuide(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const list = article.current;
+    navigate(href.guide(id), { state: {
+      guideList,
+      guideScroll: {
+        top: list?.closest("main")?.scrollTop ?? 0,
+        left: list?.querySelector(".tv-picks")?.scrollLeft ?? 0,
+      },
+    } });
+  }
   const search = (patch: { query?: string; type?: string }) => {
     navigate(paths.guides, { replace: true, state: { area, type, query, ...patch } });
   };
@@ -29,7 +54,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
       [g.title, g.label, g.type, g.tip, ...g.steps.flat()].join(" ").includes(query.trim()),
   );
   return (
-    <article className="tv-guides" aria-hidden={background || undefined}>
+    <article ref={article} className="tv-guides" aria-hidden={background || undefined}>
       <h1>여행 가이드</h1>
       <label>
         <LineIcon name="search" />
@@ -45,9 +70,9 @@ export function GuideList({ background = false }: { background?: boolean }) {
         <strong><LineIcon name="map-pin" size={16} />{title(area ?? "namsan")} 추천 가이드</strong>
         여기서 필요한 가이드예요
       </p>
-      <HorizontalScroll className="tv-picks" data-tour="guide-picks">
+      <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks" role="navigation" aria-label="동네 추천 가이드">
         {picks.map(([id, label, image, caption]) => (
-          <Link key={id} to={href.guide(id)} state={{ guideList: { area, type, query } }}>
+          <Link key={id} to={href.guide(id)} state={{ guideList }} onClick={event => openGuide(event, id)}>
             <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />
             <strong>{label}</strong><small>{caption}</small>
           </Link>
@@ -61,7 +86,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
         ))}
       </nav>
       {list.map((g, i) => (
-        <Link key={g.id} data-tour={i ? undefined : "guide-item"} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList: { area, type, query } }}>
+        <Link key={g.id} data-tour={i ? undefined : "guide-item"} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList }} onClick={event => openGuide(event, g.id)}>
           <span className="tv-guide-icon" aria-hidden="true">
             {["metro", "kiosk", "cash", "taxi", "store", "emergency", "subway"].includes(g.id)
               ? <img src={`/v8/confirmed/guide-icon-${g.id === "subway" ? "metro" : g.id}.webp`} alt="" loading="lazy" />
