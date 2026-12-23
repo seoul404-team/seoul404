@@ -15,7 +15,7 @@ const up = { ...origin, clientY: 350 };
 
 it("남산 장소 시트를 위로 끌 때만 전환하고 뒤로 가면 원래 상태를 복원한다", async () => {
   const { placesRoutes } = await import("./routes");
-  const state = { filter: "볼거리", fromMap: true, selected: "tower" };
+  const state = { filter: "볼거리", fromMap: href.placeMap("tower") };
   const router = createMemoryRouter(placesRoutes, { initialEntries: [{ pathname: href.place("tower"), state }] });
   render(<RouterProvider router={router} />);
   const handle = screen.getByRole("button", { name: "장소 정보 닫기" });

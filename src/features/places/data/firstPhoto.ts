@@ -24,12 +24,16 @@ declare global {
 
 // HTML에서 앱보다 먼저 실행된다. 첫 사진은 버전 목록과 독립적으로 요청한다.
 export function startGallery(areas: Record<string, string>, districts: typeof districtPhotos) {
-  const path = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload"
-    ? "/" : location.pathname;
+  const reload = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload";
+  const map = /^\/discover\/(districts|places)\/([a-z0-9-]+)\/map\/?$/.exec(location.pathname);
+  const list = /^\/discover\/districts\/([a-z-]+)\/places\/?$/.exec(location.pathname);
+  const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
+  const path = reload && !map && !list && !street ? "/" : location.pathname;
   const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path)?.[1];
   const id = district ? districts[district] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const sheet = !!id && !district && !path.includes("/detail");
-  const area = district ?? (id && areas[id]);
+  const area = map ? (map[1] === "places" ? areas[map[2]] : map[2])
+    : street?.[1] ? areas[street[1]] : list?.[1] ?? district ?? (id && areas[id]);
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
   const ready = new Map<string, Blob>();
@@ -130,7 +134,7 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   }
   if (path === "/" || path === "/onboarding") image("/v8/profile/splash.svg", true);
   const maps = ["/v8/onboarding/gangnam.webp", "/v8/travel/map.webp"];
-  const activeMap = sheet ? (area === "namsan" ? maps[1] : maps[0]) : path === "/discover" ? maps[0] : undefined;
+  const activeMap = sheet || map ? (area === "namsan" ? maps[1] : maps[0]) : path === "/discover" ? maps[0] : undefined;
   if (activeMap) image(activeMap, true);
   if (save) return;
   document.addEventListener("DOMContentLoaded", async () => {

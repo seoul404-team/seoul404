@@ -3,14 +3,14 @@ import { cleanup, fireEvent, render, screen, act, within } from "@testing-librar
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
-import { href, paths } from "../src/shared/navigation/paths";
+import { href } from "../src/shared/navigation/paths";
 
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
 
 it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 잠금을 해제한다", async () => {
   const router = createMemoryRouter(createSeoulRoutes(), {
-    initialEntries: [{ pathname: paths.discover, state: { area: "namsan" } }],
+    initialEntries: [href.districtMap("namsan")],
   });
   render(<RouterProvider router={router} />);
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();

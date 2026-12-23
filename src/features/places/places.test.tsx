@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
+import { href, paths } from "../../shared/navigation/paths";
 import { placesRoutes } from "./routes";
 import { places } from "./data/catalog";
 
@@ -17,7 +18,7 @@ it("남산의 장소 29곳과 6개 잠금 장소를 중복 없이 구성한다",
 
 it("음식 필터를 선택한 뒤 장소를 저장하고 지도에 돌아가도 같은 필터가 유지된다", async () => {
   const router = createMemoryRouter(
-    [...placesRoutes, { path: "/discover", element: <div>서울 지도</div> }],
+    [...placesRoutes, { path: paths.placeMap, element: <div>서울 지도</div> }],
     {
       initialEntries: ["/discover/places"],
     },
@@ -34,11 +35,8 @@ it("음식 필터를 선택한 뒤 장소를 저장하고 지도에 돌아가도
   fireEvent.click(screen.getByText("지도에서 보기"));
   await screen.findByText("서울 지도");
   expect(router.state.location.search).toBe("");
-  expect(router.state.location.state).toMatchObject({
-    filter: "먹거리",
-    area: "namsan",
-    placeId: "tonkatsu",
-  });
+  expect(router.state.location.pathname).toBe(href.placeMap("tonkatsu"));
+  expect(router.state.location.state).toMatchObject({ filter: "먹거리" });
   router.dispose();
 });
 

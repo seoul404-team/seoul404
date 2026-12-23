@@ -29,7 +29,7 @@ export function District({ area }: { area: string }) {
     <article className={mangwon ? "tv-district seoul-mangwon" : "tv-district"}>
       <Cover area={area} />
       <div className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
-        <Link to={paths.placeList} state={{ area }} className="tv-title">
+        <Link to={href.districtPlaces(area)} className="tv-title">
           <h1>{title(area)}</h1>
           <span>
             열린 곳 {found} / {district.length}

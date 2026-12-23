@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router";
-import { paths } from "../../../shared/navigation/paths";
+import { Link, useLocation, useParams } from "react-router";
+import { href, paths } from "../../../shared/navigation/paths";
+import { Missing } from "../../../shared/ui/Missing";
 import { Header } from "../../../shared/ui/Header";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { areas, filters, places } from "../data/catalog";
@@ -19,34 +20,37 @@ const seoulRank = (id: string) => {
 export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const { state } = useLocation();
   const { locked, saved, countOpen } = useTravel();
-  const area = !savedOnly && areas.includes(state?.area) ? state.area : "all";
+  const { districtId } = useParams();
+  const area = districtId ?? "all";
   const group = area === "namsan" ? namsanGroups.find((g) => g.id === state?.group) : undefined;
   const filter = savedOnly ? "저장한 곳" : filters.includes(state?.filter) ? state.filter : "전체";
   const listKey = `${area}:${group?.id ?? ""}:${filter}`;
   useEffect(() => window.placeGallery?.prioritize(area), [area]);
+  if (districtId && !areas.includes(districtId)) return <Missing />;
   const all = places.filter((p) =>
     (area === "all" || p.area === area) && (!group || group.ids.includes(p.id)),
   );
   const list = filterPlaces(all, filter, saved);
   const seoul = area === "all" && !savedOnly;
   const heading = group?.name ?? (area === "all" ? "" : title(area));
-  const mapState = { area, filter, ...(group && { group: group.id }) };
+  const mapState = { filter, group: group?.id };
+  const mapUrl = districtId ? href.districtMap(districtId) : paths.discover;
   if (seoul) list.sort((a, b) => seoulRank(a.id) - seoulRank(b.id));
   return (
     <article className={seoul ? "tv-list seoul-list" : "tv-list"}>
       <div className="tv-list-head">
         <Header
           title={savedOnly ? "저장한 곳" : heading ? heading + " 장소 목록" : "장소 목록"}
-          back={savedOnly ? paths.my : paths.discover}
+          back={savedOnly ? paths.my : mapUrl}
           right={savedOnly ? list.length + "곳" : "열린 곳 " + countOpen(all) + " / " + all.length}
         />
         {!savedOnly && (
           <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label="장소 필터">
             {filters.map((f) => (
               <Link
-                to={paths.placeList}
+                to={districtId ? href.districtPlaces(districtId) : paths.placeList}
                 replace
-                state={{ area, filter: f, group: group?.id }}
+                state={{ filter: f, group: group?.id }}
                 key={f}
                 aria-current={filter === f}
               >
@@ -71,7 +75,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
         )}
       </div>
       <footer className="tv-list-actions">
-        <Link className="v-btn" to={paths.discover} state={mapState}>
+        <Link className="v-btn" to={mapUrl} state={mapState}>
           지도에서 보기
         </Link>
       </footer>

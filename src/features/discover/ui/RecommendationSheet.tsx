@@ -137,7 +137,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items }: Pr
           {!items.length && <p className="sm-empty">
             {filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}
           </p>}
-          <Link to={paths.placeList} state={{ area: "all", filter }} className="v-btn">
+          <Link to={paths.placeList} state={{ filter }} className="v-btn">
             목록으로 보기
           </Link>
         </div>

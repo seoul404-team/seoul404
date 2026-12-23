@@ -1,9 +1,8 @@
 import type { CSSProperties } from "react";
-import { Link } from "react-router";
-import { href, paths } from "../../../shared/navigation/paths";
+import { Link, useLocation } from "react-router";
+import { href } from "../../../shared/navigation/paths";
 import { namsanGroups, PlaceVisual, previewIntent, title, useTravel, type Place } from "../../places";
 import { mapPoint } from "../data/map";
-import { overviewPins } from "../data/seoul";
 
 type Props = {
   area: string;
@@ -11,28 +10,30 @@ type Props = {
   group?: string;
   list: Place[];
   active?: Place;
+  districtPoint?: { x: number; y: number };
 };
 
-export function MapPins({ area, filter, group, list, active }: Props) {
+export function MapPins({ area, filter, group, list, active, districtPoint }: Props) {
   const { isOpen } = useTravel();
+  const { pathname } = useLocation();
   const grouped = !group && area === "namsan" && filter === "전체";
   // 미해금 장소의 개별 좌표는 지도에 표시하지 않는다.
   const open = list.filter(isOpen);
   const pins = grouped ? open.filter((p) => p.game || p.id === "tower" || p === active) : open;
 
   // 개별 좌표가 없으면 서울 개요도의 동네 위치만 표시한다.
-  if (!grouped && open.length && !open.some((p) => mapPoint(p.id))) {
-    const [district] = overviewPins(open);
-    if (!district) return null;
+  if (districtPoint) {
     return (
       <Link
         className="pm-group pm-district"
-        style={{ left: district.x + 22, top: district.y }}
-        to={paths.placeList}
-        state={{ area, filter, group }}
+        style={{ left: districtPoint.x, top: districtPoint.y }}
+        to={href.districtPlaces(area)}
+        state={{ filter, group }}
         aria-label={title(area) + " " + filter + " 장소 목록"}
+        aria-description="동네 위치"
         draggable={false}
       >
+        <small>동네 위치</small>
         {title(area)}<span>{list.length}</span>
       </Link>
     );
@@ -50,8 +51,8 @@ export function MapPins({ area, filter, group, list, active }: Props) {
               key={id}
               className="pm-group"
               style={{ left: x, top: y }}
-              to={paths.placeList}
-              state={{ area, filter, group: id }}
+              to={href.districtPlaces(area)}
+              state={{ filter, group: id }}
             >
               {name}<span>{count}</span>
             </Link>
@@ -63,13 +64,13 @@ export function MapPins({ area, filter, group, list, active }: Props) {
         const [x, top] = point;
         const left = grouped && p.id === "tower" ? 205 : x;
         const selected = active === p;
-        const textOnly = area === "mangwon" || p.thumb.endsWith("/Pin.svg") || (grouped && !p.game);
+        const textOnly = area === "mangwon" || p.thumb.endsWith("/Pin.svg");
         return (
           <Link
             key={p.id}
             to={href.place(p.id)}
             {...previewIntent(p)}
-            state={{ area, filter, group, fromMap: true, selected: active?.id }}
+            state={{ filter, group, fromMap: pathname }}
             aria-label={p.name}
             aria-current={selected ? "location" : undefined}
             data-discovered={true}

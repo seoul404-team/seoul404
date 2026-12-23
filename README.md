@@ -65,6 +65,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 - 숨은 명소 사진은 공개 묶음에 넣지 않습니다. 해당 게임을 통과하면 기존 Storage 게스트 읽기 정책에 따라 준비합니다. 로컬 개발 환경도 Storage에서 직접 조회합니다.
 - 앱에 쓰는 글꼴은 WOFF2로 줄였습니다. 문구를 추가하면 `pyftsubset`과 Brotli가 있는 환경에서 `node src/app/styles/fonts/subset.mjs`를 실행합니다. 새 글자는 원본 글꼴로 표시합니다.
 - 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
+- 기준 설계는 V8 v5.2 ERD입니다. 실제 지도는 `seoul404_v52`의 장소 좌표를 조회하고 목록·가격·이미지 등은 기존 `public` 카탈로그를 사용합니다.
 
 Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_redirects`의 `/* /index.html 200` 규칙으로 세부 주소를 직접 열거나 새로고침할 수 있습니다.
 
@@ -131,12 +132,15 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 
 ## 5. 화면과 URL
 
-하단 탭은 **발견 · 기지 · 도감 · MY**입니다. `/`로 새로 들어오거나 페이지를 새로고침하면 온보딩부터 시작합니다. 저장된 진행 기록은 유지됩니다. 앱 안에서 이동하거나 뒤로 갈 때는 온보딩을 다시 시작하지 않습니다. 식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
+하단 탭은 **발견 · 기지 · 도감 · MY**입니다. `/`로 새로 들어오거나 페이지를 새로고침하면 온보딩부터 시작합니다. 동네 목록과 안내 지도, 실제 지도 링크는 새로고침해도 해당 화면을 유지합니다. 저장된 진행 기록은 유지됩니다. 앱 안에서 이동하거나 뒤로 갈 때는 온보딩을 다시 시작하지 않습니다. 식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
 
 | 영역 | 경로 | 화면 |
 | --- | --- | --- |
 | 시작 | `/`, `/onboarding` | 온보딩 시작 |
 | 발견 | `/discover`, `/discover/districts/:districtId` | 지도, 동네 상세 |
+| 지도에서 보기 | `/discover/districts/:districtId/map`, `/discover/places/:placeId/map` | 동네 지도, 선택한 장소의 지도와 정보 카드 |
+| 실제 지도 | `/discover/map`, `/discover/map/:placeId` | 서울 전체와 위경도가 확인된 장소, 내 위치 |
+| 동네별 목록 | `/discover/districts/:districtId/places` | 해당 동네의 장소 목록 |
 | 장소 | `/discover/places`, `/places/:placeId`, `/places/:placeId/detail` | 목록, 정보, 상세 |
 | 코스 | `/discover/courses/:courseId` | 추천 코스 |
 | 가이드 | `/discover/guides`, `/discover/guides/:guideId` | 목록, 상세 |
@@ -153,6 +157,15 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 | 예외 | `*` | 존재하지 않는 경로 안내 |
 
 게임 경로의 `:gameId`에는 4장의 **스테이지 코드**를 사용합니다. 예를 들어 남산 돈까스의 플레이 주소는 `/games/1-2/play`이고 엔진 내부 ID는 `mg.katsu`입니다. `:runId`는 한 번의 플레이를 식별합니다. 해당 브라우저에 최근 50회만 저장되므로 기록이 만료되거나 다른 브라우저에서 열면 결과를 복원할 수 없습니다.
+
+### 실제 지도와 내 위치
+
+- 발견 또는 동네 안내 지도에서 **실제 지도**를 선택하면 [서울 중심](https://www.openstreetmap.org/#map=12/37.5182/126.9817)이나 선택한 장소를 표시합니다. 지도에 쓸 수 있는 위경도가 없는 경우 서울 중심을 표시합니다. 그림 지도의 픽셀 좌표는 사용하지 않습니다.
+- [지도 조회 모듈](./src/features/discover/data/mapPoints.ts)이 Supabase의 `seoul404_map_points()`에서 공개 가능한 장소 ID와 WGS84 위경도를 받습니다. 2026-12-23 기준 149곳 중 145곳에 좌표가 있고, 게스트에게는 유명한 곳 117곳 중 115곳의 핀이 제공됩니다. 전체 좌표 검증표와 이관 SQL은 잠긴 명소의 위치를 포함하므로 공개 저장소와 앱 번들에서 제외합니다.
+- 가까운 핀을 누르면 지도를 확대하고, 확대 후에도 겹치는 곳은 목록에서 선택할 수 있습니다. 숨은 명소의 좌표는 본인 계정의 서버 게임 성공 기록이 필요합니다. 기기에만 저장된 게스트 기록은 서버에 동기화되지 않습니다.
+- [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 [표준 타일 정책](https://operations.osmfoundation.org/policies/tiles/)에 따라 현재 화면에 필요한 타일만 브라우저에서 직접 요청합니다. [서울숲](https://www.geonames.org/6800482/)과 [양재천근린공원](https://www.geonames.org/6572436/)의 대표 좌표는 GeoNames에서 제공합니다. 공용 서버는 가용성을 보장하지 않으므로 대량 다운로드나 오프라인 저장에 사용하지 않습니다.
+- **내 위치**를 누르면 브라우저의 `getCurrentPosition`으로 한 번 확인합니다. HTTPS 또는 같은 기기의 localhost·127.0.0.1에서 사용할 수 있습니다. 위치 확인을 거절해도 탐색은 가능합니다. **MY → 위치**는 앱 안내 생략만 설정하며 기기의 권한을 바꾸지 않습니다.
+- 기기의 현재 위치와 정확도는 화면을 떠나면 폐기합니다. URL, 브라우저 이동 기록, 로컬 저장소와 DB에 기록하지 않습니다. 지도 타일 요청으로 현재 보고 있는 지역과 IP 주소가 OpenStreetMap 서버에 전달될 수 있습니다.
 
 ## 6. 팀 작업
 

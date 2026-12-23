@@ -52,8 +52,7 @@ export function Course() {
         <Link
           className="walking-map"
           aria-label={areaName + " 지도"}
-          to={paths.discover}
-          state={{ area: first.area }}
+          to={href.districtMap(first.area)}
         />
         <h2>{stops.length}곳을 걸어서 돌아봐요</h2>
         <ol>

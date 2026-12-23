@@ -15,7 +15,7 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
   const router = createMemoryRouter(
     [...placesRoutes, { path: paths.discover, element: <div>지도</div> }],
     {
-      initialEntries: [{ pathname: paths.placeList, state: { area: "all" } }],
+      initialEntries: [paths.placeList],
     },
   );
   render(<RouterProvider router={router} />);
@@ -35,7 +35,7 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
   expect(screen.getByText("훈훈호떡")).toBeTruthy();
   fireEvent.click(screen.getByText("지도에서 보기"));
   await screen.findByText("지도");
-  expect(router.state.location).toMatchObject({ search: "", state: { area: "all", filter: "먹거리" } });
+  expect(router.state.location).toMatchObject({ search: "", state: { filter: "먹거리" } });
   router.dispose();
 });
 
@@ -98,7 +98,7 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   // 지역 목록·동네 상세도 동일한 게임 진행도를 표시한다.
   await act(() => router.navigate(href.district("namsan")));
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
-  await act(() => router.navigate(paths.placeList, { state: { area: "namsan" } }));
+  await act(() => router.navigate(href.districtPlaces("namsan")));
   fireEvent.click(screen.getByText("N서울타워"));
   await screen.findByText("지도에서 보기");
   await act(() => router.navigate(-1));
@@ -113,7 +113,7 @@ it("옛 단순 열람 기록은 공개 장소와 숨은 명소 어느 쪽의 해
   );
   const { discoverRoutes } = await import("../discover/routes");
   const router = createMemoryRouter(discoverRoutes, {
-    initialEntries: [{ pathname: paths.discover, state: { area: "mangwon" } }],
+    initialEntries: [href.districtMap("mangwon")],
   });
   render(<RouterProvider router={router} />);
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();

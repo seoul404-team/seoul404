@@ -1,8 +1,9 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, useTravel } from "../../places";
+import { overviewPins } from "../data/seoul";
 import { namsanFocus } from "../data/map";
 import { useMapView } from "../hooks/useMapView";
 import { MapPins } from "./MapPins";
@@ -20,12 +21,7 @@ type Props = {
 // 2-12 망원동 3638:79745, 남산 3638:85005.
 export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate }: Props) {
   const navigate = useNavigate();
-  // 그림 지도의 좌우 여분만큼 기본 배율에서도 이동할 수 있습니다.
-  const map = useMapView(
-    area === "namsan"
-      ? { left: 29 / 4.3, right: 29 / 4.3 }
-      : { left: 100 / 4.3, right: 100 / 4.3 },
-  );
+  const { pathname } = useLocation();
   const { locked, isOpen, saved, countOpen } = useTravel();
   const district = title(area);
   const group = area === "namsan"
@@ -43,13 +39,22 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
     ?? list.find(isOpen)
     ?? list[0];
   const hidden = active && locked(active);
-  const category = active?.category;
-  const selection = { area, group: group?.id, filter: current };
+  const category = hidden ? active.category : active?.location?.split(" · ")[1] ?? active?.category;
+  const selection = { group: group?.id, filter: current };
+  const pin = active && !hidden && !hasMapPoint(active.id) ? overviewPins([active])[0] : undefined;
+  // 개요도 핀의 중심을 필터 아래와 카드 위 사이(160~632px)에 맞춘다.
+  const districtPoint = pin && { x: pin.x + 22, y: pin.y + 22 };
+  const margin = (area === "namsan" ? 29 : 100) / 4.3;
+  const map = useMapView({ left: margin, right: margin }, districtPoint && {
+    zoom: 2,
+    x: (215 - districtPoint.x) * 2 / 4.3,
+    y: ((466 - districtPoint.y) * 2 - 70) / 9.32,
+  });
 
   function update(nextFilter: string) {
     if (nextFilter === current) return;
     map.reset();
-    navigate(paths.discover, { replace: true, state: { ...selection, filter: nextFilter } });
+    navigate(href.districtMap(area), { replace: true, state: { ...selection, filter: nextFilter } });
   }
 
   return (
@@ -63,7 +68,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         {...map.controls}
       >
         <div className="pm-layer">
-          <MapPins {...selection} list={list} active={active} />
+          <MapPins area={area} districtPoint={districtPoint} {...selection} list={list} active={active} />
         </div>
       </div>
       <header>
@@ -71,8 +76,8 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
           <Link
             className="pm-overview"
             aria-label={group ? "남산 지도 보기" : "서울 지도 보기"}
-            to={paths.discover}
-            state={group ? { area } : { filter: current }}
+            to={group ? href.districtMap(area) : paths.discover}
+            state={{ filter: current }}
           >
             <LineIcon name="chevron-right" size={20} />
           </Link>
@@ -81,7 +86,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
           ) : (
             <Link to={href.district(area)} {...photoIntent(districtPhotos[area])}>{district}</Link>
           )}
-          <Link to={paths.placeList} state={selection}>
+          <Link to={href.districtPlaces(area)} state={selection}>
             열린 곳 {countOpen(all)} / {all.length}
           </Link>
         </div>
@@ -101,14 +106,17 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
           </button>
         ))}
       </HorizontalScroll>
+      <Link
+        className="dm-street"
+        to={active && !hidden ? href.streetPlace(active.id) : paths.streetMap}
+      >
+        실제 지도
+      </Link>
       <button
         className="pm-locate"
         aria-label="내 위치"
         aria-haspopup="dialog"
-        onClick={() => {
-          map.reset();
-          onLocate();
-        }}
+        onClick={onLocate}
       >
         <span />
       </button>
@@ -127,7 +135,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
               className={hidden ? "v-btn" : "v-btn soft"}
               to={href.place(active.id)}
               {...previewIntent(active, hidden)}
-              state={{ ...selection, fromMap: true, selected: active.id }}
+              state={{ ...selection, fromMap: pathname }}
             >
               {hidden ? "잠금 해제 방법 보기" : "정보 보기"}
             </Link>

@@ -1,9 +1,14 @@
-import { generatePath } from "react-router";
+import { generatePath, matchPath } from "react-router";
 // 여러 기능에서 참조하는 URL과 식별자만 둡니다. 화면 등록은 각 기능의 routes.tsx에서 관리합니다.
 export const paths = {
   onboarding: "/onboarding",
   discover: "/discover",
+  streetMap: "/discover/map",
+  streetPlace: "/discover/map/:placeId",
   district: "/discover/districts/:districtId",
+  districtMap: "/discover/districts/:districtId/map",
+  districtPlaces: "/discover/districts/:districtId/places",
+  placeMap: "/discover/places/:placeId/map",
   placeList: "/discover/places",
   course: "/discover/courses/:courseId",
   guides: "/discover/guides",
@@ -52,6 +57,14 @@ export const tabs = [
   { page: "my", label: "마이" },
 ] as const satisfies readonly { page: Page; label: string }[];
 
+export function isStreetMap(pathname: string) {
+  return !!(matchPath(paths.streetMap, pathname) || matchPath(paths.streetPlace, pathname));
+}
+
+export function isFocusedMap(pathname: string) {
+  return isStreetMap(pathname) || !!(matchPath(paths.placeMap, pathname) || matchPath(paths.districtMap, pathname));
+}
+
 function segment(id: string) {
   if (!id.trim() || id === "." || id === ".." || /[/\\?#%]/.test(id))
     throw new Error("잘못된 경로 ID");
@@ -60,6 +73,14 @@ function segment(id: string) {
 export const href = {
   district: (districtId: string) =>
     generatePath(paths.district, { districtId: segment(districtId) }),
+  districtMap: (districtId: string) =>
+    generatePath(paths.districtMap, { districtId: segment(districtId) }),
+  districtPlaces: (districtId: string) =>
+    generatePath(paths.districtPlaces, { districtId: segment(districtId) }),
+  streetPlace: (placeId: string) =>
+    generatePath(paths.streetPlace, { placeId: segment(placeId) }),
+  placeMap: (placeId: string) =>
+    generatePath(paths.placeMap, { placeId: segment(placeId) }),
   course: (courseId: string) =>
     generatePath(paths.course, { courseId: segment(courseId) }),
   guide: (guideId: string) =>
