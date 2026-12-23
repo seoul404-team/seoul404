@@ -36,21 +36,16 @@
     background: url("/v8/onboarding/gangnam.webp") center/cover no-repeat;
   }
 }
-.sm-pin,
-.sm-position {
+.sm-pin {
   display: grid;
   place-items: center;
   position: absolute;
   transform: scale(calc(1 / var(--zoom)));
-  > img {
-    position: absolute;
-  }
-}
-.sm-pin {
   width: 44px;
   height: 44px;
   pointer-events: auto;
   > img {
+    position: absolute;
     top: 50%;
     transform: translateY(-50%);
   }
@@ -90,16 +85,24 @@
 .sm-pin:active .sm-pin-label {
   background: #d4fc4f;
 }
-.sm-position {
-  left: 159px;
-  top: 352px;
-  width: 118px;
-  height: 118px;
-  background: url("/v8/discover/scan.webp") center/contain no-repeat;
-  img {
-    left: 30px;
-    top: 38.45px;
-  }
+.dm-map .dm-street {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  height: 44px;
+  padding: 0 14px;
+  color: #1c1c1e;
+  background: #f2f2f3;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pm-map > .dm-street {
+  position: absolute;
+  left: 16px;
+  top: 574px;
+  background: white;
+  border: var(--line);
 }
 .sm-head {
   position: absolute;

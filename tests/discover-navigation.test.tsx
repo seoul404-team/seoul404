@@ -72,7 +72,7 @@ it.each(areas)("%s 먹거리 핀은 그 동네의 먹거리 목록만 표시한�
   const name = title(area) + " 먹거리 " + items.length + "곳 보기";
   fireEvent.click(await screen.findByRole("link", { name }));
   await screen.findByText(title(area) + " 장소 목록");
-  expect(router.state.location).toMatchObject({ pathname: paths.placeList, search: "", state: { area, filter: "먹거리" } });
+  expect(router.state.location).toMatchObject({ pathname: href.districtPlaces(area), search: "", state: { filter: "먹거리" } });
   expect([...document.querySelectorAll(".tv-list .tv-row")].map((el) => el.getAttribute("href"))).toEqual(
     items.map((p) => href.place(p.id)),
   );
@@ -82,7 +82,7 @@ it.each(areas)("%s 먹거리 핀은 그 동네의 먹거리 목록만 표시한�
 });
 
 it("남산 네 구역이 각각 자기 장소만 열고 필터로 범위를 넓히지 않는다", async () => {
-  const router = open(paths.discover, { area: "namsan" });
+  const router = open(href.districtMap("namsan"));
   for (const group of namsanGroups) {
     fireEvent.click(screen.getByRole("link", { name: new RegExp(group.name) }));
     await screen.findByText(group.name + " 장소 목록");
@@ -97,13 +97,13 @@ it("남산 네 구역이 각각 자기 장소만 열고 필터로 범위를 넓�
 });
 
 it.each(areas)("%s 목록에서 지도와 목록을 왕복할 때 동네와 필터를 유지한다", async (area) => {
-  const router = open(paths.placeList, { area });
+  const router = open(href.districtPlaces(area));
   fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
   await screen.findByRole("link", { name: "먹거리", current: true });
   fireEvent.click(screen.getByRole("link", { name: "지도에서 보기" }));
   await screen.findByRole("button", { name: "먹거리", pressed: true });
-  const state = { area, filter: "먹거리" };
-  expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state });
+  const state = { filter: "먹거리" };
+  expect(router.state.location).toMatchObject({ pathname: href.districtMap(area), search: "", state });
   expect(screen.getByLabelText("서울 발견 지도").dataset.area).toBe(area);
   const items = places.filter((p) => p.area === area && p.tags.includes("먹거리") && !p.game);
   const card = within(screen.getByRole("article"));
@@ -115,27 +115,85 @@ it.each(areas)("%s 목록에서 지도와 목록을 왕복할 때 동네와 필�
     fireEvent.click(card.getByText("정보 보기"));
     fireEvent.click(await screen.findByRole("link", { name: "지도에서 보기" }));
     await screen.findByRole("heading", { name: "우래옥" });
-    expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state });
+    expect(router.state.location).toMatchObject({ pathname: href.placeMap(place!.id), search: "", state });
     fireEvent.click(within(screen.getByLabelText("지도 영역")).getByRole("link", { name: "을지로 먹거리 장소 목록" }));
   } else {
     fireEvent.click(screen.getByRole("link", { name: /열린 곳/ }));
   }
   await screen.findByText(title(area) + " 장소 목록");
-  expect(router.state.location).toMatchObject({ pathname: paths.placeList, search: "", state });
+  expect(router.state.location).toMatchObject({ pathname: href.districtPlaces(area), search: "", state });
   expect(screen.getByRole("link", { name: "먹거리", current: true })).toBeTruthy();
+  router.dispose();
+});
+
+it.each(["tower", "market", "mangwon-09", "coex", "seongsu-07", "euljiro-27"])(
+  "%s 요약·상세에서 같은 지도 주소로 이동하고 선택한 장소와 외부 길찾기가 일치한다",
+  async (id) => {
+    const place = byId(id)!;
+    const router = open(href.place(id));
+    const map = href.placeMap(id);
+    for (const url of [href.place(id), href.placeDetail(id)]) {
+      if (url !== router.state.location.pathname) await act(() => router.navigate(url));
+      const link = screen.getByRole("link", { name: "지도에서 보기" });
+      expect(link.getAttribute("href")).toBe(map);
+      expect(screen.getByText("길찾기").getAttribute("href")).toBe(place.mapUrl);
+      fireEvent.click(link);
+      await screen.findByRole("heading", { name: place.name });
+      expect(router.state.location).toMatchObject({ pathname: map, search: "" });
+      expect(screen.getByLabelText("서울 발견 지도").dataset.area).toBe(place.area);
+      expect(screen.getByRole("link", { name: "정보 보기" }).getAttribute("href")).toBe(href.place(id));
+      expect(screen.getByText("길찾기").getAttribute("href")).toBe(place.mapUrl);
+      expect(screen.getByRole("link", { name: "발견", current: "page" })).toBeTruthy();
+      const grid = within(screen.getByLabelText("지도 영역"));
+      if (mapPoint(id)) {
+        const pin = grid.getByRole("link", { name: place.name, current: "location" });
+        if (id === "tower") expect(pin.querySelector("img")).toBeTruthy();
+      } else {
+        const marker = grid.getByText("동네 위치").closest("a")!;
+        const style = screen.getByLabelText("서울 발견 지도").style;
+        const zoom = Number(style.getPropertyValue("--zoom"));
+        const x = parseFloat(style.getPropertyValue("--offset-x")) * 4.3;
+        const y = parseFloat(style.getPropertyValue("--offset-y")) * 9.32;
+        expect((parseFloat(marker.style.left) - 215) * zoom + x + 215).toBeCloseTo(215);
+        expect((parseFloat(marker.style.top) - 466) * zoom + y + 466).toBeCloseTo(396);
+        expect(grid.queryByRole("link", { current: "location" })).toBeNull();
+      }
+      await act(() => router.navigate(-1));
+      expect(router.state.location.pathname).toBe(url);
+    }
+    router.dispose();
+  },
+);
+
+it.each([href.placeMap("unknown"), href.districtMap("unknown"), href.districtPlaces("unknown")])(
+  "잘못된 주소 %s 에서 다른 동네로 넘어가지 않는다", (url) => {
+    const router = open(url, { area: "namsan", placeId: "tower" });
+    expect(screen.getByRole("link", { name: "서울 지도로" }).getAttribute("href")).toBe(paths.discover);
+    expect(screen.queryByText("N서울타워")).toBeNull();
+    router.dispose();
+  },
+);
+
+it("잠긴 장소 지도에 직접 들어가도 이름과 개별 핀, 길찾기를 공개하지 않는다", () => {
+  const router = open(href.placeMap("ilmi"), { area: "gangnam", placeId: "coex" });
+  expect(screen.getByRole("heading", { name: byId("ilmi")!.hint })).toBeTruthy();
+  expect(screen.queryByText("일미집")).toBeNull();
+  expect(screen.queryByText("길찾기")).toBeNull();
+  expect(screen.getByText("잠금 해제 방법 보기").getAttribute("href")).toBe(href.place("ilmi"));
+  expect(document.querySelector('.pm-pin[href="/places/ilmi"]')).toBeNull();
   router.dispose();
 });
 
 it("좌표가 없는 장소는 다른 곳의 위치를 빌리지 않고 등록된 지도만 연결한다", () => {
   for (const id of ["coex", "forest", "mangwon-09", "euljiro-27", "unknown"]) expect(mapPoint(id)).toBeUndefined();
   const router = open(href.place("seongsu-07"));
-  expect(screen.getByText("네이버 지도에서 보기").getAttribute("href")).toBe(byId("seongsu-07")?.mapUrl);
-  expect(screen.getByText("성수 둘러보기").getAttribute("href")).toBe(href.district("seongsu"));
+  expect(screen.getByText("길찾기").getAttribute("href")).toBe(byId("seongsu-07")?.mapUrl);
+  expect(screen.getByText("지도에서 보기").getAttribute("href")).toBe(href.placeMap("seongsu-07"));
   router.dispose();
 });
 
 it("저장 취소 후에도 선택한 장소를 유지하고 잠긴 장소에는 길찾기를 보여주지 않는다", async () => {
-  const router = open(paths.discover, { area: "mangwon", placeId: "river", filter: "저장한 곳" });
+  const router = open(href.placeMap("river"), { filter: "저장한 곳" });
   expect(screen.getByRole("heading", { name: "망원한강공원" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "전체", pressed: true })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "숨은 명소" }));
@@ -152,7 +210,7 @@ it("저장 취소 후에도 선택한 장소를 유지하고 잠긴 장소에는
 });
 
 it("구역 목록과 지도를 왕복해도 다른 구역이나 남산 타워로 바뀌지 않는다", async () => {
-  const router = open(paths.discover, { area: "namsan" });
+  const router = open(href.districtMap("namsan"));
   fireEvent.click(screen.getByRole("link", { name: /필동·장충/ }));
   fireEvent.click(await screen.findByText("지도에서 보기"));
   await screen.findByRole("link", { name: "남산 지도 보기" });
@@ -161,7 +219,7 @@ it("구역 목록과 지도를 왕복해도 다른 구역이나 남산 타워로
   fireEvent.click(screen.getByRole("link", { name: "태극당 본점" }));
   fireEvent.click(await screen.findByText("지도에서 보기"));
   await screen.findByRole("heading", { name: "태극당 본점" });
-  expect(router.state.location.state).toMatchObject({ area: "namsan", group: "pildong", placeId: "bakery" });
+  expect(router.state.location).toMatchObject({ pathname: href.placeMap("bakery"), state: { group: "pildong" } });
   fireEvent.click(screen.getByText("정보 보기"));
   fireEvent.click(await screen.findByText("지도에서 보기"));
   await screen.findByRole("heading", { name: "태극당 본점" });

@@ -49,8 +49,8 @@ export function Rewards() {
       </div>
       <Link
         className="ga-reward-info"
-        to={destinationPlace ? paths.discover : paths.customize}
-        state={destinationPlace ? { placeId: destinationPlace.id } : { tab: 1, item: game.item }}
+        to={destinationPlace ? href.placeMap(destinationPlace.id) : paths.customize}
+        state={destinationPlace ? undefined : { tab: 1, item: game.item }}
       >
         <div>
           <h2>{unlocked ? "숨은 명소가 열렸어요!" : place ? "장소 카드를 모았어요" : "새 물건이 생겼어요"}</h2>

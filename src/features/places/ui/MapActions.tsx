@@ -1,18 +1,15 @@
 import { Link, useLocation } from "react-router";
-import { paths, href } from "../../../shared/navigation/paths";
+import { href, isStreetMap } from "../../../shared/navigation/paths";
 import { type Place } from "../data/catalog";
-import { hasMapPoint } from "../data/mapPoints";
-import { districtPhotos, photoIntent } from "../data/photoIntent";
-import { title } from "../model/place";
 import { useTravel } from "../hooks/useTravel";
 
 export function MapActions({ place, summary }: { place: Place; summary?: boolean }) {
   const { saved, toggle, locked, back } = useTravel();
   const { state } = useLocation();
-  const fromSelectedCard = state?.fromMap && state.selected === place.id;
-  const mapped = hasMapPoint(place.id) || fromSelectedCard;
-  const target = { area: place.area, placeId: place.id, filter: state?.filter, group: state?.group };
-  const returning = summary && fromSelectedCard;
+  const target = typeof state?.fromMap === "string" && isStreetMap(state.fromMap)
+    ? href.streetPlace(place.id)
+    : href.placeMap(place.id);
+  const returning = summary && state?.fromMap === target;
   if (locked(place))
     return (
       <Link className="v-btn" to={href.place(place.id)}>
@@ -28,23 +25,22 @@ export function MapActions({ place, summary }: { place: Place; summary?: boolean
       )}
       <Link
         className={"v-btn " + (summary ? "soft" : "light")}
-        to={mapped ? paths.discover : href.district(place.area)}
-        {...photoIntent(mapped ? undefined : districtPhotos[place.area])}
-        state={mapped ? target : undefined}
+        to={target}
+        state={{ filter: state?.filter, group: state?.group }}
         replace={!!state?.fromMap && summary}
         onClick={(event) => {
-          if (!returning || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (!returning || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           back();
         }}
       >
-        {mapped ? "지도에서 보기" : title(place.area) + " 둘러보기"}
+        지도에서 보기
       </Link>
       {place.visitOnHold ? (
         <button className="v-btn" disabled>영업 확인 전 방문 보류</button>
       ) : (
         <a className="v-btn" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
-          {mapped ? "길찾기" : "네이버 지도에서 보기"}
+          길찾기
         </a>
       )}
     </div>

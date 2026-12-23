@@ -3,7 +3,7 @@ import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useGameStore } from "../../features/progress";
 import { TourScene, tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
-import { paths, tabs } from "../../shared/navigation/paths";
+import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
 import { useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
@@ -39,7 +39,7 @@ export function Shell() {
   useUnlockedPhotos(cleared);
   const copy = welcomeCopy(state.language);
   const ref = usePageScroll(state.welcomeStep);
-  const activeTab =
+  const activeTab = isFocusedMap(loc.pathname) ? "discover" :
     loc.pathname === paths.passport ? "my" : tabs.find(({ page }) => paths[page] === loc.pathname)?.page;
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
@@ -52,7 +52,7 @@ export function Shell() {
         <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">
           <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
-            <NavLink end={page !== "my"} key={page} to={paths[page]}>
+            <NavLink end={page !== "my" && page !== "discover"} key={page} to={paths[page]}>
               <span className="v-tab-icon" aria-hidden="true">
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />

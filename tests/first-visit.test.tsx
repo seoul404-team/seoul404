@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { paths } from "../src/shared/navigation/paths";
+import { href, paths } from "../src/shared/navigation/paths";
 
 HTMLElement.prototype.scrollTo = () => {};
 const key = "seoul404:local-v8:1";
@@ -45,6 +45,17 @@ it.each(["/", paths.onboarding])("기본 진입 %s 에서는 기존 기록을 �
   expect(router.state.location.pathname).toBe(paths.onboarding);
   expect(screen.queryByLabelText("서울 발견 지도")).toBeNull();
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ ...existing, nickname: expect.any(String) });
+  router.dispose();
+});
+
+it.each([
+  [href.placeMap("coex"), "코엑스"],
+  [href.districtMap("namsan"), "N서울타워"],
+  [href.districtPlaces("gangnam"), "강남 장소 목록"],
+])("공유 주소 %s 는 새로고침해도 같은 지점에서 시작한다", async (url, name) => {
+  const router = await openBrowser(url, "reload");
+  expect(await screen.findByRole("heading", { name })).toBeTruthy();
+  expect(router.state.location.pathname).toBe(url);
   router.dispose();
 });
 

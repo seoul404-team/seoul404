@@ -1,6 +1,33 @@
 import { expect, it } from "vitest";
 import { graphql } from "../src/shared/api/graphql";
 
+it.runIf(import.meta.env.MODE === "supabase")(
+  "운영 v5.2 게스트 지도에는 검증된 공개 장소만 나오고 원본 스키마는 닫혀 있다",
+  async () => {
+    const { fetchMapPoints } = await import("../src/features/discover/data/mapPoints");
+    const { getSupabase } = await import("../src/shared/api/supabase");
+    const { default: places } = await import("../src/features/places/data/places.snapshot.json");
+    const { client } = getSupabase();
+    expect((await client.auth.getSession()).data.session).toBeNull();
+    const points = await fetchMapPoints(new AbortController().signal);
+    const pending = new Set(["mangwon-22", "mangwon-23", "euljiro-30", "euljiro-31"]);
+    const expected = places.filter((p) => !p.unlock_game_code && !pending.has(p.id));
+    expect(new Set(points.keys())).toEqual(new Set(expected.map((p) => p.id)));
+    expect(points.get("tower")).toEqual({ lat: 37.5513, lng: 126.98826 });
+    expect(points.get("stair")).toEqual({ lat: 37.5463203, lng: 126.9823606 });
+    for (const { lat, lng } of points.values()) {
+      expect(lat).toBeGreaterThan(37.4);
+      expect(lat).toBeLessThan(37.7);
+      expect(lng).toBeGreaterThan(126.8);
+      expect(lng).toBeLessThan(127.2);
+    }
+    const raw = await client.schema("seoul404_v52").from("places").select("lat,lng").limit(1);
+    expect(raw.error).not.toBeNull();
+    expect(raw.data).toBeNull();
+  },
+  30_000,
+);
+
 // npm run test:supabase 로만 실행합니다. 테이블이나 테스트 계정이 필요 없습니다.
 it.runIf(import.meta.env.MODE === "supabase")(
   "Supabase GraphQL 서버에서 루트 타입을 조회한다",

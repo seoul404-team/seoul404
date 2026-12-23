@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { paths } from "../src/shared/navigation/paths";
+import { mockLocation, position } from "./mockLocation";
 
 const key = "seoul404:local-v8:1";
 beforeEach(() => {
@@ -12,78 +11,82 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 async function openPrompt() {
   const { LocationPrompt } = await import("../src/features/discover/ui/LocationPrompt");
-  const { Position } = await import("../src/features/my/pages/Position");
   const close = vi.fn();
   const locate = vi.fn();
-  render(
-    <StrictMode>
-      <MemoryRouter initialEntries={[paths.discover]}>
-        <Routes>
-          <Route path={paths.discover} element={<LocationPrompt close={close} locate={locate} />} />
-          <Route path={paths.location} element={<Position />} />
-        </Routes>
-      </MemoryRouter>
-    </StrictMode>,
-  );
+  render(<StrictMode><LocationPrompt close={close} locate={locate} /></StrictMode>);
   return { close, locate };
 }
 
-it("처음에는 권한을 묻고 한 번 허용해도 MY 설정은 켜지지 않는다", async () => {
+it("요청 전에는 위치를 읽지 않고 한 번 확인한 좌표를 저장하지 않는다", async () => {
+  const get = mockLocation();
   const { locate } = await openPrompt();
-  expect(screen.getByRole("dialog", { name: /사용자의 위치/ })).toBeTruthy();
-  fireEvent.click(screen.getByText("한 번 허용"));
-  expect(locate).toHaveBeenCalledTimes(1);
+  expect(get).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("이번만 확인"));
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(get.mock.calls[0][2]).toMatchObject({ enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+  expect(locate).toHaveBeenCalledWith({ lat: 37.522321, lng: 126.971321, accuracy: 22 });
   expect(JSON.parse(localStorage.getItem(key)!).location).toBe(false);
-  cleanup();
-  await openPrompt();
-  expect(screen.getByText("한 번 허용")).toBeTruthy();
+  expect(JSON.stringify(localStorage)).not.toContain("37.522321");
 });
 
-it("앱 사용 중 허용은 MY에 저장하고 다음 요청에서는 즉시 지도 중심을 옮긴다", async () => {
+it("안내 생략 선택은 성공한 경우에만 저장하고 다음 내 위치 요청은 한 번만 처리한다", async () => {
+  const get = mockLocation();
   const { locate } = await openPrompt();
-  fireEvent.click(screen.getByText("앱을 사용하는 동안 허용"));
+  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
   expect(locate).toHaveBeenCalledTimes(1);
   expect(JSON.parse(localStorage.getItem(key)!).location).toBe(true);
   cleanup();
   const next = await openPrompt();
-  expect(screen.queryByRole("dialog")).toBeNull();
   expect(next.locate).toHaveBeenCalledTimes(1);
+  expect(get).toHaveBeenCalledTimes(2);
 });
 
-it("허용 안 함을 누른 뒤 위치 꺼짐 안내에서 MY 위치를 연다", async () => {
-  const { locate, close } = await openPrompt();
-  fireEvent.click(screen.getByText("허용 안 함"));
-  expect(screen.getByRole("dialog", { name: "위치가 꺼져 있어요" })).toBeTruthy();
-  fireEvent.click(screen.getByText("설정 열기"));
-  expect((await screen.findByRole("switch", { name: "위치" })).getAttribute("aria-checked")).toBe(
-    "false",
-  );
-  expect(close).toHaveBeenCalledTimes(1);
-  expect(locate).not.toHaveBeenCalled();
-});
-
-it("모의 위치를 못 찾으면 연결 회복 후 다시 찾을 수 있다", async () => {
-  const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+it.each([
+  [1, "위치 접근이 차단됐어요"],
+  [2, "위치를 못 찾고 있어요"],
+  [3, "위치 확인 시간이 초과됐어요"],
+] as const)("위치 오류 %i를 구분한 뒤 다시 요청한다", async (code, message) => {
+  const get = mockLocation();
+  get.mockImplementationOnce((_, fail) => fail?.({ code } as GeolocationPositionError));
   const { locate } = await openPrompt();
-  fireEvent.click(screen.getByText("한 번 허용"));
-  expect(screen.getByRole("dialog", { name: "위치를 못 찾고 있어요" })).toBeTruthy();
+  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
+  expect(screen.getByRole("dialog", { name: message })).toBeTruthy();
   expect(locate).not.toHaveBeenCalled();
-  online.mockReturnValue(true);
+  expect(JSON.parse(localStorage.getItem(key)!).location).toBe(false);
   fireEvent.click(screen.getByText("다시 찾기"));
   expect(locate).toHaveBeenCalledTimes(1);
 });
 
-it("MY 위치가 켜져 있어도 찾기에 실패하면 지도를 직접 볼 수 있다", async () => {
-  localStorage.setItem(key, JSON.stringify({ location: true }));
-  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-  const { locate, close } = await openPrompt();
+it("보안 연결과 기기 지원 여부를 안내하고 지도 이용을 막지 않는다", async () => {
+  vi.stubGlobal("isSecureContext", false);
+  const get = mockLocation();
+  const { close } = await openPrompt();
+  fireEvent.click(screen.getByText("이번만 확인"));
+  expect(screen.getByText("보안 연결이 필요해요")).toBeTruthy();
+  expect(get).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("지도에서 직접 보기"));
-  expect(close).toHaveBeenCalledTimes(1);
+  expect(close).toHaveBeenCalledOnce();
+  cleanup();
+  vi.stubGlobal("isSecureContext", true);
+  vi.stubGlobal("navigator", {});
+  await openPrompt();
+  fireEvent.click(screen.getByText("이번만 확인"));
+  expect(screen.getByText("위치 기능을 사용할 수 없어요")).toBeTruthy();
+});
+
+it("취소한 요청의 늦은 응답으로 화면과 설정을 바꾸지 않는다", async () => {
+  const get = mockLocation().mockImplementationOnce(() => {});
+  const { locate, close } = await openPrompt();
+  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
+  fireEvent.click(screen.getByText("취소"));
+  expect(close).toHaveBeenCalledOnce();
+  cleanup();
+  get.mock.calls[0][0](position);
   expect(locate).not.toHaveBeenCalled();
-  expect(JSON.parse(localStorage.getItem(key)!).location).toBe(true);
+  expect(JSON.parse(localStorage.getItem(key)!).location).toBe(false);
 });

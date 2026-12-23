@@ -53,7 +53,7 @@ it.each(areas)("%s 동네 표지는 해당 동네의 원화나 공개 장소 사
   const rows = places.filter((p) => p.area === area);
   expect(bar.getAttribute("aria-valuenow")).toBe(String(rows.filter((p) => !p.game).length));
   expect(bar.getAttribute("aria-valuemax")).toBe(String(rows.length));
-  expect(scroll.querySelector(".tv-title .tv-next")?.closest("a")?.getAttribute("href")).toBe(paths.placeList);
+  expect(scroll.querySelector(".tv-title .tv-next")?.closest("a")?.getAttribute("href")).toBe(href.districtPlaces(area));
   const action = screen.getByRole("link", { name: title(area) + " 게임하러 가기" });
   expect(action.getAttribute("href")).toBe(paths.gameList);
   expect(scroll.contains(action)).toBe(false);

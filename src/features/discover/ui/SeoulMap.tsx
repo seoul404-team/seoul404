@@ -3,7 +3,7 @@ import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { districtPhotos, filterPlaces, filters, photoIntent, places, title, useTravel } from "../../places";
-import { guideIcon, pinImage, positionIcon } from "../data/map";
+import { guideIcon, pinImage } from "../data/map";
 import { featured, overviewPins } from "../data/seoul";
 import { useMapView } from "../hooks/useMapView";
 import { RecommendationSheet } from "./RecommendationSheet";
@@ -14,11 +14,10 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
   const navigate = useNavigate();
   const { saved, countOpen, isOpen } = useTravel();
   const expanded = !!state?.expanded;
-  const centered = !!state?.centered;
   const map = useMapView({ left: 127 / 4.3, right: 127 / 4.3 });
   const results = filterPlaces(places, filter, saved);
   const pins = overviewPins(results);
-  const listState = { area: "all", filter };
+  const listState = { filter };
 
   function changeSheet(open: boolean) {
     navigate(paths.discover, { replace: true, state: { ...state, expanded: open } });
@@ -38,11 +37,6 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
         }}
       >
         <div className="sm-layer">
-          {centered && (
-            <span className="sm-position" role="img" aria-label="포포 · 내 위치">
-              <img src={positionIcon} alt="" />
-            </span>
-          )}
           {pins.map((pin) => {
             const { x, y, icon } = pin;
             // 확대·이동 후에도 펼친 시트(상단 344px)가 덮는 핀은 탭 순서에서 제외한다.
@@ -62,9 +56,9 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
                 key={area}
                 style={{ left: x, top: y }}
                 aria-label={label}
-                to={grouped ? paths.placeList : href.district(area)}
+                to={grouped ? href.districtPlaces(area) : href.district(area)}
                 {...photoIntent(grouped ? undefined : districtPhotos[area])}
-                state={{ area, filter }}
+                state={{ filter }}
                 draggable={false}
               >
                 <img src={pinImage(icon, found)} alt="" draggable={false} />
@@ -82,13 +76,11 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
           type="button"
           aria-haspopup="dialog"
           aria-label="내 위치 확인"
-          onClick={() => {
-            map.reset();
-            onLocate();
-          }}
+          onClick={onLocate}
         >
           <LineIcon name="map-pin" />내 위치
         </button>
+        <Link className="dm-street" to={paths.streetMap}>실제 지도</Link>
         <Link
           to={paths.placeList}
           state={listState}
@@ -126,10 +118,7 @@ export function SeoulMap({ filter, onLocate }: { filter: string; onLocate: () =>
             type="button"
             aria-label="내 위치"
             aria-haspopup="dialog"
-            onClick={() => {
-              map.reset();
-              onLocate();
-            }}
+            onClick={onLocate}
           >
             <LineIcon name="locate-fixed" />
           </button>

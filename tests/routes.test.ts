@@ -10,7 +10,12 @@ const routes = createSeoulRoutes();
 const entries: Record<Page, string> = {
   onboarding: "/onboarding",
   discover: "/discover",
+  streetMap: "/discover/map",
+  streetPlace: "/discover/map/market",
   district: "/discover/districts/namsan",
+  districtMap: "/discover/districts/namsan/map",
+  districtPlaces: "/discover/districts/namsan/places",
+  placeMap: "/discover/places/tower/map",
   placeList: "/discover/places",
   course: "/discover/courses/rain",
   guides: "/discover/guides",
@@ -47,9 +52,9 @@ const entries: Record<Page, string> = {
 };
 
 describe("V8 라우터", () => {
-  it("36개 경로를 각각 한 번만 등록한다", () => {
+  it("41개 경로를 각각 한 번만 등록한다", () => {
     const registered = routes[0].children!.map((r) => r.path).filter((p) => p && p !== "*");
-    expect(new Set(registered).size).toBe(36);
+    expect(new Set(registered).size).toBe(41);
     expect(registered.sort()).toEqual(Object.values(paths).sort());
   });
 
