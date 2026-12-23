@@ -1,5 +1,4 @@
 import { ApiError } from "./error";
-import { getSupabase } from "./supabase";
 
 type GraphqlOptions = {
   variables?: Record<string, unknown>;
@@ -28,6 +27,11 @@ async function readData<T extends object>(response: Response): Promise<T> {
 }
 
 async function send<T extends object>(body: string, signal: AbortSignal) {
+  // 장소 스냅샷으로 그리는 첫 화면이 SDK 다운로드를 기다리지 않게 한다.
+  const { getSupabase } = await import("./supabase").catch(() => {
+    throw new ApiError("NETWORK");
+  });
+  signal.throwIfAborted();
   const { client, graphqlUrl, publishableKey } = getSupabase();
   const { data, error } = await client.auth.getSession().catch(() => {
     throw new ApiError("AUTH");

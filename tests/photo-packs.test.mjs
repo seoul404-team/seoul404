@@ -16,7 +16,7 @@ it("게스트 공개 목록과 스냅샷의 교집합만 크기 제한이 있는
   const fetch = vi.fn(async (url) => {
     if (url === catalogue) return Response.json([...ids, "ilmi", "unknown", "../invalid"].map((id) => ({ id })));
     const id = ids.find((id) => photo(id) === url);
-    return new Response(sources[id], { headers: { "content-type": "image/webp" } });
+    return new Response(sources[id], { headers: { "content-type": "image/webp", etag: '"' + "a".repeat(32) + '-1"' } });
   });
   vi.stubGlobal("fetch", fetch);
   const files = new Map();
@@ -28,12 +28,14 @@ it("게스트 공개 목록과 스냅샷의 교집합만 크기 제한이 있는
   }
   expect(packs.flatMap((p) => Object.keys(p.sizes)).sort()).toEqual([...ids].sort());
   expect(packs.filter((p) => p.area === "namsan")).toHaveLength(2);
-  for (const { url, sizes } of packs) {
+  for (const { url, sizes, tags } of packs) {
     const bytes = files.get(url);
     expect(bytes.length).toBeLessThanOrEqual(320 * 1024);
     let offset = 0;
     for (const [id, size] of Object.entries(sizes)) {
       const image = bytes.subarray(offset, offset + size);
+      expect(tags[id]).toBe("a".repeat(32) + "-1");
+      expect(Buffer.compare(files.get("/assets/photos/" + id + "-" + tags[id] + ".webp"), image)).toBe(0);
       expect(new DataView(image.buffer, image.byteOffset).getUint32(4, true) + 8).toBe(size);
       const { format, width, height } = await sharp(image).metadata();
       expect([format, width, height]).toEqual(sources[id] === large ? ["webp", 720, 640] : ["webp", 64, 90]);

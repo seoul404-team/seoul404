@@ -5,11 +5,12 @@ import { placeArtSrc, places, placePlaceholder } from "../data/catalog";
 import { PlacePhoto, PlaceVisual } from "./PlacePhoto";
 import { previewIntent } from "../data/photoIntent";
 import { Thumb } from "./PlaceRow";
-import { cachedPhoto, getPlacePhoto } from "../data/photos";
+import { cachedPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
 
 vi.mock("../data/photos", () => ({
   cachedPhoto: vi.fn(),
   evictPhoto: vi.fn(),
+  subscribePhoto: vi.fn(() => () => {}),
   getPlacePhoto: vi.fn(async () => new Blob(["photo"], { type: "image/webp" })),
 }));
 afterEach(() => {
@@ -115,4 +116,31 @@ it("손을 떼기 전에 사진을 요청하고 데이터 절약 모드에서는
   vi.stubGlobal("navigator", { connection: { saveData: true } });
   fireEvent.pointerDown(link, { pointerType: "touch", button: 0 });
   expect(getPlacePhoto).toHaveBeenCalledTimes(1);
+});
+
+it("열어 둔 화면에서 사진이 교체되고 이전 버전의 늦은 응답은 무시한다", async () => {
+  const revoke = vi.fn();
+  vi.stubGlobal("URL", class extends URL {
+    static createObjectURL = (blob: Blob) => "blob:" + blob.size;
+    static revokeObjectURL = revoke;
+  });
+  const { container, unmount } = render(<PlacePhoto placeId="tower" alt="" />);
+  const img = container.querySelector("img")!;
+  await waitFor(() => expect(img.getAttribute("src")).toBe("blob:5"));
+  const refresh = vi.mocked(subscribePhoto).mock.calls.at(-1)![1];
+  let resolve!: (blob: Blob) => void;
+  vi.mocked(getPlacePhoto).mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  act(() => refresh(false));
+  vi.mocked(getPlacePhoto).mockResolvedValueOnce(new Blob(["new"]));
+  await act(async () => refresh(false));
+  await act(async () => resolve(new Blob(["late"])));
+  expect(img.getAttribute("src")).toBe("blob:3");
+  expect(revoke).toHaveBeenCalledWith("blob:5");
+  vi.mocked(getPlacePhoto).mockResolvedValueOnce(undefined);
+  await act(async () => refresh(false));
+  expect(img.getAttribute("src")).toBe("blob:3");
+  act(() => refresh(true));
+  expect(img.getAttribute("src")).toBe(placePlaceholder);
+  unmount();
+  expect(revoke).toHaveBeenCalledWith("blob:3");
 });

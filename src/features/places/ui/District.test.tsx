@@ -9,7 +9,9 @@ import { getPlacePhoto } from "../data/photos";
 import { title } from "../model/place";
 import { District } from "./District";
 
-vi.mock("../data/photos", () => ({ cachedPhoto: vi.fn(), getPlacePhoto: vi.fn(async () => new Blob(["webp"])) }));
+vi.mock("../data/photos", () => ({
+  cachedPhoto: vi.fn(), subscribePhoto: () => () => {}, getPlacePhoto: vi.fn(async () => new Blob(["webp"])),
+}));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();

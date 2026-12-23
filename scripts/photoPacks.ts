@@ -25,17 +25,22 @@ export async function buildPhotoPacks(origin: string, apikey: string, emit: (fil
   const rows = places.filter((p) => !p.unlock_game_code && open.has(p.id));
   if (!rows.length) throw new Error("No public places available");
   const images = new Map<string, Uint8Array>();
+  const tags = new Map<string, string>();
   const queue = rows.values();
   await Promise.all(Array.from({ length: 8 }, async () => {
     for (const { id } of queue) {
       if (!/^[a-z0-9-]+$/.test(id)) throw new Error("Invalid place ID");
       const response = await read("/storage/v1/object/place-images/" + id + ".webp");
       if (!response.headers.get("content-type")?.startsWith("image/webp")) throw new Error("Expected WebP: " + id);
+      const tag = response.headers.get("etag")?.replace(/^"([^"]+)"$/, "$1");
+      if (!tag || !/^[a-f0-9]{32}(?:-[0-9]+)?$/.test(tag)) throw new Error("Missing photo version: " + id);
+      tags.set(id, tag);
       const source = new Uint8Array(await response.arrayBuffer());
       const resized = await sharp(source).autoOrient()
         .resize(720, 720, { fit: "inside", withoutEnlargement: true })
         .webp({ quality: 76, effort: 5 }).toBuffer();
       images.set(id, resized);
+      emit("assets/photos/" + id + "-" + tag + ".webp", resized);
     }
   }));
 
@@ -62,7 +67,9 @@ export async function buildPhotoPacks(origin: string, apikey: string, emit: (fil
       const version = Array.from(hash.subarray(0, 10), (n) => n.toString(16).padStart(2, "0")).join("");
       const path = "assets/photos/" + area + "-" + version + ".bin";
       emit(path, data);
-      packs.push({ area, url: "/" + path, sizes });
+      packs.push({ area, url: "/" + path, sizes,
+        tags: Object.fromEntries(Object.keys(sizes).map((id) => [id, tags.get(id)!])),
+      });
       total += bytes;
       sizes = {};
       bytes = 0;
