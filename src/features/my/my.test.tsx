@@ -40,3 +40,18 @@ it("프로필과 국적을 저장하고 내 여권에 반영한다", async () =>
   expect(router.state.location.search).toBe("");
   router.dispose();
 });
+
+it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 닫으면 MY로 돌아간다", async () => {
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/emergency"] });
+  const { container } = render(<RouterProvider router={router} />);
+  expect(screen.getByRole("heading", { name: "긴급 연락처" })).toBeTruthy();
+  expect(container.querySelectorAll(".pr-number")).toHaveLength(4);
+  const art = container.querySelectorAll(".pr-my img");
+  expect(art).toHaveLength(14);
+  for (const image of art) expect(image.getAttribute("src")).toMatch(/^data:image\//);
+  fireEvent.click(screen.getByLabelText("긴급 연락처 닫기"));
+  await screen.findByRole("link", { name: /긴급 연락처/ });
+  expect(router.state.location.pathname).toBe("/my");
+  expect(container.querySelector(".pr-emergency")).toBeNull();
+  router.dispose();
+});

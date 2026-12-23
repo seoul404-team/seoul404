@@ -28,14 +28,14 @@ $line: #d1d1d6;
 }
 .pr-portrait {
   display: block;
-  background: url("/v8/profile/cat.svg") center/100% 100%;
+  background: url("../../../public/v8/profile/cat.svg?inline") center/100% 100%;
   width: 40px;
   height: 42px;
   > span {
     display: block;
     width: 100%;
     height: 100%;
-    mask: url("/v8/profile/coat.svg") center/100% 100%;
+    mask: url("../../../public/v8/profile/coat.svg?inline") center/100% 100%;
   }
 }
 .pr-pass {
@@ -449,8 +449,8 @@ $line: #d1d1d6;
       width: 32px;
       height: 32px;
       background:
-        url("/v8/profile/CallPhone.svg") center no-repeat,
-        url("/v8/profile/Call.svg") center no-repeat;
+        url("../../../public/v8/profile/CallPhone.svg?inline") center no-repeat,
+        url("../../../public/v8/profile/Call.svg?inline") center no-repeat;
     }
   }
   h2 {
