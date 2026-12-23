@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router";
+import { paths } from "../../../shared/navigation/paths";
 import { isPlaceOpen } from "../model/place";
 import type { GameCode } from "../../games";
 import { usePlaces } from "../data/catalog";
@@ -7,9 +9,11 @@ import { getPlacePhoto } from "../data/photos";
 
 // 잠긴 사진은 공개 묶음에 넣지 않고 보상 획득 시점부터 준비한다.
 export function useUnlockedPhotos(cleared: (code: GameCode, minimum?: number) => boolean) {
+  const { pathname } = useLocation();
+  const onboarding = pathname === "/" || pathname === paths.onboarding;
   const unlocked = usePlaces().filter((place) => place.game && isPlaceOpen(place, cleared)).map((p) => p.id).join(",");
   useEffect(() => {
-    if (!unlocked || !canPrefetch()) return;
+    if (onboarding || !unlocked || !canPrefetch()) return;
     let stopped = false;
     const queue = unlocked.split(",").reverse().values();
     async function worker() {
@@ -21,5 +25,5 @@ export function useUnlockedPhotos(cleared: (code: GameCode, minimum?: number) =>
     void worker();
     void worker();
     return () => { stopped = true; };
-  }, [unlocked]);
+  }, [onboarding, unlocked]);
 }
