@@ -117,7 +117,7 @@ export function SeoulMap({ filter }: { filter: string }) {
             })}
           </div>
         </div>}
-      <label className="sm-search" inert={reveal || !!state?.detail}>
+      <label className="sm-search" data-tour="search" inert={reveal || !!state?.detail}>
         <LineIcon name="search" />
         <input type="search" aria-label="장소 검색" placeholder="가고 싶은 곳을 검색해 보라냥" value={query}
           onFocus={() => setSearching(true)} onChange={e => { setSearching(true); setQuery(e.target.value); }} />

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useGameStore } from "../../features/progress";
-import { TourScene, tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
+import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
 import { byId, useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
@@ -47,9 +47,9 @@ export function Shell() {
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
-    <div className="app-shell" data-touring={!!tourPage} data-catalog-source={catalogSource}>
+    <div className="app-shell" data-catalog-source={catalogSource}>
       <main className="viewport" ref={ref} inert={!!tourPage}>
-        {tourPage && tourPage !== "discover" ? <TourScene page={tourPage} /> : <Outlet />}
+        <Outlet />
       </main>
       {activeTab && (
         <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">

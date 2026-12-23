@@ -58,12 +58,12 @@ export function Collection() {
   const savedFilter = filters.find((label) => label === incoming?.filter);
   const filter = reward ? region(reward.game) : savedFilter ?? "전체";
   const select = (label: string) => navigate(paths.collection, { replace: true, state: { filter: label } });
-  const intro = !completed && !savedFilter;
+  const intro = !completed && !savedFilter && !incoming?.welcomeTour;
   const activeFilter = useRef<HTMLButtonElement>(null);
   const { open, modal } = useCard(reward?.place === false ? reward : undefined);
   const focusedCard = useRef<HTMLButtonElement>(null);
   const awards = achievements({ best: state.best, cleared, stars, canPlay });
-  const showCards = tab === "cards";
+  const showCards = tab === "cards" && !(incoming?.welcomeTour && incoming.achievements);
   const count = showCards ? collected(cleared) : awards.filter((award) => award.earned).length;
   useEffect(() => {
     activeFilter.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -85,7 +85,7 @@ export function Collection() {
       </h1>
       <div className="rm-collection-tabs" role="group" aria-label="도감 분류">
         <button type="button" aria-pressed={showCards} onClick={() => setTab("cards")}>카드</button>
-        <button type="button" aria-pressed={!showCards} onClick={() => setTab("achievements")}>업적</button>
+        <button type="button" data-tour="achievements-tab" aria-pressed={!showCards} onClick={() => setTab("achievements")}>업적</button>
       </div>
       {showCards ? (
         <>
@@ -113,6 +113,7 @@ export function Collection() {
                     return (
                       <button
                         key={c.game.code + kind(c)}
+                        data-tour={c === cards[0] ? "card-place" : c === cards[1] ? "card-item" : undefined}
                         ref={c === reward ? focusedCard : undefined}
                         onClick={() => open(c)}
                         aria-label={earned ? `${title(c)} ${kind(c)} 카드` : `${gameTitle(c.game)} ${kind(c)} 카드 (잠김)`}

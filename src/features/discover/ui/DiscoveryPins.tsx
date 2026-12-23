@@ -37,7 +37,7 @@ export function DiscoveryPin({ place, filter, top, left, selected, reveal, inact
   const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
   const name = hidden ? "숨은 명소" : place.name;
   return (
-    <button className="sm-pin" inert={inactive} style={{ left, top }} data-secret={!!place.game} data-locked={hidden}
+    <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={hidden ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game} data-locked={hidden}
       data-active={filter !== "전체" && !hidden && place.tags.includes(filter)}
       data-saved={!!group} data-reveal={reveal} aria-label={hidden ? name + " · " + place.hint : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(hidden || inactive ? undefined : place.id)}>

@@ -256,6 +256,7 @@
     image-rendering: pixelated;
   }
   b { font-size: 15px; }
+  b:lang(zh) { font-weight: 500; }
   small {
     display: block;
     margin-top: 4px;
@@ -270,6 +271,7 @@
 }
 .rm-ticket-detail {
   text-align: center;
+  h2:lang(zh) { font-weight: 500; }
   img {
     width: 150px;
     image-rendering: pixelated;

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../src/shared/navigation/paths";
@@ -30,6 +30,13 @@ async function open(path = "/") {
   render(<RouterProvider router={router} />);
   return router;
 }
+
+// 안내 제목을 차례로 확인하며 누른다.
+async function tour(...titles: string[]) {
+  for (const title of titles) fireEvent.click(await screen.findByText(title));
+}
+const discoverTour = ["여기는 발견이야!", "지도 아이콘을 눌러봐!", "어디 갈지 고민될 땐 여기!", "여기는 가이드야!"];
+const baseTour = ["여기가 내 기지야!", "서울 데이터를 복구해줘!", "별을 모으면 선물이 있어!", "이제 게임하러 가자!"];
 
 async function openBrowser(path: string, type: NavigationTimingType) {
   vi.resetModules();
@@ -89,15 +96,17 @@ it("게임 주소에서 새로고침하면 스플래시부터 안내를 다시 �
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
   fireEvent.click(screen.getByText("선물 받기"));
-  fireEvent.click(await screen.findByText("여기는 발견이야!"));
+  await tour(...discoverTour);
   expect(await screen.findByText("6%")).toBeTruthy();
-  expect(screen.getByText("1 / 17 〉")).toBeTruthy();
-  expect(screen.getByText("이어서 하기 · 1-2 남산 돈까스")).toBeTruthy();
-  fireEvent.click(screen.getByText("여기가 내 기지야!"));
-  expect(await screen.findByText("모은 카드 2 / 32 · 수집률 6%")).toBeTruthy();
+  expect(screen.getByText("서울 데이터 복구율")).toBeTruthy();
+  expect(screen.getByText("1-2 남산 돈까스 ›")).toBeTruthy();
+  await tour(...baseTour);
+  expect(await screen.findByText("2 / 32")).toBeTruthy();
   expect(screen.getByText("자물쇠")).toBeTruthy();
   expect(screen.getByText("잠두봉 포토아일랜드")).toBeTruthy();
-  fireEvent.click(await screen.findByText("나랑 같이 서울을 모아보자!"));
+  await tour("나랑 같이 서울을 모아보자!");
+  expect(await screen.findByLabelText("업적")).toBeTruthy();
+  await tour("업적도 노려봐!");
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, state: null });
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
@@ -173,23 +182,26 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   expect(document.querySelector(".pr-map-example")).toBeNull();
   expect(document.querySelector(".pr-gift")).toBeNull();
   expect(screen.queryByText("강남역")).toBeNull();
-  fireEvent.click(screen.getByText("여기는 발견이야!"));
+  await tour(...discoverTour);
   expect(await screen.findByText("0%")).toBeTruthy();
-  expect(screen.getByText("0 / 17 〉")).toBeTruthy();
-  expect(screen.getByText("시작하기 · 1-1 끝없는 남산")).toBeTruthy();
+  expect(screen.getByText("서울 데이터 복구율")).toBeTruthy();
+  expect(screen.getByText("1-1 끝없는 남산 ›")).toBeTruthy();
   expect(screen.queryByText(/^D-/)).toBeNull();
   expect(document.querySelectorAll('[data-earned="true"]')).toHaveLength(0);
-  fireEvent.click(screen.getByText("여기가 내 기지야!"));
+  await tour(...baseTour);
   expect(await screen.findByText("서울행 승차권")).toBeTruthy();
-  expect(screen.getByText("모은 카드 0 / 32 · 수집률 0%")).toBeTruthy();
+  expect(screen.getByText("0 / 32")).toBeTruthy();
   expect(screen.queryByText("옛날 꿀호떡")).toBeNull();
   expect(screen.queryByText("NEW")).toBeNull();
-  expect(screen.queryByText("무엇을 찾고 있냥?")).toBeNull();
+  expect(screen.getByText("무엇을 찾고 있냥?").closest("main")?.hasAttribute("inert")).toBe(true);
+  expect(screen.queryByLabelText("도감 안내")).toBeNull();
   expect(router.state.location.pathname).toBe(paths.collection);
-  fireEvent.click(screen.getByText("나랑 같이 서울을 모아보자!"));
+  await tour("나랑 같이 서울을 모아보자!");
+  expect(await screen.findByLabelText("업적")).toBeTruthy();
+  await tour("업적도 노려봐!");
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: null });
-  expect(screen.queryByText("모은 카드 0 / 32 · 수집률 0%")).toBeNull();
+  expect(screen.queryByText("0 / 32")).toBeNull();
   expect(JSON.parse(localStorage.getItem(key)!).best).toEqual({});
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, onboarded: true });
   cleanup();
@@ -229,7 +241,7 @@ it("중단된 안내를 이어 보고 건너뛰어도 기존 데이터와 승차
   router.dispose();
 });
 
-it("여행 날짜와 남산 클리어 기록, 최근에 얻은 카드를 첫 안내에 반영한다", async () => {
+it("첫 안내에서 여행 날짜를 유지하고 실제 기지와 도감에 남산 기록을 반영한다", async () => {
   vi.setSystemTime(new Date(2026, 11, 21, 15));
   localStorage.setItem(
     key,
@@ -256,13 +268,35 @@ it("여행 날짜와 남산 클리어 기록, 최근에 얻은 카드를 첫 안
     }),
   );
   const router = await open();
-  expect(await screen.findByText("D-3")).toBeTruthy();
+  expect(await screen.findByText("서울 데이터 복구율")).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!).trip.start).toBe("2026-12-24");
   expect(screen.getByText("24%")).toBeTruthy();
-  expect(screen.getByText("4 / 17 〉")).toBeTruthy();
-  expect(document.querySelectorAll('[data-earned="true"]')).toHaveLength(1);
-  fireEvent.click(screen.getByText("여기가 내 기지야!"));
-  expect(await screen.findByText("모은 카드 8 / 32 · 수집률 25%")).toBeTruthy();
-  expect(screen.getByText("NEW").parentElement?.textContent).toContain("계단 블록");
+  expect(screen.getByLabelText("챕터 완료 1 / 5")).toBeTruthy();
+  expect(screen.getByAltText("남산 완료")).toBeTruthy();
+  await tour(...baseTour);
+  expect(await screen.findByText("8 / 32")).toBeTruthy();
+  expect(screen.getByText("계단 블록")).toBeTruthy();
+  router.dispose();
+});
+
+it("바탕을 눌러도 한 단계씩 넘어가고 SKIP은 바로 끝낸다", async () => {
+  localStorage.setItem(key, JSON.stringify({ gift: true, welcomeStep: "discover" }));
+  const router = await open();
+  await screen.findByText("여기는 발견이야!");
+  fireEvent.click(screen.getByRole("dialog"));
+  expect(await screen.findByText("지도 아이콘을 눌러봐!")).toBeTruthy();
+  expect(screen.getByText("2 / 10")).toBeTruthy();
+  fireEvent.click(document.querySelector(".pr-shade")!);
+  expect(await screen.findByText("3 / 10")).toBeTruthy();
+  expect(document.querySelector('.sm-map[data-expanded="true"]')).not.toBeNull();
+  fireEvent.click(document.querySelector(".pr-shade")!);
+  expect(await screen.findByText("여기는 가이드야!")).toBeTruthy();
+  expect(router.state.location.pathname).toBe(paths.guides);
+  expect(JSON.parse(localStorage.getItem(key)!).welcomeStep).toBe("discover");
+  fireEvent.click(screen.getByText("SKIP"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(router.state.location).toMatchObject({ pathname: paths.discover, state: null });
+  expect(JSON.parse(localStorage.getItem(key)!).onboarded).toBe(true);
   router.dispose();
 });
 

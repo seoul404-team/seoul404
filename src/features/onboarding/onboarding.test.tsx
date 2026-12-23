@@ -19,23 +19,31 @@ function enter() {
   return router;
 }
 
-it("첫 5.4초 동안만 마우스·터치·키보드 입력을 막고 다음 화면의 SKIP은 즉시 동작한다", () => {
+it("누르지 않으면 모션 로고를 5.4초 재생하고 다음 화면의 SKIP은 즉시 동작한다", () => {
   const router = enter();
   const splash = screen.getByRole("status", { name: "서울404 시작" });
   expect(screen.queryByRole("button")).toBeNull();
-  fireEvent.click(splash);
-  fireEvent.pointerDown(splash);
-  fireEvent.touchStart(splash);
-  fireEvent.keyDown(splash, { key: "Enter" });
   act(() => vi.advanceTimersByTime(5399));
-  fireEvent.touchEnd(splash);
-  fireEvent.keyDown(splash, { key: " " });
-  fireEvent.click(splash);
   expect(screen.getByRole("status")).toBe(splash);
   act(() => vi.advanceTimersByTime(1));
   expect(screen.queryByRole("status")).toBeNull();
   fireEvent.click(screen.getByText("SKIP"));
   expect(document.querySelector(".pr-film")).toBeTruthy();
+  router.dispose();
+});
+
+it("모션 로고를 누르면 바로 언어 선택으로 넘어가고 남은 재생 시간이 화면을 다시 바꾸지 않는다", () => {
+  const finishSplash = vi.fn();
+  Object.assign(window, { placeGallery: { initial: new Promise(() => {}), warmSplash: vi.fn(), finishSplash } });
+  const router = enter();
+  act(() => vi.advanceTimersByTime(300));
+  fireEvent.click(screen.getByAltText("SEOUL404"));
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(finishSplash).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  fireEvent.click(screen.getByText("SKIP"));
+  act(() => vi.advanceTimersByTime(5400));
+  expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();
 });
 

@@ -50,7 +50,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items, foll
   }
 
   return (
-    <article className="sm-sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
+    <article className="sm-sheet" data-tour="sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
       {!following && <img className="sm-popo" src={walkingPopo} alt="" />}
       <button
         type="button"

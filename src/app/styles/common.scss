@@ -93,6 +93,11 @@ a:active {
   outline: 3px solid #407932;
   outline-offset: 2px;
 }
+// Paperlogy에는 간체 일부가 없어 글꼴이 섞인다. 중국어는 기기의 중국어 글꼴 하나로 표시한다.
+[lang|="zh"][lang] {
+  font-family: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
 #root {
   height: 100dvh;
   display: grid;
@@ -287,7 +292,6 @@ a:active {
     img:last-child { opacity: 1; }
   }
 }
-.app-shell[data-touring="true"] .v-tabs { z-index: 15; }
 .v-loading-mark {
   display: grid;
   place-items: center;
