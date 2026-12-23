@@ -16,24 +16,27 @@ export function Thumb({ place, locked }: { place: Place; locked: boolean }) {
   );
 }
 
+export type DistrictOrigin = { districtKey: string; fromPin: boolean };
+
 export function Row({
   place,
   locked,
-  simple,
+  origin,
   course,
   filter,
   group,
 }: {
   place: Place;
   locked: boolean;
-  simple?: boolean;
+  origin?: DistrictOrigin;
   course?: boolean;
   filter?: string;
   group?: string;
 }) {
-  const category = simple && place.clue ? place.clue.split(" · ")[1] : place.category;
+  const category = origin && place.clue ? place.clue.split(" · ")[1] : place.category;
   return (
-    <Link className={"tv-row" + (locked ? " muted" : "")} to={href.place(place.id)} state={{ filter, group }} {...previewIntent(place, locked)}>
+    <Link className={"tv-row" + (locked ? " muted" : "")} to={href.place(place.id)}
+      state={locked && origin ? origin : { filter, group }} {...previewIntent(place, locked)}>
       <Thumb place={place} locked={locked} />
       <div>
         <strong>{locked ? place.hint : place.name}</strong>
