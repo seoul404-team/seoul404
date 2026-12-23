@@ -5,52 +5,16 @@
   height: 100%;
   overflow: hidden;
   background: #fefefe;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #00000073;
-  }
 }
-.pr-map-example {
-  height: 100%;
-  padding-top: 69px;
-  background:
-    url("/v8/onboarding/scan.webp") 98px 292px / 240px 240px no-repeat,
-    url("/v8/onboarding/gangnam.webp") -100px 0 / 1028px 932px no-repeat;
-  .dm-head {
-    display: flex;
-    align-items: center;
-    height: 65px;
-    gap: 16px;
-    padding-inline: 18px;
-    border: $border;
-    background: white;
-    border-radius: 20px;
-    margin: 0 25px;
-    font:
-      700 22px Galmuri11,
-      sans-serif;
-    -webkit-text-stroke: 1px;
-    color: #303032;
-    span {
-      display: grid;
-      place-items: center;
-      min-width: 74px;
-      height: 28px;
-      border-radius: 8px;
-      font-size: 13px;
-      -webkit-text-stroke: 0.35px;
-      background: #413f3d;
-      color: white;
-    }
-  }
-  img {
-    position: absolute;
-    top: 379px;
-    left: 180px;
-  }
+
+.app-shell[data-touring="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  background: #00000073;
 }
+
 .pr-base-example {
   height: 100%;
   padding: 64px 23px 0;
