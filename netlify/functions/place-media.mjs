@@ -47,9 +47,9 @@ export async function serve(request, store) {
   } });
 }
 
-export default async function handler(request, context) {
+export default async function handler(request) {
   try {
-    return await serve(request, mediaStore(context.deploy.context));
+    return await serve(request, mediaStore());
   } catch {
     return error(503);
   }

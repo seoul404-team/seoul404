@@ -1,9 +1,8 @@
-import { getStore } from "@netlify/blobs";
+import { getDeployStore } from "@netlify/blobs";
 import places from "../../src/features/places/data/places.snapshot.json" with { type: "json" };
 
-export function mediaStore(context) {
-  const name = context === "production" ? "place-photos-v1" : "place-photos-preview-v1";
-  return getStore(name, { consistency: "strong" });
+export function mediaStore() {
+  return getDeployStore("place-photos-v1", { consistency: "strong" });
 }
 
 export const groups = new Map();
