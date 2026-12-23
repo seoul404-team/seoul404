@@ -40,7 +40,7 @@
     border-radius: 12px;
   }
 }
-.rm-intro-card {
+.rm-intro .rm-intro-card {
   position: relative;
   z-index: 1;
   background: white;
@@ -50,9 +50,12 @@
   padding: 34px 24px 26px;
   img { display: block; margin: auto; }
   h2 {
+    justify-content: center;
+    font-weight: 700;
     margin-top: 22px;
     line-height: 21px;
   }
+  h2:focus { outline: none; }
   ul {
     text-align: left;
     color: $gray;

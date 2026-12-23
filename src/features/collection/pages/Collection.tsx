@@ -34,7 +34,7 @@ function Introduction({ close }: { close: () => void }) {
       </div>
       <div className="rm-intro-card" data-node-id="3188:13450">
         <img width="72" height="72" src={asset("book.webp")} alt="" />
-        <h2>여기는 내 도감이야!</h2>
+        <h2 tabIndex={-1}>여기는 내 도감이야!</h2>
         <ul>
           <li>게임을 깨면 장소 카드와 물건 카드가 모여</li>
           <li>그림자를 누르면 어느 게임인지 알려줘</li>
