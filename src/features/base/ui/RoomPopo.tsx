@@ -1,17 +1,12 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { popoColors } from "../../../shared/assets/popo";
 
 const palette: Record<string, string> = {
   "#": "currentColor",
-  s: "#383737",
+  s: "var(--popo-shadow, #383737)",
   e: "#000",
   w: "#faf9fa",
-  l: "#d4fc4f",
-  k: "#181624",
-  d: "#393549",
-  h: "#68637e",
-  b: "#394bc0",
-  v: "#a2aefe",
+  l: "var(--popo-ears, #d4fc4f)",
   r: "#c82851",
   p: "#ff6770",
   g: "#fcba3b",
@@ -20,6 +15,12 @@ const palette: Record<string, string> = {
   t: "#117686",
   m: "#36d5b0",
   a: "#95fbea",
+  // 꾸미기 확정 시안의 갓과 선글라스 색
+  W: "#fff",
+  K: "#141416",
+  L: "#d4fc4f",
+  H: "#636366",
+  B: "#48484a",
 };
 
 // 같은 색의 도트를 하나의 SVG 경로로 묶어 두고 방향을 바꿀 때 재사용합니다.
@@ -42,10 +43,9 @@ function sprite(x: number, y: number, pixels: string, scale = 1) {
 
 // V8 프로필의 앉은 포포를 기준으로 정면부터 왼쪽을 거쳐 뒷모습까지 그립니다.
 // 옷과 장신구는 몸체 도트의 절반 단위로 맞춥니다.
-const poses = [
-  sprite(
+const poseRows: [x: number, rows: string][] = [
+  [
     8,
-    10,
     `
     .###......###
     .#ll#....#ll#
@@ -65,11 +65,9 @@ const poses = [
     .####s##ss######
     ..###s##ss#####
   `,
-    2,
-  ),
-  sprite(
+  ],
+  [
     6,
-    10,
     `
     .##......###
     .#l#....#ll#
@@ -89,11 +87,9 @@ const poses = [
     ..##s##ss#######
     ..##s##ss######
   `,
-    2,
-  ),
-  sprite(
+  ],
+  [
     5,
-    10,
     `
     .....###
     ....#ll#
@@ -113,11 +109,9 @@ const poses = [
     ...#s#s###########
     ...#s#s##########
   `,
-    2,
-  ),
-  sprite(
+  ],
+  [
     4,
-    10,
     `
     .##......###
     .#s#....#ss#
@@ -137,11 +131,9 @@ const poses = [
     ..#s###s##########
     ..######ssss#####
   `,
-    2,
-  ),
-  sprite(
+  ],
+  [
     8,
-    10,
     `
     .###......###
     .#ss#....#ss#
@@ -161,50 +153,37 @@ const poses = [
     .####s##########
     ..####sssss####
   `,
-    2,
-  ),
+  ],
 ];
+const poses = poseRows.map(([x, rows]) => sprite(x, 10, rows, 2));
+// 선글라스 아래로 눈이 비치지 않게 한다.
+const shaded = poseRows.map(([x, rows]) => sprite(x, 10, rows.replace(/[we]/g, "#"), 2));
 
-const beads = `
-  g
-  y
-  r
-  p
-  g
-  y
-  b
-  v
-  g
-  y
-`;
-const gat = [22, 19, 17, 18, 22].map((center, i) => (
-  <>
-    {sprite(
-      center - 17,
-      0,
-      `
-      ...........kkkkkkkkkkkk
-      ...........khhddddddddk
-      ...........khhddkkkkkkk
-      ...........khhddkkkkkkk
-      ...........khdddkkkkkkk
-      ..........kkhdddkkkkkkkk
-      ..........khhdddkkkkkkkk
-      ..........khddddkkkkkkkk
-      ..........kddddkkkkkkkkk
-      ..........kbbbbbbbbbbvbk
-      ....kkkkkkkbbvvvvbbbbbbkkkkkkk
-      ...kkkkkkkkkkkkkkkkkkkkkkkkkkkk
-      .kkkhhhhhhhdddddddddddddddddddkkk
-      kdddhhhddddddddddkkkkkkkkkkkkkkkkk
-      .kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-      .....kkkkkkkkkkkkkkkkkkkkkkkk
-    `,
-    )}
-    {sprite(center - (i === 4 ? 14 : 13), 16, beads)}
-    {i !== 3 && sprite(center + (i === 4 ? 13 : 11), 16, beads)}
-  </>
-));
+// 꾸미기 확정 시안 3750:30144. 둥근 갓이라 어느 방향에서도 같은 모양을 쓴다.
+const gat = [22, 19, 17, 18, 22].map((center) =>
+  sprite(
+    center - 14.5,
+    0,
+    `
+    ...........KKKKKKK...........
+    ...........KHKKKKK...........
+    ...........KHKKKKK...........
+    ...........KHKKKKK...........
+    ..........KHKKKKKKK..........
+    ..........KHKKKKKKK..........
+    ..........KHKKKKKKK..........
+    ..........KHKKKKKKK..........
+    ..........KHKKKKKKK..........
+    ..........KKKKKKKKK..........
+    ..........KKKKKKKKK..........
+    ..........BBBBBBBBB..........
+    ......KKKKKKKKKKKKKKKKK......
+    .KHHHHHHKKKKKKKKKKKKKKKKKKKK.
+    KKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+    .KKKKKKKKKKKKKKKKKKKKKKKKKKK.
+    ......KKKKKKKKKKKKKKKKK......`,
+  ),
+);
 
 const knot = `
   ..ggg
@@ -267,64 +246,63 @@ const norigae = [
   ),
 ];
 
+// 외계인 선글라스. 정면은 확정 시안 3750:30103의 도트와 착용 위치 그대로이고, 옆모습은 같은 렌즈로 맞췄다.
+const lens = 4 / 3;
 const glasses = [
   sprite(
-    9,
-    19,
+    10,
+    18,
     `
-    gggggggggggggggggggggggggg
-    gkkkkkkkkkkkkkkkkkkkkkkkkg
-    .kbwwbbbvvk....kbwwbbbvvk
-    .kwwbbbvvbk....kwwbbbvvbk
-    .kbbbbvvbbk....kbbbbvvbbk
-    .kdddvddddk....kdddvddddk
-    ..kddddddk......kddddddk
-    ...kkkkkk........kkkkkk`,
+    WWW............WWW
+    WKKWW........WWKKW
+    WKLKKWW....WWKKLKW
+    WKKKKKKW..WKKKKKKW
+    .WKKKKKWWWWKKKKKW.
+    ..WKKKKW..WKKKKW..
+    ...WKKWW..WWKKW...
+    ....WW......WW....`,
+    lens,
   ),
   sprite(
     5,
-    19,
+    18,
     `
-    ggggggggggggggggggggggggg
-    gkkkkkkkkkkkkkkkkkkkkkkkg
-    kwbbbvvk..kbwwbbbvvk...gg
-    kbbbvvbk..kwwbbbvvbk
-    kbbvvbbk..kbbbbvvbbk
-    kdvddddk..kdddvddddk
-    .kddddk....kddddddk
-    ..kkkk......kkkkkk`,
+    WW..........WWW
+    WKW.......WWKKW
+    WLKW....WWKKLKW
+    WKKKW..WKKKKKKW
+    .WKKWWWWKKKKKW.
+    .WKKW..WKKKKW..
+    ..WWW..WWKKW...
+    .........WW....`,
+    lens,
   ),
   sprite(
-    4,
-    19,
+    5,
+    18,
     `
-    ggggggggggggggggggg
-    gkkkkkkkkkkkkkkkkkg
-    kbwwbbbvvk.......gg
-    kwwbbbvvbk
-    kbbbbvvbbk
-    kdddvddddk
-    .kddddddk
-    ..kkkkkk`,
+    .....WWW
+    ...WWKKW
+    .WWKKLKW
+    WKKKKKKW
+    WKKKKKW.
+    WKKKKW..
+    WWKKW...
+    ..WW....`,
+    lens,
   ),
   sprite(
     3,
-    19,
+    18,
     `
-    gggggg
-    gkkkkg
-    kvk.gg
-    kbk
-    kdk
-    kdk`,
+    .WW
+    WKW
+    WKW
+    WKW
+    .WW`,
+    lens,
   ),
-  sprite(
-    10,
-    19,
-    `
-    gg....................gg
-    g......................g`,
-  ),
+  null,
 ];
 
 const hanbok = [
@@ -420,29 +398,15 @@ const hanbok = [
   ),
 ];
 
-const outfits: Record<string, { views: ReactNode[]; box: string }> = {
-  갓: { views: gat, box: "5 0 34 26" },
-  노리개: { views: norigae, box: "12 30 20 14" },
-  선글라스: { views: glasses, box: "9 19 26 8" },
-  한복: { views: hanbok, box: "10 29 24 13" },
-};
-
-export function RoomAccessory({ name }: { name: string }) {
-  const item = outfits[name];
-  if (!item) return null;
-  return (
-    <svg aria-hidden="true" width="100%" height="100%" viewBox={item.box} shapeRendering="crispEdges">
-      {item.views[0]}
-    </svg>
-  );
-}
+const outfits: Record<string, ReactNode[]> = { 갓: gat, 노리개: norigae, 선글라스: glasses, 한복: hanbok };
 
 type RoomPopoProps = { direction: number; outfit?: string; color: number };
 
 export function RoomPopo({ direction, outfit, color }: RoomPopoProps) {
+  const { body, ears, feet } = popoColors[color] ?? popoColors[0];
   const mirror = direction > 4;
   const view = mirror ? 8 - direction : direction;
-  const accessory = outfit && outfits[outfit]?.views[view];
+  const accessory = outfit && outfits[outfit]?.[view];
   return (
     <svg
       role="img"
@@ -452,10 +416,12 @@ export function RoomPopo({ direction, outfit, color }: RoomPopoProps) {
       height="100%"
       viewBox="0 0 44 44"
       shapeRendering="crispEdges"
-      color={color && popoColors[color] ? popoColors[color].hex : "#000"}
+      color={body}
     >
       <g transform={mirror ? "translate(44 0) scale(-1 1)" : undefined}>
-        {poses[view]}
+        <g style={{ "--popo-ears": ears, "--popo-shadow": feet } as CSSProperties}>
+          {(outfit === "선글라스" ? shaded : poses)[view]}
+        </g>
         {accessory}
       </g>
     </svg>

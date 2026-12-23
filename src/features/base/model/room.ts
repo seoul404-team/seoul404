@@ -93,15 +93,3 @@ export function equip(items: string[], name: string) {
 export function toolbarCenter({ x, y }: Placement) {
   return { x: Math.max(93, Math.min(stage.width - 93, x)), y: y < 192 ? y + 68 : y - 68 };
 }
-
-export function countPosition(props: Room["props"], selected: string) {
-  const menu = props[selected] && toolbarCenter(props[selected]);
-  // 기본 위치부터 차례로 검사하고 양쪽이 모두 차면 취소와 제목 사이로 옮깁니다.
-  for (const x of [64, 366]) {
-    if (menu && Math.abs(menu.x - x) < 138 && Math.abs(menu.y - 292) < 38) continue;
-    if (Object.values(props).every((p) => Math.abs(p.x - x) >= 88 || Math.abs(p.y - 292) >= 56)) {
-      return { left: x - 48, top: 279 };
-    }
-  }
-  return { left: 76, top: 64 };
-}

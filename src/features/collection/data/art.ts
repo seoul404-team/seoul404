@@ -27,6 +27,7 @@ export const tiles: Record<string, Tile> = {
 };
 
 export const icons: Record<string, string> = {
+  갓: "gat.svg",
   노리개: "nori.svg",
   선글라스: "glasses.svg",
   한복: "hanbok-earned.svg",

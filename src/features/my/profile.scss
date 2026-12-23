@@ -2,7 +2,7 @@
 $line: #d1d1d6;
 
 .pr-my {
-  background: white;
+  background: #fefefe;
   min-height: 100%;
   padding: 44px 0 115px;
   header {
@@ -14,7 +14,8 @@ $line: #d1d1d6;
     height: 66px;
     margin: 0 20px;
     h1 {
-      font-size: 28px;
+      font-size: 24px;
+      margin-left: 4px;
       font-weight: 700;
     }
     a {
@@ -28,14 +29,16 @@ $line: #d1d1d6;
 }
 .pr-portrait {
   display: block;
-  background: url("../../../public/v8/profile/cat.svg?inline") center/100% 100%;
+  background: center/100% 100% no-repeat;
   width: 40px;
   height: 42px;
-  > span {
+  // 원화에서 눈동자와 몸통이 같은 경로이므로 눈 부분만 검정 원본을 유지한다.
+  &::after {
+    content: "";
     display: block;
-    width: 100%;
     height: 100%;
-    mask: url("../../../public/v8/profile/coat.svg?inline") center/100% 100%;
+    background: url("../../../public/v8/profile/cat.svg?inline") center/100% 100% no-repeat;
+    clip-path: inset(29.412% 31.25% 47.059% 18.75%);
   }
 }
 .pr-pass {
@@ -63,14 +66,11 @@ $line: #d1d1d6;
   > div {
     min-width: 0;
     position: relative;
-    top: 4px;
+    top: 11px;
   }
   small {
     font-size: 12px;
-    opacity: 0.75;
-    &:first-child {
-      font-weight: 700;
-    }
+    color: #d1d1d4;
   }
   strong {
     display: block;
@@ -84,7 +84,7 @@ $line: #d1d1d6;
   }
   b {
     position: absolute;
-    top: 20px;
+    top: 26px;
     right: 19px;
     border-radius: 12px;
     border: 1px solid;
@@ -114,12 +114,12 @@ $line: #d1d1d6;
   > div {
     display: flex;
     justify-content: space-between;
-    padding: 20px 10px 0;
+    padding: 20px 2px 0 10px;
   }
   span {
     display: grid;
     justify-items: center;
-    gap: 10px;
+    gap: 8px;
     color: #8e8e93;
     font-size: 12px;
     &.earned {
@@ -135,7 +135,7 @@ $line: #d1d1d6;
   }
 }
 .pr-options {
-  padding: 5px 20px 0;
+  padding: 6px 20px 0;
   border-top: 8px solid #e5e5e7;
   > a,
   > div {
@@ -156,13 +156,13 @@ $line: #d1d1d6;
   > :nth-child(6) {
     font-weight: 700;
   }
-  span,
+  span:not(.pr-switch),
   i {
     font-weight: 400;
     color: $gray;
     font-size: min(14px, 3.55cqw);
   }
-  span {
+  span:not(.pr-switch) {
     margin-left: auto;
     white-space: nowrap;
     overflow: hidden;
@@ -190,7 +190,8 @@ $line: #d1d1d6;
     background: white;
     transition: transform 0.2s;
   }
-  &[aria-checked="true"] {
+  &[aria-checked="true"],
+  &[data-enabled="true"] {
     background: $ink;
     &::after {
       transform: translateX(20px);
@@ -223,6 +224,21 @@ $line: #d1d1d6;
   }
 }
 .pr-edit {
+  background: #fefefe;
+  .v-header {
+    padding: 58px 24px 0 18px;
+    h1 {
+      font-size: 24px;
+      letter-spacing: normal;
+    }
+    > button span {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      transform: none;
+      background: url("./ui/profile-back.svg") center no-repeat;
+    }
+  }
   .pr-portrait {
     margin: clamp(20px, 5.9cqh, 55px) auto clamp(24px, 8cqh, 74px);
     width: 96px;
@@ -235,7 +251,7 @@ $line: #d1d1d6;
   }
   .pr-name {
     border-radius: 20px;
-    border: 1.5px solid $line;
+    border: $border;
     padding: 0 15px;
     height: 52px;
     display: flex;
@@ -253,24 +269,30 @@ $line: #d1d1d6;
     }
     span {
       font-size: 12px;
-      color: #8e8e93;
+      color: #aeaeb2;
+      letter-spacing: normal;
     }
   }
   .pr-colors {
     display: flex;
-    gap: min(5cqw, 22px);
-    padding: 16px 5px 21px;
+    justify-content: space-between;
+    padding: 12px 0 16px;
     button {
-      width: min(11cqw, 44px);
+      width: min(20%, 54px);
       aspect-ratio: 1;
+      border: 5px solid transparent;
+      background-clip: padding-box;
       border-radius: 50%;
       &[aria-pressed="true"] {
         outline: 1px solid $ink;
-        outline-offset: 4px;
+        outline-offset: -1px;
       }
     }
   }
   p {
+    padding-inline-start: 8.5px;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
     padding-bottom: 32px;
   }
   .v-btn {

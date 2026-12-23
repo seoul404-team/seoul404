@@ -1,5 +1,7 @@
 import "../explore.scss";
-import { useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import gaze from "../../../../public/v8/gaze.svg?raw";
+import { popoColors } from "../../../shared/assets/popo";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Stars } from "../../../shared/ui/Stars";
@@ -10,6 +12,14 @@ import { chapterAt, fogHeight, mapPosition } from "../data/mapPoints";
 import { LockNotice } from "./LockNotice";
 
 const main = games.filter((g) => g.chapter);
+
+// 원화의 검정 눈동자(#000)는 유지하고 몸통(black), 귀, 그림자만 바꾼다.
+const markers = popoColors.map(({ body, ears, feet }) => {
+  // 라임 몸통은 원본 귀와 같은 색이므로 각 원본 색을 한 번만 치환한다.
+  const colors: Record<string, string> = { black: body, "#d4fc4f": ears, "#383737": feet };
+  const svg = gaze.replace(/fill="(black|#d4fc4f|#383737)"/g, (_, key) => `fill="${colors[key]}"`);
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+});
 
 function placeMarkers(view: HTMLDivElement) {
   view.style.setProperty("--scroll-offset", view.scrollTop + "px");
@@ -78,7 +88,7 @@ export function Explore() {
               style={{ height: fogHeight(frontier.code, locked.code) }}
             />
           )}
-          <div className="ga-markers">
+          <div className="ga-markers" style={{ "--popo-marker": markers[state.color] ?? markers[0] } as CSSProperties}>
             {games.map((g) => {
               const blocked = !canPlay(g.code);
               return (

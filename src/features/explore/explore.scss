@@ -112,7 +112,7 @@
     width: 44px;
     height: 40px;
     pointer-events: none;
-    background: center/contain no-repeat url("/v8/gaze.svg");
+    background: center/contain no-repeat var(--popo-marker);
     filter: drop-shadow(0 2px 1px #0003);
   }
 }

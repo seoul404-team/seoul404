@@ -20,7 +20,7 @@ export function RecoveryBoard() {
   return (
     <div className="rm-board" role="group" aria-label="서울 데이터 복구 회로">
       <svg viewBox="0 0 382 460" aria-hidden="true">
-        <rect width="382" height="460" rx="14" fill="#1c1c1e" />
+        <rect width="382" height="460" rx="5" fill="#1c1c1e" />
         {[
           [18, 18],
           [364, 18],
@@ -29,7 +29,7 @@ export function RecoveryBoard() {
         ].map(([x, y]) => (
           <circle key={x + "-" + y} cx={x} cy={y} r="4" stroke="#48484a" strokeWidth="3" />
         ))}
-        <text x="191" y="44" fill="#adadb2" textAnchor="middle">
+        <text x="191" y="44" fontSize="26" fill="#adadb2" textAnchor="middle">
           SEOUL404
         </text>
         {games.map(({ code }, i) => {
@@ -60,11 +60,10 @@ export function RecoveryBoard() {
           <rect x="141" y="175" width="100" height="100" />
         </g>
         <image
-          href="/v8/profile/guide.svg"
-          transform="translate(0 450) scale(1 -1)"
-          x="156"
+          href="/v8/profile/cat.svg"
+          x="159"
           y="192"
-          width="80"
+          width="64"
           height="68"
         />
       </svg>

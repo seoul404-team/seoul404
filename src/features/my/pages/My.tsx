@@ -86,8 +86,14 @@ export function My({ emergency = false }: { emergency?: boolean }) {
             return to ? (
               <Link key={title} to={to}>
                 {label}
-                <span>{info}</span>
-                {to !== paths.emergency && <i>›</i>}
+                {to === paths.location ? (
+                  <span className="pr-switch" data-enabled={state.location} aria-hidden="true" />
+                ) : (
+                  <>
+                    <span>{info}</span>
+                    {to !== paths.emergency && <i>›</i>}
+                  </>
+                )}
               </Link>
             ) : (
               <div key={title}>
