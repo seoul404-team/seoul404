@@ -5,6 +5,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { areas, SeoulRow, places, title, type Place } from "../../places";
 import { courses } from "../data/courses";
 import { recommendations } from "../data/seoul";
+import { walkingPopo } from "./mapArt";
 
 type Props = {
   expanded: boolean;
@@ -50,7 +51,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, items, foll
 
   return (
     <article className="sm-sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
-      {!following && <img className="sm-popo" src="/v8/discovery/popo.webp" alt="" />}
+      {!following && <img className="sm-popo" src={walkingPopo} alt="" />}
       <button
         type="button"
         className="sm-handle"

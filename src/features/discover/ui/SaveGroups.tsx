@@ -2,11 +2,12 @@ import { useState } from "react";
 import { groupShapes, type SaveGroup, useGameStore } from "../../progress";
 import { useTravel } from "../../places";
 import { Dialog } from "../../../shared/ui/Dialog";
+import { mapIcon } from "./mapArt";
 
 const labels = { paw: "발자국", heart: "하트", fish: "생선", cat: "고양이", yarn: "털실" };
 
 export function Shape({ shape }: Pick<SaveGroup, "shape">) {
-  return <img className="sm-shape" src={"/v8/discovery/" + shape + ".svg"} alt="" />;
+  return <img className="sm-shape" src={mapIcon(shape)} alt="" />;
 }
 
 export function SaveGroups({ placeId, close, done }: {
@@ -49,7 +50,9 @@ export function SaveGroups({ placeId, close, done }: {
         if (name.trim() && !duplicate) choose({ id: crypto.randomUUID(), name: name.trim(), shape, memo: memo.trim() });
       }}>
         <h2>새 그룹</h2>
-        <button type="button" className="sm-close" aria-label="그룹 목록으로" onClick={() => setAdding(false)} />
+        <button type="button" className="sm-close" aria-label="그룹 목록으로" onClick={() => setAdding(false)}>
+          <img src={mapIcon("close")} alt="" />
+        </button>
         <Shape shape={shape} />
         <label>
           <input autoFocus aria-label="그룹 이름" placeholder="그룹 이름" value={name} maxLength={20} required onChange={e => setName(e.target.value)} />
