@@ -4,7 +4,7 @@ import { Art } from "./Art";
 // 도감에 지정된 망원동 컷은 같은 장소의 목록 썸네일과 구도가 다르다.
 export function CardArt({ card, locked = false, small = false }: { card: Card; locked?: boolean; small?: boolean }) {
   const { game, place } = card;
-  if (locked && (game.code === "2-2" || game.code === "2-3")) {
+  if (locked && game.chapter === 2) {
     const icon = game.code === "2-2" ? (place ? "bench" : "ramen") : (place ? "view" : "drone");
     return (
       <span className="rm-art" data-locked="true">
