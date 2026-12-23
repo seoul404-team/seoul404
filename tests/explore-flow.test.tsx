@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../src/shared/navigation/paths";
@@ -15,6 +15,7 @@ afterEach(cleanup);
 async function visit(pathname: string, state?: unknown) {
   const { createSeoulRoutes } = await import("../src/app/router");
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [{ pathname, state }] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -73,7 +74,7 @@ it("게임 목록의 잠긴 행과 챕터는 안내만 하고 보너스는 별�
     href.tutorial("bonus-1"),
   );
   fireEvent.click(screen.getByRole("link", { name: "망원동 잠금 해제 방법" }));
-  expect((await screen.findByRole("status")).textContent).toContain("남산의 마지막 이야기를 보면 망원동 탐사");
+  await waitFor(() => expect(screen.getByRole("status").textContent).toContain("남산의 마지막 이야기를 보면 망원동 탐사"));
   expect(router.state.location).toMatchObject({ pathname: paths.exploration, state: { code: "2-1" } });
   expect(document.querySelector(".ga-explore")?.getAttribute("data-node-id")).toBe("3188:12409");
   expect(screen.queryByText("게임하러 가기")).toBeNull();

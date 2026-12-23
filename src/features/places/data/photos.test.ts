@@ -62,69 +62,64 @@ function visit(pathname: string, saveData = false) {
     head: { append: (item: typeof headers[number]) => headers.push(item) },
     createElement: () => ({}),
   });
-  startGallery(packs, districtPhotos);
+  const areas = Object.fromEntries(packs.flatMap(p => Object.keys(p.sizes).map(key => [key, p.area])));
+  areas["gangnam-03"] = "gangnam";
+  startGallery(areas, districtPhotos);
   return { start, headers, gallery: window.placeGallery! };
 }
 
-it("첫 표지를 즉시 요청하고 화면 밖 장소까지 한 번씩 준비한다", async () => {
-  const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response("abcd"));
+const tag = "a".repeat(32);
+const reply = () => new Response("hero", { headers: { "Content-Type": "image/webp", "X-Photo-Tag": tag } });
+function data(url: string) {
+  if (url === "/media/versions") return Response.json({
+    tags: Object.fromEntries(packs.flatMap(p => Object.keys(p.sizes).map(key => [key, tag]))),
+    packs: Object.fromEntries(packs.map(p => [p.url, p])),
+  });
+  return url.startsWith("/media/") ? reply() : new Response("abcd");
+}
+
+it("첫 표지를 즉시 요청하고 화면 밖 장소까지 준비하며 잠긴 사진은 제외한다", async () => {
+  const fetch = vi.fn(async (url: string) => data(url));
   vi.stubGlobal("fetch", fetch);
   const { start, gallery, headers } = visit("/discover/districts/gangnam");
-  expect(fetch).toHaveBeenCalledExactlyOnceWith("/covers", expect.objectContaining({ priority: "high" }));
-  expect(headers).toHaveLength(0);
+  expect(fetch).toHaveBeenNthCalledWith(1, "/media/hero/gangnam-03", expect.objectContaining({ priority: "high" }));
+  await gallery.initial;
   await start();
   expect(headers.map((p) => p.href)).toContain("/v8/onboarding/gangnam.webp");
-  expect(fetch.mock.calls[1][0]).toBe("/pack-5");
-  expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("ab");
-  expect(await (await getPlacePhoto("seongsu-07"))?.text()).toBe("cd");
+  expect(fetch.mock.calls[3][0]).toBe("/pack-5");
   await vi.waitFor(() => expect(gallery.ready.size).toBe(11));
-  expect(fetch).toHaveBeenCalledTimes(packs.length);
+  expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
+  expect(await (await getPlacePhoto("seongsu-07"))?.text()).toBe("cd");
+  expect(fetch).toHaveBeenCalledTimes(packs.length + 2);
   expect(download).not.toHaveBeenCalled();
   expect(gallery.request("ilmi")).toBeUndefined();
 });
 
-it("대기열 뒤의 장소를 선택하면 즉시 요청하고 동시 다운로드를 합친다", async () => {
-  const fetch = vi.fn(async () => new Response("abcd"));
-  vi.stubGlobal("fetch", fetch);
-  const { start, gallery, headers } = visit("/discover");
-  expect(headers.map((p) => p.href)).toEqual(["/v8/onboarding/gangnam.webp"]);
-  await start();
-  expect(fetch).toHaveBeenCalledTimes(3);
-  const a = gallery.request("place-8");
-  const b = gallery.request("place-8");
-  expect(fetch).toHaveBeenLastCalledWith("/pack-8", expect.objectContaining({ priority: "high" }));
-  expect(fetch).toHaveBeenCalledTimes(4);
-  expect(await a).toBe(await b);
-  await vi.waitFor(() => expect(gallery.ready.size).toBe(11));
-  expect(fetch).toHaveBeenCalledTimes(packs.length);
-});
-
-it("상세 첫 사진이 늦어져도 다른 사진과 지도는 대역폭을 차지하지 않는다", async () => {
+it("첫 사진이 지연되어도 선택한 곳은 대기열을 건너뛰며 동시 요청을 합친다", async () => {
   let finish!: (response: Response) => void;
-  const first = new Promise<Response>((resolve) => { finish = resolve; });
-  const fetch = vi.fn(async (url: string) => url === "/covers" ? first : new Response("abcd"));
+  const first = new Promise<Response>(resolve => { finish = resolve; });
+  const fetch = vi.fn(async (url: string) => url === "/media/hero/gangnam-03" ? first : data(url));
   vi.stubGlobal("fetch", fetch);
   const { start, gallery, headers } = visit("/places/gangnam-03/detail");
   const pending = start();
-  await Promise.resolve();
-  expect(fetch).toHaveBeenCalledTimes(1);
+  await gallery.initial;
+  expect(fetch).toHaveBeenCalledTimes(2);
   expect(headers).toHaveLength(0);
-  expect(await (await gallery.request("place-1"))?.text()).toBe("abcd");
-  finish(new Response("abcd"));
+  const a = gallery.request("place-8");
+  expect(gallery.request("place-8")).toBe(a);
+  expect(fetch).toHaveBeenLastCalledWith("/media/hero/place-8", expect.objectContaining({ priority: "high" }));
+  expect(await (await a)?.text()).toBe("hero");
+  finish(reply());
   await pending;
-  expect(fetch.mock.calls[2][0]).toBe("/pack-5");
-  expect(headers.map((p) => p.fetchPriority)).toEqual(["low", "low"]);
   await vi.waitFor(() => expect(gallery.ready.size).toBe(11));
 });
 
-it("절약 모드에서는 선택한 묶음만 받고 손상된 응답은 Storage로 복구한다", async () => {
-  const fetch = vi.fn(async () => new Response("truncated"));
-  const data = new Blob(["fallback"], { type: "image/webp" });
+it("절약 모드에서 시트 사진만 받고 목록 장애 중에도 표시한다", async () => {
+  const fetch = vi.fn(async (url: string) => url === "/media/versions" ? new Response(null, { status: 503 }) : reply());
   vi.stubGlobal("fetch", fetch);
-  download.mockResolvedValueOnce({ data, error: null });
-  const { start } = visit("/places/gangnam-03/detail", true);
+  const { start } = visit("/places/gangnam-03", true);
   expect(start).toBeUndefined();
-  expect(await getPlacePhoto("gangnam-03")).toBe(data);
-  expect(fetch).toHaveBeenCalledTimes(1);
-  expect(download).toHaveBeenCalledExactlyOnceWith("gangnam-03.webp");
+  expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/sheet/gangnam-03", "/media/versions"]);
+  expect(download).not.toHaveBeenCalled();
 });

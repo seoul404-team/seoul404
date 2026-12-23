@@ -34,7 +34,7 @@ it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은
   );
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.search] });
   render(<RouterProvider router={router} />);
-  const search = screen.getByRole("searchbox");
+  const search = await screen.findByRole("searchbox");
   fireEvent.change(search, { target: { value: "드론" } });
   expect(screen.getByText("찾는 카드가 없어요")).toBeDefined();
   fireEvent.change(search, { target: { value: "호떡" } });

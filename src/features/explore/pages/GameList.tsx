@@ -1,3 +1,4 @@
+import "../explore.scss";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";

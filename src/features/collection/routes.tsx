@@ -1,8 +1,12 @@
-import { screen } from "../../shared/navigation/screen";
-import { Collection } from "./pages/Collection";
-import { Search } from "./pages/Search";
+import { deferred } from "../../shared/navigation/screen";
 
 export const collectionRoutes = [
-  screen("collection", <Collection />),
-  screen("search", <Search />),
+  deferred("collection", async () => {
+    const { Collection } = await import("./pages/Collection");
+    return <Collection />;
+  }),
+  deferred("search", async () => {
+    const { Search } = await import("./pages/Search");
+    return <Search />;
+  }),
 ];

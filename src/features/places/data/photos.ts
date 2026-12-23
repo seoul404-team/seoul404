@@ -46,12 +46,13 @@ async function bucket() {
 
 async function download(id: string, tag?: string) {
   const base = gallery();
-  if (base && tag === base.tags.get(id)) {
+  if (base?.isPublic(id) && tag === base.tags.get(id)) {
     const image = await base.request(id);
-    if (image) return image;
+    if (image || !base.tags.has(id)) return image;
+    tag = base.tags.get(id);
   }
   let data: Blob | null = null;
-  if (tag && base?.tags.has(id)) {
+  if (tag && base?.isPublic(id)) {
     const response = await fetch("/media/photos/" + id + "/" + tag, {
       priority: listeners.has(id) ? "high" : "low", signal: AbortSignal.timeout(8000),
     });
@@ -98,7 +99,7 @@ export async function getPlacePhoto(id: string): Promise<Blob | undefined> {
   const existing = pending.get(key);
   if (existing) return existing;
   const request = download(id, tag).catch(() => undefined).then((blob) => {
-    if (version(id) !== tag) return;
+    if (version(id) !== tag && blob !== cachedPhoto(id)) return;
     if (blob) failed.delete(id);
     else failed.add(id);
     return blob;
@@ -107,26 +108,23 @@ export async function getPlacePhoto(id: string): Promise<Blob | undefined> {
   return request;
 }
 
-// 빌드 시점의 묶음과 현재 버전을 분리한다. 늦게 도착한 묶음은 변경된 사진을 덮어쓸 수 없다.
+// 늦게 도착한 묶음보다 이후 확인한 변경분을 우선한다.
 export function applyPhotoVersions(manifest: unknown) {
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) return;
   const base = gallery();
   const changed: string[] = [];
-  let dirty = false;
   for (const [id, tag] of Object.entries(manifest)) {
     if (tag !== null && (typeof tag !== "string" || !/^[a-f0-9]{32}(?:-[0-9]+)?$/.test(tag))) continue;
     const old = version(id);
     if (tag === old && !failed.has(id)) continue;
     if (!places.some((p) => p.id === id)) continue;
     const requested = cache.has(id) || pending.has(id + ":" + (old ?? "")) || failed.has(id);
-    if (base?.tags.has(id)) dirty = true;
     versions.set(id, tag);
     failed.delete(id);
     forget(id);
     listeners.get(id)?.forEach((change) => change(tag === null));
     if (tag && (base?.tags.has(id) || requested) && !base?.saveData && !listeners.has(id)) changed.push(id);
   }
-  if (dirty) base?.remember(versions);
   async function worker() {
     while (changed.length) await getPlacePhoto(changed.shift()!);
   }
@@ -143,7 +141,6 @@ async function localVersions() {
 
 export function watchPlacePhotos() {
   const base = gallery();
-  if (base) applyPhotoVersions(base.hints);
   let checking = false;
   let stopped = false;
   let last = 0;
@@ -162,7 +159,7 @@ export function watchPlacePhotos() {
   }
   void refresh(base?.initial);
   const resume = () => void refresh();
-  const timer = window.setInterval(resume, 45000);
+  const timer = window.setInterval(resume, 300000);
   document.addEventListener("visibilitychange", resume);
   return () => {
     stopped = true;

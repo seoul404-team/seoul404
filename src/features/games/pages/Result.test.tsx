@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -17,6 +17,7 @@ async function showResult(id: string, preview?: string) {
   const router = createMemoryRouter(createSeoulRoutes(), {
     initialEntries: [{ pathname: href.result(id), state: { preview } }],
   });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   return router;
 }

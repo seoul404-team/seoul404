@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { href, paths } from "../../shared/navigation/paths";
@@ -14,6 +14,7 @@ it("다음 이야기를 보기 전에는 기지와 회로가 이야기로 연결
     finish(game, "chapter-" + game.code, { stars: 1, score: 1, unit: "점" });
   }
   const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   const story = () => screen.getByRole("link", { name: /다음 이야기 보기/ });
   expect(story().getAttribute("href")).toBe(href.comic("1"));

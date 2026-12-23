@@ -1,12 +1,20 @@
-import { screen } from "../../shared/navigation/screen";
-import { Base } from "./pages/Base";
-import { Customize } from "./pages/Customize";
-import { Recovery } from "./pages/Recovery";
-import { TripDates } from "./pages/TripDates";
+import { deferred } from "../../shared/navigation/screen";
 
 export const baseRoutes = [
-  screen("base", <Base />),
-  screen("customize", <Customize />),
-  screen("recovery", <Recovery />),
-  screen("tripDates", <TripDates />),
+  deferred("base", async () => {
+    const { Base } = await import("./pages/Base");
+    return <Base />;
+  }),
+  deferred("customize", async () => {
+    const { Customize } = await import("./pages/Customize");
+    return <Customize />;
+  }),
+  deferred("recovery", async () => {
+    const { Recovery } = await import("./pages/Recovery");
+    return <Recovery />;
+  }),
+  deferred("tripDates", async () => {
+    const { TripDates } = await import("./pages/TripDates");
+    return <TripDates />;
+  }),
 ];
