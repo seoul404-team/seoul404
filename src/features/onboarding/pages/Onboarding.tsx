@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { preload } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
@@ -16,20 +16,44 @@ const guestArt = [stretch, "/v8/profile/Kakao.svg", "/v8/profile/Google.svg", "/
 const dance = "/v8/profile/dance.svg";
 const ticket = "/v8/room/ticket.webp";
 
-// V8 확정 시안 3188:15075, 3188:15242. 기존 자동 전환 시간과 건너뛰기를 유지합니다.
+function preloadWelcome(step?: string) {
+  if (step !== "guest") {
+    for (const src of guestArt) preload(src, { as: "image", fetchPriority: "low" });
+  }
+  preload(dance, { as: "image", fetchPriority: "low" });
+  preload(ticket, { as: "image", fetchPriority: "low" });
+}
+
+// 3188:15075는 고정된 재생 시간만 사용한다. SKIP은 다음 화면부터 제공한다.
 function TimedScene({ story, next }: { story: boolean; next: () => void }) {
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const timer = window.setTimeout(next, story ? 2500 : 5400);
     return () => window.clearTimeout(timer);
   }, [story, next]);
 
+  useEffect(() => {
+    if (story) return;
+    // 첫 프레임을 그린 후에만 이후 장면의 추가 원화를 요청한다.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (!window.placeGallery?.saveData) preloadWelcome();
+        window.placeGallery?.warmSplash();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.placeGallery?.finishSplash();
+    };
+  }, [story]);
+
   if (!story)
     return (
-      <button className="pr-splash" data-node-id="3188:15075" aria-label="서울404 시작" onClick={next}>
+      <div className="pr-splash" data-node-id="3188:15075" role="status" aria-label="서울404 시작"
+        onContextMenu={(event) => event.preventDefault()}>
         <LoadingMark />
-      </button>
+      </div>
     );
   return (
     <div className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
@@ -72,14 +96,8 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   if (!restart && (state.onboarded || state.gift)) return <Entry />;
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
   if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
-  if (!step || step === "language") preload(night, { as: "image" });
-  if (step !== "gift") {
-    if (step !== "guest") {
-      for (const src of guestArt) preload(src, { as: "image", fetchPriority: "low" });
-    }
-    preload(dance, { as: "image", fetchPriority: "low" });
-    preload(ticket, { as: "image", fetchPriority: "low" });
-  }
+  if (!step || step === "language") preload(night, { as: "image", fetchPriority: "low" });
+  if (step && step !== "gift") preloadWelcome(step);
   switch (step) {
     case "language":
       return <Language next={() => advance("story")} />;
