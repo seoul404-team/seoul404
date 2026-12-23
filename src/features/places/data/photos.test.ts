@@ -22,8 +22,8 @@ it("경로 목록을 별도로 기다리지 않고 등록된 파일을 한 번�
   download.mockResolvedValue({ data, error: null });
   const load = () => getPlacePhoto("market");
   const pair = [load(), load()];
-  expect(download).toHaveBeenCalledExactlyOnceWith("market.webp");
   expect(await Promise.all(pair)).toEqual([data, data]);
+  expect(download).toHaveBeenCalledExactlyOnceWith("market.webp");
   expect(await load()).toBe(data);
   expect(from).toHaveBeenCalledExactlyOnceWith("place-images");
   vi.advanceTimersByTime(30 * 60_000);

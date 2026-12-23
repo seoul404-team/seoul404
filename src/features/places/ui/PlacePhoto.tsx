@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState, type ComponentProps } from "react";
 import { placePlaceholder, type Place } from "../data/catalog";
-import { cachedPhoto, evictPhoto, getPlacePhoto } from "../data/photos";
+import { cachedPhoto, evictPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
 import { PlaceImage } from "./PlaceImage";
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError" | "ref"> & { placeId: string };
@@ -9,19 +9,27 @@ function Photo({ placeId, ...props }: Props) {
   const [src, setSrc] = useState<string>();
 
   useLayoutEffect(() => {
-    let active = true;
+    let revision = 0;
     let url: string | undefined;
-    function show(blob?: Blob) {
-      if (!active) return;
-      if (blob) url = URL.createObjectURL(blob);
-      setSrc(url ?? placePlaceholder);
+    function refresh(removed = false) {
+      const current = ++revision;
+      function show(blob?: Blob) {
+        if (current !== revision) return;
+        if (url && !blob && !removed) return;
+        if (url) URL.revokeObjectURL(url);
+        url = blob && URL.createObjectURL(blob);
+        setSrc(url ?? placePlaceholder);
+      }
+      if (removed) return show();
+      const cached = cachedPhoto(placeId);
+      if (cached) show(cached);
+      else void getPlacePhoto(placeId).then(show);
     }
-    // 캐시 적중 시 첫 페인트 전에 설정하고, 응답 대기 중에는 영역만 확보한다.
-    const cached = cachedPhoto(placeId);
-    if (cached) show(cached);
-    else void getPlacePhoto(placeId).then(show);
+    const unsubscribe = subscribePhoto(placeId, refresh);
+    refresh();
     return () => {
-      active = false;
+      revision++;
+      unsubscribe();
       if (url) URL.revokeObjectURL(url);
     };
   }, [placeId]);

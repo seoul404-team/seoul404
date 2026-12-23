@@ -103,6 +103,16 @@ it("HTTP 헤더를 받은 뒤 연결이 끊긴 경우에도 네트워크 오류�
   await expect(graphql(query)).rejects.toMatchObject({ code: "NETWORK", status: 200 });
 });
 
+it("SDK를 불러오는 중 취소하면 세션 조회와 요청을 시작하지 않는다", async () => {
+  const controller = new AbortController();
+  const result = graphql(query, { signal: controller.signal });
+  controller.abort();
+  await expect(result).rejects.toMatchObject({ name: "AbortError" });
+  await vi.dynamicImportSettled();
+  expect(getSession).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+});
+
 it("세션 확인 중 페이지를 떠나면 나중에 세션이 도착해도 요청하지 않는다", async () => {
   vi.useFakeTimers();
   const controller = new AbortController();
@@ -111,6 +121,8 @@ it("세션 확인 중 페이지를 떠나면 나중에 세션이 도착해도 �
     finish = () => resolve({ data: { session: null }, error: null });
   }));
   const result = graphql(query, { signal: controller.signal });
+  await vi.dynamicImportSettled();
+  expect(getSession).toHaveBeenCalledTimes(1);
   controller.abort();
   await expect(result).rejects.toMatchObject({ name: "AbortError" });
   finish();
@@ -125,7 +137,7 @@ it("페이지 이동으로 이미 시작한 요청을 취소하면 네트워크 
     init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
   }));
   const result = graphql(query, { signal: controller.signal });
-  await vi.advanceTimersByTimeAsync(0);
+  await vi.dynamicImportSettled();
   expect(request).toHaveBeenCalledTimes(1);
   controller.abort();
   await expect(result).rejects.toMatchObject({ name: "AbortError" });
@@ -137,6 +149,7 @@ it("응답이 지연되면 실제 fetch 요청도 중단한다", async () => {
   vi.useFakeTimers();
   request.mockImplementationOnce(() => new Promise(() => {}));
   const result = expect(graphql(query)).rejects.toMatchObject({ code: "TIMEOUT" });
+  await vi.dynamicImportSettled();
   await vi.advanceTimersByTimeAsync(15_000);
   await result;
   expect(request.mock.calls[0][1]?.signal?.aborted).toBe(true);

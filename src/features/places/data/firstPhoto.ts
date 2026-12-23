@@ -4,12 +4,18 @@ export const districtPhotos: Partial<Record<string, string>> = {
   euljiro: "euljiro-27",
 };
 
-export type PhotoPack = { area: string; url: string; sizes: Record<string, number> };
+export type PhotoPack = { area: string; url: string; sizes: Record<string, number>; tags?: Record<string, string> };
 
 declare global {
   interface Window {
     placeGallery?: {
       ready: Map<string, Blob>;
+      tags: Map<string, string>;
+      versions: () => Promise<unknown>;
+      initial: Promise<unknown>;
+      saveData: boolean;
+      hints: Record<string, string | null>;
+      remember: (versions: Map<string, string | null>) => void;
       request: (id: string) => Promise<Blob | undefined> | undefined;
       prioritize: (area: string) => void;
     };
@@ -23,11 +29,16 @@ export function startGallery(packs: PhotoPack[], districts: typeof districtPhoto
   const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path)?.[1];
   const id = district ? districts[district] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const byId = new Map<string, PhotoPack>();
-  for (const pack of packs) for (const key of Object.keys(pack.sizes)) byId.set(key, pack);
+  const tags = new Map<string, string>();
+  for (const pack of packs) {
+    for (const key of Object.keys(pack.sizes)) byId.set(key, pack);
+    for (const [key, tag] of Object.entries(pack.tags ?? {})) tags.set(key, tag);
+  }
   const area = district ?? Object.keys(districts).find((key) => districts[key] === id) ?? (id && byId.get(id)?.area);
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
   const ready = new Map<string, Blob>();
+  const singles = new Map<string, Promise<Blob | undefined>>();
   const pending = new Map<PhotoPack, Promise<void>>();
   const queue = packs.slice();
   function prioritize(target: string) {
@@ -46,7 +57,7 @@ export function startGallery(packs: PhotoPack[], districts: typeof districtPhoto
         if (body.size !== Object.values(pack.sizes).reduce((sum, size) => sum + size, 0)) return;
         let offset = 0;
         for (const [key, size] of Object.entries(pack.sizes)) {
-          ready.set(key, body.slice(offset, offset + size, "image/webp"));
+          if (!ready.has(key)) ready.set(key, body.slice(offset, offset + size, "image/webp"));
           offset += size;
         }
       })
@@ -56,10 +67,56 @@ export function startGallery(packs: PhotoPack[], districts: typeof districtPhoto
   }
   function request(id: string) {
     const pack = byId.get(id);
-    return pack && read(pack, "high").then(() => ready.get(id));
+    if (!pack) return;
+    if (ready.has(id)) return Promise.resolve(ready.get(id));
+    const tag = tags.get(id);
+    if (!tag) return read(pack, "high").then(() => ready.get(id));
+    const existing = singles.get(id);
+    if (existing) return existing;
+    // 직접 진입이나 빠른 선택에는 묶음 전체를 기다리지 않는다.
+    const single = fetch("/assets/photos/" + id + "-" + tag + ".webp", {
+      priority: "high", signal: AbortSignal.timeout(5000),
+    }).then(async (response) => {
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("image/webp")) return;
+      const blob = await response.blob();
+      if (blob.size === pack.sizes[id] && !ready.has(id)) ready.set(id, blob);
+    }).catch(() => undefined).then(() => {
+      singles.delete(id);
+      return ready.get(id);
+    });
+    singles.set(id, single);
+    return single;
   }
-  window.placeGallery = { ready, request, prioritize };
-  const first = id ? request(id) : undefined;
+  // 이전 방문에서 확인한 변경분만 기억한다. 새 빌드의 원본과 다르면 무시한다.
+  const hints: Record<string, string | null> = {};
+  const storageKey = "seoul404:photo-versions";
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
+    for (const [key, tag] of tags) {
+      const pair = saved[key];
+      if (Array.isArray(pair) && pair[0] === tag && (pair[1] === null || /^[a-f0-9]{32}(?:-[0-9]+)?$/.test(pair[1])))
+        hints[key] = pair[1];
+    }
+  } catch { /* 브라우저 저장소가 차단되어도 첫 요청은 계속한다. */ }
+  function remember(versions: Map<string, string | null>) {
+    const changes = [...versions].filter(([key, value]) => tags.has(key) && tags.get(key) !== value);
+    try {
+      if (changes.length)
+        localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(changes.map(([key, value]) => [key, [tags.get(key), value]]))));
+      else localStorage.removeItem(storageKey);
+    } catch { /* 메모리에서만 유지한다. */ }
+  }
+  const first = id && !Object.hasOwn(hints, id) ? request(id) : undefined;
+  async function versions() {
+    if (!tags.size) return;
+    try {
+      const response = await fetch("/media/versions", { priority: "low", signal: AbortSignal.timeout(10000) });
+      if (response.ok) return await response.json();
+    } catch {
+      // 일시적인 장애가 있어도 마지막으로 확인한 사진을 유지한다.
+    }
+  }
+  window.placeGallery = { ready, tags, hints, remember, versions, initial: versions(), saveData: !!save, request, prioritize };
   prioritize(area ?? "");
   function image(href: string, important: boolean) {
     const link = document.createElement("link");
