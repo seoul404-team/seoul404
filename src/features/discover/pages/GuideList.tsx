@@ -10,9 +10,10 @@ export function GuideList({ background = false }: { background?: boolean }) {
   const navigate = useNavigate();
   const listState = state?.guideList ?? state;
   const area = areas.includes(listState?.area) ? listState.area as string : undefined;
+  const namsan = !area || area === "namsan";
   const picks = [
-    ["cash", "시장에서 현금 내기", "guide-cash-3", area === "mangwon" ? "망원시장 3분" : "시장 3분"],
-    ["subway", "지하철 타기", "guide-subway-1", area === "mangwon" ? "망원역 5분" : "지하철역 5분"],
+    ["cash", "시장에서 현금 내기", "guide-cash-3", area === "mangwon" ? "망원시장 3분" : namsan ? "해방촌 신흥시장 8분" : "시장 3분"],
+    ["subway", "지하철 타기", "guide-subway-1", area === "mangwon" ? "망원역 5분" : namsan ? "명동역 10분" : "지하철역 5분"],
     ["kiosk", "키오스크로 주문하기", "guide-kiosk-1", "근처 식당 2분"],
   ];
   const first = area === "gangnam" || area === "seongsu" ? "kiosk" : area === "namsan" ? "subway" : "cash";
@@ -41,10 +42,10 @@ export function GuideList({ background = false }: { background?: boolean }) {
         />
       </label>
       <p className="tv-guide-pick-label">
-        {area && <strong><LineIcon name="map-pin" size={16} />{title(area)}</strong>}
-        {area ? "여기서 필요한 가이드예요" : "여행 중 필요한 가이드예요"}
+        <strong><LineIcon name="map-pin" size={16} />{title(area ?? "namsan")} 추천 가이드</strong>
+        여기서 필요한 가이드예요
       </p>
-      <HorizontalScroll className="tv-picks">
+      <HorizontalScroll className="tv-picks" data-tour="guide-picks">
         {picks.map(([id, label, image, caption]) => (
           <Link key={id} to={href.guide(id)} state={{ guideList: { area, type, query } }}>
             <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />
