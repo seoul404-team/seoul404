@@ -261,7 +261,7 @@
   [data-locked="true"] & img { width:89%; height:89%; object-fit:contain; filter:brightness(0) invert(1); }
 }
 .sm-focus {
-  position:absolute; bottom:30px; width:48px; height:59.2px; background:url('/v8/discovery/bubble.svg') center/contain no-repeat;
+  position:absolute; bottom:30px; width:48px; height:59.2px; background:center/contain no-repeat;
   display:flex; justify-content:center; padding-top:4.5px;
   img { width:40px; height:40px; object-fit:cover; border-radius:50%; image-rendering:pixelated; }
   // 3916:28654 SVG의 40px 원 주위에 포함된 투명 여백을 유지한다.
