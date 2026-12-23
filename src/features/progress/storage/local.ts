@@ -1,4 +1,5 @@
 import { games, maxStars } from "../../games";
+import { migrateGuestName } from "../model/guestName";
 import { initialState, progress } from "../model/progress";
 import { groupShapes, type State } from "../model/types";
 
@@ -13,7 +14,8 @@ function restore(raw: Partial<State>): State {
     typeof raw.nickname === "string" &&
     raw.nickname.trim() &&
     (raw.nickname !== "게스트 여행자" || raw.nicknameEdited);
-  const defaults = initialState(hasName ? raw.nickname : undefined);
+  const nickname = hasName ? raw.nickname : undefined;
+  const defaults = initialState(nickname && !raw.nicknameEdited ? migrateGuestName(nickname) : nickname);
   const state = { ...defaults, ...raw, nickname: defaults.nickname };
   state.saved = strings(raw.saved);
   state.saveGroups = Array.isArray(raw.saveGroups) ? raw.saveGroups.filter(g =>
