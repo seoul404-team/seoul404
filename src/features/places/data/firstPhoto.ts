@@ -18,13 +18,16 @@ declare global {
       isPublic: (id: string) => boolean;
       request: (id: string) => Promise<Blob | undefined> | undefined;
       prioritize: (area: string) => void;
+      warmSplash: () => void;
+      finishSplash: () => void;
     };
   }
 }
 
 // HTML에서 앱보다 먼저 실행된다. 첫 사진은 버전 목록과 독립적으로 요청한다.
 export function startGallery(areas: Record<string, string>, districts: typeof districtPhotos) {
-  const reload = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload";
+  const navigation = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type;
+  const reload = navigation === "reload";
   const map = /^\/discover\/(districts|places)\/([a-z0-9-]+)\/map\/?$/.exec(location.pathname);
   const list = /^\/discover\/districts\/([a-z-]+)\/places\/?$/.exec(location.pathname);
   const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
@@ -46,6 +49,17 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   let target = discovery ? areas.tower : area;
   let started = discovery;
   let queued = false;
+  let splash = (path === "/" || path === "/onboarding") && navigation !== "back_forward";
+
+  function finishSplash() {
+    if (!splash) return;
+    splash = false;
+    if (!started) warmSplash();
+    else if (queued && latest) {
+      void worker(latest);
+      void worker(latest);
+    }
+  }
 
   function prioritize(next: string) {
     target = next;
@@ -86,7 +100,15 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
 
   async function worker(catalog: Catalog) {
     while (queue.length) {
-      const pack = queue.shift()!;
+      // 재생 중에는 한 묶음씩 유휴 시간에 시작하고 사진은 디코딩하지 않는다.
+      if (splash) {
+        await new Promise<void>(resolve => {
+          if (window.requestIdleCallback) window.requestIdleCallback(() => resolve());
+          else window.requestAnimationFrame(() => resolve());
+        });
+      }
+      const pack = queue.shift();
+      if (!pack) return;
       const items = Object.entries(pack.sizes);
       if (items.every(([key]) => ready.has(key))) continue;
       try {
@@ -115,7 +137,7 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     queued = true;
     queue.push(...Object.values(latest.packs));
     prioritize(target ?? "");
-    for (let i = 0; i < 3; i++) void worker(latest);
+    for (let i = 0; i < (splash ? 1 : 3); i++) void worker(latest);
   }
 
   async function versions() {
@@ -136,7 +158,7 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   }
 
   const first = id ? request(id) : undefined;
-  window.placeGallery = { ready, tags, versions, initial: versions(), saveData: !!save, isPublic, request, prioritize };
+  window.placeGallery = { ready, tags, versions, initial: versions(), saveData: !!save, isPublic, request, prioritize, warmSplash, finishSplash };
   function image(href: string, important: boolean) {
     const link = document.createElement("link");
     link.rel = "preload";
@@ -145,11 +167,17 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     link.fetchPriority = important ? "high" : "low";
     document.head.append(link);
   }
-  if (path === "/" || path === "/onboarding") image("/v8/profile/splash.svg", true);
   const maps = ["/v8/onboarding/gangnam.webp", "/v8/travel/map.webp", "/v8/discovery/map.webp"];
   const activeMap = sheet || map ? (area === "namsan" ? maps[1] : maps[0]) : discovery ? maps[2] : undefined;
   if (activeMap) image(activeMap, true);
-  if (save) return;
+  // 온보딩은 문서 로드 시점 대신 스플래시가 첫 프레임을 그린 뒤 시작한다.
+  function warmSplash() {
+    if (started || save) return;
+    for (const map of [maps[2], maps[1], maps[0]]) image(map, false);
+    started = true;
+    prepare();
+  }
+  if (save || splash) return;
   document.addEventListener("DOMContentLoaded", async () => {
     await first;
     for (const map of maps) if (map !== activeMap) image(map, false);
