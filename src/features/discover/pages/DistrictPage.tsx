@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { href } from "../../../shared/navigation/paths";
-import { byId, District, useTravel } from "../../places";
+import { byId, District, useDiscoveryCopy, useTravel } from "../../places";
 import { isWalkingCourse, walkingCourses } from "../data/courses";
 
 export function DistrictPage() {
@@ -9,6 +9,7 @@ export function DistrictPage() {
   const { state, key } = useLocation();
   const action = useNavigationType();
   const navigate = useNavigate();
+  const { tr } = useDiscoveryCopy();
   const { locked } = useTravel();
   const pin = byId(state?.lockedPin);
   const fromPin = !!pin?.game && pin.area === districtId;
@@ -23,7 +24,7 @@ export function DistrictPage() {
   }, [openId, action, navigate, key]);
 
   const course = isWalkingCourse(districtId) ? <Link className="v-btn light" to={href.course(districtId)}>
-    {walkingCourses[districtId].name}
+    {tr(walkingCourses[districtId].name)}
   </Link> : undefined;
   return <District area={districtId ?? ""} fromPin={fromPin} courseLink={course} />;
 }

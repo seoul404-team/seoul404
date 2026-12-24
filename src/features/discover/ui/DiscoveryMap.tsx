@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useState } from "react";
 import { byId, useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
@@ -42,6 +43,7 @@ type Props = {
 };
 
 export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, layout, sheet, detail, blocked, choose, dismiss }: Props) {
+  const { tr, fill } = useDiscoveryCopy();
   const { view, size, controls, panned, panTo } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
@@ -64,13 +66,13 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
-  const pins = detail || coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size, headerOffset });
-  const name = (p: Place) => locked(p) ? hiddenPinLabel : p.name;
+  const pins = detail || coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size, headerOffset, translate: tr });
+  const name = (p: Place) => tr(locked(p) ? hiddenPinLabel : p.name);
   const fade = mapFade({ ...view, y: Math.round(view.y / tileSize) * tileSize });
 
   return <>
-    <div className="osm-window sm-live" role="group" tabIndex={0} aria-label="지도 영역" inert={blocked}
-      aria-description="두 손가락, 두 번 누르기, 휠 또는 더하기와 빼기 키로 지도를 확대하거나 축소할 수 있어요."
+    <div className="osm-window sm-live" role="group" tabIndex={0} aria-label={tr("지도 영역")} inert={blocked}
+      aria-description={tr("두 손가락, 두 번 누르기, 휠 또는 더하기와 빼기 키로 지도를 확대하거나 축소할 수 있어요.")}
       {...controls} onClick={event => {
         if (event.target === event.currentTarget && !panned.current) dismiss();
       }}>
@@ -78,9 +80,9 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
         <Tiles view={view} size={size} quiet />
       </div>
       {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
-      {!detail && position && <div className="sm-here" role="img" aria-label="포포 · 내 위치"
-        aria-description={following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치"} style={position}>
-        {following ? <><i style={{width:diameter,height:diameter}}/><img src={walkingPopo} alt="" /><b>같이 걷자냥!</b></> :
+      {!detail && position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
+        aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
+        {following ? <><i style={{width:diameter,height:diameter}}/><img src={walkingPopo} alt="" /><b>{tr("같이 걷자냥!")}</b></> :
           <img src={mapIcon("ears")} alt=""/>}
       </div>}
       {!detail && coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
@@ -96,7 +98,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
           label={label} illustrated={illustrated} selected={current} reveal={reveal && current} locked={locked(place)}
           count={places.length}
-          groupHint={showList ? places.map(name).join(", ") + " 목록" : undefined}
+          groupHint={showList ? fill("{} 목록", places.map(name).join(", ")) : undefined}
           inactive={reveal && !current} choose={() => {
             if (!showList) return choose(place);
             gps.stop();
@@ -110,8 +112,8 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
       <MapLocationContext area={area} overview={view.zoom <= seoul.zoom}
         location={fix ? position ? following ? "following" : "last" : "offscreen" : undefined} />
     </div>}
-    {following && fix && <span className="sm-location-status">위치 정확도 약 {Math.ceil(fix.accuracy)}m</span>}
-    {issue && <span className="sm-location-status" role="alert">위치 추적이 중단되어 N서울타워로 돌아왔어요</span>}
+    {following && fix && <span className="sm-location-status">{tr("위치 정확도 약")} {Math.ceil(fix.accuracy)}m</span>}
+    {issue && <span className="sm-location-status" role="alert">{tr("위치 추적이 중단되어 N서울타워로 돌아왔어요")}</span>}
     {!blocked && !!nearby.length && <MapPlaceList places={nearby} close={() => setList(undefined)} choose={p => {
       const place = byId(p.id);
       setList(undefined);

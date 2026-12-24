@@ -288,10 +288,10 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   fireEvent.click(await screen.findByText("Continue as guest"));
   fireEvent.click(screen.getByText("Claim gift"));
   await screen.findByText("Discover Seoul");
-  const map = screen.getByLabelText("서울 발견 지도");
+  const map = screen.getByLabelText("Explore Seoul");
   fireEvent.click(screen.getByText("SKIP"));
   await screen.findByText("Find");
-  expect(screen.getByLabelText("서울 발견 지도")).toBe(map);
+  expect(screen.getByLabelText("Explore Seoul")).toBe(map);
   expect(map.closest("main")?.hasAttribute("inert")).toBe(false);
   expect(await screen.findByText("Find")).toBeTruthy();
   resumed.dispose();

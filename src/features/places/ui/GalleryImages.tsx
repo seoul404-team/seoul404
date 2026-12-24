@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { galleryPaths } from "../data/galleryImages";
 import { evictPhoto, galleryPhoto } from "../data/photos";
 import type { Place } from "../data/catalog";
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import styles from "./GalleryImages.module.scss";
 
 export function GalleryImages({ place, inline = false }: { place: Place; inline?: boolean }) {
@@ -9,6 +10,7 @@ export function GalleryImages({ place, inline = false }: { place: Place; inline?
 }
 
 function PlaceGallery({ place, inline }: { place: Place; inline: boolean }) {
+  const { tr, fill } = useDiscoveryCopy();
   const [paths, setPaths] = useState<string[]>([]);
 
   useEffect(() => {
@@ -28,9 +30,9 @@ function PlaceGallery({ place, inline }: { place: Place; inline: boolean }) {
 
   if (!paths.length) return null;
   const photos = paths.map((path, index) =>
-    <GalleryPhoto key={path} path={path} alt={place.name + " 사진 " + (index + 2)} eager={index < 2} />
+    <GalleryPhoto key={path} path={path} alt={fill("{} 사진", tr(place.name)) + " " + (index + 2)} eager={index < 2} />
   );
-  return inline ? <>{photos}</> : <div className={styles.gallery} role="region" aria-label="장소 사진">{photos}</div>;
+  return inline ? <>{photos}</> : <div className={styles.gallery} role="region" aria-label={tr("장소 사진")}>{photos}</div>;
 }
 
 function GalleryPhoto({ path, alt, eager }: { path: string; alt: string; eager: boolean }) {

@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
 import { requestLocation, type LocationIssue } from "../model/location";
@@ -36,17 +37,19 @@ const messages = {
 // 사용자가 보고 있던 지도 일부로 예시를 보여 준다. 동의 전에는 위치를 조회하지 않는다.
 const locationPreviewSize = { width: 290, height: 150 };
 function LocationPreview({ view }: { view: View }) {
+  const { tr } = useDiscoveryCopy();
   const { ref, size } = useMapSize(locationPreviewSize);
   return <div ref={ref} className="dm-location-preview">
     {visibleTiles(atTileZoom(view), size).map(({ src, top, left }) =>
       <img key={src} src={src} crossOrigin="anonymous" alt="" width={tileSize} height={tileSize}
         style={{ left, top }} draggable={false} onError={e => { e.currentTarget.hidden = true; }} />
     )}
-    <span>위치 표시 예시</span>
+    <span>{tr("위치 표시 예시")}</span>
   </div>;
 }
 
 export function LocationPrompt({ close, locate, follow, resume, preview, locateOnce, onFailure }: Props) {
+  const { tr, lang } = useDiscoveryCopy();
   const { state, update } = useGameStore();
   const [step, setStep] = useState<"ask" | "pending" | LocationIssue>((follow ? resume : state.location) ? "pending" : "ask");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -94,7 +97,7 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
   }
 
   return (
-    <dialog
+    <dialog lang={lang}
       ref={dialog}
       className="rm-dialog dm-location-consent"
       data-step={follow ? step : undefined}
@@ -108,46 +111,46 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
     >
       {follow && step === "ask" ? <section>
         <div className="dm-location-logo"><img src={mapIcon("peek")} alt="" /></div>
-        <h2 id="location-request">서울404가 내 위치를 사용해도 될까요?</h2>
+        <h2 id="location-request">{tr("서울404가 내 위치를 사용해도 될까요?")}</h2>
         <p id="location-description">
-          지도를 옮기거나 발견 탭을 떠나면 위치 추적을 멈춰요. 좌표는 저장하지 않아요.<br />
-          허용하지 않아도 지도를 볼 수 있어요.
+          {tr("지도를 옮기거나 발견 탭을 떠나면 위치 추적을 멈춰요. 좌표는 저장하지 않아요.")}<br />
+          {tr("허용하지 않아도 지도를 볼 수 있어요.")}
         </p>
         <LocationPreview view={preview} />
-        <button onClick={() => find("once")}>한 번 허용</button>
-        <button onClick={() => find("follow")}>앱을 사용하는 동안 허용</button>
-        <button onClick={() => { onFailure(); setStep("denied"); }}>허용 안 함</button>
+        <button onClick={() => find("once")}>{tr("한 번 허용")}</button>
+        <button onClick={() => find("follow")}>{tr("앱을 사용하는 동안 허용")}</button>
+        <button onClick={() => { onFailure(); setStep("denied"); }}>{tr("허용 안 함")}</button>
       </section> : denied ? <section>
         <div className="dm-location-popo"><img src={locationPopo.denied} alt="" /></div>
-        <h2 id="location-request" aria-live="polite">위치가 꺼져 있어요</h2>
+        <h2 id="location-request" aria-live="polite">{tr("위치가 꺼져 있어요")}</h2>
         <p id="location-description" aria-live="polite">
-          {help ? <>기기의 위치 서비스를 켜고 브라우저의 사이트 설정에서<br />서울404의 위치 접근을 허용해 주세요.</> :
-            "설정에서 켜면 지도에서 내 위치가 보여요"}
+          {help ? <>{tr("기기의 위치 서비스를 켜고 브라우저의 사이트 설정에서")}<br />{tr("서울404의 위치 접근을 허용해 주세요.")}</> :
+            tr("설정에서 켜면 지도에서 내 위치가 보여요")}
         </p>
         <button className="v-btn" onClick={() => {
           if (help) setStep("ask");
           setHelp(!help);
         }}>
-          {help ? "권한 다시 선택하기" : "설정 안내 열기"}
+          {tr(help ? "권한 다시 선택하기" : "설정 안내 열기")}
         </button>
-        <button className="dm-location-close" aria-label="지도에서 직접 보기" onClick={close}>
+        <button className="dm-location-close" aria-label={tr("지도에서 직접 보기")} onClick={close}>
           <img src={mapIcon("close")} alt="" />
         </button>
       </section> : <section>
         <div className="dm-location-popo"><img src={step === "denied" ? locationPopo.denied : locationPopo.ask} alt="" /></div>
-        <h2 id="location-request" aria-live="polite">{heading}</h2>
+        <h2 id="location-request" aria-live="polite">{tr(heading)}</h2>
         <p id="location-description">{follow && step === "missing" ?
-          <>건물 안이나 지하에서는 잘 안 잡혀요.<br />밖으로 나가서 다시 찾아봐요.</> : description}</p>
+          <>{tr("건물 안이나 지하에서는 잘 안 잡혀요.")}<br />{tr("밖으로 나가서 다시 찾아봐요.")}</> : tr(description)}</p>
         {step === "ask" ? (
           <>
-            <button className="v-btn" onClick={() => find("once")}>이번만 확인</button>
-            <button className="v-btn soft" onClick={() => find("remember")}>다음부터 안내 생략하고 확인</button>
+            <button className="v-btn" onClick={() => find("once")}>{tr("이번만 확인")}</button>
+            <button className="v-btn soft" onClick={() => find("remember")}>{tr("다음부터 안내 생략하고 확인")}</button>
           </>
         ) : step !== "pending" && step !== "insecure" && step !== "unsupported" && (
-          <button className="v-btn" onClick={() => find(mode.current)}>다시 찾기</button>
+          <button className="v-btn" onClick={() => find(mode.current)}>{tr("다시 찾기")}</button>
         )}
         <button className={follow && step !== "pending" ? "v-btn soft" : "dm-cancel"} onClick={close}>
-          {step === "pending" ? "취소" : "지도에서 직접 보기"}
+          {tr(step === "pending" ? "취소" : "지도에서 직접 보기")}
         </button>
       </section>}
     </dialog>

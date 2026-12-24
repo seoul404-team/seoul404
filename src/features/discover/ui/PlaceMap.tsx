@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -23,6 +24,7 @@ type Props = {
 
 // 2-12 망원동 3638:79745, 남산 3638:85005.
 export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate }: Props) {
+  const { tr, lang, unlockText, hoursText } = useDiscoveryCopy();
   const navigate = useNavigate();
   const { pathname, key } = useLocation();
   const { locked, isOpen, saved, countOpen } = useTravel();
@@ -73,13 +75,13 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
   }
 
   return (
-    <section className="pm-map" aria-label="서울 발견 지도" data-area={area} style={map.style}>
+    <section lang={lang} className="pm-map" aria-label={tr("서울 발견 지도")} data-area={area} style={map.style}>
       <div
         className="pm-window"
         data-zoomed={map.view.zoom > 1}
         tabIndex={0}
         inert={modal}
-        aria-label="지도 영역"
+        aria-label={tr("지도 영역")}
         role="group"
         {...map.controls}
       >
@@ -95,24 +97,24 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         <div>
           <Link
             className="pm-overview"
-            aria-label={group ? "남산 지도 보기" : "서울 지도 보기"}
+            aria-label={tr(group ? "남산 지도 보기" : "서울 지도 보기")}
             to={group ? href.districtMap(area) : paths.discover}
             state={{ filter: current }}
           >
             <LineIcon name="chevron-right" size={20} />
           </Link>
           {group ? (
-            <strong>{group.name}</strong>
+            <strong>{tr(group.name)}</strong>
           ) : (
-            <Link to={href.district(area)} {...photoIntent(districtPhotos[area])}>{district}</Link>
+            <Link to={href.district(area)} {...photoIntent(districtPhotos[area])}>{tr(district)}</Link>
           )}
           <Link to={href.districtPlaces(area)} state={selection}>
-            열린 곳 {countOpen(all)} / {all.length}
+            {tr("열린 곳")} {countOpen(all)} / {all.length}
           </Link>
         </div>
-        <Link to={paths.guides} state={{ area }}>여행 가이드</Link>
+        <Link to={paths.guides} state={{ area }}>{tr("여행 가이드")}</Link>
       </header>
-      <HorizontalScroll as="nav" aria-label="장소 필터" data-restore-scroll="filters" inert={modal}>
+      <HorizontalScroll as="nav" aria-label={tr("장소 필터")} data-restore-scroll="filters" inert={modal}>
         {filters.map((f) => (
           <button
             key={f}
@@ -122,7 +124,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
               e.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
             }}
           >
-            {f}
+            {tr(f)}
           </button>
         ))}
       </HorizontalScroll>
@@ -131,12 +133,12 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         inert={modal}
         to={active && !hidden ? href.streetPlace(active.id) : paths.streetMap}
       >
-        실제 지도
+        {tr("실제 지도")}
       </Link>
       <button
         className="pm-locate"
         disabled={modal}
-        aria-label="내 위치"
+        aria-label={tr("내 위치")}
         aria-haspopup="dialog"
         onClick={onLocate}
       >
@@ -146,13 +148,13 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
       {selected ? <MapCard key={selected.id} place={selected} detail={expanded} reveal={false}
         close={() => choose()} expand={() => setExpanded(true)} collapse={() => setExpanded(false)} /> : active ? (
         <article className="pm-card" aria-live="polite">
-          <h2>{hidden ? active.hint : active.name}</h2>
-          <span>{active.game ? "숨은 명소" : "유명한 곳"}</span>
+          <h2>{tr(hidden ? active.hint : active.name)}</h2>
+          <span>{tr(active.game ? "숨은 명소" : "유명한 곳")}</span>
           <p>
-            {district} · {category}
+            {tr(district)} · {tr(category)}
           </p>
           <p>
-            {hidden ? unlock(active) : directions ? active.directions : (active.hours ?? active.hint)}
+            {hidden ? unlockText(unlock(active), active.game, active.minStars) : directions ? active.directions : (active.hours ? hoursText(active.hours) : tr(active.hint))}
           </p>
           <div>
             <Link
@@ -161,20 +163,20 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
               {...previewIntent(active, hidden)}
               state={{ ...selection, fromMap: pathname, fromMapKey: key }}
             >
-              {hidden ? "잠금 해제 방법 보기" : "정보 보기"}
+              {tr(hidden ? "잠금 해제 방법 보기" : "정보 보기")}
             </Link>
             {!hidden && (active.visitOnHold ? (
-              <button className="v-btn" disabled>방문 보류</button>
+              <button className="v-btn" disabled>{tr("방문 보류")}</button>
             ) : (
               <a className="v-btn" href={active.mapUrl} target="_blank" rel="noopener noreferrer">
-                길찾기
+                {tr("길찾기")}
               </a>
             ))}
           </div>
         </article>
       ) : (
         <article className="pm-card pm-empty" role="status">
-          {current === "저장한 곳" ? "이 동네에 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}
+          {tr(current === "저장한 곳" ? "이 동네에 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요")}
         </article>
       )}
     </section>

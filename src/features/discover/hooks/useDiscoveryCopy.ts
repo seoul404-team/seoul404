@@ -1,0 +1,1 @@
+export { useDiscoveryCopy } from "../../places";

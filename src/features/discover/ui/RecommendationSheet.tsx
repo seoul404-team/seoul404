@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Link } from "react-router";
@@ -21,12 +22,13 @@ type Props = {
 };
 
 export function RecommendationSheet({ expanded, changeSheet, filter, area, results, course, choose, following, showDistrict }: Props) {
+  const { tr, unlockText } = useDiscoveryCopy();
   const { saved, isOpen, groupFor, countOpen } = useTravel();
   const [saving, setSaving] = useState<string>();
   const all = filter === "전체";
   const local = area ? results.filter(p => p.area === area) : results;
   const items = course?.stops ?? (all ? featured(area, isOpen) : local);
-  const heading = course?.name ?? (all ? "이런 곳 어때요?" : filter + " " + items.length);
+  const heading = course ? tr(course.name) : all ? tr("이런 곳 어때요?") : tr(filter) + " " + items.length;
   const sheet = useRef<HTMLElement>(null);
   const start = useRef<{ id: number; x: number; y: number; scale: number; offset: number } | null>(null);
   const dragged = useRef(false);
@@ -61,7 +63,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
   }
 
   return (
-    <article className="sm-sheet" data-tour="sheet" aria-label="추천 장소" ref={sheet} data-dragging={dragging || undefined}>
+    <article className="sm-sheet" data-tour="sheet" aria-label={tr("추천 장소")} ref={sheet} data-dragging={dragging || undefined}>
       {!following && !saving && <img className="sm-popo" src={walkingPopo} alt="" />}
       <button
         type="button"
@@ -114,9 +116,9 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
       >
         <span>{heading}</span>
       </button>
-      {course ? <button type="button" className="sm-area-count" onClick={course.close}>코스 닫기</button> : all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList}
+      {course ? <button type="button" className="sm-area-count" onClick={course.close}>{tr("코스 닫기")}</button> : all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList}
         state={{ filter }} {...photoIntent(area ? districtPhotos[area] : undefined)}>
-        {area ? title(area) : "서울 전체"} · 열린 곳 {countOpen(local)}/{local.length}
+        {tr(area ? title(area) : "서울 전체")} · {tr("열린 곳")} {countOpen(local)}/{local.length}
       </Link>}
       {(expanded || showContent) && (
         <div
@@ -144,8 +146,8 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
             <HorizontalScroll className="sm-courses" data-restore-scroll="courses">
               {recommendations(area).map((card) => (
                 <Link to={href.course(card.id)} key={card.id} state={{ area }}>
-                  <strong>{courses[card.id].name}</strong>
-                  <span>{card.text}</span>
+                  <strong>{tr(courses[card.id].name)}</strong>
+                  <span>{tr(card.text)}</span>
                 </Link>
               ))}
             </HorizontalScroll>
@@ -156,31 +158,31 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
             const content = <>
               <Thumb place={p} locked={locked} />
               <span>
-                <strong>{locked ? p.hint : p.name}</strong>
-                <small>{locked ? unlock(p) : caption(p)}</small>
+                <strong>{tr(locked ? p.hint : p.name)}</strong>
+                <small>{locked ? unlockText(unlock(p), p.game, p.minStars) : tr(caption(p))}</small>
               </span>
             </>;
             return <div className="sm-recommendation" key={p.id}>
               {area || course ? <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button> :
                 <Link to={href.place(p.id)} state={{ filter }} {...previewIntent(p, locked)}>{content}</Link>}
-              {!locked && <button type="button" className="sm-save" aria-label={p.name + (group ? " 저장 그룹 변경" : " 저장")}
+              {!locked && <button type="button" className="sm-save" aria-label={tr(p.name) + " " + tr(group ? "저장 그룹 변경" : "저장")}
                 aria-haspopup="dialog" onClick={() => setSaving(p.id)}>
                 {group ? <Shape shape={group.shape} /> : <img src={mapIcon("save")} alt="" />}
               </button>}
             </div>;
           })}
-          {!items.length && <p className="sm-empty">이 조건에 맞는 곳이 없어요</p>}
+          {!items.length && <p className="sm-empty">{tr("이 조건에 맞는 곳이 없어요")}</p>}
           <HorizontalScroll className="sm-districts">
-            <Link to={paths.streetMap}>실제 지도</Link>
+            <Link to={paths.streetMap}>{tr("실제 지도")}</Link>
             {areas.map(area => {
               const count = places.filter(p => p.area === area && (filter === "숨은 명소" ? p.game : p.tags.includes(filter))).length;
               return filter === "전체"
-                ? <button key={area} onClick={() => showDistrict(area)}>{title(area)} 동네 보기</button>
-                : count > 0 && <Link key={area} to={href.districtPlaces(area)} state={{ filter }}>{title(area)} {filter} {count}곳 보기</Link>;
+                ? <button key={area} onClick={() => showDistrict(area)}>{tr(title(area))} {tr("동네 보기")}</button>
+                : count > 0 && <Link key={area} to={href.districtPlaces(area)} state={{ filter }}>{tr(title(area))} {tr(filter)} {count}{tr("곳 보기")}</Link>;
             })}
           </HorizontalScroll>
           <Link to={paths.placeList} state={{ filter }} className="v-btn">
-            목록으로 보기
+            {tr("목록으로 보기")}
           </Link>
         </div>
       )}

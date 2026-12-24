@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigationType, useParams } from "react-router";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -54,6 +55,7 @@ const Tile = memo(function Tile({ src, left, top, quiet, onReady, onError }: {
 });
 
 export function Tiles({ view, size, quiet = false }: { view: View; size: MapSize; quiet?: boolean }) {
+  const { tr } = useDiscoveryCopy();
   const [failed, setFailed] = useState(new Set<string>());
   const [loaded, setLoaded] = useState(new Set<string>());
   const zoom = Math.round(view.zoom);
@@ -98,8 +100,8 @@ export function Tiles({ view, size, quiet = false }: { view: View; size: MapSize
       })}
       {current.tiles.some(({ src }) => failed.has(src)) && (
         <div className="osm-issue" role="status">
-          지도 일부를 불러오지 못했어요
-          <button onClick={() => setFailed(new Set())}>다시 시도</button>
+          {tr("지도 일부를 불러오지 못했어요")}
+          <button onClick={() => setFailed(new Set())}>{tr("다시 시도")}</button>
         </div>
       )}
     </>
@@ -125,6 +127,7 @@ function mapPins(view: View, points: MapPoints, size: MapSize, selected?: Place)
 }
 
 export function StreetMap() {
+  const { tr, lang, back: backText } = useDiscoveryCopy();
   const { placeId } = useParams();
   const { back, isOpen } = useTravel();
   const selected = placeId ? byId(placeId) : undefined;
@@ -154,20 +157,20 @@ export function StreetMap() {
   const center = selected && !selected.visitOnHold ? points && (points.get(selected.id) ?? hiddenPreviewPoints.get(selected.id)) : undefined;
   // 상세 진입 시 첫 타일부터 목적지 중심으로 요청한다. 서울 전체 지도와 GPS는 조회를 기다리지 않는다.
   return (
-    <section className="osm-map" aria-label="실제 지도">
+    <section lang={lang} className="osm-map" aria-label={tr("실제 지도")}>
       {selected && !points && !failed ? (
         <header>
-          <button aria-label="뒤로" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
-          <h1>{selected.name}</h1>
-          <span role="status">위치 확인 중</span>
+          <button aria-label={backText} onClick={back}><LineIcon name="chevron-right" size={20} /></button>
+          <h1>{tr(selected.name)}</h1>
+          <span role="status">{tr("위치 확인 중")}</span>
         </header>
       ) : (
         <MapView key={placeId} selected={selected} center={center} points={points} history={history} />
       )}
       {failed && (
         <div className="osm-issue" role="alert">
-          장소 위치를 불러오지 못했어요
-          <button onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>위치 다시 시도</button>
+          {tr("장소 위치를 불러오지 못했어요")}
+          <button onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>{tr("위치 다시 시도")}</button>
         </div>
       )}
     </section>
@@ -177,6 +180,7 @@ export function StreetMap() {
 function MapView({ selected, center, points, history }: {
   selected?: Place; center?: Coordinates; points?: MapPoints; history: ReturnType<typeof useMapHistory>;
 }) {
+  const { tr, fill, back: backText } = useDiscoveryCopy();
   const { back, locked } = useTravel();
   const { state } = useLocation();
   const navigation = useNavigationType();
@@ -219,7 +223,7 @@ function MapView({ selected, center, points, history }: {
       <div
         className="osm-window"
         role="group"
-        aria-label="OpenStreetMap 지도 영역"
+        aria-label={"OpenStreetMap " + tr("지도 영역")}
         tabIndex={0}
         inert={modal}
         {...controls}
@@ -229,7 +233,7 @@ function MapView({ selected, center, points, history }: {
           const [place] = places;
           const current = (active ?? selected)?.id === place.id;
           const showList = places.length > 1 || !!place.game;
-          const title = locked(place) ? hiddenPinLabel : place.name;
+          const title = tr(locked(place) ? hiddenPinLabel : place.name);
           const labelWidth = Math.min(150, Array.from(title).length * 12 + 16);
           const name = { left: left - labelWidth / 2, right: left + labelWidth / 2, y: top };
           const showName = current || (names.length < maxLabels && !names.some(other =>
@@ -238,7 +242,7 @@ function MapView({ selected, center, points, history }: {
           return <DiscoveryPin key={place.id} place={place} filter="전체" left={left} top={top}
             label={showName ? { left: name.left, top: top + 25, width: labelWidth } : undefined}
             selected={current} locked={locked(place)} illustrated={false} reveal={false}
-            groupHint={showList ? places.map(p => locked(p) ? hiddenPinLabel : p.name).join(", ") + " 목록" : undefined}
+            groupHint={showList ? fill("{} 목록", places.map(p => tr(locked(p) ? hiddenPinLabel : p.name)).join(", ")) : undefined}
             count={places.length}
             choose={() => {
               if (!showList) return choose(place);
@@ -248,23 +252,23 @@ function MapView({ selected, center, points, history }: {
             }} />;
         })}
         {position && !expanded && (
-          <div className="osm-position" role="img" aria-label="포포 · 내 위치" aria-description="마지막으로 확인한 기기 위치" style={position}>
+          <div className="osm-position" role="img" aria-label={tr("포포 · 내 위치")} aria-description={tr("마지막으로 확인한 기기 위치")} style={position}>
             {!!radius && <span style={{ width: radius * 2, height: radius * 2 }} />}
             <img src={positionIcon} alt="" />
           </div>
         )}
       </div>
       <header inert={modal}>
-        <button aria-label="뒤로" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
+        <button aria-label={backText} onClick={back}><LineIcon name="chevron-right" size={20} /></button>
         <div>
-          <h1>{center ? selected?.name : "실제 지도"}</h1>
+          <h1>{tr(center && selected ? selected.name : "실제 지도")}</h1>
           {selected && points && !center && !fix && (
-            <p role="status">{selected.visitOnHold ? "영업 확인 전 방문 보류" : selected.game
+            <p role="status">{tr(selected.visitOnHold ? "영업 확인 전 방문 보류" : selected.game
               ? "공개된 위치가 없어 서울 지도를 표시해요"
-              : "이 장소는 좌표가 없어 서울 지도를 표시해요"}</p>
+              : "이 장소는 좌표가 없어 서울 지도를 표시해요")}</p>
           )}
         </div>
-        {fix && <span role="status">위치 정확도 약 {Math.ceil(fix.accuracy).toLocaleString("ko-KR")}m</span>}
+        {fix && <span role="status">{tr("위치 정확도 약")} {Math.ceil(fix.accuracy).toLocaleString("ko-KR")}m</span>}
       </header>
       {!modal && <div className="osm-map-context">
         <MapLocationContext area={area} overview={view.zoom <= seoul.zoom}
@@ -272,12 +276,12 @@ function MapView({ selected, center, points, history }: {
       </div>}
       <div className="osm-actions" inert={modal}>
         <button onClick={() => focusOn(center ? project(center, 16) : seoul)}>
-          {center ? "장소로 돌아가기" : "서울 중심"}
+          {tr(center ? "장소로 돌아가기" : "서울 중심")}
         </button>
         <div>
-          <button aria-label="확대" disabled={view.zoom === maxZoom} onClick={() => zoom(1)}>+</button>
-          <button aria-label="축소" disabled={view.zoom === minZoom} onClick={() => zoom(-1)}>−</button>
-          <button aria-label="내 위치" aria-haspopup="dialog" onClick={() => { setFix(undefined); setAsking(true); }}>
+          <button aria-label={tr("확대")} disabled={view.zoom === maxZoom} onClick={() => zoom(1)}>+</button>
+          <button aria-label={tr("축소")} disabled={view.zoom === minZoom} onClick={() => zoom(-1)}>−</button>
+          <button aria-label={tr("내 위치")} aria-haspopup="dialog" onClick={() => { setFix(undefined); setAsking(true); }}>
             <LineIcon name="locate-fixed" />
           </button>
         </div>
