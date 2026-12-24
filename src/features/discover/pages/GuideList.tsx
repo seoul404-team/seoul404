@@ -1,3 +1,5 @@
+import { guideCopy } from "../data/guideCopy";
+import { useGameStore } from "../../progress";
 import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -7,6 +9,7 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { guides } from "../data/guides";
 
 export function GuideList({ background = false }: { background?: boolean }) {
+  const { lang, tr } = guideCopy(useGameStore().state.language);
   const { state } = useLocation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
@@ -51,37 +54,37 @@ export function GuideList({ background = false }: { background?: boolean }) {
   const list = guides.filter(
     (g) =>
       (type === "전체" || type === g.type) &&
-      [g.title, g.label, g.type, g.tip, ...g.steps.flat()].join(" ").includes(query.trim()),
+      [g.title, g.label, g.type, g.tip, ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <article ref={article} className="tv-guides" aria-hidden={background || undefined}>
-      <h1>여행 가이드</h1>
+    <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>
+      <h1>{tr("여행 가이드")}</h1>
       <label>
         <LineIcon name="search" />
         <input
           type="search"
           value={query}
           onChange={(e) => search({ query: e.target.value })}
-          placeholder="무엇이 필요하세요?  예) 환불, 화장실"
-          aria-label="가이드 검색"
+          placeholder={tr("무엇이 필요하세요?  예) 환불, 화장실")}
+          aria-label={tr("가이드 검색")}
         />
       </label>
       <p className="tv-guide-pick-label">
-        <strong><LineIcon name="map-pin" size={16} />{title(area ?? "namsan")} 추천 가이드</strong>
-        여기서 필요한 가이드예요
+        <strong><LineIcon name="map-pin" size={16} />{tr(title(area ?? "namsan"))} {tr("추천 가이드")}</strong>
+        {tr("여기서 필요한 가이드예요")}
       </p>
-      <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks" role="navigation" aria-label="동네 추천 가이드">
+      <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks" role="navigation" aria-label={tr("동네 추천 가이드")}>
         {picks.map(([id, label, image, caption]) => (
           <Link key={id} to={href.guide(id)} state={{ guideList }} onClick={event => openGuide(event, id)}>
             <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />
-            <strong>{label}</strong><small>{caption}</small>
+            <strong>{tr(label)}</strong><small>{tr(caption)}</small>
           </Link>
         ))}
       </HorizontalScroll>
-      <nav className="tv-filters" aria-label="가이드 분류">
+      <nav className="tv-filters" aria-label={tr("가이드 분류")}>
         {["전체", "교통", "식당", "결제", "문화", "긴급"].map((t) => (
           <button key={t} aria-pressed={t === type} onClick={() => search({ type: t })}>
-            {t}
+            {tr(t)}
           </button>
         ))}
       </nav>
@@ -93,16 +96,16 @@ export function GuideList({ background = false }: { background?: boolean }) {
               : ["sim", "tax"].includes(g.id) ? <img className="tv-extra-icon" src={"/v8/discovery/"+g.id+".svg"} alt="" /> : <LineIcon name="map-pin" />}
           </span>
           <div>
-            <strong>{g.label}</strong>
-            <p>{g.id === "emergency" ? "약국 · 병원" : g.steps.length + "스텝"}</p>
+            <strong>{tr(g.label)}</strong>
+            <p>{g.id === "emergency" ? tr("약국 · 병원") : g.steps.length + tr("스텝")}</p>
           </div>
         </Link>
       ))}
       {!list.length && (
         <div className="tv-empty">
-          <p>일치하는 가이드가 없어요</p>
+          <p>{tr("일치하는 가이드가 없어요")}</p>
           <button className="v-btn soft" onClick={() => search({ query: "", type: "전체" })}>
-            전체 가이드 보기
+            {tr("전체 가이드 보기")}
           </button>
         </div>
       )}

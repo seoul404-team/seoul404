@@ -11,7 +11,7 @@ import { Switch } from "../ui/Switch";
 
 // 첫 진입과 긴급 연락처 직행 모두 같은 원화를 추가 요청 없이 표시한다.
 const myArt = import.meta.glob<string>([
-  "/public/v8/profile/{gear,Phone,Mark,Flag,Globe,Sound,Pin,Star,Link}.svg",
+  "/public/v8/profile/{Phone,Mark,Flag,Globe,Sound,Pin,Star,Link}.svg",
   "/public/v8/{stamp,empty}-*.webp",
 ], { eager: true, query: "?inline", import: "default" });
 
@@ -42,13 +42,13 @@ export function My({ emergency = false }: { emergency?: boolean }) {
       <div className="pr-my" lang={t.lang} inert={emergency}>
         <header>
           <h1>{t.my}</h1>
-          <Link to={paths.profile} aria-label={t.profile}>
-            <img src={myArt["/public/v8/profile/gear.svg"]} alt="" />
-          </Link>
         </header>
-        <Link className="pr-pass" to={paths.profile}>
+        <Link className="pr-pass" to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
           <span>
             <Portrait color={state.color} />
+            <svg className="pr-color-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+            </svg>
           </span>
           <div>
             <strong>{state.nickname}</strong>

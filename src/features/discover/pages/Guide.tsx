@@ -1,3 +1,4 @@
+import { guideCopy } from "../data/guideCopy";
 import { Link, useLocation, useParams } from "react-router";
 import { useEffect, useRef } from "react";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -14,14 +15,15 @@ export function Guide() {
   const { state } = useLocation();
   const data = guides.find((g) => g.id === guideId);
   const back = useBack(paths.guides);
-  const { canPlay } = useGameStore();
+  const { canPlay, state: progress } = useGameStore();
+  const { tr, lang, back: backLabel } = guideCopy(progress.language);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => { dialog.current?.focus({ preventScroll: true }); }, [guideId]);
   if (!data) return <Missing />;
   const practice = games.find((g) => g.code === data.practice);
   const moveIn = !!state?.guideList && (data.id === "metro" || data.id === "kiosk");
   return (
-    <div className={styles.stage}>
+    <div lang={lang} className={styles.stage}>
       <div inert className={styles.underlay}><GuideList background /></div>
       <div className={styles.shade} onClick={back} />
       <div
@@ -35,28 +37,29 @@ export function Guide() {
         onKeyDown={(event) => { if (event.key === "Escape") back(); }}
       >
         <header>
-          <div><h1 id="guide-title">{data.title}</h1><p>{data.type} · {data.steps.length}스텝</p></div>
-          <button type="button" aria-label="뒤로" onClick={back}>×</button>
+          <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)} · {data.steps.length}{tr("스텝")}</p></div>
+          <button type="button" aria-label={backLabel} onClick={back}>×</button>
         </header>
         <div className={styles.steps}>
           {data.steps.map(([title, caption], i) => (
             <section className={styles.step} key={title}>
               {data.illustrated && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
-              <div><b>{i + 1}</b><div><h2>{title}</h2><p>{caption}</p></div></div>
+              <div><b>{i + 1}</b><div><h2>{tr(title)}</h2><p>{tr(caption)}</p>
+                {lang !== "ko" && ["주소 보여주기", "계산하기", "봉투 요청하기", "도움 요청하기", "병원 찾기", "직원에게 묻기", "위치 묻기", "이용 방법 묻기"].includes(title) && <p lang="ko">{caption}</p>}</div></div>
             </section>
           ))}
-          <aside>{data.tip}</aside>
+          <aside>{tr(data.tip)}</aside>
         </div>
         {practice && (
           <Link className={styles.practice}
             to={canPlay(practice.code) ? href.tutorial(practice.code) : paths.exploration}
             state={canPlay(practice.code) ? undefined : { code: practice.code }}>
             <img src={`/v8/confirmed/guide-${data.id === "metro" ? "subway" : data.id}-2.webp`} alt="" />
-            <span><small>게임으로 연습해 봐요</small><strong>{gameTitle(practice)}</strong></span>
+            <span><small>{tr("게임으로 연습해 봐요")}</small><strong>{gameTitle(practice).replace(practice.name, tr(practice.name))}</strong></span>
             <b aria-hidden="true" />
           </Link>
         )}
-        {data.id === "emergency" && <Link className="v-btn" to={paths.emergency}>긴급 연락처</Link>}
+        {data.id === "emergency" && <Link className="v-btn" to={paths.emergency}>{tr("긴급 연락처")}</Link>}
       </div>
     </div>
   );
