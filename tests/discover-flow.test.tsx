@@ -649,8 +649,7 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
     expect(title.nextElementSibling?.tagName).toBe("SMALL");
     expect(title.nextElementSibling?.textContent).toBe(category);
     expect(card.queryByText("숨은 명소")).toBeNull();
-    expect(card.getByLabelText("장소 이미지").children).toHaveLength(3);
-    expect(card.getByRole("img", { name: name + " 원화" })).toBeTruthy();
+    expect(card.queryByRole("img", { name: name + " 원화" })).toBeNull();
     expect(pin.querySelectorAll(".sm-focus, .sm-secret")).toHaveLength(1);
     expect(!!pin.querySelector(".sm-focus")).toBe(name === "남산케이블카");
     if (name === "잠두봉 포토아일랜드") {
@@ -660,7 +659,7 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
       expect(detail.getByRole("heading", { name }).nextElementSibling?.textContent).toBe(category);
       expect(detail.queryByText("숨은 명소")).toBeNull();
       expect(detail.getByText(/노을 질 때/).querySelector(".sm-peek")).toBeTruthy();
-      expect(detail.getByLabelText("장소 이미지").firstElementChild?.children).toHaveLength(1);
+      expect(detail.queryByRole("img", { name: name + " 그림" })).toBeNull();
       expect(screen.getByLabelText("지도 영역").querySelector(".sm-pin")).toBeNull();
       fireEvent.click(detail.getByRole("button", { name: "닫기" }));
     }
@@ -698,31 +697,60 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
   router.dispose();
 });
 
-it("요약과 상세 갤러리에서 시작한 드래그·휠을 시트가 가로채지 않고 탭은 상세를 연다", async () => {
+it("클리프 서울의 요약과 확장 갤러리는 실사만 표시하고 드래그·휠·탭을 처리한다", async () => {
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1 } }));
+  const photos = await import("../src/features/places/data/photos");
+  const gallery = await import("../src/features/places/data/galleryImages");
+  const hero = vi.spyOn(photos, "getPlacePhoto").mockResolvedValue(new Blob(["hero"], { type: "image/webp" }));
+  const galleryFiles = ["cliff/cafe.webp", "cliff/skyline.webp"];
+  const photoList = vi.spyOn(gallery, "galleryPaths").mockResolvedValue(galleryFiles);
+  const preload = vi.spyOn(gallery, "prepareGallery").mockResolvedValue(undefined);
+  const extraPhotos = vi.spyOn(photos, "galleryPhoto").mockResolvedValue(new Blob(["gallery"], { type: "image/webp" }));
+  vi.stubGlobal("URL", class extends URL {
+    static createObjectURL = () => "blob:cliff";
+    static revokeObjectURL = vi.fn();
+  });
   const router = await visit(paths.discover);
-  fireEvent.click(screen.getByLabelText("N서울타워"));
-  for (const label of ["장소 요약", "장소 상세"]) {
-    const sheet = await screen.findByLabelText(label);
-    const strip = within(sheet).getByLabelText("장소 이미지");
-    const target = strip.lastElementChild!;
-    Object.defineProperties(strip, {
-      scrollWidth: { value: 406 }, clientWidth: { value: 382 }, offsetWidth: { value: 382 },
-    });
-    sheet.setPointerCapture = vi.fn();
-    const start = { pointerId: 1, pointerType: "mouse", button: 0, clientX: 230, clientY: 120, isPrimary: true };
-    fireEvent.pointerDown(target, start);
-    expect(sheet.setPointerCapture).not.toHaveBeenCalled();
-    fireEvent.pointerMove(strip, { ...start, clientX: 206 });
-    fireEvent.pointerUp(strip, { ...start, clientX: 206 });
-    expect(strip.scrollLeft).toBe(24);
-    fireEvent.wheel(strip, { deltaY: -20 });
-    expect(strip.scrollLeft).toBe(4);
-    fireEvent.pointerDown(target, { ...start, pointerType: "touch" });
-    fireEvent.pointerUp(target, { ...start, pointerType: "touch", clientY: 40 });
-    expect(screen.getByLabelText(label)).toBe(sheet);
-    if (label === "장소 요약") fireEvent.click(within(sheet).getByLabelText("N서울타워 장소 정보 펼치기"));
+  try {
+    const result = search("클리프 서울").getByRole("button", { name: /^클리프 서울/ });
+    fireEvent.pointerDown(result, { pointerType: "touch", button: 0 });
+    expect(preload).toHaveBeenCalledWith("cliff");
+    expect(extraPhotos).not.toHaveBeenCalled();
+    fireEvent.click(result);
+    for (const label of ["장소 요약", "장소 상세"]) {
+      const sheet = await screen.findByLabelText(label);
+      const strip = within(sheet).getByLabelText("장소 이미지");
+      await within(strip).findByAltText("클리프 서울 사진");
+      await within(strip).findByAltText("클리프 서울 사진 3");
+      expect(extraPhotos.mock.calls.slice(-2).map(([path]) => path)).toEqual(galleryFiles);
+      expect(within(strip).getAllByRole("img").map(image => image.dataset.imageKind))
+        .toEqual(["photo", "photo", "photo"]);
+
+      const target = strip.lastElementChild!;
+      Object.defineProperties(strip, {
+        scrollWidth: { value: 406 }, clientWidth: { value: 382 }, offsetWidth: { value: 382 },
+      });
+      sheet.setPointerCapture = vi.fn();
+      const start = { pointerId: 1, pointerType: "mouse", button: 0, clientX: 230, clientY: 120, isPrimary: true };
+      fireEvent.pointerDown(target, start);
+      expect(sheet.setPointerCapture).not.toHaveBeenCalled();
+      fireEvent.pointerMove(strip, { ...start, clientX: 206 });
+      fireEvent.pointerUp(strip, { ...start, clientX: 206 });
+      expect(strip.scrollLeft).toBe(24);
+      fireEvent.wheel(strip, { deltaY: -20 });
+      expect(strip.scrollLeft).toBe(4);
+      fireEvent.pointerDown(target, { ...start, pointerType: "touch" });
+      fireEvent.pointerUp(target, { ...start, pointerType: "touch", clientY: 40 });
+      expect(screen.getByLabelText(label)).toBe(sheet);
+      if (label === "장소 요약") fireEvent.click(within(sheet).getByLabelText("클리프 서울 장소 정보 펼치기"));
+    }
+  } finally {
+    hero.mockRestore();
+    photoList.mockRestore();
+    preload.mockRestore();
+    extraPhotos.mockRestore();
+    router.dispose();
   }
-  router.dispose();
 });
 
 it("강남으로 이동한 뒤 위치 확인을 거절하면 남산타워를 표시하고 계속 탐색할 수 있다", async () => {

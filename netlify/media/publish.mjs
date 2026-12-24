@@ -8,24 +8,24 @@ const publicIds = new Set(places.filter((p) => p.unlock_game_code === null).map(
 const version = /^[a-f0-9]{32}(?:-[0-9]+)?$/;
 const limit = 1000;
 
-function tagOf(value) {
+export function tagOf(value) {
   if (typeof value !== "string") throw new Error("Missing ETag");
   const tag = value.replace(/^"([^"]+)"$/, "$1");
   if (!version.test(tag)) throw new Error("Invalid ETag");
   return tag;
 }
 
-async function guest(path, options = {}) {
+export async function guest(path, options = {}) {
   const origin = process.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, "");
   const apikey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(origin) || !/^sb_publishable_[\w-]+$/.test(apikey))
     throw new Error("Missing guest configuration");
   return fetch(origin + path, {
-    ...options, headers: { ...options.headers, apikey }, redirect: "error", signal: AbortSignal.timeout(8000),
+    ...options, headers: { ...options.headers, apikey }, redirect: "error", signal: options.signal ?? AbortSignal.timeout(8000),
   });
 }
 
-async function publicPlaces() {
+export async function publicPlaces() {
   const response = await guest("/rest/v1/places?select=id&unlock_game_code=is.null", {
     headers: { Prefer: "count=exact" },
   });
