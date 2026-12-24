@@ -76,8 +76,8 @@
   // 번역문이 두 줄이 되어도 다음 줄과 같은 간격을 남긴다.
   &:not([data-pin-district]) .tv-row:not(:lang(ko)) > div { padding-block: 9px; }
 
-  // 112px 안에서 긴 영문 이름이 단어 중간에 끊기지 않게 한다.
-  &:not(.seoul-mangwon, [data-pin-district]) .tv-gallery a:not(:lang(ko)) { font-size: 13px; letter-spacing: -0.03em; }
+  // 사진 간격은 두고 글자 폭만 넓혀 긴 영문 이름이 단어 중간에 끊기지 않게 한다.
+  &:not(.seoul-mangwon, [data-pin-district]) .tv-gallery a:not(:lang(ko)) { width: 128px; margin-right: -16px; font-size: 13px; letter-spacing: -0.03em; }
 
   // 코스 버튼과 다음 제목이 붙지 않게 한다.
   .tv-surface > .v-btn { margin-bottom: 24px; }
