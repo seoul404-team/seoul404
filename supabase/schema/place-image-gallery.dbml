@@ -1,0 +1,18 @@
+// public 카탈로그 갤러리 변경안. places는 관계에 쓰는 열만 표시한다.
+Table public.places {
+  id text [pk]
+}
+Table public.place_images {
+  place_id text [not null, ref: > public.places.id]
+  sort_order integer [not null, default: 0, note: '0은 대표 사진, 양수는 추가 사진 순서']
+  object_path text [not null, unique]
+  source_url text [not null]
+  width_px integer [not null]
+  height_px integer [not null]
+  byte_size integer [not null]
+  sha256 text [not null]
+  original_path text [note: '서버 전용 place-image-originals 버킷. 기존 사진은 이관 후 연결']
+  indexes {
+    (place_id, sort_order) [pk]
+  }
+}

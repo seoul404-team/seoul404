@@ -60,9 +60,10 @@ it.runIf(import.meta.env.MODE === "supabase")(
     const { client } = getSupabase();
     expect((await client.auth.getSession()).data.session).toBeNull();
     const { data: rows } = await client.from("place_images").select("place_id,object_path").throwOnError();
-    for (const row of rows) expect(row.object_path).toBe(row.place_id + ".webp");
+    for (const row of rows) expect(row.object_path === row.place_id + ".webp" ||
+      row.object_path.startsWith(row.place_id + "/")).toBe(true);
     expect(rows.length).toBeGreaterThanOrEqual(149);
-    expect(rows.find((row) => row.place_id === "market")?.object_path).toBe("market.webp");
+    expect(rows.find((row) => row.object_path === "market.webp")?.object_path).toBe("market.webp");
     const { error } = await client.from("place_images").select("source_url").limit(1);
     expect(error).not.toBeNull();
     for (const id of ["market", "hotteok", "gangnam-03"]) {

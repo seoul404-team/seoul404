@@ -3,7 +3,7 @@ import { places } from "./catalog";
 const placeImageBucket = "place-images";
 const ttl = 30 * 60_000;
 const maxBytes = 8 * 1024 * 1024;
-const cache = new Map<string, { blob: Blob; expires: number }>();
+const cache = new Map<string, { blob: Blob; tag?: string; expires: number }>();
 const pending = new Map<string, Promise<Blob | undefined>>();
 const versions = new Map<string, string | null>();
 const listeners = new Map<string, Set<(removed: boolean) => void>>();
@@ -46,20 +46,30 @@ async function bucket() {
 
 async function download(id: string, tag?: string) {
   const base = gallery();
-  if (base?.isPublic(id) && tag === base.tags.get(id)) {
-    const image = await base.request(id);
-    if (image || !base.tags.has(id)) return image;
-    tag = base.tags.get(id);
-  }
   let data: Blob | null = null;
-  if (tag && base?.isPublic(id)) {
-    const response = await fetch("/media/photos/" + id + "/" + tag, {
-      priority: listeners.has(id) ? "high" : "low", signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok || !response.headers.get("content-type")?.startsWith("image/webp")) return;
-    data = await response.blob();
-  } else {
-    // 숨은 명소와 로컬 개발 환경은 기존 Storage 읽기 정책을 따른다.
+  if (base?.isPublic(id)) {
+    try {
+      if (tag === base.tags.get(id)) {
+        const image = await base.request(id);
+        if (image === null) return;
+        if (image) return image;
+      } else if (tag) {
+        const response = await fetch("/media/photos/" + id + "/" + tag, {
+          priority: listeners.has(id) ? "high" : "low", signal: AbortSignal.timeout(8000),
+        });
+        if ([401, 403, 404, 410].includes(response.status)) return;
+        if (response.ok && response.headers.get("content-type")?.startsWith("image/webp"))
+          data = await response.blob();
+      }
+    } catch {
+      // CDN 연결 실패 시에도 아래에서 게스트 권한으로 같은 장소 원본을 조회한다.
+    }
+  }
+  if (!data?.size) {
+    // 첫 요청 중 버전 목록이 도착해도 실패한 CDN 주소를 다시 거치지 않는다.
+    const current = version(id);
+    if (current === null || (tag !== undefined && current !== tag)) return;
+    tag = current;
     const storage = await bucket();
     const file = id + ".webp";
     const result = tag ? await storage.download(file, { cacheNonce: tag }) : await storage.download(file);
@@ -70,7 +80,7 @@ async function download(id: string, tag?: string) {
   if (data.size <= maxBytes) {
     forget(id);
     while (bytes + data.size > maxBytes) forget(cache.keys().next().value!);
-    cache.set(id, { blob: data, expires: Date.now() + ttl });
+    cache.set(id, { blob: data, tag, expires: Date.now() + ttl });
     bytes += data.size;
   }
   return data;
@@ -82,7 +92,7 @@ export function cachedPhoto(id: string) {
   if (tag === null) return;
   if (base && tag === base.tags.get(id) && base.ready.has(id)) return base.ready.get(id);
   const cached = cache.get(id);
-  if (cached && cached.expires > Date.now()) {
+  if (cached && cached.tag === tag && cached.expires > Date.now()) {
     cache.delete(id);
     cache.set(id, cached);
     return cached.blob;
@@ -96,40 +106,31 @@ export async function getPlacePhoto(id: string): Promise<Blob | undefined> {
   const cached = cachedPhoto(id);
   if (cached) return cached;
   const key = id + ":" + (tag ?? "");
-  const existing = pending.get(key);
+  const existing = pending.get(key) ?? pending.get(id + ":");
   if (existing) return existing;
-  const request = download(id, tag).catch(() => undefined).then((blob) => {
-    if (version(id) !== tag && blob !== cachedPhoto(id)) return;
+  const request = download(id, tag).catch(() => undefined).finally(() => pending.delete(key)).then((blob) => {
+    if (version(id) !== tag) return getPlacePhoto(id);
     if (blob) failed.delete(id);
     else failed.add(id);
     return blob;
-  }).finally(() => pending.delete(key));
+  });
   pending.set(key, request);
   return request;
 }
 
-// 늦게 도착한 묶음보다 이후 확인한 변경분을 우선한다.
+// 보이는 사진만 새 버전으로 갱신한다.
 export function applyPhotoVersions(manifest: unknown) {
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) return;
-  const base = gallery();
-  const changed: string[] = [];
   for (const [id, tag] of Object.entries(manifest)) {
     if (tag !== null && (typeof tag !== "string" || !/^[a-f0-9]{32}(?:-[0-9]+)?$/.test(tag))) continue;
     const old = version(id);
     if (tag === old && !failed.has(id)) continue;
     if (!places.some((p) => p.id === id)) continue;
-    const requested = cache.has(id) || pending.has(id + ":" + (old ?? "")) || failed.has(id);
     versions.set(id, tag);
     failed.delete(id);
     forget(id);
     listeners.get(id)?.forEach((change) => change(tag === null));
-    if (tag && (base?.tags.has(id) || requested) && !base?.saveData && !listeners.has(id)) changed.push(id);
   }
-  async function worker() {
-    while (changed.length) await getPlacePhoto(changed.shift()!);
-  }
-  void worker();
-  void worker();
 }
 
 async function localVersions() {
@@ -139,7 +140,7 @@ async function localVersions() {
   return Object.fromEntries(places.map(({ id }) => [id, tags.get(id + ".webp") ?? null]));
 }
 
-export function watchPlacePhotos(initialPins: string[] = []) {
+export function watchPlacePhotos() {
   const base = gallery();
   let checking = false;
   let stopped = false;
@@ -157,29 +158,21 @@ export function watchPlacePhotos(initialPins: string[] = []) {
       checking = false;
     }
   }
-  // 공개 핀만 미리 준비한다. 로컬에서는 첫 버전 조회 후 같은 버전의 요청을 합친다.
-  const pins = places.filter(p => !p.game && !p.visitOnHold && initialPins.includes(p.id));
-  if (base && pins.length) base.prioritize(pins[0].area, pins.map(p => p.id));
-  const initial = refresh(base?.initial);
-  if (!base && pins.length) {
-    const queue = pins.values();
-    async function warm() {
-      await initial;
-      for (const p of queue) {
-        if (stopped) return;
-        if (version(p.id)) await getPlacePhoto(p.id);
-      }
+  void refresh(base?.initial);
+  const resume = () => {
+    if (document.hidden) return;
+    for (const id of failed) {
+      if (version(id) !== null) listeners.get(id)?.forEach(change => change(false));
     }
-    const path = window.location?.pathname;
-    const limit = path === "/" || path === "/onboarding" ? 1 : 4;
-    for (let i = 0; i < limit; i++) void warm();
-  }
-  const resume = () => void refresh();
+    void refresh();
+  };
   const timer = window.setInterval(resume, 300000);
   document.addEventListener("visibilitychange", resume);
+  window.addEventListener?.("online", resume);
   return () => {
     stopped = true;
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", resume);
+    window.removeEventListener?.("online", resume);
   };
 }

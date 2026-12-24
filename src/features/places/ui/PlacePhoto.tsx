@@ -1,7 +1,6 @@
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { placePlaceholder, type Place } from "../data/catalog";
 import { cachedPhoto, evictPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
-import { takePhotoUrl } from "../data/preparePhoto";
 import { PlaceImage } from "./PlaceImage";
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError" | "ref"> & { placeId: string };
@@ -20,7 +19,7 @@ function Photo({ placeId, pending, ...props }: PhotoProps) {
         if (current !== revision) return;
         if (url && !blob && !removed) return;
         if (url) URL.revokeObjectURL(url);
-        url = blob && takePhotoUrl(blob);
+        url = blob && URL.createObjectURL(blob);
         setSrc(url ?? placePlaceholder);
       }
       if (removed) return show();

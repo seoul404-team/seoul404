@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
 import backIcon from "./icons/back.svg?inline";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -17,7 +16,6 @@ import "./district.scss";
 export function District({ area, fromPin = false }: { area: string; fromPin?: boolean }) {
   const { locked, countOpen, back } = useTravel();
   const { key } = useLocation();
-  useEffect(() => window.placeGallery?.prioritize(area), [area]);
   const district = places.filter((p) => p.area === area);
   if (!areas.includes(area)) return <Missing />;
   const found = countOpen(district);

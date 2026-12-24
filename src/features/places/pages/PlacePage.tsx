@@ -1,3 +1,4 @@
+import { GalleryImages } from "../ui/GalleryImages";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { hasHiddenMapPoint } from "../../discover";
@@ -150,6 +151,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         {heading}
         <p>{p.location ?? p.info}</p>
         <p>{p.summary}</p>
+        <GalleryImages place={p} />
         <PlaceFacts place={p} />
         <MapActions place={p} />
       </div>

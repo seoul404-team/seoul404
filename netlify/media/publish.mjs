@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { groups, slices } from "./store.mjs";
+import { galleryWidth, heroWidth, openPhoto, webPhoto } from "./resize.mjs";
 
 import places from "../../src/features/places/data/places.snapshot.json" with { type: "json" };
 
@@ -71,12 +72,14 @@ async function optimize(id, tag) {
   const response = await guest(path).catch(() => guest(path));
   if (!response.ok || !response.headers.get("content-type")?.startsWith("image/webp")
     || tagOf(response.headers.get("etag")) !== tag) throw Error("Source changed during sync: " + id);
-  const { default: sharp } = await import("sharp");
-  const image = sharp(new Uint8Array(await response.arrayBuffer()), { limitInputPixels: 40_000_000 }).autoOrient();
-  const resize = (n) => image.clone().resize(n, n, { fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 76, effort: 4 }).toBuffer();
-  const hero = await resize(960);
-  const sheet = await resize(640);
+  const source = new Uint8Array(await response.arrayBuffer());
+  const image = await openPhoto(source);
+  const meta = await image.metadata();
+  const ready = meta.format === "webp" && !meta.orientation && Math.max(meta.width, meta.height) <= heroWidth;
+  const [hero, sheet] = await Promise.all([
+    ready ? source : webPhoto(image, heroWidth).then(file => file.data),
+    webPhoto(image, galleryWidth).then(file => file.data),
+  ]);
   return { tag, hero, sheet };
 }
 

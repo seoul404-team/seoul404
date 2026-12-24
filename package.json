@@ -8,8 +8,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:supabase": "vitest run --mode supabase tests/supabase.live.test.ts",
+    "check:photos": "node --env-file-if-exists=.env.local scripts/check-place-photos.mjs",
     "build": "npm run typecheck && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "photos:manage": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.photos.local scripts/manage-place-photos.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.15",
