@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, districtPhotos, photoIntent, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { areas, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { caption, courses, recommendations } from "../data/courses";
 import { featured } from "../data/seoul";
 import { mapIcon, walkingPopo } from "./mapArt";
@@ -117,7 +117,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
         <span>{heading}</span>
       </button>
       {course ? <button type="button" className="sm-area-count" onClick={course.close}>{tr("코스 닫기")}</button> : all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList}
-        state={{ filter }} {...photoIntent(area ? districtPhotos[area] : undefined)}>
+        state={{ filter }}>
         {tr(area ? title(area) : "서울 전체")} · {tr("열린 곳")} {countOpen(local)}/{local.length}
       </Link>}
       {(expanded || showContent) && (

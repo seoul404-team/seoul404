@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
 import { areas, places, placeArtSrc } from "../data/catalog";
-import { districtPhotos } from "../data/photoIntent";
 import { getPlacePhoto } from "../data/photos";
 import { title } from "../model/place";
 import { District } from "./District";
@@ -18,28 +17,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(areas)("%s 동네 표지는 해당 동네의 원화나 공개 장소 사진을 사용한다", async (area) => {
-  vi.stubGlobal("URL", class extends URL {
-    static createObjectURL = () => "blob:" + area;
-    static revokeObjectURL = vi.fn();
-  });
+const covers: Record<string, string> = {
+  namsan: "/v8/travel/namsan.webp",
+  mangwon: "/v8/travel/market.webp",
+  gangnam: "/v8/districts/gangnam.png",
+  seongsu: "/v8/districts/seongsu.png",
+  euljiro: "/v8/districts/euljiro.webp",
+};
+
+it.each(areas)("%s 동네 표지는 실사 요청 없이 해당 동네의 원화를 사용한다", (area) => {
   const router = createMemoryRouter([{ path: "/", element: <District area={area} /> }]);
   const { container } = render(<RouterProvider router={router} />);
   const cover = container.querySelector<HTMLImageElement>(".tv-cover > img")!;
   const src = cover.getAttribute("src");
   expect([cover.width, cover.height]).toEqual([430, 310]);
   expect(cover.getAttribute("fetchpriority")).toBe("high");
-  const id = districtPhotos[area];
-  if (id) {
-    expect(places.find((p) => p.id === id)).toMatchObject({ area, game: undefined });
-    expect(src).toBeNull();
-    expect(getPlacePhoto).toHaveBeenCalledExactlyOnceWith(id);
-    await waitFor(() => expect(cover.getAttribute("src")).toBe("blob:" + area));
-    expect(container.querySelector(".tv-cover > img")).toBe(cover);
-  } else {
-    expect(getPlacePhoto).not.toHaveBeenCalled();
-    expect(src).toBe(placeArtSrc(area === "namsan" ? "/v8/travel/namsan.webp" : "/v8/travel/market.webp"));
-  }
+  expect(cover.dataset.imageKind).toBe("illustration");
+  expect(src).toBe(placeArtSrc(covers[area]));
+  expect(getPlacePhoto).not.toHaveBeenCalled();
 
   const scroll = container.querySelector(".tv-district-scroll")!;
   const gallery = scroll.querySelectorAll<HTMLImageElement>(".tv-gallery img");

@@ -9,7 +9,7 @@ export { namsanGroups } from "./data/neighborhoods";
 export { hasMapPoint } from "./data/mapPoints";
 export { PlacePhoto, PlaceVisual } from "./ui/PlacePhoto";
 export { useUnlockedPhotos } from "./hooks/useUnlockedPhotos";
-export { districtPhotos, photoIntent, previewIntent } from "./data/photoIntent";
+export { photoIntent, previewIntent } from "./data/photoIntent";
 export { preparePhoto } from "./data/preparePhoto";
 export { PlaceFacts } from "./ui/PlaceFacts";
 export { useSheetDrag } from "./hooks/useSheetDrag";

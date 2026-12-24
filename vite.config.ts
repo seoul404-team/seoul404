@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { districtPhotos, startGallery } from "./src/features/places/data/firstPhoto.ts";
+import { startGallery } from "./src/features/places/data/firstPhoto.ts";
 import snapshot from "./src/features/places/data/places.snapshot.json" with { type: "json" };
 
 export default defineConfig(({ mode }) => {
@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
           order: "pre",
           handler() {
             if (env.NETLIFY !== "true") return;
-            const args = JSON.stringify([areas, districtPhotos]).replaceAll("<", "\\u003c");
+            const args = JSON.stringify([areas]).replaceAll("<", "\\u003c");
             return [{ tag: "script", children: `(${startGallery})(...${args})`, injectTo: "head" }];
           },
         },

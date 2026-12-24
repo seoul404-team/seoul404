@@ -1,4 +1,3 @@
-import { preparePhoto } from "../places";
 import { screen } from "../../shared/navigation/screen";
 import { Course } from "./pages/Course";
 import { Discover } from "./pages/Discover";
@@ -13,7 +12,7 @@ export const discoverRoutes = [
   screen("streetPlace", <StreetMap />),
   screen("districtMap", <Discover />),
   screen("placeMap", <Discover />),
-  { ...screen("district", <DistrictPage />), loader: typeof window !== "undefined" && window.placeGallery ? preparePhoto : undefined },
+  screen("district", <DistrictPage />),
   screen("course", <Course />),
   screen("guides", <GuideList />),
   screen("guide", <Guide />),

@@ -54,6 +54,21 @@
 
   > .tv-cover {
     height: var(--district-cover-height);
+    overflow: hidden;
+
+    // 2687:7485 · 원화 중앙의 x=759~1161, y=103~977 안에서 수족관 전광판을 중심에 둔다.
+    > img[data-district-cover="gangnam"] {
+      position: absolute;
+      width: calc(100% * 1920 / 402);
+      max-width: none;
+      height: auto;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -67%);
+    }
+
+    // 2687:6937 · 상단 하늘을 지나 라이프집 간판과 건물 전면을 보여준다.
+    > img[data-district-cover="seongsu"] { object-position: center 57%; }
   }
 
   > .tv-district-scroll {

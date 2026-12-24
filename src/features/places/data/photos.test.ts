@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { galleryPhoto, getPlacePhoto, setGalleryPhotoSource } from "./photos";
-import { districtPhotos, startGallery, type PhotoPack } from "./firstPhoto";
+import { startGallery, type PhotoPack } from "./firstPhoto";
 
 const { download, from } = vi.hoisted(() => {
   const download = vi.fn();
@@ -91,7 +91,7 @@ function visit(pathname: string, saveData = false) {
   });
   const areas = Object.fromEntries(packs.flatMap(p => Object.keys(p.sizes).map(key => [key, p.area])));
   areas["gangnam-03"] = "gangnam";
-  startGallery(areas, districtPhotos);
+  startGallery(areas);
   return { start, headers, gallery: window.placeGallery! };
 }
 
@@ -158,9 +158,9 @@ function data(url: string) {
 it("첫 표지만 요청하며 동일 사진의 빠른 재선택은 다운로드를 공유한다", async () => {
   const fetch = vi.fn(async (url: string) => data(url));
   vi.stubGlobal("fetch", fetch);
-  const { start, gallery } = visit("/discover/districts/gangnam");
+  const { start, gallery } = visit("/places/gangnam-03/detail", true);
   await gallery.initial;
-  await start();
+  expect(start).toBeUndefined();
   expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/hero/gangnam-03", "/media/versions"]);
   const next = gallery.request("place-8");
@@ -180,7 +180,7 @@ it("절약 모드에서 시트 사진만 받고 목록 장애 중에도 표시�
   expect(download).not.toHaveBeenCalled();
 });
 
-it.each(["/discover", "/", "/onboarding"])("%s에서 사진을 선택하기 전에 묶음을 내려받지 않는다", async path => {
+it.each(["/discover", "/", "/onboarding", "/discover/districts/gangnam"])("%s에서 사진을 선택하기 전에 묶음을 내려받지 않는다", async path => {
   const fetch = vi.fn(async (url: string) => data(url));
   vi.stubGlobal("fetch", fetch);
   const { gallery, start, headers } = visit(path);
@@ -218,7 +218,7 @@ it("HTML 부트스트랩에서 CDN이 일시 실패하면 상세는 실패를 �
   const { getPlacePhoto } = await import("./photos");
   const fetch = vi.fn(async (url: string) => new Response(null, { status: url === "/media/versions" ? 200 : 503 }));
   vi.stubGlobal("fetch", fetch);
-  const { gallery } = visit("/discover/districts/gangnam", true);
+  const { gallery } = visit("/places/gangnam-03/detail", true);
   expect(await gallery.request("gangnam-03")).toBeUndefined();
   const resized = new Blob(["resized"], { type: "image/webp" });
   download.mockResolvedValue({ data: resized, error: null });

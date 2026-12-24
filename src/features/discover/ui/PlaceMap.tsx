@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, usePlaceProse, useTravel, type Place } from "../../places";
+import { filterPlaces, filters, hasMapPoint, namsanGroups, places, previewIntent, title, unlock, usePlaceProse, useTravel, type Place } from "../../places";
 import { overviewPins } from "../data/seoul";
 import { namsanFocus } from "../data/map";
 import { useMapView } from "../hooks/useMapView";
@@ -112,7 +112,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
           {group ? (
             <strong>{tr(group.name)}</strong>
           ) : (
-            <Link to={href.district(area)} {...photoIntent(districtPhotos[area])}>{tr(district)}</Link>
+            <Link to={href.district(area)}>{tr(district)}</Link>
           )}
           <Link to={href.districtPlaces(area)} state={selection}>
             {tr("열린 곳")} {countOpen(all)} / {all.length}
