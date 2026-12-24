@@ -235,7 +235,7 @@ function MapView({ selected, center, points, history }: {
           const showName = current || (names.length < maxLabels && !names.some(other =>
             Math.abs(other.y - name.y) < 22 && other.left < name.right && name.left < other.right));
           if (showName) names.push(name);
-          return <DiscoveryPin key={place.id} place={place} filter={place.category} left={left} top={top}
+          return <DiscoveryPin key={place.id} place={place} filter="전체" left={left} top={top}
             label={showName ? { left: name.left, top: top + 25, width: labelWidth } : undefined}
             selected={current} locked={locked(place)} illustrated={false} reveal={false}
             groupHint={showList ? places.map(p => locked(p) ? hiddenPinLabel : p.name).join(", ") + " 목록" : undefined}
@@ -243,7 +243,8 @@ function MapView({ selected, center, points, history }: {
             choose={() => {
               if (!showList) return choose(place);
               const point = available?.get(place.id);
-              if (point) panTo(point, () => setNearby(places));
+              if (point) panTo(point);
+              setNearby(places);
             }} />;
         })}
         {position && !expanded && (

@@ -27,3 +27,14 @@
   li img { width: 40px; height: 40px; border-radius: 12px; image-rendering: pixelated; }
   small { display: block; color: $gray; font-size: 12px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rm-sheet[open]:has(.map-place-list) {
+    animation: map-list-shade 280ms ease-out;
+    > article { animation: sm-appear 280ms ease-out; }
+  }
+}
+
+@keyframes map-list-shade {
+  from { background-color: transparent; }
+}

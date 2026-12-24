@@ -1,6 +1,10 @@
 @use "../../shared/styles/tokens" as *;
 @use "./ui/pinColors";
 
+// Figma 2-1 발견 · 서울 지도 (4046:130160–130161, 4046:130178–130179).
+$default-pin-surface: #99999e;
+$default-pin-label: #58585d;
+
 .dm-map,
 .sm-map {
   height: 100%;
@@ -200,7 +204,7 @@
 .sm-districts { margin:34px -24px 10px; padding:0 24px; }
 .sm-pin {
   position:absolute; pointer-events:auto; width:44px; height:44px; display:grid; place-items:center;
-  transform:translate(-50%,-50%); color:#48484a;
+  transform:translate(-50%,-50%); color:$default-pin-label;
   > small {
     font-size:12px; white-space:nowrap; line-height:1.4; position:absolute; letter-spacing:-.24px;
     // Figma 4046:116108의 바깥쪽 흰색 외곽선 1.5px.
@@ -264,7 +268,7 @@
 }
 // 일반 핀은 무채색으로 유지하고, 필터와 찜 상태에서 Accent Light를 표시한다.
 .sm-dot {
-  width:18px; height:18px; border-radius:50%; background:$gray; box-shadow:0 0 0 1px white;
+  width:18px; height:18px; border-radius:50%; background:$default-pin-surface;
   > img { width:12px; height:12px; }
 }
 .sm-category-icon {
@@ -277,9 +281,11 @@
 }
 .sm-pixel { width:36px; height:36px; }
 .sm-pin[data-locked="true"] {
-  color:$gray;
-  .sm-secret > img {
-    width:28px; height:28px; object-fit:contain; filter:brightness(0) invert(1);
+  color:$default-pin-label;
+  .sm-secret {
+    background:$ink;
+    box-shadow:0 1px 3px rgb(0 0 0 / 18%);
+    > img { width:28px; height:28px; object-fit:contain; filter:brightness(0) invert(1); }
   }
 }
 .sm-focus {

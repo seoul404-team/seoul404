@@ -58,13 +58,12 @@ export function useMapMotion(initial: View, interpolate = interpolateLinearly) {
     });
   }
 
-  const animateTo = useCallback((update: Update, animation: Animation = inputMotion, onArrival?: () => void) => {
+  const animateTo = useCallback((update: Update, animation: Animation = inputMotion) => {
     const destination = resolve(update, target.current);
-    if (!onArrival && sameView(destination, target.current)) return;
+    if (sameView(destination, target.current)) return;
     const from = displayed.current;
     if (motion?.matches !== false || sameView(destination, from)) {
       setView(destination);
-      onArrival?.();
       return;
     }
     stop();
@@ -78,7 +77,6 @@ export function useMapMotion(initial: View, interpolate = interpolateLinearly) {
         frame.current = null;
         publish(destination);
         setAnimating(false);
-        onArrival?.();
         return;
       }
       publish(interpolateFrame(from, destination, animation.easing(t)));

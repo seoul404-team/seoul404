@@ -34,8 +34,8 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     ...panMotion,
     interpolate: (from, to, t) => interpolateMapView(from, to, t, true, size),
   }), [animateTo, size]);
-  const panTo = useCallback((point: Coordinates, onArrival: () => void) => {
-    animateTo(project(point, view.zoom), panMotion, onArrival);
+  const panTo = useCallback((point: Coordinates) => {
+    animateTo(project(point, view.zoom), panMotion);
   }, [animateTo, view.zoom]);
   function zoom(delta: number, anchor?: Pixel) {
     onManualMove?.();

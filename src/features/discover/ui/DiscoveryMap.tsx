@@ -101,7 +101,8 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
             if (!showList) return choose(place);
             gps.stop();
             const point = points.get(place.id);
-            if (point) panTo(point, () => setList({ filter, places }));
+            if (point) panTo(point);
+            setList({ filter, places });
           }} />;
       })}
     </div>
