@@ -22,7 +22,7 @@ function renderDetail(id: string, detail = true) {
   return { close, collapse, mapKey };
 }
 
-it.each(["장소 정보 닫기", "닫기", "장소 요약으로 돌아가기"])(
+it.each(["장소 정보 닫기", "닫기"])(
   "유명 장소 상세에서 %s를 누르면 같은 곳의 요약으로 돌아간다",
   name => {
     const { close, collapse } = renderDetail("tower");
@@ -31,6 +31,13 @@ it.each(["장소 정보 닫기", "닫기", "장소 요약으로 돌아가기"])(
     expect(close).not.toHaveBeenCalled();
   },
 );
+
+it("상세 배경을 누르면 요약을 다시 열지 않고 지도까지 닫는다", () => {
+  const { close, collapse } = renderDetail("tower");
+  fireEvent.click(screen.getByRole("button", { name: "지도로 돌아가기" }));
+  expect(close).toHaveBeenCalledOnce();
+  expect(collapse).not.toHaveBeenCalled();
+});
 
 it("잠금 시트에서 실제 해제 조건과 도전할 게임을 바로 확인한다", () => {
   const place = byId("cliff")!;

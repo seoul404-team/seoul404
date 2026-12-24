@@ -85,6 +85,21 @@ it("장소 핀을 눌러 요약을 연 후 선택한 장소와 필터를 유지�
   router.dispose();
 });
 
+it("동네 지도에서 장소 카드를 열고 묶음을 선택하면 목록만 남는다", async () => {
+  const router = openMap(href.districtMap("namsan"));
+  const map = within(screen.getByLabelText("지도 영역"));
+  fireEvent.click(map.getByRole("button", { name: "N서울타워" }));
+  await screen.findByLabelText("장소 요약");
+  fireEvent.click(map.getByRole("button", { name: /해방촌/ }));
+  const list = screen.getByRole("dialog", { name: "주변 장소" });
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "N서울타워" })).toBeNull();
+  fireEvent.click(list);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  router.dispose();
+});
+
 it("망원시장 길찾기는 실제 지도 링크를 사용하고 내 위치를 허용하면 실제 지도를 연다", async () => {
   mockLocation();
   const router = openMap(href.placeMap("market"), { directions: true });

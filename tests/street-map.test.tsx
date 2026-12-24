@@ -323,6 +323,12 @@ it("확인된 같은 건물의 장소를 임의로 분산하지 않고 각각 �
   expect(within(dialog).getByRole("button", { name: /^수바코2/ })).toBeTruthy();
   fireEvent.click(within(dialog).getByRole("button", { name: /^당도/ }));
   expect(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "당도" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "당도", pressed: true }));
+  const nextList = screen.getByRole("dialog", { name: "주변 장소" });
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  fireEvent.click(nextList);
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(router.state.location.pathname).toBe(href.streetPlace("mangwon-18"));
   router.dispose();
 });

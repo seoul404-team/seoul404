@@ -173,6 +173,45 @@ it("발견에서 겹친 핀은 배율을 유지해 가운데로 온 뒤 장소 �
   router.dispose();
 });
 
+it("클리프 서울에서 잠두봉 목록을 열면 앞 카드가 사라지고 배경을 눌러도 돌아오지 않는다", async () => {
+  localStorage.setItem(key, JSON.stringify({
+    onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1, "5-1": 1 },
+  }));
+  vi.mocked(fetchMapPoints).mockResolvedValueOnce(publicPoints);
+  const router = await visit(paths.discover, { mapArea: "namsan" });
+  const map = within(screen.getByLabelText("지도 영역"));
+  fireEvent.click(await map.findByLabelText("클리프 서울"));
+  const first = within(await screen.findByRole("dialog"));
+  fireEvent.click(first.getByRole("button", { name: /^클리프 서울/ }));
+  expect((await screen.findByLabelText("장소 요약")).textContent).toContain("클리프 서울");
+  fireEvent.click(await map.findByLabelText("잠두봉 포토아일랜드"));
+  const second = await screen.findByRole("dialog");
+  expect(within(second).getByRole("button", { name: /^잠두봉 포토아일랜드/ })).toBeTruthy();
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  fireEvent.click(second);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  expect(router.state.location.state?.focus).toBeUndefined();
+  router.dispose();
+});
+
+it("다른 핀이나 검색을 선택하면 이전 카드가 닫히고 검색을 취소해도 다시 나오지 않는다", async () => {
+  const router = await visit(paths.discover, { mapArea: "namsan" });
+  const map = within(screen.getByLabelText("지도 영역"));
+  fireEvent.click(map.getByLabelText("N서울타워"));
+  await screen.findByLabelText("장소 요약");
+  fireEvent.click(map.getByLabelText("남산케이블카"));
+  const card = within(await screen.findByLabelText("장소 요약"));
+  expect(card.getByRole("button", { name: "남산케이블카" })).toBeTruthy();
+  expect(card.queryByText("N서울타워")).toBeNull();
+  fireEvent.focus(screen.getByLabelText("장소 검색"));
+  expect(screen.getByLabelText("검색 결과")).toBeTruthy();
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  fireEvent.click(screen.getByLabelText("검색 닫기"));
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  router.dispose();
+});
+
 it("네 카테고리의 저장 핀은 선택하면 원화 하나를 표시하고 닫으면 저장 모양을 되돌린다", async () => {
   const ids = ["library", "mokmyeok", "comfortable", "park"];
   localStorage.setItem(key, JSON.stringify({ saved: ids }));
