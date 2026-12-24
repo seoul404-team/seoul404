@@ -62,8 +62,13 @@ export function interpolateMapView(from: View, to: View, t: number, widen = fals
     zoom -= pullback * Math.sin(Math.PI * t);
   }
   const scale = 2 ** (zoom - from.zoom);
-  const x = (from.x + dx * t) * scale;
-  const y = (from.y + dy * t) * scale;
+  // 휠 확대 중에는 역배율에 맞춰 중심을 옮겨 커서 아래의 지점을 고정한다.
+  // 장소로 이동하는 연출은 기존 경로를 유지한다.
+  const zoomDelta = to.zoom - from.zoom;
+  const progress = widen || zoomDelta === 0 ? t :
+    Math.expm1(-Math.LN2 * zoomDelta * t) / Math.expm1(-Math.LN2 * zoomDelta);
+  const x = (from.x + dx * progress) * scale;
+  const y = (from.y + dy * progress) * scale;
   return move({ x, y, zoom }, 0, 0, screen);
 }
 
