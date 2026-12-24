@@ -8,8 +8,8 @@ const panMotion = { duration: 520, easing: (t: number) => t * t * (3 - 2 * t) };
 function offset(element: HTMLDivElement, { clientX, clientY }: { clientX: number; clientY: number }) {
   const rect = element.getBoundingClientRect();
   return {
-    x: rect.width ? clientX - rect.left - rect.width / 2 : 0,
-    y: rect.height ? clientY - rect.top - rect.height / 2 : 0,
+    x: rect.width ? ((clientX - rect.left) / rect.width - 0.5) * (element.clientWidth || rect.width) : 0,
+    y: rect.height ? ((clientY - rect.top) / rect.height - 0.5) * (element.clientHeight || rect.height) : 0,
   };
 }
 
