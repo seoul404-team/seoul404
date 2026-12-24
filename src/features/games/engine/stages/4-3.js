@@ -80,6 +80,37 @@ Object.assign(IM, {
     hint: "줄 쪽으로 슬쩍 오는 사람을 콕!",
     how: "줄로 끼어드는 빌런만 콕! 변장은 두 번, 박스는 움직일 때!",
     pad: [],
+    coach: {
+      steps: [
+        {
+          t: "줄로 끼어드는 사람을 콕 눌러요",
+          s: "밝은 곳에 있는 사람을 직접 눌러 봐요",
+          enter() {
+            ppl = [{ x: W * 0.55, y: LY() + 34, vx: 0, c: "a", cut: true, kd: "sun", turn: 1, st: 1, tx: 0 }];
+          },
+          holes: (review) =>
+            review ? [{ x: 20, y: LY() - 70, w: W - 40, h: 150 }] : [{ x: W * 0.55 - 42, y: LY() - 58, w: 84, h: 104, k: 0 }],
+          act() {
+            games[0].down(ppl[0].x, ppl[0].y - 30);
+          },
+        },
+        {
+          t: "초록 옷 직원은 누르지 않아요",
+          s: "그냥 지나가는 사람도 누르면 하트가 줄어요",
+          enter() {
+            ppl = [
+              { x: W * 0.42, y: WY(), vx: 0, c: "b", cut: false, kd: "staff", turn: 0, tx: 0 },
+              { x: W * 0.68, y: WY(), vx: 0, c: "c", cut: false, kd: "", turn: 0, tx: 0 },
+            ];
+          },
+          holes: () => [{ x: W * 0.42 - 44, y: WY() - 92, w: W * 0.26 + 88, h: 106 }],
+        },
+        coGoal("하트를 지키며 점수를 모으면 별을 받아요", "새치기를 놓쳐도 하트가 줄어요. 변장한 사람은 두 번 눌러요"),
+      ],
+      move(dt) {
+        for (const p of ppl) p.x += p.vx * dt;
+      },
+    },
     init() {
       ppl = [];
       nx = 1.2;

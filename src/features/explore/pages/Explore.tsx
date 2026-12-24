@@ -1,25 +1,46 @@
 import "../explore.scss";
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
-import gaze from "../../../../public/v8/gaze.svg?raw";
-import { popoColors } from "../../../shared/assets/popo";
+import { type AnimationEvent, type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { Stars } from "../../../shared/ui/Stars";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { Star } from "../../../shared/ui/Star";
+import { Stars } from "../../../shared/ui/Stars";
 import { chapters, games, gameTitle, maxStars, type Game } from "../../games";
-import { useGameStore } from "../../progress";
+import { setFog, useGameStore } from "../../progress";
 import { chapterAt, fogHeight, mapPosition } from "../data/mapPoints";
+import { stagePicture, steppingStones } from "../model/pixelArt";
+import { MapScenery } from "../ui/MapScenery";
+import { Walker } from "../ui/Walker";
 import { LockNotice } from "./LockNotice";
 
-const main = games.filter((g) => g.chapter);
+// 자동은 기기 시간 6~18시를 낮으로 본다. 게임 원본처럼 새로 열면 자동으로 돌아온다.
+const times = ["자동", "☀ 낮", "☾ 밤"];
+let savedTime = 0;
+const isNight = (time: number) => {
+  if (time) return time === 2;
+  const hour = new Date().getHours();
+  return hour < 6 || hour >= 18;
+};
 
-// 원화의 검정 눈동자(#000)는 유지하고 몸통(black), 귀, 그림자만 바꾼다.
-const markers = popoColors.map(({ body, ears, feet }) => {
-  // 라임 몸통은 원본 귀와 같은 색이므로 각 원본 색을 한 번만 치환한다.
-  const colors: Record<string, string> = { black: body, "#d4fc4f": ears, "#383737": feet };
-  const svg = gaze.replace(/fill="(black|#d4fc4f|#383737)"/g, (_, key) => `fill="${colors[key]}"`);
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-});
+// 안개 아래쪽 경계를 물결 모양으로 자른다.
+const fogEdge = "polygon(0 0, 100% 0, " + Array.from({ length: 101 }, (_, i) => {
+  const x = 201 - i * 2.01;
+  const wave = 4 * Math.sin(x * 0.33) + 3 * Math.sin(x * 0.11 + 1);
+  return `${((x / 201) * 100).toFixed(2)}% calc(100% - ${(16 - wave * 2).toFixed(1)}px)`;
+}).join(", ") + ")";
+
+// 한 번 반짝인 빛은 0.3~3.5초 쉬었다가 크기와 자리를 조금 바꿔 다시 반짝인다. 큰 빛은 드물게 나온다.
+function twinkleLater({ target }: AnimationEvent) {
+  const { style } = target as HTMLElement;
+  style.animation = "none";
+  void (target as HTMLElement).offsetWidth;
+  style.animation = "";
+  const size = Math.random();
+  style.backgroundPositionY = (size < 0.45 ? 0 : size < 0.8 ? -34 : -68) + "px";
+  const shift = () => Math.round(Math.random() * 6 - 3) * 2 + "px";
+  style.translate = shift() + " " + shift();
+  style.animationDelay = (0.3 + Math.random() ** 2 * 3.2).toFixed(2) + "s";
+}
 
 function placeMarkers(view: HTMLDivElement) {
   view.style.setProperty("--scroll-offset", view.scrollTop + "px");
@@ -27,25 +48,28 @@ function placeMarkers(view: HTMLDivElement) {
 
 export function Explore() {
   const { state: request } = useLocation();
-  const { state, stars, next, canPlay, cleared, pendingChapter } = useGameStore();
-  const locked = main.find((g) => !canPlay(g.code));
-  const frontier = main.filter((g) => canPlay(g.code)).at(-1)!;
+  const { state, stars, next, fog, canPlay, cleared } = useGameStore();
+  const current = games.find((g) => g.code === next)!;
+  // 안개를 켠 채 첫 동네를 끝냈다면 그 동네의 마지막 게임에 머문다.
+  const reachable = canPlay(next) ? current : games.filter((g) => canPlay(g.code)).at(-1)!;
   const requested = games.find((g) => g.code === (request?.code ?? request?.gameId ?? next));
   const [selected, select] = useState(() =>
-    requested && canPlay(requested.code) ? requested : frontier,
+    requested && canPlay(requested.code) ? requested : reachable,
   );
   const [panel, setPanel] = useState<"game" | { target: Game; fromPlace?: boolean } | null>(() => {
     if (requested && !canPlay(requested.code)) return { target: requested, fromPlace: !!request?.placeId };
     return request?.placeId || request?.gameId ? "game" : null;
   });
-  const [fog, setFog] = useState(!!panel && panel !== "game");
   const focused = panel && panel !== "game" ? panel.target : selected;
   const map = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const point = useRef<HTMLButtonElement>(null);
-  const [zone, setZone] = useState(selected.chapter || 1);
+  const popup = useRef<HTMLElement>(null);
+  const [time, setTime] = useState(savedTime);
+  const night = isNight(time);
+  const [zone, setZone] = useState(selected.chapter);
   useLayoutEffect(() => {
-    const focus = () => {
+    function center() {
       const view = map.current;
       if (!view || !point.current) return;
       const height = view.clientHeight;
@@ -54,13 +78,37 @@ export function Explore() {
         ? view.scrollHeight - height - 48
         : point.current.offsetTop - height * 0.45;
       placeMarkers(view);
-    };
-    if (!panel && positioned.current) return;
+    }
+    // 고른 지점이 화면 안에 있으면 지도를 고정해 포포가 걷는 모습을 보여 주고, 가려질 때만 민다.
+    function reveal() {
+      const view = map.current;
+      if (!view || !point.current) return;
+      const y = point.current.offsetTop - view.scrollTop;
+      if (y < 0 || y > view.clientHeight) return center();
+      const top = 130, bottom = view.clientHeight - (popup.current?.offsetHeight ?? 0) - 90;
+      if (y < top || y > bottom)
+        view.scrollTo?.({ top: view.scrollTop + y - (y < top ? top + 30 : bottom - 30), behavior: "smooth" });
+    }
+    if (!positioned.current) center();
+    else if (panel) reveal();
     positioned.current = true;
-    focus();
-    window.addEventListener("resize", focus);
-    return () => window.removeEventListener("resize", focus);
+    window.addEventListener("resize", center);
+    return () => window.removeEventListener("resize", center);
   }, [focused, panel]);
+  function toggleFog() {
+    const covering = !fog;
+    setFog(covering);
+    if (covering && focused.chapter > 1) {
+      // 고른 게임이 안개에 덮이면 첫 동네로 돌아간다.
+      const first = games.filter((g) => g.chapter === 1);
+      positioned.current = false;
+      select(first.find((g) => !cleared(g.code)) ?? first.at(-1)!);
+      setPanel(null);
+    } else if (!covering && panel && panel !== "game") {
+      select(panel.target);
+      setPanel("game");
+    }
+  }
   return (
     <section className="ga-explore" data-node-id={panel && panel !== "game" ? "3188:12409" : "3188:12355"}>
       <div
@@ -81,16 +129,21 @@ export function Explore() {
         }}
       >
         <div className="ga-land">
-          {locked && fog && (
+          <MapScenery night={night} color={state.color} />
+          {fog && (
             <div
               aria-hidden="true"
               className="ga-fog"
-              style={{ height: fogHeight(frontier.code, locked.code) }}
+              data-night={night || undefined}
+              style={{ height: fogHeight(1), "--fog-edge": fogEdge } as CSSProperties}
             />
           )}
-          <div className="ga-markers" style={{ "--popo-marker": markers[state.color] ?? markers[0] } as CSSProperties}>
+          <img className="ga-scenery" src={steppingStones} alt="" />
+          <div className="ga-markers">
             {games.map((g) => {
               const blocked = !canPlay(g.code);
+              const kind = blocked ? "locked" : cleared(g.code) ? "done" : "open";
+              const won = state.best[g.code] ?? 0;
               return (
                 <button
                   type="button"
@@ -100,12 +153,10 @@ export function Explore() {
                   aria-pressed={selected === g}
                   aria-expanded={!!panel && focused === g}
                   aria-disabled={blocked}
-                  className={cleared(g.code) ? "done" : ""}
                   style={mapPosition(g.code)}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (blocked) {
-                      if (g.chapter > frontier.chapter) setFog(true);
                       setPanel({ target: g });
                       return;
                     }
@@ -113,11 +164,19 @@ export function Explore() {
                     setPanel("game");
                   }}
                 >
-                  {blocked && <LineIcon name="lock" size={15} />}
-                  {g.chapter ? g.code : "+"}
+                  <img src={stagePicture(g.code, kind)} alt="" />
+                  {selected === g && (
+                    <img className="ga-ring" src={stagePicture(g.code, kind, true)} alt="" />
+                  )}
+                  {!blocked && (
+                    <span className="ga-stage-stars">
+                      {[1, 2, 3].map((i) => <Star key={i} size={24} won={i <= won} />)}
+                    </span>
+                  )}
                 </button>
               );
             })}
+            <Walker target={focused.code} color={state.color} />
           </div>
         </div>
       </div>
@@ -129,54 +188,45 @@ export function Explore() {
           {zone} {chapters[zone - 1]}
         </h1>
         <span>
-          <img src="/v8/confirmed/star-small.webp" width="24" alt="별" />
+          <Star size={24} alt="별" />
           {stars} / {maxStars}
         </span>
-        <Link to={paths.gameList} state={{ chapter: focused.chapter }}>
-          목록
+        <Link to={paths.gameList} state={{ chapter: focused.chapter }} aria-label="목록">
+          <LineIcon name="list" size={22} />
         </Link>
       </header>
-      {locked && (
+      <div className="ga-map-tools">
         <button
           type="button"
-          className="ga-fog-toggle"
-          aria-pressed={fog}
-          aria-label="안개"
-          onClick={() => setFog(!fog)}
+          aria-label={"맵 시간: " + times[time]}
+          onClick={() => {
+            savedTime = (time + 1) % times.length;
+            setTime(savedTime);
+          }}
         >
+          {times[time]}
+        </button>
+        <button type="button" aria-pressed={fog} aria-label="안개" onClick={toggleFog}>
           {fog ? "안개 켬" : "안개 끔"}
         </button>
-      )}
+      </div>
       {!panel && (
         <Link className="ga-book" to={paths.collection} aria-label="도감">
           <span>
             도감
-            <img src="/v8/confirmed/star-small.webp" width="38" alt="" />
+            <Star size={38} />
           </span>
+          <i aria-hidden="true" onAnimationEnd={twinkleLater}><b /><b /><b /></i>
         </Link>
       )}
       {panel && panel !== "game" && (
-        <article className="ga-popup">
-          <LockNotice {...panel} next={next} pendingChapter={pendingChapter} />
-          {pendingChapter ? (
-            <Link className="v-btn" to={href.comic(String(pendingChapter))}>
-              다음 이야기 보기
-            </Link>
-          ) : (
-            <button
-              className="v-btn"
-              onClick={() => {
-                select(frontier);
-                setPanel("game");
-              }}
-            >
-              현재 단계로 돌아가기
-            </button>
-          )}
+        <article className="ga-popup" ref={popup}>
+          <LockNotice {...panel} />
+          <button className="v-btn" onClick={toggleFog}>안개 끄기</button>
         </article>
       )}
       {panel === "game" && canPlay(selected.code) && (
-        <article className="ga-popup">
+        <article className="ga-popup" ref={popup}>
           <small>
             {state.plays[selected.code]
               ? "최고 기록 " + (state.highs[selected.code] ?? 0).toLocaleString("ko-KR")
@@ -184,7 +234,7 @@ export function Explore() {
           </small>
           <h2>
             {gameTitle(selected)}
-            <Stars count={state.best[selected.code] ?? 0} />
+            <Stars count={state.best[selected.code] ?? 0} size={24} />
           </h2>
           <p>{selected.tip}</p>
           <Link to={href.tutorial(selected.code)} className="v-btn">

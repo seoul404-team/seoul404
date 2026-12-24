@@ -25,7 +25,7 @@ export const guides: GuideData[] = [
       ["내린 역에서 보증금 받기", "환급기에 카드를 넣어요"],
     ],
     tip: "카드는 들어갈 때와 나올 때 모두 찍어요.",
-    practice: "bonus-1",
+    practice: "3-3",
     illustrated: true,
   },
   {
@@ -70,7 +70,7 @@ export const guides: GuideData[] = [
       ["내릴 때도 찍기", "나갈 때 한 번 더 찍어야 해요"],
     ],
     tip: "교통카드는 들어갈 때와 나올 때 모두 찍어요.",
-    practice: "bonus-1",
+    practice: "3-3",
     illustrated: true,
   },
   {

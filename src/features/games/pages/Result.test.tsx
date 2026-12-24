@@ -22,7 +22,7 @@ async function showResult(id: string, preview?: string) {
   return router;
 }
 
-it("첫 성공은 카드로 연결하고 5번째 별을 모은 경우에만 자물쇠를 연다", async () => {
+it("첫 성공은 카드로 연결하고 4번째 별을 모은 경우에만 자물쇠를 연다", async () => {
   const { finish } = await import("../../progress");
   finish(games[0], "tower", { stars: 2, score: 420, unit: "m" });
   finish(games[1], "katsu", { stars: 3, score: 9000, unit: "점" });
@@ -31,10 +31,10 @@ it("첫 성공은 카드로 연결하고 5번째 별을 모은 경우에만 자�
   expect(screen.getByText("9,000점")).toBeTruthy();
   expect(screen.getByText("최고 9,000점")).toBeTruthy();
   expect(screen.getByText("별 +3")).toBeTruthy();
-  expect(screen.getByText("전체 5 / 51")).toBeTruthy();
+  expect(screen.getByText("전체 5 / 48")).toBeTruthy();
   expect(screen.getByText("꾸미기 아이템이 열렸어요!")).toBeTruthy();
   expect(screen.getByText("남산 돈까스는 접시만큼 커서 유명해요.")).toBeTruthy();
-  fireEvent.click(screen.getByText("받은 카드 보기"));
+  fireEvent.click(screen.getByText("카드 받기"));
   await screen.findByText("돈까스 접시");
   expect(router.state.location.pathname).toBe(href.cards("katsu"));
   router.dispose();
@@ -50,9 +50,10 @@ it("재도전은 최고 기록과 실제 증가분을 표시하고 카드 중복
   expect(screen.getByText("680m")).toBeTruthy();
   expect(screen.getByText("최고 800m")).toBeTruthy();
   expect(screen.getByText("별 +0")).toBeTruthy();
-  expect(screen.getByText("2개 더 모으면 꾸미기 열림")).toBeTruthy();
-  expect(screen.queryByText("받은 카드 보기")).toBeNull();
+  expect(screen.getByText("1개 더 모으면 꾸미기 열림")).toBeTruthy();
+  expect(screen.queryByText("카드 받기")).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: /다음 게임.*1-2 남산 돈까스/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "시작하기" }));
   await screen.findByTitle("1-2 미니게임");
   expect(router.state.location.pathname).toBe(href.tutorial("1-2"));
   router.dispose();
@@ -76,7 +77,7 @@ it("실패 시 필요한 기록을 표시하고 같은 게임을 다시 시작�
   const router = await showResult("fail");
   expect(screen.getByText("이번 기록 1m · 별 0개")).toBeTruthy();
   expect(screen.getByText("별 1개까지 299m 더!")).toBeTruthy();
-  expect(screen.queryByText("받은 카드 보기")).toBeNull();
+  expect(screen.queryByText("카드 받기")).toBeNull();
   expect(screen.getByRole("link", { name: "탐사 맵으로" }).getAttribute("href")).toBe(paths.exploration);
   fireEvent.click(screen.getByRole("link", { name: "다시 하기" }));
   await screen.findByTitle("1-1 미니게임");

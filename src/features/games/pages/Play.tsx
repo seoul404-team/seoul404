@@ -5,7 +5,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { finish, useGameStore } from "../../progress";
 import { games } from "../data/games";
-import { SecretIntro } from "./SecretIntro";
+import { GameIntro } from "./GameIntro";
 import { GameEngine } from "../engine/GameEngine";
 
 export function Play({ tutorial = false }: { tutorial?: boolean }) {
@@ -14,17 +14,17 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const game = games.find((g) => g.code === gameId);
   const { state, canPlay } = useGameStore();
   const navigate = useNavigate();
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState<string>();
   if (!game) return <Missing />;
   const code = game.code;
   if (!canPlay(code)) return <Navigate replace to={paths.exploration} state={redirectState} />;
-  const intro = tutorial && code === "1-1";
-  if (intro && !ready) return <SecretIntro game={game} start={() => setReady(true)} />;
+  if (tutorial && ready !== code) return <GameIntro game={game} start={() => setReady(code)} />;
   return (
     <GameEngine
       key={code + String(tutorial)}
       code={code}
-      showTutorial={tutorial && !intro}
+      // 안내는 한 판을 끝내기 전까지만 자동으로 띄운다. 그 뒤에는 일시정지의 '하는 법'으로 다시 본다.
+      showTutorial={tutorial && !state.plays[code]}
       colorIndex={state.color}
       sound={state.sound}
       bestScore={state.highs[code] ?? 0}

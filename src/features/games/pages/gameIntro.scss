@@ -1,0 +1,63 @@
+@use "../../../shared/styles/mapBackdrop" as *;
+
+.ga-intro {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: max(var(--safe-top), min(108px, 11.6cqh)) 20px max(34px, var(--safe-bottom));
+  color: white;
+  text-align: center;
+  letter-spacing: -.02em;
+  @include map-backdrop($fog: false);
+  background-position: center -2900px;
+
+  &[data-chapter="2"] { background-position-y: -2490px; }
+  &[data-chapter="3"] { background-position-y: -2000px; }
+  &[data-chapter="4"] { background-position-y: -1520px; }
+  &[data-chapter="5"] { background-position-y: -760px; }
+  &[data-stage="1-1"] {
+    background: linear-gradient(#0e0c20bd, #0e0c20bd), url("/v8/discovery/stage.webp") center / cover;
+  }
+
+  > img { display: block; width: 120px; height: 104px; object-fit: contain; margin: 0 auto 24px; }
+  h1 { font-size: 22px; line-height: 26px; }
+  p { color: #fffc; font-size: 14px; line-height: 20px; }
+  > p { margin-top: 12px; }
+  article {
+    margin: clamp(20px, 8cqh, 76px) 0 20px;
+    padding: 16px 18px 20px;
+    background: #171429eb;
+    border: 1px solid #ffffff40;
+    border-radius: 16px;
+    text-align: left;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      + div { margin-top: 14px; }
+    }
+  }
+  h2 { font-size: 16px; line-height: 22px; color: #ffde59; margin-bottom: 26px; }
+  strong { display: block; font-size: 16px; line-height: 22px; margin-bottom: 6px; }
+  .tv-thumb {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    padding: 0;
+    border-radius: 15px;
+    &.locked { padding: 9px; background: #f2f2f3; }
+  }
+  button {
+    flex: none;
+    position: sticky;
+    bottom: max(34px, var(--safe-bottom));
+    margin-top: auto;
+    min-height: 58px;
+    border-radius: 20px;
+    background: #ffe05c;
+    color: #1c1c1e;
+    font-size: 16px;
+    font-weight: 700;
+  }
+}

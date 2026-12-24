@@ -141,6 +141,42 @@ Object.assign(IM, {
       { t: "↓", a: "아래" },
     ],
     keys: { ArrowUp: 0, w: 0, " ": 1, ArrowRight: 1, Enter: 1, ArrowDown: 2, s: 2 },
+    coach: {
+      steps: [
+        {
+          t: "↑ ↓를 누르면 줄을 바꿔요",
+          pt: "가고 싶은 줄을 누르면 옮겨 가요",
+          s: "직접 눌러 봐요. 가고 싶은 줄을 눌러도 돼요",
+          pc: "밝은 곳이나 ↑ ↓ 키를 눌러 봐요",
+          holes: () => [
+            { x: 6, y: RY() + 14 * DOT, w: W - 12, h: 40 * DOT, k: 0, quiet: !isPC() },
+            { x: 6, y: RY() + 105 * DOT, w: W - 12, h: 40 * DOT, k: 2, quiet: !isPC() },
+            ...(isPC() ? [] : [{ pad: 0, k: 0 }, { pad: 2, k: 2 }, { x: 40, y: ly(1) - 62, w: 90, h: 74 }]),
+          ],
+          act: (k) => games[0].press(k),
+        },
+        {
+          t: "앞에 사람이 있으면 벨을 울려요",
+          s: "따릉 버튼을 누르면 비켜줘요",
+          pc: "Space를 누르면 비켜줘요. 직접 눌러 봐요",
+          off: "벨을 눌러 봐요",
+          enter() {
+            ob = [{ k: "man", l: ln, x: 210, c: 0, w: 0, yy: ly(ln) }];
+          },
+          holes: () => [
+            { x: 170, y: ly(ln) - 92, w: 80, h: 104 },
+            isPC() ? { x: -9, y: -9, w: 0, h: 0, k: 1, quiet: 1 } : { pad: 1, k: 1 },
+          ],
+          act: () => games[0].press(1),
+        },
+        coGoal("하트를 지키며 멀리 달리면 별을 받아요", "부딪히면 하트가 줄어요. 동전 3개를 모으면 피버! 대여소에 들르면 하트가 차요"),
+      ],
+      move(dt) {
+        y += (ly(ln) - y) * Math.min(1, dt * 13);
+        ring -= dt;
+        for (const o of ob) if (o.mv) o.yy += (ly(o.to) - o.yy) * Math.min(1, dt * 7);
+      },
+    },
     init() {
       wk = [];
       wn = 2;

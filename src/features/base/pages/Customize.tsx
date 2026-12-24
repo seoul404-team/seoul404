@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { Art } from "../../collection";
-import { games } from "../../games";
+import { games, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
 import { availableDecor, categories, decor, itemGroup } from "../model/decor";
 import { arrange, equip, nextDirection, sprites } from "../model/room";
@@ -33,7 +33,7 @@ export function Customize() {
     const game = games.find((g) => g.item === name);
     if (game) return t(owned.has(name) ? "reward" : "earn", game.code + " " + label(game.name));
     if (itemGroup(name) === 0) {
-      const count = decor[0].indexOf(name) * 5;
+      const count = decor[0].indexOf(name) * starsPerItem;
       return count === 0 ? t("first") : t(owned.has(name) ? "worn" : "need", count);
     }
     return t(itemGroup(name) === 2 ? "furniture" : "free");
@@ -125,7 +125,7 @@ export function Customize() {
               ) : (
                 <Art name={item} />
               )}
-              {!owned.has(item) ? (dress ? "★ " + i * 5 : "???") : label(item)}
+              {!owned.has(item) ? (dress ? "★ " + i * starsPerItem : "???") : label(item)}
             </button>
           ))}
         </div>

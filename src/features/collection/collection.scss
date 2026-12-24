@@ -63,6 +63,7 @@
   }
 }
 .rm-collection-tabs {
+  position: relative;
   display: flex;
   height: 44px;
   border-radius: 22px;
@@ -70,7 +71,22 @@
   padding: 4px;
   margin-bottom: 24px;
   &:has(button:first-child[aria-pressed="true"]) { margin-bottom: 16px; }
+  // 흰 버튼 하나가 고른 탭으로 미끄러진다.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc(50% - 4px);
+    border-radius: 18px;
+    background: white;
+  }
+  &:has(button:last-child[aria-pressed="true"])::before { transform: translateX(100%); }
+  @media (prefers-reduced-motion: no-preference) {
+    &::before { transition: transform .28s cubic-bezier(.3, .9, .3, 1); }
+    button { transition: color .2s; }
+  }
   button {
+    position: relative;
     flex: 1;
     border-radius: 18px;
     font-size: 14px;
@@ -78,9 +94,7 @@
     font-weight: 500;
     &[aria-pressed="true"] {
       color: $ink;
-      background: white;
       font-weight: 700;
-      border: 1px solid #d1d1d6;
     }
   }
 }

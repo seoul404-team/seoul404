@@ -2,7 +2,7 @@ import { chapters, games, type Game } from "../../games";
 
 export type Card = { game: Game; place: boolean };
 
-export const region = (g: Game) => chapters[g.chapter - 1] ?? "보너스";
+export const region = (g: Game) => chapters[g.chapter - 1];
 
 export const title = ({ game, place }: Card) => (place ? game.place : game.item);
 

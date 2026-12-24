@@ -136,7 +136,7 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
 it("포포의 여덟 방향과 착용 상태는 함께 저장되고, 잠긴 옷은 착용되지 않는다", async () => {
   const router = await openEditor();
   click("노리개");
-  expect(screen.getByText("별 5개를 모으면 열려요.")).toBeTruthy();
+  expect(screen.getByText("별 4개를 모으면 열려요.")).toBeTruthy();
   click("확인");
   click("갓");
   const cat = button("포포 돌리기");

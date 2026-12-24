@@ -147,6 +147,30 @@ Object.assign(IM, {
       { t: "O", no: 1, a: "O, 맞아요", img: "qzO", c: "#6db3ff" },
       { t: "X", no: 1, a: "X, 틀려요", img: "qzX", c: "#ff6b5e" },
     ],
+    coach: {
+      steps: [
+        {
+          t: "맞으면 O, 아니면 X를 눌러요",
+          s: "문제를 읽고 직접 답해 봐요",
+          pc: "문제를 읽고 답해 봐요. O · X 키도 돼요",
+          miss: "아쉬워요! 반대쪽을 눌러 봐요",
+          holes: () => [
+            { x: 10, y: 84, w: W - 20, h: H * 0.48 },
+            { pad: 0, k: 0 },
+            { pad: 1, k: 1 },
+          ],
+          act(k) {
+            if ((k === 0) !== !!q[1]) return false;
+            games[0].press(k);
+          },
+        },
+        coGoal("하트를 지키며 점수를 모으면 별을 받아요", "틀리거나 시간이 다 되면 하트가 줄어요. 어려울수록 점수가 커요"),
+      ],
+      move(dt) {
+        inT += dt;
+        if (fb) fb.age = (fb.age || 0) + dt;
+      },
+    },
     init() {
       life = 3;
       n = 0;

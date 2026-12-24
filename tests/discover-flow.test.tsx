@@ -34,7 +34,7 @@ function tiles(grid: HTMLElement) {
   return Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"), image => image.src);
 }
 
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
@@ -63,7 +63,7 @@ it("위치 추적은 동의 후에만 시작하며 잠긴 장소의 이름을 �
   fireEvent.click(screen.getByLabelText("내 위치"));
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText("다산성곽길")).toBeNull();
   fireEvent.click(search("전자상가 꼭대기").getByRole("button", { name: /전자상가 꼭대기/ }));
-  await screen.findByText("잠금 해제 방법 보기");
+  await screen.findByText("게임으로 열기");
   expect(screen.queryByText("세운옥상")).toBeNull();
   expect(router.state.location).toMatchObject({ pathname: "/places/euljiro-28", search: "" });
   router.dispose();
@@ -360,8 +360,8 @@ it("각 동네의 장소 좌표가 서로 겹치지 않는다", () => {
 it("승차권 검색과 기록 삭제는 게임 카드 수 및 기존 저장 데이터를 변경하지 않는다", async () => {
   localStorage.setItem(key, JSON.stringify({ gift: true, onboarded: true, saved: ["tower"] }));
   const router = await visit(paths.collection);
-  expect(screen.getByText("0 / 32")).toBeTruthy();
-  fireEvent.click(screen.getByText("무엇을 찾고 있냥?"));
+  expect(screen.getByText("0 / 31")).toBeTruthy();
+  await act(() => router.navigate(paths.search));
   const input = await screen.findByRole("searchbox");
   fireEvent.change(input, { target: { value: "승차권" } });
   fireEvent.click(screen.getByText("서울행 승차권"));
@@ -380,11 +380,13 @@ it("승차권 검색과 기록 삭제는 게임 카드 수 및 기존 저장 데
   reopened.dispose();
 });
 
-it("빈 회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {
+it("안개를 켜면 회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {
+  const { setFog } = await import("../src/features/progress");
+  setFog(true);
   const router = await visit(paths.recovery);
   expect(screen.getByText("0%")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("성수 게임 0 / 3"));
-  expect((await screen.findByRole("status")).textContent).toContain("1-1 끝없는 남산");
+  expect((await screen.findByRole("status")).textContent).toContain("4-1 서울숲 따릉이 단계는 안개에 덮여");
   expect(screen.queryByText("4-1 서울숲 따릉이")).toBeNull();
   expect(router.state.location).toMatchObject({ pathname: paths.gameList, state: { chapter: 4 } });
   router.dispose();
@@ -420,7 +422,7 @@ it("보류된 훈훈호떡은 기본 추천과 핀에서 빼고 원본과 획득
     JSON.stringify({
       onboarded: true,
       viewedChapters: [1],
-      best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1, "2-1": 1 },
+      best: { "1-1": 1, "1-2": 1, "1-3": 1, "5-1": 1, "2-1": 1 },
     }),
   );
   const router = await visit(paths.discover);
@@ -444,15 +446,15 @@ it("강변의 잠긴 벤치는 게임으로, 망원시장은 장소 요약과 �
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/옛사람들이 강을 바라보던/)).toBeNull();
   fireEvent.focus(screen.getByLabelText("장소 검색"));
   fireEvent.click(search("옛사람들이 강을 바라보던").getByRole("button", { name: /옛사람들이 강을 바라보던/ }));
-  const open = await screen.findByText("잠금 해제 방법 보기");
-  expect(open.getAttribute("href")).toBe(paths.exploration);
+  const open = await screen.findByText("게임으로 열기");
+  expect(open.getAttribute("href")).toBe(href.tutorial("2-2"));
   expect(
     within(
       screen.getByRole("heading", { name: /옛사람들이 강을 바라보던/ }).closest("section")!,
     ).getByText(/2-2 한강 라면을 깨면/),
   ).toBeTruthy();
   fireEvent.click(open);
-  expect((await screen.findByRole("status")).textContent).toContain("1-1 끝없는 남산");
+  await waitFor(() => expect(router.state.location.pathname).toBe(href.tutorial("2-2")));
   expect(screen.queryByTitle(/미니게임/)).toBeNull();
   await act(() => router.navigate(-1));
   await act(() => router.navigate(-1));
@@ -698,7 +700,7 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
 });
 
 it("클리프 서울의 요약과 확장 갤러리는 실사만 표시하고 드래그·휠·탭을 처리한다", async () => {
-  localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1 } }));
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1, "5-1": 1 } }));
   const photos = await import("../src/features/places/data/photos");
   const gallery = await import("../src/features/places/data/galleryImages");
   const hero = vi.spyOn(photos, "getPlacePhoto").mockResolvedValue(new Blob(["hero"], { type: "image/webp" }));

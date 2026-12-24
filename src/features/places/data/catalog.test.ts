@@ -16,7 +16,8 @@ it("제공된 장소 147곳과 숨은 명소 30곳을 실제 카탈로그에 반
     expect(p.hours).toBe(row.opening_hours);
     expect(p.price).toBe(row.representative_price);
     expect(p.mapUrl).toBe(row.map_url);
-    if (p.game) expect(areas[games.find((g) => g.code === p.game)!.chapter - 1]).toBe(p.area);
+    // 해방촌 108계단(5-1)만 을지로 챕터이면서 남산 장소를 연다.
+    if (p.game) expect(p.area).toBe(p.game === "5-1" ? "namsan" : areas[Number(p.game[0]) - 1]);
   }
 });
 
@@ -61,7 +62,7 @@ it("실사는 로컬에 복제하지 않고 기존 원화가 지정된 요약만
   expect(places.filter((p) => p.preview)).toHaveLength(29);
 });
 
-it("본편 15편의 보상과 A/B 추천을 분리하고, 다음 게임을 깨야 하는 장소를 미리 추천하지 않는다", async () => {
+it("장소가 있는 15개 게임의 보상과 A/B 추천을 분리하고, 다음 게임을 깨야 하는 장소를 미리 추천하지 않는다", async () => {
   const { recommendationsFor } = await import("./recommendations");
   const { findPlace } = await import("../model/place");
   const completed = new Set<string>();
@@ -73,13 +74,13 @@ it("본편 15편의 보상과 A/B 추천을 분리하고, 다음 게임을 깨�
     completed.add(game.code);
     const choices = recommendationsFor(game.code, cleared);
     const reward = findPlace(game);
-    if (!game.chapter) {
+    if (!game.place) {
       expect(reward).toBeUndefined();
       expect(choices).toHaveLength(0);
       continue;
     }
     expect(reward?.name).toBe(game.place);
-    expect(reward?.area).toBe(areas[game.chapter - 1]);
+    expect(reward?.area).toBe(game.code === "5-1" ? "namsan" : areas[game.chapter - 1]);
     expect(reward?.game ?? game.code).toBe(game.code);
     rewards.add(reward!.id);
     expect(choices).toHaveLength(2);

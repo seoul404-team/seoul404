@@ -1,4 +1,5 @@
 @use "../../shared/styles/tokens" as *;
+@use "../../shared/styles/mapBackdrop" as *;
 
 .ga-celebrate {
   --confetti-top: 0px;
@@ -10,13 +11,8 @@
   overflow: hidden;
   text-align: center;
   color: white;
-  background: linear-gradient(#0e0c20bd, #0e0c20bd),
-    url("/v8/explore/fog-lock.webp"), url("/v8/explore/lights.webp"), url("/v8/explore/landmarks.webp"),
-    url("/v8/explore/near.webp"), url("/v8/explore/mid.webp"),
-    url("/v8/explore/far.webp"), url("/v8/explore/sky.webp"), #0e0c20;
-  background-size: 100% 3850px;
+  @include map-backdrop;
   background-position: center -2300px;
-  background-repeat: no-repeat;
 
   .ga-celebration-heading, .ga-celebration-popo, .ga-stamp {
     display: block;
@@ -31,7 +27,7 @@
   }
   .ga-celebration-popo {
     position: absolute;
-    inset: 650px 0 auto;
+    inset: 694px 0 auto;
     width: 120px;
     height: 104px;
     object-fit: contain;
@@ -48,10 +44,12 @@
       height: 58px;
       background: white;
       color: $ink;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
-      border-radius: 29px;
+      border-radius: 20px;
       &:last-child { background: #ffe05c; }
+      small { font-size: 12px; font-weight: 400; color: #000000a6; }
+      &:has(small) { align-content: center; gap: 2px; }
     }
   }
 }
@@ -132,11 +130,14 @@
 .ga-reward-info {
   margin-top: 30px;
   min-height: 86px;
-  align-items: center;
-  gap: 8px;
-  h2 { font-size: 17px; line-height: 24px; color: #ffe05c; }
-  p { margin-top: 6px; font-size: 13px; line-height: 19px; color: #fffc; }
-  > :last-child { flex-shrink: 0; filter: invert(1); }
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h2 { font-size: 16px; line-height: 22px; color: #ffe05c; }
+  span { display: flex; align-items: center; gap: 6px; flex: none; font-size: 14px; }
+  span > :last-child { filter: invert(1); }
+  p { font-size: 14px; line-height: 20px; color: #fffc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .ga-clear {
   background-position: center -1500px;
@@ -309,16 +310,5 @@
     height: 768px;
     object-fit: cover;
     image-rendering: pixelated;
-  }
-}
-.ga-cards[data-milestone="true"] {
-  .ga-pair strong { font-size:14px; }
-  .ga-celebration-popo { top:708px; }
-  .ga-secret-more {
-    display:flex; align-items:center; justify-content:space-between; background:#121024c7;
-    border:1px solid #fff4; margin:10px 20px; border-radius:14px; padding:13px 18px; text-align:left;
-    strong { font-size:14px; }
-    p { font-size:13px; color:#fffc; margin-top:7px; }
-    span { color:#ffe05c; }
   }
 }
