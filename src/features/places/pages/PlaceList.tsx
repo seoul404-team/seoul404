@@ -1,3 +1,5 @@
+import { myCopy } from "../../my";
+import { useGameStore } from "../../progress";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
@@ -18,6 +20,8 @@ const seoulRank = (id: string) => {
 
 export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const { state } = useLocation();
+  const { state: profile } = useGameStore();
+  const t = myCopy(profile.language);
   const { locked, saved, countOpen } = useTravel();
   const { districtId } = useParams();
   const area = districtId ?? "all";
@@ -35,12 +39,13 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const mapUrl = districtId ? href.districtMap(districtId) : paths.discover;
   if (seoul) list.sort((a, b) => seoulRank(a.id) - seoulRank(b.id));
   return (
-    <article className={seoul ? "tv-list seoul-list" : "tv-list"}>
+    <article lang={savedOnly ? t.lang : undefined} className={seoul ? "tv-list seoul-list" : "tv-list"}>
       <div className="tv-list-head">
         <Header
-          title={savedOnly ? "저장한 곳" : heading ? heading + " 장소 목록" : "장소 목록"}
+          backLabel={savedOnly ? t.back : undefined}
+          title={savedOnly ? t.saved : heading ? heading + " 장소 목록" : "장소 목록"}
           back={savedOnly ? paths.my : mapUrl}
-          right={savedOnly ? list.length + "곳" : "열린 곳 " + countOpen(all) + " / " + all.length}
+          right={savedOnly ? t.count(list.length) : "열린 곳 " + countOpen(all) + " / " + all.length}
         />
         {!savedOnly && (
           <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label="장소 필터">
@@ -63,18 +68,22 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
           seoul ? (
             <SeoulRow key={p.id} place={p} filter={filter} variant="list" />
           ) : (
-            <Row key={p.id} place={p} locked={locked(p)} filter={filter} group={group?.id} />
+            <Row
+              key={p.id}
+              badge={savedOnly ? (locked(p) ? t.locked : p.game ? t.hidden : t.popular) : undefined}
+              place={p} locked={locked(p)} filter={filter} group={group?.id}
+            />
           ),
         )}
         {!list.length && (
           <div className="tv-empty">
-            <p>{filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}</p>
+            <p>{savedOnly ? t.emptySaved : filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}</p>
           </div>
         )}
       </div>
       <footer className="tv-list-actions">
         <Link className="v-btn" to={mapUrl} state={mapState}>
-          지도에서 보기
+          {savedOnly ? t.map : "지도에서 보기"}
         </Link>
       </footer>
     </article>

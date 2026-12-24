@@ -1,3 +1,4 @@
+@use "../../shared/i18n/typography";
 @use "../../shared/styles/tokens" as *;
 $line: #d1d1d6;
 
@@ -505,4 +506,11 @@ $line: #d1d1d6;
     font-size: 12px;
     color: $gray;
   }
+}
+
+.pr-my, .pr-settings, .pr-emergency, .tv-list[lang] {
+  @include typography.readable;
+}
+.pr-my:is(:lang(ja), :lang(zh)) .pr-options > :is(a, div) {
+  font-weight: 400;
 }

@@ -1,5 +1,7 @@
+import { myCopy } from "../data/copy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
+import { countryName } from "../data/countryNames";
 import { chapters } from "../../games";
 import { usePlaces, useTravel } from "../../places";
 import { useGameStore } from "../../progress";
@@ -16,6 +18,7 @@ const myArt = import.meta.glob<string>([
 export function My({ emergency = false }: { emergency?: boolean }) {
   const places = usePlaces();
   const { state, update, stamps } = useGameStore();
+  const t = myCopy(state.language);
   const { saved } = useTravel();
   const savedCount = places.filter((place) => saved(place.id)).length;
   const start = new Date(state.started);
@@ -25,21 +28,21 @@ export function My({ emergency = false }: { emergency?: boolean }) {
     .map((x) => String(x).padStart(2, "0"))
     .join(".");
   const rows = [
-    ["Phone", "긴급 연락처", paths.emergency, "112 · 119 · 1345 · 대사관"],
-    ["Mark", "저장한 곳", paths.saved, savedCount + "곳"],
-    ["Flag", "국적", paths.nationality, state.country || "미설정"],
-    ["Globe", "언어", paths.language, state.language],
-    ["Sound", "소리"],
-    ["Pin", "위치", paths.location],
-    ["Star", "시작 이야기 다시 보기", paths.intro],
-    ["Link", "계정 연결", paths.account, state.linked],
+    ["Phone", t.emergency, paths.emergency, "112 · 119 · 1345 · " + t.embassy],
+    ["Mark", t.saved, paths.saved, t.count(savedCount)],
+    ["Flag", t.country, paths.nationality, countryName(state.country, t.lang) || t.none],
+    ["Globe", t.language, paths.language, state.language],
+    ["Sound", t.sound],
+    ["Pin", t.location, paths.location],
+    ["Star", t.replay, paths.intro],
+    ["Link", t.account, paths.account, state.linked],
   ];
   return (
     <>
-      <div className="pr-my" inert={emergency}>
+      <div className="pr-my" lang={t.lang} inert={emergency}>
         <header>
-          <h1>마이</h1>
-          <Link to={paths.profile} aria-label="프로필 설정">
+          <h1>{t.my}</h1>
+          <Link to={paths.profile} aria-label={t.profile}>
             <img src={myArt["/public/v8/profile/gear.svg"]} alt="" />
           </Link>
         </header>
@@ -49,13 +52,13 @@ export function My({ emergency = false }: { emergency?: boolean }) {
           </span>
           <div>
             <strong>{state.nickname}</strong>
-            <small>착륙일자 {date}</small>
+            <small>{t.landed} {date}</small>
           </div>
           <b>D+{days}</b>
         </Link>
         <section className="pr-stamps">
           <header>
-            <h2>스탬프</h2>
+            <h2>{t.stamps}</h2>
             <b>
               {stamps.length} / {chapters.length}
             </b>
@@ -67,9 +70,9 @@ export function My({ emergency = false }: { emergency?: boolean }) {
                 <span key={name} className={earned ? "earned" : ""}>
                   <img
                     src={myArt[`/public/v8/${earned ? "stamp" : "empty"}-${i + 1}.webp`]}
-                    alt={earned ? "획득" : "미획득"}
+                    alt={earned ? t.earned : t.missing}
                   />
-                  {name}
+                  {t.areas[i]}
                 </span>
               );
             })}
