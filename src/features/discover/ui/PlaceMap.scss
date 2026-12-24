@@ -1,5 +1,8 @@
 .pm-map {
   --line: 1.5px solid #d1d1d4;
+  --pm-header-top: max(var(--safe-top), min(58px, 10%));
+  --pm-card-bottom: calc(var(--nav-bottom) + 75px);
+  --pm-card-height: min(196px, 44%);
   position: relative;
   isolation: isolate;
   height: 100%;
@@ -10,8 +13,8 @@
 
   > header {
     position: absolute;
-    top: 58px;
-    left: 16px;
+    top: var(--pm-header-top);
+    inset-inline: 16px;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -24,7 +27,8 @@
       background: white;
     }
     > div {
-      width: 294px;
+      flex: 1 1 auto;
+      min-width: 0;
       height: 50px;
       border-radius: 20px;
       justify-content: space-between;
@@ -33,7 +37,8 @@
         height: 100%;
         display: flex;
         align-items: center;
-        padding-inline: 19px;
+        padding-inline: min(19px, 3cqw);
+        white-space: nowrap;
         font-weight: 600;
         &.pm-overview {
           padding-inline: 12px;
@@ -53,7 +58,8 @@
     > a {
       justify-content: center;
       height: 40px;
-      width: 97px;
+      flex: 0 0 min(97px, 28%);
+      white-space: nowrap;
       border-radius: 12px;
       color: #111112;
       font-weight: 700;
@@ -63,7 +69,7 @@
 
   > nav {
     position: absolute;
-    top: 114px;
+    top: calc(var(--pm-header-top) + 56px);
     display: flex;
     width: 100%;
     gap: 8px;
@@ -264,7 +270,7 @@
     }
   }
   .pm-label {
-    transform: translateX(clamp(calc(8px - var(--pin-x) + 50%), 0px, calc(422px - var(--pin-x) - 50%)));
+    transform: translateX(clamp(calc(8px - var(--pin-x) + 50%), 0px, calc(100cqw - 8px - var(--pin-x) - 50%)));
   }
 }
 
@@ -272,8 +278,8 @@
   display: grid;
   place-items: center;
   position: absolute;
-  left: 370px;
-  top: 574px;
+  right: 16px;
+  bottom: calc(var(--pm-card-bottom) + var(--pm-card-height) + 14px);
   width: 44px;
   height: 44px;
   border: var(--line);
@@ -283,10 +289,8 @@
 
 .pm-card {
   position: absolute;
-  top: 632px;
-  left: 16px;
-  width: 398px;
-  height: 196px;
+  inset: auto 16px var(--pm-card-bottom);
+  height: var(--pm-card-height);
   border-radius: 20px;
   background: white;
   border: var(--line);
@@ -298,7 +302,7 @@
     font-weight: 600;
     line-height: normal;
     letter-spacing: -0.02em;
-    max-width: 274px;
+    max-width: calc(100% - 74px);
     height: 30px;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -347,4 +351,12 @@
 }
 .pm-pin[aria-current="location"] .pm-thumb {
   outline: 2px solid var(--pin-accent, #d4fc4f);
+}
+
+@container (max-height: 32rem) {
+  .pm-map { --pm-card-height: min(164px, 42%); }
+  .pm-card { padding: 10px 14px; }
+  .pm-card > div { inset: auto 14px 10px; }
+  .pm-card > div .v-btn { min-height: 42px; }
+  .pm-card > p + p { -webkit-line-clamp: 1; }
 }

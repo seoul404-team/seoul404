@@ -5,6 +5,7 @@ import { Missing } from "../../../shared/ui/Missing";
 import { areas, byId, districtPhotos, photoIntent, previewIntent, Row, Thumb, title, useTravel, type Place } from "../../places";
 import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
 import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
+import { useMapSize } from "../hooks/useMapSize";
 import { courseMapStops, courseMapView, coursePreview } from "../model/courseMap";
 import { project, tileSize, visibleTiles } from "../model/streetMap";
 import { CourseMapOverlay } from "../ui/CourseMapOverlay";
@@ -22,17 +23,18 @@ function walkingDirections(place: Place) {
 
 function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: string; area: string; course: string } }) {
   const points = useDiscoveryPoints();
+  const { ref, size } = useMapSize(coursePreview);
   const pins = courseMapStops(stops, points);
-  const view = courseMapView(pins, coursePreview, 22, 128);
+  const view = courseMapView(pins, size, 22, size.height - 22);
   if (!view) return null;
-  return <div className="walking-map">
+  return <div className="walking-map" ref={ref}>
     <Link className="walking-map-tiles" aria-label={title(mapState.area) + " 코스 지도 열기"} to={paths.discover} state={mapState}>
-      {visibleTiles(view, coursePreview).map(({ src, left, top }) =>
+      {visibleTiles(view, size).map(({ src, left, top }) =>
         <img key={src} src={src} alt="" width={tileSize} height={tileSize} draggable={false}
           style={{ left, top }} onError={e => { e.currentTarget.hidden = true; }} />
       )}
     </Link>
-    <CourseMapOverlay view={view} size={coursePreview} stops={pins} separate renderPin={({ place, number, label, style, className }) =>
+    <CourseMapOverlay view={view} size={size} stops={pins} separate renderPin={({ place, number, label, style, className }) =>
       <Link key={place.id} className={className} style={style} aria-label={label} to={paths.discover}
         state={{ ...mapState, focus: place.id }} {...previewIntent(place)}><span>{number}</span></Link>
     } />

@@ -10,7 +10,7 @@
   }
   > header {
     position: absolute;
-    inset: 56px 16px auto;
+    inset: max(var(--safe-top), min(56px, 8%)) 16px auto;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -32,6 +32,9 @@
 }
 .osm-window {
   position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   background: #e8e8e6;
   overflow: clip;
   cursor: grab;
@@ -68,11 +71,11 @@
   }
   img { position: relative; width: 36px; }
 }
-.osm-map-context { position: absolute; inset: 120px 16px auto; pointer-events: none; }
+.osm-map-context { position: absolute; inset: calc(max(var(--safe-top), min(56px, 8%)) + 64px) 16px auto; pointer-events: none; }
 .osm-map:has(.osm-map-context) .osm-issue:not([role="alert"]) { top: 152px; }
 .osm-actions {
   position: absolute;
-  inset: auto 16px 132px;
+  inset: auto 16px calc(var(--nav-bottom) + 82px);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -103,4 +106,4 @@
   &[role="alert"] { inset: auto 24px 308px; }
 }
 
-.osm-map:has(.sm-card) .osm-actions { bottom:352px; }
+.osm-map:has(.sm-card) .osm-actions { bottom:min(352px, 68%); }

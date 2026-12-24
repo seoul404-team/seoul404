@@ -388,14 +388,19 @@ it("지도 타일 오류는 수동 재시도할 수 있고 기기 위치 권한 
   router.dispose();
 });
 
-it("축소된 앱 프레임에서도 두 손가락 확대와 한 손가락 이동이 이어진다", async () => {
+it("짧은 지도에서도 두 손가락 확대와 한 손가락 이동이 이어진다", async () => {
   const router = visit(paths.streetMap);
   const map = screen.getByLabelText("OpenStreetMap 지도 영역");
   // 합성 터치 이벤트는 jsdom의 활성 포인터 목록에 등록되지 않는다.
   vi.spyOn(map, "setPointerCapture").mockImplementation(() => {});
-  vi.spyOn(map, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 30, 215, 408));
-  const first = { button: 0, pointerId: 1, clientX: 100, clientY: 234 };
-  const second = { button: 0, pointerId: 2, clientX: 150, clientY: 234 };
+  vi.spyOn(map, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 30, 375, 408));
+  Object.defineProperties(map, {
+    clientWidth: { value: 375 },
+    clientHeight: { value: 408 },
+  });
+  fireEvent(window, new Event("resize"));
+  const first = { button: 0, pointerId: 1, clientX: 100, clientY: 154 };
+  const second = { button: 0, pointerId: 2, clientX: 150, clientY: 154 };
   fireEvent.pointerDown(map, first);
   fireEvent.pointerDown(map, second);
   fireEvent.pointerMove(map, { ...second, clientX: 190 });
@@ -404,9 +409,38 @@ it("축소된 앱 프레임에서도 두 손가락 확대와 한 손가락 이�
   const pin = await within(map).findByRole("button", { name: "N서울타워" });
   const left = parseFloat(pin.style.left);
   fireEvent.pointerMove(map, { ...first, clientX: 110 });
-  expect(parseFloat(pin.style.left)).toBeCloseTo(left + 20);
+  expect(parseFloat(pin.style.left)).toBeCloseTo(left + 10);
   fireEvent.pointerCancel(map, first);
   fireEvent.pointerMove(map, { ...first, clientX: 120 });
-  expect(parseFloat(pin.style.left)).toBeCloseTo(left + 20);
+  expect(parseFloat(pin.style.left)).toBeCloseTo(left + 10);
+  router.dispose();
+});
+
+it("뷰포트가 회전해도 같은 중심과 배율로 타일과 핀을 다시 배치한다", async () => {
+  let resize: (() => void) | undefined;
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(measure: () => void) { resize = measure; }
+    observe() {}
+    disconnect() {}
+  });
+  const router = visit(paths.streetMap);
+  const map = screen.getByLabelText("OpenStreetMap 지도 영역");
+  const pin = await within(map).findByRole("button", { name: "N서울타워" });
+  const tower = landmarks.get("tower")!;
+  let size = { width: 390, height: 844 };
+  Object.defineProperties(map, {
+    clientWidth: { get: () => size.width },
+    clientHeight: { get: () => size.height },
+  });
+
+  for (const viewport of [size, { width: 430, height: 390 }]) {
+    size = viewport;
+    act(() => resize?.());
+    const expected = screenPoint(seoul, tower, size);
+    expect(parseFloat(pin.style.left)).toBeCloseTo(expected.left);
+    expect(parseFloat(pin.style.top)).toBeCloseTo(expected.top);
+    expect(Array.from(map.querySelectorAll<HTMLImageElement>(".osm-tile"), tile => tile.src))
+      .toEqual(visibleTiles(seoul, size).map(tile => tile.src));
+  }
   router.dispose();
 });

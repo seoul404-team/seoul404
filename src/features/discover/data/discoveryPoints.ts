@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { places, usePlaces } from "../../places";
+import { discoveryLayout } from "../model/discoveryLayout";
 import { minZoom, project, seoul, tileSize, viewport, type Coordinates, type View } from "../model/streetMap";
 import { hiddenPreviewPoints } from "./hiddenPoints";
 import { fetchMapPoints, type MapPoints } from "./mapPoints";
@@ -64,8 +65,8 @@ function extent(values: number[], trimEdges: boolean) {
   return { center: (low + high) / 2, span: high - low };
 }
 
-export function districtView(area: string, points: MapPoints, hiddenOnly = false): View {
-  if (!hiddenOnly && area === "namsan") {
+export function districtView(area: string, points: MapPoints, hiddenOnly = false, size = viewport): View {
+  if (!hiddenOnly && area === "namsan" && size.width >= viewport.width && size.height >= viewport.height - 24) {
     // 타워의 높이와 배율을 유지하고 백범광장과 한옥마을 양쪽에 같은 여백을 둔다.
     const tower = points.get("tower");
     const park = points.get("park");
@@ -86,15 +87,16 @@ export function districtView(area: string, points: MapPoints, hiddenOnly = false
   const x = extent(pins.map((pin) => pin.x), !hiddenOnly);
   const y = extent(pins.map((pin) => pin.y), !hiddenOnly);
   // 검색창과 필터 아래부터 하단 조작부 위까지 핀을 배치한다.
-  const width = viewport.width - 2 * 40;
-  const top = hiddenOnly ? 212 : 185;
-  const bottom = hiddenOnly ? 680 : viewport.height - 116;
+  const width = size.width - 2 * 40;
+  const layout = discoveryLayout(size);
+  const top = (hiddenOnly ? 212 : 185) + layout.headerOffset;
+  const bottom = Math.max(top + 24, layout.collapsed - (hiddenOnly ? 84 : 64));
   const fit = Math.min(1, width / x.span, (bottom - top) / y.span);
   const zoom = Math.max(minZoom, closest + Math.floor(Math.log2(fit)));
   const scale = 2 ** (zoom - closest);
   return {
     zoom,
     x: x.center * scale,
-    y: y.center * scale + (viewport.height - top - bottom) / 2,
+    y: y.center * scale + (size.height - top - bottom) / 2,
   };
 }

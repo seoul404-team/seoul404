@@ -1,7 +1,7 @@
 import { places, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
-import { screenPoint, viewport, type View } from "./streetMap";
+import { screenPoint, viewport, type MapSize, type View } from "./streetMap";
 
 type Box = { left: number; top: number; width: number; height: number };
 type Pin = {
@@ -10,6 +10,7 @@ type Pin = {
 type Options = {
   eligible: Set<string>; selected?: Place; saved: (id: string) => boolean;
   bottom: number; illustrated: boolean; filter: string; reserved: Box[]; locked?: (place: Place) => boolean;
+  size?: MapSize; headerOffset?: number;
 };
 const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
 
@@ -29,7 +30,7 @@ function overlaps(a: Box, b: Box) {
 // 글자 수 때문에 다른 좌표의 핀을 묶지 않는다. 아이콘 위치를 먼저 확정하고
 // 이름은 아래, 위, 양옆 순으로 빈 자리를 찾는다.
 export function discoveryPins(view: View, points: MapPoints, options: Options) {
-  const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked } = options;
+  const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size: screen = viewport, headerOffset = 0 } = options;
   const pins: Pin[] = [];
   const density = mapPinDensity(view.zoom);
   const candidates = places.flatMap(place => {
@@ -37,8 +38,8 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     if (!eligible.has(id)) return [];
     const point = points.get(id);
     if (!point || (place.visitOnHold && !place.game)) return [];
-    const { left, top } = screenPoint(view, point);
-    if (left < 16 || left > viewport.width - 16 || top < 177 || top > bottom) return [];
+    const { left, top } = screenPoint(view, point, screen);
+    if (left < 16 || left > screen.width - 16 || top < 177 + headerOffset || top > bottom) return [];
     const current = id === selected?.id;
     const focus = current && !place.game && !illustrated;
     const highlighted = filter !== "전체" && place.tags.includes(filter);
@@ -46,7 +47,7 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
       saved(id) ? 20 : highlighted ? 22 : 18;
     const icon = { left: left - size / 2, top: focus ? top - 68 : top - size / 2,
       width: size, height: focus ? 68 : size };
-    if (icon.left < 1 || icon.left + size > viewport.width - 1 || icon.top < 158 ||
+    if (icon.left < 1 || icon.left + size > screen.width - 1 || icon.top < 158 + headerOffset ||
         reserved.some(box => overlaps(icon, box))) return [];
     // 묶음에는 개방된 명소의 원화를 먼저 보여 주고 잠긴 명소는 확대나 목록에서 찾는다.
     const rank = current ? 9 : landmarks.has(id) ? 8 : place.game ? (locked?.(place) ? 6 : 7) :
@@ -79,7 +80,7 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
       n + (letter === " " ? .4 : /[0-9]/.test(letter) ? .65 : 1), 0);
     const width = Math.min(caption ? 192 : 136, Math.ceil(length * (caption ? 14 : 12)) + (caption ? 30 : 6));
     const height = caption ? 32 : 17;
-    const clamp = (x: number) => Math.max(6, Math.min(x, viewport.width - width - 6));
+    const clamp = (x: number) => Math.max(6, Math.min(x, screen.width - width - 6));
     const x = clamp(left - width / 2);
     const gap = caption ? 6 : 3;
     const below = icon.top + icon.height + gap;
@@ -94,7 +95,7 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
         { left: clamp(left - 10), top: y },
       ]),
     ].map(p => ({ ...p, width, height })).find(box =>
-      box.left >= 5 && box.left + width <= viewport.width - 5 && box.top >= 160 &&
+      box.left >= 5 && box.left + width <= screen.width - 5 && box.top >= 160 + headerOffset &&
       box.top + height <= bottom + 20 && !occupied.some(other => other !== icon && overlaps(box, other)));
     if (pin.label) {
       occupied.push(pin.label);

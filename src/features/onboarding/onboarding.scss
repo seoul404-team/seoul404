@@ -34,7 +34,7 @@ $line: #d1d1d4;
   50% { transform: translateY(-9px); }
 }
 
-// V8 확정 시안 1-1~1-5. 고정 430 × 932 프레임 안에서 실제 Figma 좌표를 사용합니다.
+// V8 확정 시안 1-1~1-5.
 .pr-splash,
 .pr-film {
   display: block;
@@ -55,10 +55,10 @@ $line: #d1d1d4;
   background: #1c1c1f;
   img {
     position: absolute;
-    top: 90px;
+    top: 9.65%;
     left: 0;
-    width: 430px;
-    height: 766px;
+    width: 100%;
+    height: 82.2%;
     object-fit: cover;
   }
   .pr-skip {
@@ -122,9 +122,8 @@ $line: #d1d1d4;
 }
 .pr-welcome {
   position: relative;
-  height: 100%;
+  min-height: 100%;
   padding: 0;
-  overflow: hidden;
   letter-spacing: normal;
   background: #fefefe;
   &:lang(en) h1,
@@ -333,13 +332,11 @@ $line: #d1d1d4;
     font-weight: 700;
   }
 }
-// 확정 첫 안내 1-6~1-8. dialog의 줌은 부모 프레임에서 상속되므로 중복 축소하지 않습니다.
+// 확정 첫 안내 1-6~1-8.
 .pr-tour {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
   margin: auto;
-  width: 430px;
-  height: 932px;
   padding: 0;
   border: 0;
   color: white;
@@ -351,8 +348,9 @@ $line: #d1d1d4;
     display: flex;
     position: absolute;
     top: 194px;
-    left: 29px;
-    width: 380px;
+    left: min(29px, 6%);
+    right: min(21px, 5%);
+    max-height: calc(100% - 64px);
     min-height: 117px;
     text-align: left;
     color: $ink;
@@ -399,7 +397,7 @@ $line: #d1d1d4;
       content: "";
       position: absolute;
       top: calc(100% - 18px);
-      left: 198px;
+      left: min(198px, 55%);
       width: 80px;
       height: 68px;
       background: url("../../../public/v8/profile/guide.svg?inline") center no-repeat;
@@ -435,3 +433,31 @@ $line: #d1d1d4;
   > span:last-child { letter-spacing: 0.02em; }
 }
 .pr-settings.pr-lang:lang(zh) .v-header h1 { font-weight: 500; }
+
+// 좁거나 짧은 화면에서는 다음 버튼까지 같은 흐름으로 읽고 스크롤할 수 있다.
+@container (max-width: 25rem) or (max-height: 54rem) {
+  .pr-welcome {
+    display: flex;
+    flex-direction: column;
+    padding: max(110px, calc(var(--safe-top) + 60px)) 24px max(32px, var(--safe-bottom));
+    gap: 24px;
+    > header, > .v-btn, &.pr-lang .pr-choices { position: relative; inset: auto; }
+    > header { padding-right: 0; }
+    h1 { font-size: clamp(24px, 7cqw, 32px); line-height: 1.2; }
+    > .v-btn { flex: none; min-height: 56px; }
+    .pr-skip { top: max(16px, var(--safe-top)); }
+  }
+  .pr-welcome.pr-lang {
+    header { padding-right: clamp(56px, 20%, 88px); }
+    > .v-btn { inset: auto; margin-top: auto; }
+  }
+  .pr-guest {
+    > img, > div, .pr-social { position: relative; inset: auto; }
+    > img { align-self: center; }
+  }
+  .pr-gift {
+    align-items: center;
+    > h1, > p, > section, > img { position: relative; inset: auto; }
+    > .v-btn { align-self: stretch; margin-top: auto; }
+  }
+}

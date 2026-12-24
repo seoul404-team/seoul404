@@ -13,7 +13,11 @@
   section {
     display: grid;
     gap: 10px;
-    width: 362px;
+    width: min(362px, 100% - 32px);
+    max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 24px);
+    overflow: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
     padding: 28px 24px 16px;
     border-radius: 28px;
     background: white;
@@ -40,8 +44,8 @@
   .dm-cancel { min-height: 44px; color: $gray; font-size: 14px; }
 
   &[data-step="ask"] section {
-    width: 334px;
-    min-height: 580px;
+    width: min(334px, 100% - 32px);
+    min-height: min(580px, 100% - var(--safe-top) - var(--safe-bottom) - 24px);
     padding: 24px 22px 22px;
     border-radius: 32px;
     background: #f0f0f2;
@@ -90,7 +94,7 @@
       content: "";
       box-sizing: border-box;
       position: absolute;
-      top: 72px;
+      top: calc(50% - 10px);
       left: calc(50% - 10px);
       width: 20px;
       height: 20px;
@@ -105,8 +109,7 @@
     background: rgb(244 244 245 / 38.5%);
     section {
       position: relative;
-      margin-bottom: 40px;
-      width: 382px;
+      width: min(382px, 100% - 32px);
       gap: 8px;
       padding: 30px 24px 24px;
       border-radius: 20px;

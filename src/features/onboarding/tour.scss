@@ -12,7 +12,7 @@
   }
 
   .pr-skip {
-    top: 8px;
+    top: max(8px, var(--safe-top));
     right: 16px;
     width: 84px;
     height: 36px;

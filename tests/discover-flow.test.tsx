@@ -779,10 +779,14 @@ it("위치 추적 종료와 동네 선택 후에는 늦은 GPS 응답이 지도�
   router.dispose();
 });
 
-it.each([375, 390, 430])("%ipx 화면에서 터치 이동과 핀 선택, 뒤로 가기로 지도 위치를 유지한다", async width => {
+it.each([[375, 551], [390, 728], [430, 816]])("%ipx 화면에서 터치 이동과 핀 선택, 뒤로 가기로 지도 위치를 유지한다", async (width, height) => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
-  const height = 816 * width / 430;
+  Object.defineProperties(grid, {
+    clientWidth: { value: width },
+    clientHeight: { value: height },
+  });
+  fireEvent(window, new Event("resize"));
   grid.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
   const down = { pointerId: 1, pointerType:"touch", button: 0, clientX:width/2, clientY:height/2 };
   const moved = { ...down, clientX:down.clientX + width/10, clientY:down.clientY - height/10 };
@@ -790,14 +794,14 @@ it.each([375, 390, 430])("%ipx 화면에서 터치 이동과 핀 선택, 뒤로 
   fireEvent.pointerMove(grid, moved);
   fireEvent.pointerUp(grid, moved);
   const tower = () => within(grid).getByLabelText("N서울타워");
-  expect(parseFloat(tower().style.left)).toBeCloseTo(258);
-  expect(parseFloat(tower().style.top)).toBeCloseTo(326.4);
+  expect(parseFloat(tower().style.left)).toBeCloseTo(width * .6);
+  expect(parseFloat(tower().style.top)).toBeCloseTo(height * .4);
   fireEvent.click(tower());
   await screen.findByLabelText("장소 요약");
-  expect(tower().style.left).toBe("215px");
+  expect(tower().style.left).toBe(`${width / 2}px`);
   await act(() => router.navigate(-1));
-  expect(parseFloat(tower().style.left)).toBeCloseTo(258);
-  expect(parseFloat(tower().style.top)).toBeCloseTo(326.4);
+  expect(parseFloat(tower().style.left)).toBeCloseTo(width * .6);
+  expect(parseFloat(tower().style.top)).toBeCloseTo(height * .4);
   router.dispose();
 });
 

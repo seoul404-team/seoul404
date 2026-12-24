@@ -20,7 +20,7 @@ export function courseMapView(stops: CourseMapStop[], size: typeof coursePreview
   const xs = projected.map(p => p.x);
   const ys = projected.map(p => p.y);
   const [left, right, first, last] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const fit = Math.min(1, (size.width - 56) / (right - left), (bottom - top) / (last - first));
+  const fit = Math.min(1, Math.max(1, size.width - 56) / (right - left), Math.max(1, bottom - top) / (last - first));
   const zoom = Math.max(minZoom, baseZoom + Math.floor(Math.log2(fit)));
   const scale = 2 ** (zoom - baseZoom);
   return { x: (left + right) / 2 * scale, y: (first + last) / 2 * scale + (size.height - top - bottom) / 2, zoom };
