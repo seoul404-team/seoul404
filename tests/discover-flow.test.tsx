@@ -35,6 +35,7 @@ function tiles(grid: HTMLElement) {
 const key = "seoul404:local-v8:1";
 beforeEach(() => {
   localStorage.clear();
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
   vi.resetModules();
   mockLocation();
 });

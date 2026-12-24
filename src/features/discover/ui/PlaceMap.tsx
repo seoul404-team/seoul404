@@ -21,7 +21,7 @@ type Props = {
 // 2-12 망원동 3638:79745, 남산 3638:85005.
 export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate }: Props) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const { locked, isOpen, saved, countOpen } = useTravel();
   const district = title(area);
   const group = area === "namsan"
@@ -137,7 +137,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
               className={hidden ? "v-btn" : "v-btn soft"}
               to={href.place(active.id)}
               {...previewIntent(active, hidden)}
-              state={{ ...selection, fromMap: pathname }}
+              state={{ ...selection, fromMap: pathname, fromMapKey: key }}
             >
               {hidden ? "잠금 해제 방법 보기" : "정보 보기"}
             </Link>

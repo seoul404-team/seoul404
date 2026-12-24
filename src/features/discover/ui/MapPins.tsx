@@ -15,7 +15,7 @@ type Props = {
 
 export function MapPins({ area, filter, group, list, active, districtPoint }: Props) {
   const { isOpen } = useTravel();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const grouped = !group && area === "namsan" && filter === "전체";
   // 잠긴 명소는 남산 필터 시안에 제공된 도식 위치에서만 물음표로 표시한다.
   const open = list.filter(isOpen);
@@ -67,7 +67,7 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
         const selected = active === p;
         if (!isOpen(p)) return (
           <Link key={p.id} className="pm-pin pm-question" draggable={false}
-            to={href.place(p.id)} state={{ filter, fromMap:pathname }}
+            to={href.place(p.id)} state={{ filter, fromMap:pathname, fromMapKey:key }}
             aria-label={"숨은 명소 · " + p.hint} aria-current={selected ? "location" : undefined}
             style={{ left, top }}>?</Link>
         );
@@ -77,7 +77,7 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
             key={p.id}
             to={href.place(p.id)}
             {...previewIntent(p)}
-            state={{ filter, group, fromMap: pathname }}
+            state={{ filter, group, fromMap: pathname, fromMapKey: key }}
             aria-label={p.name}
             aria-current={selected ? "location" : undefined}
             data-discovered={true}

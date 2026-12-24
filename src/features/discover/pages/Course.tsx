@@ -30,7 +30,6 @@ function WalkingMap({ first }: { first: Place }) {
       <img key={src} src={src} alt="" width={tileSize} height={tileSize} draggable={false}
         style={{ left:left - x, top:top - y }} onError={e => { e.currentTarget.hidden = true; }} />
     )}
-    <small>© OpenStreetMap contributors</small>
   </Link>;
 }
 

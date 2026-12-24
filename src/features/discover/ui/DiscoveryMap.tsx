@@ -7,7 +7,7 @@ import type { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import type { useStreetMap } from "../hooks/useStreetMap";
 import { mapFade } from "../model/mapDesign";
 import { discoveryPins } from "../model/discoveryPins";
-import { accuracyRadius, project, screenPoint, viewport, type Coordinates } from "../model/streetMap";
+import { accuracyRadius, project, screenPoint, tileSize, viewport, type Coordinates } from "../model/streetMap";
 import { Tiles } from "../pages/StreetMap";
 import { DiscoveryPin } from "./DiscoveryPins";
 import { mapIcon, walkingPopo } from "./mapArt";
@@ -34,7 +34,7 @@ type Props = {
 };
 
 export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, selected, reveal, expanded, detail, blocked, choose, dismiss }: Props) {
-  const { view, controls, setView, panned } = map;
+  const { view, controls, focusOn, panned } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
   const [nearby, setNearby] = useState<Place[]>([]);
@@ -55,19 +55,19 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
   }
   const pins = detail ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked });
   const name = (p: Place) => locked(p) ? hiddenPinLabel : p.name;
-  const fade = mapFade(view);
+  const fade = mapFade({ ...view, y: Math.round(view.y / tileSize) * tileSize });
   function inspect(places: Place[]) {
     gps.stop();
     // 대표 핀만 중앙에 놓으면 확대할 때 함께 묶인 장소가 화면을 벗어난다.
     // 전체 묶음이 검색창과 시트 사이에 들어오는 배율까지만 확대한다.
-    for (let zoom = Math.min(17, view.zoom + 2); zoom > view.zoom; zoom--) {
+    for (let zoom = Math.min(17, Math.floor(view.zoom) + 2); zoom > view.zoom; zoom--) {
       const pixels = places.map(place => project(points.get(place.id)!, zoom));
       const xs = pixels.map(p => p.x);
       const ys = pixels.map(p => p.y);
       const left = Math.min(...xs), right = Math.max(...xs);
       const top = Math.min(...ys), low = Math.max(...ys);
       if (right - left > viewport.width - 70 || low - top > bottom - 177 - 40) continue;
-      setView({ x: (left + right) / 2, y: (top + low + viewport.height - 177 - bottom) / 2, zoom });
+      focusOn({ x: (left + right) / 2, y: (top + low + viewport.height - 177 - bottom) / 2, zoom });
       return;
     }
     setNearby(places);
@@ -97,11 +97,8 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
           <img src={mapIcon("ears")} alt=""/>}
       </div>}
     </div>
-    <div className="sm-attribution">
-      {following && fix && <span>위치 정확도 약 {Math.ceil(fix.accuracy)}m </span>}
-      {issue && <span role="alert">위치 추적이 중단되어 N서울타워로 돌아왔어요</span>}
-      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">© GeoNames</a>
-    </div>
+    {following && fix && <span className="sm-location-status">위치 정확도 약 {Math.ceil(fix.accuracy)}m</span>}
+    {issue && <span className="sm-location-status" role="alert">위치 추적이 중단되어 N서울타워로 돌아왔어요</span>}
     {!!nearby.length && <Dialog label="주변 장소" close={() => setNearby([])}>
       <div className="osm-nearby">{nearby.map(p => <button key={p.id} onClick={() => {
         const place = byId(p.id);

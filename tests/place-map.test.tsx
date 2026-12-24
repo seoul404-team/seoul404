@@ -18,6 +18,7 @@ function openMap(pathname: string, state?: { filter?: string; directions?: boole
 }
 
 it("남산 지도에서 잠긴 핀은 이름을 숨기고 필터에 따라 장소와 요약이 바뀐다", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
   const router = openMap(href.districtMap("namsan"));
   const view = screen.getByLabelText("지도 영역");
   const grid = within(view);

@@ -81,6 +81,24 @@ it.each(areas)("%s 숨은 명소 필터는 모든 사각 핀을 실제 위치에
   }
 });
 
+it("같은 화면 위치에 핀이 모이면 축소 지도에서 대표 아이콘과 이름을 더 적게 표시한다", () => {
+  const anchor = publicPoints.get("tower")!;
+  const ids = ["tower", "library", "cable", "park", "hanok", "tonkatsu", "mokmyeok", "burger"];
+  function pinLayout(zoom: number) {
+    const view = project(anchor, zoom);
+    const points = new Map(ids.map((id, index) => [id, {
+      lng: anchor.lng + (index % 4 - 1.5) * 35 * 360 / (256 * 2 ** zoom),
+      lat: anchor.lat + (index < 4 ? 16 : -16) * 360 * Math.cos(anchor.lat * Math.PI / 180) / (256 * 2 ** zoom),
+    }]));
+    return discoveryPins(view, points, { ...defaults, eligible: new Set(ids), reserved: [] });
+  }
+  const overview = pinLayout(12);
+  const detail = pinLayout(17);
+  expect(overview.length).toBeLessThan(detail.length);
+  expect(overview.filter(pin => pin.label).length).toBeLessThan(detail.filter(pin => pin.label).length);
+  expect(new Set(overview.flatMap(pin => pin.places.map(place => place.id)))).toEqual(new Set(ids));
+});
+
 it("을지로에서 잠긴 핀과 열린 핀이 겹치면 열린 핀의 원화를 보여 준다", () => {
   const view = districtView("euljiro", hiddenPreviewPoints, true);
   const eligible = new Set(["euljiro-31", "euljiro-32"]);

@@ -22,6 +22,7 @@ vi.mock("../src/features/discover/data/mapPoints", () => ({ fetchMapPoints: fetc
 let createSeoulRoutes: typeof import("../src/app/router").createSeoulRoutes;
 beforeEach(async () => {
   localStorage.clear();
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
   fetchPoints.mockClear();
   vi.resetModules();
   ({ createSeoulRoutes } = await import("../src/app/router"));
@@ -70,11 +71,13 @@ it("실제 지도는 권한 없이 열리고 축소 시 겹치는 핀은 묶어 
   const get = mockLocation();
   const router = visit(paths.discover);
   expect(document.querySelector("[src*='tile.openstreetmap.org']")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /OpenStreetMap|GeoNames/ })).toBeNull();
   fireEvent.click(screen.getByText("이런 곳 어때요?"));
   fireEvent.click(await screen.findByRole("link", { name: "실제 지도" }));
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
   expect(router.state.location.pathname).toBe(paths.streetMap);
-  expect(screen.getByRole("link", { name: /OpenStreetMap contributors/ }).getAttribute("href")).toContain("/copyright");
+  expect(map.closest(".osm-map")?.querySelector("footer")).toBeNull();
+  expect(screen.queryByRole("link", { name: /OpenStreetMap|GeoNames/ })).toBeNull();
   expect(await within(map).findByText("N서울타워")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("축소"));
   fireEvent.click(screen.getByLabelText("N서울타워, 세운상가 확대"));
@@ -90,6 +93,149 @@ it("실제 지도는 권한 없이 열리고 축소 시 겹치는 핀은 묶어 
   expect(pin.style.top).toBe("408px");
   expect(get).not.toHaveBeenCalled();
   router.dispose();
+});
+
+it.each([
+  { path: paths.discover, label: "지도 영역" },
+  { path: paths.streetMap, label: "OpenStreetMap 지도 영역" },
+])("$label — 마우스 휠과 터치패드 핀치는 같은 배율과 위치로 이동한다", async ({ path, label }) => {
+  const router = visit(path);
+  const map = await screen.findByLabelText(label);
+  map.getBoundingClientRect = () => new DOMRect(10, 20, 215, 408);
+  const tiles = () => Array.from(map.querySelectorAll<HTMLImageElement>(".osm-tile"),
+    tile => [tile.src, tile.style.left, tile.style.top, tile.parentElement?.style.transform]);
+  const initial = tiles();
+  function wheel(target: HTMLElement, deltaY: number, ctrlKey: boolean, timeStamp: number) {
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY, ctrlKey, clientX: 95, clientY: 130 });
+    Object.defineProperty(event, "timeStamp", { value: timeStamp });
+    return fireEvent(target, event);
+  }
+
+  expect(wheel(map, -100, false, 1000)).toBe(false);
+  const enlarged = tiles();
+  expect(enlarged).not.toEqual(initial);
+  expect(wheel(map, 4, true, 1200)).toBe(false);
+  expect(tiles()).toEqual(initial);
+  expect(wheel(map, -4, true, 1400)).toBe(false);
+  expect(tiles()).toEqual(enlarged);
+  expect(wheel(map, -4, true, 1420)).toBe(false);
+  expect(tiles()).toEqual(enlarged);
+  expect(wheel(document.body, -4, true, 1600)).toBe(true);
+  expect(tiles()).toEqual(enlarged);
+  router.dispose();
+});
+
+it("Safari의 핀치로도 브라우저 대신 실제 지도가 확대·축소된다", async () => {
+  const router = visit(paths.streetMap);
+  const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
+  const tile = () => map.querySelector<HTMLImageElement>(".osm-tile")?.src;
+  function gesture(type: string, scale = 1) {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "scale", { value: scale });
+    return fireEvent(map, event);
+  }
+
+  expect(tile()).toContain("/12/");
+  expect(gesture("gesturestart")).toBe(false);
+  expect(gesture("gesturechange", 1.1)).toBe(false);
+  expect(tile()).toContain("/12/");
+  expect(gesture("gesturechange", 1.3)).toBe(false);
+  expect(tile()).toContain("/13/");
+  expect(gesture("gesturechange", 0.98)).toBe(false);
+  expect(tile()).toContain("/12/");
+  expect(gesture("gestureend")).toBe(false);
+  router.dispose();
+});
+
+it.each(["브라우저 뒤로", "지도에서 보기"])("상세에서 %s로 돌아오면 같은 실제 지도 중심과 배율을 복원한다", async method => {
+  const router = visit(paths.streetMap);
+  const map = screen.getByLabelText("OpenStreetMap 지도 영역");
+  fireEvent.keyDown(map, { key: "+" });
+  fireEvent.keyDown(map, { key: "ArrowRight" });
+  const tiles = (grid: HTMLElement) => Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"),
+    tile => [tile.src, tile.style.left, tile.style.top, tile.parentElement?.style.transform]);
+  const before = tiles(map);
+  expect(before[0][0]).toContain("/13/");
+  fireEvent.click(await within(map).findByRole("link", { name: "N서울타워" }));
+  fireEvent.click(await screen.findByRole("link", { name: "N서울타워 상세 보기" }));
+  const returnToMap = await screen.findByRole("link", { name: "지도에서 보기" });
+  if (method === "브라우저 뒤로") await act(() => router.navigate(-2));
+  else fireEvent.click(returnToMap);
+  const restored = await screen.findByLabelText("OpenStreetMap 지도 영역");
+  expect(router.state.location.pathname).toBe(paths.streetMap);
+  expect(tiles(restored)).toEqual(before);
+  router.dispose();
+});
+
+function mockMapFrames() {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.spyOn(performance, "now").mockReturnValue(1000);
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    frames.set(++id, callback);
+    return id;
+  });
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => frames.delete(id));
+  return (time: number) => {
+    const queued = [...frames.values()];
+    frames.clear();
+    act(() => queued.forEach(frame => frame(time)));
+  };
+}
+
+it("방향키 이동을 프레임 사이에서 보간하고 정해진 위치에 멈춘다", async () => {
+  const draw = mockMapFrames();
+  const router = visit(href.streetPlace("tower"));
+  const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
+  const left = () => parseFloat(within(map).getByRole("link", { name: "N서울타워" }).style.left);
+  expect(left()).toBe(215);
+  fireEvent.keyDown(map, { key: "ArrowRight" });
+  expect(left()).toBe(215);
+  draw(1060);
+  expect(left()).toBeLessThan(215);
+  expect(left()).toBeGreaterThan(135);
+  draw(1300);
+  expect(left()).toBe(135);
+  router.dispose();
+  vi.restoreAllMocks();
+});
+
+it("픽셀 단위 터치패드 스크롤은 가로 입력이 섞여도 지도 중심에서 확대·축소한다", async () => {
+  const router = visit(href.streetPlace("tower"));
+  const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
+  const pin = () => within(map).getByRole("link", { name: "N서울타워" });
+  const layer = () => map.querySelector<HTMLElement>(".osm-tile-layer")?.style.transform ?? "";
+  const scale = () => Number(layer().match(/scale\(([^)]+)\)/)?.[1]);
+  expect(fireEvent.wheel(map, { deltaX: 18, deltaY: -10 })).toBe(false);
+  expect(scale()).toBeCloseTo(2 ** .1);
+  expect(parseFloat(pin().style.left)).toBeCloseTo(215);
+  expect(parseFloat(pin().style.top)).toBeCloseTo(408);
+  fireEvent.wheel(map, { deltaX: 18, deltaY: 20 });
+  expect(scale()).toBeCloseTo(2 ** -.1);
+  expect(parseFloat(pin().style.top)).toBeCloseTo(408);
+  router.dispose();
+});
+
+it("발견 지도에서 여행지를 누르면 현재 위치에서 출발해 점차 여행지를 화면 중심에 놓는다", async () => {
+  const draw = mockMapFrames();
+  const router = visit(paths.discover);
+  const map = within(await screen.findByLabelText("지도 영역"));
+  const pin = () => map.getByRole("button", { name: "남산케이블카" });
+  const left = () => parseFloat(pin().style.left);
+  const before = left();
+  expect(before).toBeLessThan(215);
+  fireEvent.click(pin());
+  await screen.findByLabelText("장소 요약");
+  expect(left()).toBeCloseTo(before);
+  draw(1260);
+  expect(left()).toBeGreaterThan(before);
+  expect(left()).toBeLessThan(215);
+  draw(1520);
+  expect(left()).toBeCloseTo(215);
+  expect(parseFloat(pin().style.top)).toBeCloseTo(408);
+  router.dispose();
+  vi.restoreAllMocks();
 });
 
 it.each([...landmarks.keys()])("%s 안내 지도에서 같은 장소의 실제 지도와 뒤로 이동한다", async (id) => {

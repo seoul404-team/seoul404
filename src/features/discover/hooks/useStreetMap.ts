@@ -1,12 +1,19 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type MouseEvent, type WheelEvent } from "react";
-import { move, viewport, zoomAt, type Pixel, type View } from "../model/streetMap";
+import { useCallback, useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent, type MouseEvent, type SetStateAction } from "react";
+import { interpolateMapView, move, viewport, zoomAt, type Pixel, type View } from "../model/streetMap";
+import { useMapMotion } from "./useMapMotion";
+
+const focusMotion = {
+  duration: 520,
+  easing: (t: number) => t * t * (3 - 2 * t),
+  interpolate: (from: View, to: View, t: number) => interpolateMapView(from, to, t, true),
+};
 
 // 앱 프레임은 CSS zoom으로 축소되므로 포인터도 430px 기준 좌표로 바꾼다.
-function offset(event: MouseEvent<HTMLDivElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
+function offset(element: HTMLDivElement, { clientX, clientY }: { clientX: number; clientY: number }) {
+  const rect = element.getBoundingClientRect();
   return {
-    x: rect.width ? ((event.clientX - rect.left) / rect.width - 0.5) * viewport.width : 0,
-    y: rect.height ? ((event.clientY - rect.top) / rect.height - 0.5) * viewport.height : 0,
+    x: rect.width ? ((clientX - rect.left) / rect.width - 0.5) * viewport.width : 0,
+    y: rect.height ? ((clientY - rect.top) / rect.height - 0.5) * viewport.height : 0,
   };
 }
 
@@ -20,29 +27,103 @@ function gesture(pointers: Map<number, Pixel>) {
 }
 
 export function useStreetMap(initial: View, onManualMove?: () => void) {
-  const [view, setView] = useState(initial);
+  const { view, setView, animateTo, moveDirectly, interrupt, animating } = useMapMotion(initial, interpolateMapView);
+  const mapRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Pixel>());
+  const lastPointer = useRef<{ clientX: number; clientY: number }>(undefined);
   const span = useRef(0);
   const panned = useRef(false);
-  const wheelAt = useRef(-Infinity);
+  const focusOn = useCallback((update: SetStateAction<View>) => animateTo(update, focusMotion), [animateTo]);
   function zoom(delta: number, anchor?: Pixel) {
     onManualMove?.();
-    setView((prev) => zoomAt(prev, delta, anchor));
+    animateTo(prev => zoomAt(prev, delta, anchor));
   }
+  const zoomFromGesture = useEffectEvent(zoom);
+
+  useEffect(() => {
+    const element = mapRef.current;
+    if (!element) return;
+    const map = element;
+    let ctrlWheelAt = -Infinity;
+    let safariPinch = false;
+    let gestureScale = 1;
+    let gestureAnchor: Pixel | undefined;
+
+    function wheel(event: WheelEvent) {
+      if (map.hasAttribute("inert") || event.defaultPrevented || event.metaKey || !event.deltaY) return;
+      // Chromium 계열의 터치패드 핀치는 Ctrl이 설정된 wheel로 들어온다.
+      // 확대 단계를 건너뛰는 이벤트에서도 페이지 확대를 막아야 한다.
+      event.preventDefault();
+      if (safariPinch) return;
+      const anchor = offset(map, event);
+      if (event.ctrlKey) {
+        if (event.timeStamp - ctrlWheelAt < 150) return;
+        ctrlWheelAt = event.timeStamp;
+        zoomFromGesture(-Math.sign(event.deltaY), anchor);
+        return;
+      }
+      // 마우스 휠과 터치패드 스크롤을 모두 가리킨 지점의 확대율로 변환한다.
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 3 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? 1 : 100;
+      zoomFromGesture(Math.max(-1, Math.min(1, -event.deltaY / unit)), anchor);
+    }
+
+    function startGesture(event: Event) {
+      if (map.hasAttribute("inert")) return;
+      event.preventDefault();
+      safariPinch = pointers.current.size < 2;
+      if (!safariPinch) return;
+      const point = event as Event & { clientX: number; clientY: number };
+      const cursor = Number.isFinite(point.clientX) && Number.isFinite(point.clientY) ? point : lastPointer.current;
+      gestureAnchor = cursor && offset(map, cursor);
+      gestureScale = 1;
+    }
+
+    function changeGesture(event: Event) {
+      if (map.hasAttribute("inert")) return;
+      event.preventDefault();
+      if (!safariPinch || pointers.current.size > 1) return;
+      const { scale } = event as Event & { scale: number };
+      if (!Number.isFinite(scale) || scale <= 0) return;
+      const ratio = scale / gestureScale;
+      const delta = ratio >= 1.25 ? 1 : ratio <= 0.8 ? -1 : 0;
+      if (!delta) return;
+      gestureScale = scale;
+      zoomFromGesture(delta, gestureAnchor);
+    }
+
+    function endGesture(event: Event) {
+      if (!map.hasAttribute("inert")) event.preventDefault();
+      safariPinch = false;
+    }
+
+    map.addEventListener("wheel", wheel, { passive: false });
+    // macOS Safari는 터치패드의 핀치를 별도 이벤트로 전달한다.
+    map.addEventListener("gesturestart", startGesture, { passive: false });
+    map.addEventListener("gesturechange", changeGesture, { passive: false });
+    map.addEventListener("gestureend", endGesture, { passive: false });
+    return () => {
+      map.removeEventListener("wheel", wheel);
+      map.removeEventListener("gesturestart", startGesture);
+      map.removeEventListener("gesturechange", changeGesture);
+      map.removeEventListener("gestureend", endGesture);
+    };
+  }, []);
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || pointers.current.size >= 2 || event.target !== event.currentTarget) return;
+    interrupt();
     panned.current = pointers.current.size > 0;
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    pointers.current.set(event.pointerId, offset(event));
+    pointers.current.set(event.pointerId, offset(event.currentTarget, event));
     span.current = gesture(pointers.current).span;
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const active = pointers.current;
+    if (event.pointerType === "mouse") lastPointer.current = { clientX: event.clientX, clientY: event.clientY };
     if (!active.has(event.pointerId)) return;
     const prev = gesture(active);
-    active.set(event.pointerId, offset(event));
+    active.set(event.pointerId, offset(event.currentTarget, event));
     const next = gesture(active);
     if (next.x === prev.x && next.y === prev.y && next.span === prev.span) return;
     panned.current = true;
@@ -50,14 +131,16 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     const ratio = span.current ? next.span / span.current : 1;
     const delta = ratio > 1.6 ? 1 : ratio < 0.625 ? -1 : 0;
     if (delta) span.current = next.span;
-    setView((view) => {
+    moveDirectly((view) => {
       const moved = move(view, prev.x - next.x, prev.y - next.y);
       return delta ? zoomAt(moved, delta, next) : moved;
     });
   }
 
   function release(event: PointerEvent<HTMLDivElement>) {
-    if (pointers.current.delete(event.pointerId)) span.current = 0;
+    if (!pointers.current.delete(event.pointerId)) return;
+    span.current = 0;
+    if (!pointers.current.size) interrupt();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -66,26 +149,22 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) onManualMove?.();
     if (key === "+" || key === "=") zoom(1);
     else if (key === "-") zoom(-1);
-    else if (key === "ArrowLeft") setView((prev) => move(prev, -80, 0));
-    else if (key === "ArrowRight") setView((prev) => move(prev, 80, 0));
-    else if (key === "ArrowUp") setView((prev) => move(prev, 0, -80));
-    else if (key === "ArrowDown") setView((prev) => move(prev, 0, 80));
+    else if (key === "ArrowLeft") animateTo((prev) => move(prev, -80, 0));
+    else if (key === "ArrowRight") animateTo((prev) => move(prev, 80, 0));
+    else if (key === "ArrowUp") animateTo((prev) => move(prev, 0, -80));
+    else if (key === "ArrowDown") animateTo((prev) => move(prev, 0, 80));
     else return;
     event.preventDefault();
   }
 
   return {
-    view, setView, zoom, panned,
+    view, setView, focusOn, zoom, panned, animating,
     controls: {
+      ref: mapRef,
       onPointerDown, onPointerMove, onKeyDown, onPointerUp: release,
       onPointerCancel: release, onLostPointerCapture: release,
-      onWheel(event: WheelEvent<HTMLDivElement>) {
-        if (event.ctrlKey || event.metaKey || !event.deltaY || event.timeStamp - wheelAt.current < 150) return;
-        wheelAt.current = event.timeStamp;
-        zoom(event.deltaY < 0 ? 1 : -1, offset(event));
-      },
       onDoubleClick(event: MouseEvent<HTMLDivElement>) {
-        if (event.target === event.currentTarget) zoom(1, offset(event));
+        if (event.target === event.currentTarget) zoom(1, offset(event.currentTarget, event));
       },
     },
   };

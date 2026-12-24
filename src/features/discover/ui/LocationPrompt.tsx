@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
 import { requestLocation, type LocationIssue } from "../model/location";
-import { tileSize, viewport, visibleTiles, type Fix, type View } from "../model/streetMap";
+import { atTileZoom, tileSize, viewport, visibleTiles, type Fix, type View } from "../model/streetMap";
 import { locationPopo, mapIcon } from "./mapArt";
 import "./locationPrompt.scss";
 
@@ -37,13 +37,12 @@ function LocationPreview({ view }: { view: View }) {
   const x = (viewport.width - 290) / 2;
   const y = (viewport.height - 150) / 2;
   return <div className="dm-location-preview">
-    {visibleTiles(view).map(({ src, top, left }) =>
+    {visibleTiles(atTileZoom(view)).map(({ src, top, left }) =>
       left + tileSize > x && top + tileSize > y && left < x + 290 && top < y + 150 &&
       <img key={src} src={src} crossOrigin="anonymous" alt="" width={tileSize} height={tileSize}
         style={{ left: left - x, top: top - y }} draggable={false} onError={e => { e.currentTarget.hidden = true; }} />
     )}
     <span>위치 표시 예시</span>
-    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">지도 제공 © OpenStreetMap contributors</a>
   </div>;
 }
 
