@@ -10,19 +10,23 @@ type Props = {
   size?: typeof viewport;
   stops: CourseMapStop[];
   separate?: boolean;
+  pinBounds?: { top: number; bottom: number };
   renderPin: (pin: Pin) => ReactNode;
 };
 
-const offsets = [[0, 0], [0, -40], [0, 40], [-40, 0], [40, 0], [-30, -30], [30, -30], [-30, 30], [30, 30]];
+const offsets = [[0, 0], [0, -40], [0, 40], [-48, 0], [48, 0], [-30, -30], [30, -30], [-30, 30], [30, 30]];
 
 // 4046:143656의 원형 번호와 점선은 실제 장소 좌표를 따라 이동한다.
-export function CourseMapOverlay({ view, size = viewport, stops, separate = false, renderPin }: Props) {
+export function CourseMapOverlay({ view, size = viewport, stops, separate = false, pinBounds, renderPin }: Props) {
   const pins = stops.map(stop => ({ ...stop, ...screenPoint(view, stop.point, size) }));
   const placed: { left: number; top: number }[] = [];
   for (const { left, top } of pins) {
-    const next = separate && offsets.map(([dx, dy]) => ({ left: left + dx, top: top + dy })).find(p =>
-      p.left >= 22 && p.left <= size.width - 22 && p.top >= 22 && p.top <= size.height - 22 &&
-      placed.every(other => Math.hypot(p.left - other.left, p.top - other.top) >= 40));
+    const minTop = pinBounds?.top ?? 22;
+    const maxTop = pinBounds?.bottom ?? size.height - 22;
+    const visible = left >= 22 && left <= size.width - 22 && top >= minTop && top <= maxTop;
+    const next = separate && visible && offsets.map(([dx, dy]) => ({ left: left + dx, top: top + dy })).find(p =>
+      p.left >= 22 && p.left <= size.width - 22 && p.top >= minTop && p.top <= maxTop &&
+      placed.every(other => Math.hypot(p.left - other.left, p.top - other.top) >= 44));
     placed.push(next || { left, top });
   }
   return <div className={styles.overlay} role="group" aria-label="코스 방문 순서">

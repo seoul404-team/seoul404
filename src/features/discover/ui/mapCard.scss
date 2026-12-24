@@ -4,17 +4,17 @@
   display:grid; place-items:center; background:#f2f2f3;
 }
 .sm-card, .sm-found {
-  position:absolute; inset:auto 0 0; height:336px; background:white; border-radius:28px 28px 0 0;
-  padding:26px 24px 50px; transform:translateY(var(--sheet-drag,0)); box-shadow:0 -4px 16px #0000001f;
+  position:absolute; inset:auto 0 0; height:min(336px, 64%); background:white; border-radius:28px 28px 0 0;
+  padding:26px 24px max(var(--safe-bottom), min(50px, 6dvh)); transform:translateY(var(--sheet-drag,0)); box-shadow:0 -4px 16px #0000001f;
   display:flex; flex-direction:column; touch-action:pan-x;
-  &[data-detail="true"] { height:848px; }
+  &[data-detail="true"] { height:min(848px, calc(100% - max(24px, var(--safe-top)))); }
   @media (prefers-reduced-motion:no-preference) {
     transition:height .32s cubic-bezier(.32,.72,0,1);
     animation:sm-appear .24s ease-out;
   }
   .tv-handle { height:24px; &::before { background:#dbdbe0; } }
   footer {
-    display:flex; gap:8px; padding-top:12px; margin-top:auto;
+    flex:none; display:flex; gap:8px; padding-top:12px; margin-top:auto;
     > * {
       flex:none; display:flex; align-items:center; justify-content:center; gap:6px;
       min-width:50px; height:50px; border-radius:20px; background:#f2f2f3; font-size:14px; font-weight:700;
@@ -25,6 +25,11 @@
     .sm-shape { width:18px; filter:invert(1); }
   }
   p { font-size:14px; line-height:20px; color:#636366; }
+}
+.sm-map .sm-card[data-detail="false"]:not(.sm-locked-card) { height:calc(100% - var(--sheet-top)); }
+@container (max-width: 22rem) {
+  .sm-card footer > :first-child { width: 72px; }
+  .sm-card footer > * { min-width: 44px; }
 }
 .sm-card-content {
   [data-sheet-grip] { touch-action:none; user-select:none; }
@@ -70,7 +75,7 @@
 .sm-peek { width:32px; height:32px; overflow:hidden; border-radius:50%; background:#f2f2f3; position:relative; flex:none;
   img { position:absolute; left:-1px; top:5px; width:36px; height:38px; } }
 .sm-found {
-  inset:auto 16px 104px; height:auto; min-height:196px; border-radius:20px; padding:18px 20px 20px;
+  inset:auto 16px min(104px, 13%); height:auto; min-height:196px; border-radius:20px; padding:18px 20px 20px;
   .sm-found-popo {
     position:absolute; left:88px; bottom:calc(100% + 10px); display:flex; align-items:center; gap:12px;
     img { width:112px; }
@@ -81,7 +86,7 @@
   footer > :first-child { flex:1; border-radius:16px; border:1px solid #d1d1d4; }
 }
 .sm-toast {
-  position:absolute; left:16px; right:16px; bottom:352px; padding:0 17px;
+  position:absolute; left:16px; right:16px; bottom:calc(100% - var(--sheet-top, 62%) + 16px); padding:0 17px;
   display:flex; align-items:center; gap:9px; min-height:48px; background:#1c1c1e; color:white;
   border-radius:16px; font-size:14px;
   .sm-shape { width:18px; filter:invert(1); }

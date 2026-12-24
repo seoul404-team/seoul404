@@ -5,8 +5,8 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  height: 100%;
-  padding: 110px 20px 34px;
+  min-height: 100%;
+  padding: max(var(--safe-top), min(110px, 12cqh)) 20px max(34px, var(--safe-bottom));
   text-align: center;
   color: white;
   background: #0e0c20;
@@ -30,7 +30,7 @@
 }
 .header {
   position: absolute;
-  inset: 0 0 auto;
+  inset: var(--safe-top) 0 auto;
   display: grid;
   grid-template-columns: 48px 1fr 48px;
   align-items: center;
@@ -40,12 +40,12 @@
 }
 .stars {
   height: 106px;
-  width: 324px;
+  width: min(324px, 100%);
   flex: none;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  img { width: 84px; height: 84px; }
+  img { width: min(26%, 84px); height: auto; }
   img:first-child:not(.wholeStars) { transform: translate(9px, -9px) rotate(-14deg); }
   img:nth-child(2) { align-self: flex-start; }
   img:nth-child(3) { transform: translate(-9px, -9px) rotate(14deg); }

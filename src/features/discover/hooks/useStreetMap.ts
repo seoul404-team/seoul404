@@ -1,20 +1,15 @@
 import { useCallback, useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent, type MouseEvent, type SetStateAction } from "react";
-import { interpolateMapView, move, project, viewport, zoomAt, type Coordinates, type Pixel, type View } from "../model/streetMap";
+import { interpolateMapView, move, project, zoomAt, type Coordinates, type Pixel, type View } from "../model/streetMap";
+import { useMapSize } from "./useMapSize";
 import { useMapMotion } from "./useMapMotion";
 
-const focusMotion = {
-  duration: 520,
-  easing: (t: number) => t * t * (3 - 2 * t),
-  interpolate: (from: View, to: View, t: number) => interpolateMapView(from, to, t, true),
-};
-const panMotion = { duration: focusMotion.duration, easing: focusMotion.easing };
+const panMotion = { duration: 520, easing: (t: number) => t * t * (3 - 2 * t) };
 
-// 앱 프레임은 CSS zoom으로 축소되므로 포인터도 430px 기준 좌표로 바꾼다.
 function offset(element: HTMLDivElement, { clientX, clientY }: { clientX: number; clientY: number }) {
   const rect = element.getBoundingClientRect();
   return {
-    x: rect.width ? ((clientX - rect.left) / rect.width - 0.5) * viewport.width : 0,
-    y: rect.height ? ((clientY - rect.top) / rect.height - 0.5) * viewport.height : 0,
+    x: rect.width ? clientX - rect.left - rect.width / 2 : 0,
+    y: rect.height ? clientY - rect.top - rect.height / 2 : 0,
   };
 }
 
@@ -28,19 +23,23 @@ function gesture(pointers: Map<number, Pixel>) {
 }
 
 export function useStreetMap(initial: View, onManualMove?: () => void) {
-  const { view, setView, animateTo, moveDirectly, interrupt, animating } = useMapMotion(initial, interpolateMapView);
-  const mapRef = useRef<HTMLDivElement>(null);
+  const { ref: mapRef, size } = useMapSize();
+  const interpolate = useCallback((from: View, to: View, t: number) => interpolateMapView(from, to, t, false, size), [size]);
+  const { view, setView, animateTo, moveDirectly, interrupt, animating } = useMapMotion(initial, interpolate);
   const pointers = useRef(new Map<number, Pixel>());
   const lastPointer = useRef<{ clientX: number; clientY: number }>(undefined);
   const span = useRef(0);
   const panned = useRef(false);
-  const focusOn = useCallback((update: SetStateAction<View>) => animateTo(update, focusMotion), [animateTo]);
+  const focusOn = useCallback((update: SetStateAction<View>) => animateTo(update, {
+    ...panMotion,
+    interpolate: (from, to, t) => interpolateMapView(from, to, t, true, size),
+  }), [animateTo, size]);
   const panTo = useCallback((point: Coordinates, onArrival: () => void) => {
     animateTo(project(point, view.zoom), panMotion, onArrival);
   }, [animateTo, view.zoom]);
   function zoom(delta: number, anchor?: Pixel) {
     onManualMove?.();
-    animateTo(prev => zoomAt(prev, delta, anchor));
+    animateTo(prev => zoomAt(prev, delta, anchor, size));
   }
   const zoomFromGesture = useEffectEvent(zoom);
 
@@ -136,8 +135,8 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     const delta = ratio > 1.6 ? 1 : ratio < 0.625 ? -1 : 0;
     if (delta) span.current = next.span;
     moveDirectly((view) => {
-      const moved = move(view, prev.x - next.x, prev.y - next.y);
-      return delta ? zoomAt(moved, delta, next) : moved;
+      const moved = move(view, prev.x - next.x, prev.y - next.y, size);
+      return delta ? zoomAt(moved, delta, next, size) : moved;
     });
   }
 
@@ -153,16 +152,16 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) onManualMove?.();
     if (key === "+" || key === "=") zoom(1);
     else if (key === "-") zoom(-1);
-    else if (key === "ArrowLeft") animateTo((prev) => move(prev, -80, 0));
-    else if (key === "ArrowRight") animateTo((prev) => move(prev, 80, 0));
-    else if (key === "ArrowUp") animateTo((prev) => move(prev, 0, -80));
-    else if (key === "ArrowDown") animateTo((prev) => move(prev, 0, 80));
+    else if (key === "ArrowLeft") animateTo((prev) => move(prev, -80, 0, size));
+    else if (key === "ArrowRight") animateTo((prev) => move(prev, 80, 0, size));
+    else if (key === "ArrowUp") animateTo((prev) => move(prev, 0, -80, size));
+    else if (key === "ArrowDown") animateTo((prev) => move(prev, 0, 80, size));
     else return;
     event.preventDefault();
   }
 
   return {
-    view, setView, focusOn, panTo, zoom, panned, animating,
+    view, size, setView, focusOn, panTo, zoom, panned, animating,
     controls: {
       ref: mapRef,
       onPointerDown, onPointerMove, onKeyDown, onPointerUp: release,

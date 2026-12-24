@@ -3,17 +3,16 @@
 .pr-tour,
 .rm-dialog {
   position: absolute;
-  top: max(0px, 50dvh - 466px);
   margin: 0 auto;
-  width: 430px;
+  width: var(--app-width);
   max-width: none;
-  height: 932px;
+  height: var(--app-height);
   max-height: none;
   border-radius: var(--app-radius);
 }
 .rm-dialog {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
   margin: auto;
   overflow: hidden;
   overflow: clip;
@@ -33,8 +32,12 @@
     position: relative;
     border-radius: 20px 20px 0 0;
     padding: 32px 24px 111px;
-    max-height: 90%;
+    min-width: 0;
+    max-height: 100%;
     overflow: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    padding-bottom: max(32px, calc(var(--safe-bottom) + 16px), min(111px, 12dvh));
   }
   h2 {
     font-size: 18px;

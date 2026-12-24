@@ -273,10 +273,11 @@
 .rm-custom {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
   .rm-hero { flex: none; }
   .rm-scene {
-    height: 568px;
+    height: clamp(280px, 61cqh, 568px);
+    flex: none;
     aspect-ratio: auto;
     overflow: hidden;
     background: #333340;
@@ -289,9 +290,9 @@
       > div:first-child { height: 54%; }
       > div + div { height: 46%; }
     }
-    .rm-stage { top: 130px; }
+    .rm-stage { top: min(130px, 14cqh); }
     .rm-cat {
-      top: 270px;
+      top: min(270px, 26cqh);
       width: 132px;
       height: 132px;
       > button::before { bottom: -9px; width: 194px; height: 56px; left: -31px; }

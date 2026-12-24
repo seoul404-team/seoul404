@@ -13,7 +13,7 @@ import { styleMapTile } from "../model/mapDesign";
 import { mapPinDensity } from "../model/discoveryPins";
 import {
   accuracyRadius, atTileZoom, maxZoom, minZoom, project, screenPoint, seoul,
-  tileSize, viewport, visibleMapPosition, visibleTiles, type Coordinates, type Fix, type View,
+  tileSize, visibleMapPosition, visibleTiles, type Coordinates, type Fix, type MapSize, type View,
 } from "../model/streetMap";
 import { LocationPrompt } from "../ui/LocationPrompt";
 import { MapCard } from "../ui/MapCard";
@@ -53,7 +53,7 @@ const Tile = memo(function Tile({ src, left, top, quiet, onReady, onError }: {
   </>;
 });
 
-export function Tiles({ view, quiet = false }: { view: View; quiet?: boolean }) {
+export function Tiles({ view, size, quiet = false }: { view: View; size: MapSize; quiet?: boolean }) {
   const [failed, setFailed] = useState(new Set<string>());
   const [loaded, setLoaded] = useState(new Set<string>());
   const zoom = Math.round(view.zoom);
@@ -61,7 +61,7 @@ export function Tiles({ view, quiet = false }: { view: View; quiet?: boolean }) 
   if (levels.current !== zoom) setLevels({ current: zoom, previous: levels.current });
   const layer = (level: number) => {
     const scale = 2 ** (view.zoom - level);
-    const tiles = visibleTiles(atTileZoom(view, level), { width: viewport.width / scale, height: viewport.height / scale });
+    const tiles = visibleTiles(atTileZoom(view, level), { width: size.width / scale, height: size.height / scale });
     return { level, scale, tiles };
   };
   const current = layer(zoom);
@@ -106,7 +106,7 @@ export function Tiles({ view, quiet = false }: { view: View; quiet?: boolean }) 
   );
 }
 
-function mapPins(view: View, points: MapPoints, selected?: Place) {
+function mapPins(view: View, points: MapPoints, size: MapSize, selected?: Place) {
   const pins: { left: number; top: number; places: Place[] }[] = [];
   // 선택한 장소가 묶음의 기준점이 되도록 한다. 같은 건물의 다른 매장으로 중심을 옮기지 않는다.
   const ordered = [...points];
@@ -115,8 +115,8 @@ function mapPins(view: View, points: MapPoints, selected?: Place) {
   for (const [id, point] of ordered) {
     const place = byId(id);
     if (!place || place.visitOnHold) continue;
-    const { left, top } = screenPoint(view, point);
-    if (left < 0 || top < 0 || left > viewport.width || top > viewport.height) continue;
+    const { left, top } = screenPoint(view, point, size);
+    if (left < 0 || top < 0 || left > size.width || top > size.height) continue;
     const group = pins.find(pin => Math.abs(pin.left - left) < spacing + 18 && Math.abs(pin.top - top) < spacing + 12);
     if (group) group.places.push(place);
     else pins.push({ left, top, places: [place] });
@@ -185,7 +185,7 @@ function MapView({ selected, center, points, history }: {
   const [fix, setFix] = useState<Fix>();
   const [nearby, setNearby] = useState<Place[]>([]);
   const { restored, remember } = history;
-  const { view, controls, setView, focusOn, panTo, zoom } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
+  const { view, size, controls, setView, focusOn, panTo, zoom } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
   const [active, setActive] = useState<Place>();
   const [expanded, setExpanded] = useState(false);
   const modal = expanded || (!!active && locked(active));
@@ -206,13 +206,13 @@ function MapView({ selected, center, points, history }: {
   }
 
   const radius = fix && accuracyRadius(fix, view.zoom);
-  const position = visibleMapPosition(view, fix, 157, active ? 572 : viewport.height - 34);
+  const position = visibleMapPosition(view, fix, 157, size.height - (active ? 360 : 34), size);
   const area = areaAtCenter(view, points ?? publicPoints);
   const maxLabels = mapPinDensity(view.zoom).labels;
   const available = useMemo(() => points && new Map([
     ...points, ...[...hiddenPreviewPoints].filter(([id]) => !points.has(id)),
   ]), [points]);
-  const pins = available && !expanded ? mapPins(view, available, active ?? selected) : [];
+  const pins = available && !expanded ? mapPins(view, available, size, active ?? selected) : [];
   const names: { left: number; right: number; y: number }[] = [];
   return (
     <>
@@ -222,10 +222,9 @@ function MapView({ selected, center, points, history }: {
         aria-label="OpenStreetMap 지도 영역"
         tabIndex={0}
         inert={modal}
-        style={viewport}
         {...controls}
       >
-        <Tiles view={view} />
+        <Tiles view={view} size={size} />
         {pins.map(({ places, left, top }) => {
           const [place] = places;
           const current = (active ?? selected)?.id === place.id;

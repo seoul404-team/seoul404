@@ -37,9 +37,30 @@
 }
 :root {
   color-scheme: only light;
-  --app-width: 430px;
-  --app-height: 932px;
-  --app-radius: 28px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --app-width: min(100vw - var(--safe-left) - var(--safe-right), 26.875rem);
+  --app-height: min(100vh, 58.25rem);
+  --app-radius: 1.75rem;
+  --nav-bottom: max(29px, var(--safe-bottom));
+  @supports (height: 100dvh) and (width: 100dvw) {
+    --app-width: min(100dvw - var(--safe-left) - var(--safe-right), 26.875rem);
+    --app-height: min(100dvh, 58.25rem);
+  }
+  @media (max-width: 32rem) {
+    --app-width: calc(100vw - var(--safe-left) - var(--safe-right));
+    --app-height: 100vh;
+    --app-radius: 0px;
+    @supports (height: 100dvh) and (width: 100dvw) {
+      --app-width: calc(100dvw - var(--safe-left) - var(--safe-right));
+      --app-height: 100dvh;
+    }
+  }
+  @media (max-height: 32rem) {
+    --nav-bottom: max(8px, var(--safe-bottom));
+  }
 }
 * {
   box-sizing: border-box;
@@ -99,7 +120,9 @@ a:active {
   letter-spacing: 0.04em;
 }
 #root {
+  height: 100vh;
   height: 100dvh;
+  padding-inline: var(--safe-left) var(--safe-right);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -110,19 +133,21 @@ a:active {
   width: var(--app-width);
   height: var(--app-height);
   border-radius: var(--app-radius);
-  // 모든 화면은 V8의 단일 프레임을 유지하고, 공간이 부족할 때만 비례 축소합니다.
-  zoom: min(1, tan(atan2(100vw, var(--app-width))), tan(atan2(100dvh, var(--app-height))));
   overflow: hidden;
   background: #f2f2f3;
   container-type: size;
 }
 .viewport {
   height: 100%;
+  scroll-padding-bottom: calc(var(--nav-bottom) + 66px);
   overflow: auto;
   overflow-x: hidden;
   scrollbar-width: none;
 }
-.viewport::-webkit-scrollbar {
+// 구형 WebKit에서도 스크롤 입력은 유지하고 트랙만 숨긴다.
+.viewport::-webkit-scrollbar,
+.viewport *::-webkit-scrollbar,
+.rm-dialog *::-webkit-scrollbar {
   display: none;
 }
 .v-btn {
@@ -161,7 +186,7 @@ a:active {
   align-items: center;
   justify-content: space-between;
   height: 108px;
-  padding: 44px 24px 0 12px;
+  padding: max(44px, var(--safe-top)) 24px 0 12px;
   flex: none;
   h1 {
     font-weight: 700;
@@ -198,7 +223,7 @@ a:active {
   $slide: 240ms cubic-bezier(.32, .72, 0, 1);
   position: absolute;
   z-index: 12;
-  bottom: 29px;
+  bottom: var(--nav-bottom);
   left: 15px;
   right: 15px;
   display: grid;
@@ -230,13 +255,13 @@ a:active {
     position: absolute;
     pointer-events: none;
     top: calc(50% - 27px);
-    left: 2.5px;
-    width: 104px;
+    --tab: 0;
+    left: calc(2.5px + (100% - 13px) / 4 * var(--tab));
+    width: calc((100% - 13px) / 4 + 8px);
     height: 54px;
-    transform: translateX(0);
-    &[data-page="guides"] { transform: translateX(96px); }
-    &[data-page="base"] { transform: translateX(192px); }
-    &[data-page="my"] { transform: translateX(288px); }
+    &[data-page="guides"] { --tab: 1; }
+    &[data-page="base"] { --tab: 2; }
+    &[data-page="my"] { --tab: 3; }
     &::before {
       content: "";
       position: absolute;
@@ -246,7 +271,7 @@ a:active {
       border-radius: 27px;
     }
     @media (prefers-reduced-motion: no-preference) {
-      transition: transform $slide;
+      transition: left $slide;
       &::before { transition: all 160ms cubic-bezier(.4, 0, .2, 1); }
       &[data-moving="true"]::before {
         inset: -2px;

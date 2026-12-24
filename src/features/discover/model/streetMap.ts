@@ -3,8 +3,9 @@ export type Fix = Coordinates & { accuracy: number };
 export type Pixel = { x: number; y: number };
 export type View = Pixel & { zoom: number };
 
-// 430 × 932 앱 프레임에서 하단 탭과 저작권 표시에 116px을 남긴다.
-export const viewport = { width: 430, height: 816 };
+export type MapSize = { width: number; height: number };
+// 브라우저에서 지도 영역을 측정하기 전 사용하는 V8 기준 크기.
+export const viewport: MapSize = { width: 430, height: 816 };
 export const tileSize = 256;
 export const minZoom = 10;
 export const maxZoom = 19;
@@ -28,9 +29,9 @@ export function project({ lat, lng }: Coordinates, zoom: number): View {
 
 export const seoul = project({ lat: 37.5182, lng: 126.9817 }, 12);
 
-export function move(view: View, dx: number, dy: number): View {
+export function move(view: View, dx: number, dy: number, screen = viewport): View {
   const size = world(view.zoom);
-  const half = viewport.height / 2;
+  const half = screen.height / 2;
   return {
     x: ((view.x + dx) % size + size) % size,
     y: Math.min(size - half, Math.max(half, view.y + dy)),
@@ -39,14 +40,14 @@ export function move(view: View, dx: number, dy: number): View {
 }
 
 // 포인터가 가리키던 지점이 확대 후에도 같은 화면 위치에 있도록 한다.
-export function zoomAt(view: View, delta: number, anchor: Pixel = { x: 0, y: 0 }) {
+export function zoomAt(view: View, delta: number, anchor: Pixel = { x: 0, y: 0 }, screen = viewport) {
   const zoom = Math.max(minZoom, Math.min(maxZoom, view.zoom + delta));
   const ratio = 2 ** (zoom - view.zoom);
-  return move({ x: view.x * ratio, y: view.y * ratio, zoom }, anchor.x * (ratio - 1), anchor.y * (ratio - 1));
+  return move({ x: view.x * ratio, y: view.y * ratio, zoom }, anchor.x * (ratio - 1), anchor.y * (ratio - 1), screen);
 }
 
 // 다른 타일 배율의 중심 좌표를 같은 세계 좌표계에서 보간한다.
-export function interpolateMapView(from: View, to: View, t: number, widen = false): View {
+export function interpolateMapView(from: View, to: View, t: number, widen = false, screen = viewport): View {
   const destinationScale = 2 ** (from.zoom - to.zoom);
   const width = world(from.zoom);
   const offset = to.x * destinationScale - from.x;
@@ -56,14 +57,14 @@ export function interpolateMapView(from: View, to: View, t: number, widen = fals
   if (widen) {
     // 먼 장소로 이동할 때는 지나가는 동네를 볼 수 있도록 잠시 시야를 넓힌다.
     const lowerZoom = Math.min(from.zoom, to.zoom);
-    const screenWidths = Math.hypot(dx, dy) * 2 ** (lowerZoom - from.zoom) / viewport.width;
+    const screenWidths = Math.hypot(dx, dy) * 2 ** (lowerZoom - from.zoom) / screen.width;
     const pullback = Math.max(0, Math.min(lowerZoom - minZoom, Math.log2(screenWidths)));
     zoom -= pullback * Math.sin(Math.PI * t);
   }
   const scale = 2 ** (zoom - from.zoom);
   const x = (from.x + dx * t) * scale;
   const y = (from.y + dy * t) * scale;
-  return move({ x, y, zoom }, 0, 0);
+  return move({ x, y, zoom }, 0, 0, screen);
 }
 
 export function screenPoint(view: View, point: Coordinates, size = viewport) {
@@ -76,11 +77,11 @@ export function screenPoint(view: View, point: Coordinates, size = viewport) {
   };
 }
 
-export function visibleMapPosition(view: View, fix: Fix | undefined, top: number, bottom: number) {
+export function visibleMapPosition(view: View, fix: Fix | undefined, top: number, bottom: number, size = viewport) {
   if (!fix) return;
-  const position = screenPoint(view, fix);
+  const position = screenPoint(view, fix, size);
   const edge = 18;
-  if (position.left >= edge && position.left <= viewport.width - edge && position.top >= top && position.top <= bottom) {
+  if (position.left >= edge && position.left <= size.width - edge && position.top >= top && position.top <= bottom) {
     return position;
   }
 }

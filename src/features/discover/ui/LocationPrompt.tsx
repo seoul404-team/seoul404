@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
 import { requestLocation, type LocationIssue } from "../model/location";
-import { atTileZoom, tileSize, viewport, visibleTiles, type Fix, type View } from "../model/streetMap";
+import { useMapSize } from "../hooks/useMapSize";
+import { atTileZoom, tileSize, visibleTiles, type Fix, type View } from "../model/streetMap";
 import { locationPopo, mapIcon } from "./mapArt";
 import "./locationPrompt.scss";
 
@@ -33,14 +34,13 @@ const messages = {
 };
 
 // 사용자가 보고 있던 지도 일부로 예시를 보여 준다. 동의 전에는 위치를 조회하지 않는다.
+const locationPreviewSize = { width: 290, height: 150 };
 function LocationPreview({ view }: { view: View }) {
-  const x = (viewport.width - 290) / 2;
-  const y = (viewport.height - 150) / 2;
-  return <div className="dm-location-preview">
-    {visibleTiles(atTileZoom(view)).map(({ src, top, left }) =>
-      left + tileSize > x && top + tileSize > y && left < x + 290 && top < y + 150 &&
+  const { ref, size } = useMapSize(locationPreviewSize);
+  return <div ref={ref} className="dm-location-preview">
+    {visibleTiles(atTileZoom(view), size).map(({ src, top, left }) =>
       <img key={src} src={src} crossOrigin="anonymous" alt="" width={tileSize} height={tileSize}
-        style={{ left: left - x, top: top - y }} draggable={false} onError={e => { e.currentTarget.hidden = true; }} />
+        style={{ left, top }} draggable={false} onError={e => { e.currentTarget.hidden = true; }} />
     )}
     <span>위치 표시 예시</span>
   </div>;

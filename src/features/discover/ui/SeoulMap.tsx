@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -8,8 +8,9 @@ import { useGameStore } from "../../progress";
 import { areaAtCenter, districtView, useDiscoveryPoints } from "../data/discoveryPoints";
 import { courseStops, isWalkingCourse, walkingCourses } from "../data/courses";
 import { towerView } from "../data/publicPoints";
+import { discoveryLayout, mapFooter } from "../model/discoveryLayout";
 import { courseMapStops, courseMapView } from "../model/courseMap";
-import { project, seoul, viewport, type Fix, type View } from "../model/streetMap";
+import { project, seoul, viewport, type Fix, type MapSize, type View } from "../model/streetMap";
 import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
@@ -67,9 +68,13 @@ export function SeoulMap({ filter }: { filter: string }) {
   const term = query.trim().toLowerCase();
   const districts = areas.filter(area => title(area).includes(term));
   const matches = term ? places.filter(p => (isOpen(p) ? p.name : p.hint).toLowerCase().includes(term) || title(p.area).includes(term)) : [];
-  const [defaultView] = useState(() => state?.mapArea === "seoul" ? seoul :
-    (coursePins && courseMapView(coursePins, viewport, 198, 698)) ??
-    (district ? districtView(district, points, filter === "숨은 명소") : towerView));
+  function overview(size: MapSize) {
+    const layout = discoveryLayout(size);
+    return state?.mapArea === "seoul" ? seoul :
+      (coursePins && courseMapView(coursePins, size, 198 + layout.headerOffset, layout.collapsed - 66)) ??
+      (district ? districtView(district, points, filter === "숨은 명소", size) : towerView);
+  }
+  const [defaultView] = useState(() => overview(viewport));
   const manualMove = useRef(false);
   const preserveFocusView = useRef(!!restored);
   const map = useStreetMap(restored?.view ?? (point ? project(point, coursePins ? defaultView.zoom : 17) : defaultView), () => {
@@ -79,10 +84,33 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (issue) gps.reset();
     setBrowsing(true);
   });
-  const { focusOn, setView } = map;
+  const { focusOn, setView, size } = map;
+  const layout = discoveryLayout(size);
+  const sheet = reveal ? layout.reveal : lockOpen ? layout.locked : active ? layout.summary :
+    savedOnly ? layout.saved : expanded ? layout.open : layout.collapsed;
+  const layoutStyle = {
+    "--map-footer": `${mapFooter}px`,
+    "--map-header-offset": `${layout.headerOffset}px`,
+    "--sheet-top": `${sheet}px`,
+    "--sm-open-top": `${layout.open}px`,
+    "--sm-collapsed-top": `${layout.collapsed}px`,
+  } as CSSProperties;
   const area = district ?? areaAtCenter(map.view, points);
   const previousView = useRef(restored?.overview ?? defaultView);
   const previousFocus = useRef(restored ? active?.id : undefined);
+
+  const measured = useRef(viewport);
+  const fitOverview = useEffectEvent(() => {
+    const first = measured.current === viewport;
+    measured.current = size;
+    if ((first && restored) || browsing || fix || (!district && !coursePins)) return;
+    const next = overview(size);
+    previousView.current = next;
+    if (!active) setView(next);
+  });
+  useLayoutEffect(() => {
+    if (size !== measured.current) fitOverview();
+  }, [size]);
 
   useLayoutEffect(() => {
     remember({ view: map.view, overview: previousView.current, browsing });
@@ -97,7 +125,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (issue) gps.reset();
     else gps.stop();
     setBrowsing(false);
-    focusOn(area === "seoul" ? seoul : districtView(area, points));
+    focusOn(area === "seoul" ? seoul : districtView(area, points, false, size));
     change({ ...clearPanel, mapArea: area, area: area === "seoul" ? undefined : area, filter: "전체" });
   }
   function choose(p: Place, fromPin = false) {
@@ -109,7 +137,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (searching) setBrowsing(true);
     const destination = points.get(p.id);
     if (!fromPin || (destination && !p.game)) focusOn(destination ? (view) => project(destination, searching ? Math.max(view.zoom, 17) : view.zoom) :
-      districtView(p.area, points));
+      districtView(p.area, points, false, size));
     const skipSummary = expanded && !fromPin && !searching && !!p.game;
     change({ focus:p.id, area:p.area, detail:skipSummary, reveal:false, skipSummary, pinSelection:fromPin,
       course: coursePins?.some(stop => stop.place.id === p.id) ? courseId : undefined,
@@ -135,7 +163,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   function selectFilter(next: string) {
     resetSearch();
     const filterName = next === filter ? "전체" : next;
-    if (filterName === "숨은 명소" && area && !following) focusOn(districtView(area, points, true));
+    if (filterName === "숨은 명소" && area && !following) focusOn(districtView(area, points, true, size));
     else if (active) focusOn(previousView.current);
     change({ ...clearPanel, filter:filterName });
   }
@@ -178,7 +206,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   }, [map.view, map.animating, area, following, issue]);
 
   return (
-    <section className="sm-map" data-food={filter === "먹거리"} aria-label="서울 발견 지도" data-expanded={expanded} data-saved={savedOnly}
+    <section className="sm-map" style={layoutStyle} data-food={filter === "먹거리"} aria-label="서울 발견 지도" data-expanded={expanded} data-saved={savedOnly}
       data-selected={!!active} data-lock-open={lockOpen} data-detail={detail} data-reveal={reveal}
       onKeyDown={e => {
         if (e.key !== "Escape" || asking) return;
@@ -188,7 +216,7 @@ export function SeoulMap({ filter }: { filter: string }) {
         else selectFilter("전체");
       }}>
       <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} selected={active}
-        coursePins={coursePins}
+        coursePins={coursePins} layout={layout} sheet={sheet}
         illustrated={illustrated}
         blocked={searching || detail || lockOpen} reveal={reveal} expanded={expanded} detail={detail}
         choose={p => reveal ? change({detail:true,reveal:false}) : choose(p, true)}
