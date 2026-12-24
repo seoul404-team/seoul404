@@ -10,7 +10,7 @@ it.runIf(import.meta.env.MODE === "supabase")(
     const { client } = getSupabase();
     expect((await client.auth.getSession()).data.session).toBeNull();
     const points = await fetchMapPoints(new AbortController().signal);
-    const pending = new Set(["mangwon-22", "mangwon-23", "euljiro-30", "euljiro-31"]);
+    const pending = new Set(["mangwon-22", "mangwon-23", "euljiro-30"]);
     const expected = places.filter((p) => !p.unlock_game_code && !pending.has(p.id));
     expect(new Set(points.keys())).toEqual(new Set(expected.map((p) => p.id)));
     expect(points.has("books")).toBe(true);
@@ -41,7 +41,7 @@ it.runIf(import.meta.env.MODE === "supabase")(
 );
 
 it.runIf(import.meta.env.MODE === "supabase")(
-  "실제 Supabase 장소 카탈로그의 149개 원본 행과 모든 필드를 읽는다",
+  "실제 Supabase 장소 카탈로그의 147개 원본 행과 모든 필드를 읽는다",
   async () => {
     const { fetchPlaceRows } = await import("../src/features/places/data/catalog");
     const { default: snapshot } = await import("../src/features/places/data/places.snapshot.json");
@@ -62,7 +62,7 @@ it.runIf(import.meta.env.MODE === "supabase")(
     const { data: rows } = await client.from("place_images").select("place_id,object_path").throwOnError();
     for (const row of rows) expect(row.object_path === row.place_id + ".webp" ||
       row.object_path.startsWith(row.place_id + "/")).toBe(true);
-    expect(rows.length).toBeGreaterThanOrEqual(149);
+    expect(rows.length).toBeGreaterThanOrEqual(147);
     expect(rows.find((row) => row.object_path === "market.webp")?.object_path).toBe("market.webp");
     const { error } = await client.from("place_images").select("source_url").limit(1);
     expect(error).not.toBeNull();

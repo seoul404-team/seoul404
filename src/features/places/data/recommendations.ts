@@ -60,7 +60,7 @@ const nearby: Record<ChapterCode, readonly [Suggestion, Suggestion]> = {
   ],
   "5-2": [
     { name: "한국은행 화폐박물관", mapUrl: "https://www.google.com/maps/search/?api=1&query=서울%20한국은행%20화폐박물관%20중구%20남대문로%2039" },
-    { name: "산동교자", id: "euljiro-35" },
+    { name: "명동교자 본점", id: "euljiro-16" },
   ],
   "5-3": [
     { name: "강산옥", mapUrl: "https://www.google.com/maps/search/?api=1&query=37.568914,126.999405" },

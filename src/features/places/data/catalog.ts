@@ -91,7 +91,7 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     tip: row.tip,
     price: row.representative_price,
     mapUrl: row.map_url,
-    visitOnHold: row.id === "euljiro-35",
+    visitOnHold: row.opening_hours === "현재 영업 여부 미확인",
     ...(row.id === "market" ? { guide: "cash" } : {}),
   };
 }
@@ -121,13 +121,16 @@ const query = `query TravelCatalogue($cursor: Cursor) {
   }
 }`;
 
+// 이전 배포나 캐시 응답에서도 삭제된 장소를 다시 표시하지 않는다.
+const retiredPlaceIds = new Set(["euljiro-31", "euljiro-35"]);
+
 export async function fetchPlaceRows(): Promise<PlaceRow[]> {
   const rows: PlaceRow[] = [];
   let cursor: string | null = null;
   do {
     const page: Page = await graphql<Page>(query, { variables: { cursor } });
     const collection = page.placesCollection;
-    rows.push(...collection.edges.map(({ node }) => node));
+    rows.push(...collection.edges.map(({ node }) => node).filter(row => !retiredPlaceIds.has(row.id)));
     if (!collection.pageInfo.hasNextPage) break;
     if (!collection.pageInfo.endCursor || cursor === collection.pageInfo.endCursor)
       throw new Error("Invalid cursor");

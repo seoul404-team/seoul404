@@ -20,9 +20,9 @@ it("공개 좌표에는 미확인 장소와 숨은 명소가 없다", () => {
   for (const point of publicPoints.values()) expect(validCoordinates(point)).toBe(true);
 });
 
-it("숨은 명소 32곳은 각자 유효한 좌표와 잠금·개방 원화를 갖는다", () => {
+it("숨은 명소 30곳은 각자 유효한 좌표와 잠금·개방 원화를 갖는다", () => {
   const hidden = places.filter(p => p.game);
-  expect(hidden).toHaveLength(32);
+  expect(hidden).toHaveLength(30);
   expect(new Set(hiddenPreviewPoints.keys())).toEqual(new Set(hidden.map(p => p.id)));
   expect(new Set([...hiddenPreviewPoints.values()].map(({ lat, lng }) => JSON.stringify([lat, lng]))).size).toBe(hidden.length);
   for (const place of hidden) {
@@ -91,7 +91,7 @@ it("검증한 응답만 반영하고 명소별 권한은 다른 방문에 넘기
   expect(result.current.get("tower")).toEqual(updated);
   expect(result.current.has("market")).toBe(true);
   expect(result.current.has("unknown")).toBe(false);
-  expect(result.current.get("euljiro-35")).toEqual(hiddenPreviewPoints.get("euljiro-35"));
+  expect(result.current.has("euljiro-35")).toBe(false);
   expect([...result.current.keys()]).toEqual(places.filter((p) => result.current.has(p.id)).map((p) => p.id));
   unmount();
   vi.mocked(fetchMapPoints).mockResolvedValueOnce(publicPoints);

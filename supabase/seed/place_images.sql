@@ -1,4 +1,4 @@
--- Upload the 149 WebP files to the private place-images bucket BEFORE running this seed.
+-- Upload the 147 WebP files to the private place-images bucket BEFORE running this seed.
 -- The source node and original image hash are recorded in place_images.manifest.json.
 begin;
 create temporary table place_image_seed (like public.place_images including defaults including constraints) on commit drop;
@@ -147,16 +147,14 @@ insert into place_image_seed (place_id, object_path, source_url, width_px, heigh
   ('euljiro-28', 'euljiro-28.webp', 'https://love.seoul.go.kr/Pds/Board/seoul_news_write/Editor/201711_4_6.jpg', 1200, 756, 290678, 'e9155f02f588b4eeff6f9b7ba50f3a12f00fd6bd32797dba0169a2c45cc95af8'),
   ('euljiro-29', 'euljiro-29.webp', 'https://mediahub.seoul.go.kr/uploads/mediahub/2024/06/yYqjzRjmtQwXaUivfjQDXzQpAEvgnUYY.jpg', 1200, 750, 236798, 'bcd6e2aaf193eaf866963a869260d6c16ee5bb7414106a19042ce88804c16f1d'),
   ('euljiro-30', 'euljiro-30.webp', 'https://img.khan.co.kr/newsmaker/1309/1309_63.jpg', 600, 400, 58870, '2793a35c3139ddabbdc3d93a2343bcf926721930fe4d9d84cfc74c7bf426bbeb'),
-  ('euljiro-31', 'euljiro-31.webp', 'https://flexible.img.hani.co.kr/flexible/normal/970/739/imgdb/original/2025/1002/20251002504121.jpg', 970, 739, 246692, '72eb7eff15599ea84f380e89b32f8c209dd175a906a4403530810f3ddcd6c70d'),
   ('euljiro-32', 'euljiro-32.webp', 'https://t1.daumcdn.net/brunch/service/user/3gc9/image/AGe2OD4YCZvLAfShBZNbln4nVPQ.png', 1206, 1608, 294914, '2a481c36e346c28489b4b1b71f4913376b2fefaf718795a86e405661f9c190a2'),
   ('euljiro-33', 'euljiro-33.webp', 'https://freight.cargo.site/w/1200/i/4eb68bb93d6ecf15b6c26c2d8498dbd6e9248828145280d6ae0e2dddb817872a/2024__---_--2024-----06.jpg', 1200, 939, 275188, '3813ca541bcfaa69739bc1fedf5b32384d3573655634529cd7ba9a294fd50042'),
-  ('euljiro-34', 'euljiro-34.webp', 'https://d2uja84sd90jmv.cloudfront.net/posts/photos/ODSo_gYjHsOMgB7IXaJh0w/ms.jpg', 720, 405, 66426, 'b757fc043800853de03aa67ef800ecaab10ed1b174973f0b8cb0ca11c8acd8a9'),
-  ('euljiro-35', 'euljiro-35.webp', 'https://korean.visitseoul.net/comm/getImage?srvcId=MEDIA&parentSn=5930&fileTy=MEDIA&fileNo=3', 1200, 857, 208806, '3a043a0eb02aac7b752fc06478f966637db141133afc43870b6c371e9349616c');
+  ('euljiro-34', 'euljiro-34.webp', 'https://d2uja84sd90jmv.cloudfront.net/posts/photos/ODSo_gYjHsOMgB7IXaJh0w/ms.jpg', 720, 405, 66426, 'b757fc043800853de03aa67ef800ecaab10ed1b174973f0b8cb0ca11c8acd8a9');
 
 do $$
 begin
-  if (select count(*) from place_image_seed) <> 149 then
-    raise exception 'Expected 149 place images';
+  if (select count(*) from place_image_seed) <> 147 then
+    raise exception 'Expected 147 place images';
   end if;
   if exists (
     select 1 from place_image_seed i
