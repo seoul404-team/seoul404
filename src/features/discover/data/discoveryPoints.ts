@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { places, usePlaces } from "../../places";
+import { landmarks } from "../model/discoveryPins";
 import { discoveryLayout } from "../model/discoveryLayout";
 import { minZoom, project, seoul, tileSize, viewport, type Coordinates, type View } from "../model/streetMap";
 import { hiddenPreviewPoints } from "./hiddenPoints";
@@ -65,6 +66,32 @@ function extent(values: number[], trimEdges: boolean) {
   return { center: (low + high) / 2, span: high - low };
 }
 
+// 검색창과 필터 아래부터 하단 조작부 위까지 핀을 배치한다.
+function fitPins(pins: View[], size: typeof viewport, mode: "overview" | "district" | "hidden"): View {
+  const trim = mode === "district";
+  const x = extent(pins.map(pin => pin.x), trim);
+  const y = extent(pins.map(pin => pin.y), trim);
+  const layout = discoveryLayout(size);
+  const top = (mode === "hidden" ? 212 : 185) + layout.headerOffset;
+  const bottom = Math.max(top + 24, layout.collapsed - (mode === "hidden" ? 84 : 64));
+  const fit = Math.min(1, Math.max(1, size.width - 80) / x.span, (bottom - top) / y.span);
+  const baseZoom = pins[0].zoom;
+  const delta = Math.log2(fit);
+  // 전체 보기에서는 다섯 권역을 담으면서도 화면 좌우의 빈 공간을 줄인다.
+  const zoom = Math.max(minZoom, baseZoom + (mode === "overview" ? delta : Math.floor(delta)));
+  const scale = 2 ** (zoom - baseZoom);
+  return {
+    zoom,
+    x: x.center * scale,
+    y: y.center * scale + (size.height - top - bottom) / 2,
+  };
+}
+
+export function seoulOverview(points: MapPoints, size = viewport): View {
+  const pins = Array.from(landmarks, id => project(points.get(id) ?? publicPoints.get(id)!, seoul.zoom));
+  return fitPins(pins, size, "overview");
+}
+
 export function districtView(area: string, points: MapPoints, hiddenOnly = false, size = viewport): View {
   if (!hiddenOnly && area === "namsan" && size.width >= viewport.width && size.height >= viewport.height - 24) {
     // 타워의 높이와 배율을 유지하고 백범광장과 한옥마을 양쪽에 같은 여백을 둔다.
@@ -84,19 +111,5 @@ export function districtView(area: string, points: MapPoints, hiddenOnly = false
   });
   if (!pins.length) return seoul;
 
-  const x = extent(pins.map((pin) => pin.x), !hiddenOnly);
-  const y = extent(pins.map((pin) => pin.y), !hiddenOnly);
-  // 검색창과 필터 아래부터 하단 조작부 위까지 핀을 배치한다.
-  const width = size.width - 2 * 40;
-  const layout = discoveryLayout(size);
-  const top = (hiddenOnly ? 212 : 185) + layout.headerOffset;
-  const bottom = Math.max(top + 24, layout.collapsed - (hiddenOnly ? 84 : 64));
-  const fit = Math.min(1, width / x.span, (bottom - top) / y.span);
-  const zoom = Math.max(minZoom, closest + Math.floor(Math.log2(fit)));
-  const scale = 2 ** (zoom - closest);
-  return {
-    zoom,
-    x: x.center * scale,
-    y: y.center * scale + (size.height - top - bottom) / 2,
-  };
+  return fitPins(pins, size, hiddenOnly ? "hidden" : "district");
 }
