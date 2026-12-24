@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent, type MouseEvent, type SetStateAction } from "react";
-import { interpolateMapView, move, viewport, zoomAt, type Pixel, type View } from "../model/streetMap";
+import { interpolateMapView, move, project, viewport, zoomAt, type Coordinates, type Pixel, type View } from "../model/streetMap";
 import { useMapMotion } from "./useMapMotion";
 
 const focusMotion = {
@@ -7,6 +7,7 @@ const focusMotion = {
   easing: (t: number) => t * t * (3 - 2 * t),
   interpolate: (from: View, to: View, t: number) => interpolateMapView(from, to, t, true),
 };
+const panMotion = { duration: focusMotion.duration, easing: focusMotion.easing };
 
 // 앱 프레임은 CSS zoom으로 축소되므로 포인터도 430px 기준 좌표로 바꾼다.
 function offset(element: HTMLDivElement, { clientX, clientY }: { clientX: number; clientY: number }) {
@@ -34,6 +35,9 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
   const span = useRef(0);
   const panned = useRef(false);
   const focusOn = useCallback((update: SetStateAction<View>) => animateTo(update, focusMotion), [animateTo]);
+  const panTo = useCallback((point: Coordinates, onArrival: () => void) => {
+    animateTo(project(point, view.zoom), panMotion, onArrival);
+  }, [animateTo, view.zoom]);
   function zoom(delta: number, anchor?: Pixel) {
     onManualMove?.();
     animateTo(prev => zoomAt(prev, delta, anchor));
@@ -158,7 +162,7 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
   }
 
   return {
-    view, setView, focusOn, zoom, panned, animating,
+    view, setView, focusOn, panTo, zoom, panned, animating,
     controls: {
       ref: mapRef,
       onPointerDown, onPointerMove, onKeyDown, onPointerUp: release,

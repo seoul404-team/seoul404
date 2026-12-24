@@ -347,3 +347,13 @@
     img { filter: invert(1); }
   }
 }
+
+.pm-pin[data-saved="true"] .pm-thumb {
+  outline: 2px solid var(--pin-light, #eefeb9);
+}
+.pm-pin[data-saved="true"] .pm-label {
+  background: var(--pin-light, #eefeb9);
+}
+.pm-pin[aria-current="location"] .pm-thumb {
+  outline: 2px solid var(--pin-accent, #d4fc4f);
+}

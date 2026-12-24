@@ -67,7 +67,7 @@ it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표와
   expect(screenPoint(edge, { lat: 0, lng: -179.9999 }).left).toBeCloseTo(213.58, 1);
 });
 
-it("실제 지도는 권한 없이 열리고 축소 시 겹치는 핀은 묶어 확대한다", async () => {
+it("축소 배율의 묶음은 확대 없이 목록을 열고 선택한 장소의 요약을 표시한다", async () => {
   const get = mockLocation();
   const router = visit(paths.discover);
   expect(document.querySelector("[src*='tile.openstreetmap.org']")).toBeTruthy();
@@ -75,22 +75,24 @@ it("실제 지도는 권한 없이 열리고 축소 시 겹치는 핀은 묶어 
   fireEvent.click(screen.getByText("이런 곳 어때요?"));
   fireEvent.click(await screen.findByRole("link", { name: "실제 지도" }));
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
-  expect(router.state.location.pathname).toBe(paths.streetMap);
-  expect(map.closest(".osm-map")?.querySelector("footer")).toBeNull();
-  expect(screen.queryByRole("link", { name: /OpenStreetMap|GeoNames/ })).toBeNull();
-  expect(await within(map).findByText("N서울타워")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("축소"));
-  fireEvent.click(screen.getByLabelText("N서울타워, 세운상가 확대"));
-  expect(within(map).getByText("세운상가")).toBeTruthy();
-  fireEvent.click(screen.getByText("서울 중심"));
-  fireEvent.keyDown(map, { key: "ArrowLeft" });
-  fireEvent.click(within(map).getByText("망원시장"));
-  const go = await screen.findByRole("link", { name: "지도에서 보기" });
-  expect(go.getAttribute("href")).toBe(href.streetPlace("market"));
-  fireEvent.click(go);
-  const pin = await within(await screen.findByLabelText("OpenStreetMap 지도 영역")).findByText("망원시장");
-  expect(pin.style.left).toBe("215px");
-  expect(pin.style.top).toBe("408px");
+  const pose = () => map.querySelector(".osm-tile-layer")?.getAttribute("style");
+  const zoomLevel = () => new URL(map.querySelector<HTMLImageElement>(".osm-tile")!.src).pathname.split("/")[1];
+  const before = zoomLevel();
+  const marker = await within(map).findByRole("button", { name: "N서울타워" });
+  expect(marker.getAttribute("aria-description")).toContain("세운상가");
+  fireEvent.click(marker);
+  const list = within(await screen.findByRole("dialog", { name: "주변 장소" }));
+  expect(zoomLevel()).toBe(before);
+  expect(parseFloat(marker.style.left)).toBeCloseTo(215);
+  expect(parseFloat(marker.style.top)).toBeCloseTo(408);
+  const centered = pose();
+  expect(router.state.location.pathname).toBe(paths.streetMap);
+  fireEvent.click(list.getByRole("button", { name: /세운상가/ }));
+  const summary = within(await screen.findByLabelText("장소 요약"));
+  expect(summary.getByRole("button", { name: "세운상가" })).toBeTruthy();
+  expect(summary.queryByRole("link", { name: /상세 보기/ })).toBeNull();
+  expect(pose()).toBe(centered);
   expect(get).not.toHaveBeenCalled();
   router.dispose();
 });
@@ -156,14 +158,21 @@ it.each(["브라우저 뒤로", "지도에서 보기"])("상세에서 %s로 돌�
     tile => [tile.src, tile.style.left, tile.style.top, tile.parentElement?.style.transform]);
   const before = tiles(map);
   expect(before[0][0]).toContain("/13/");
-  fireEvent.click(await within(map).findByRole("link", { name: "N서울타워" }));
+  fireEvent.click(await within(map).findByRole("button", { name: "N서울타워" }));
+  const list = screen.queryByRole("dialog", { name: "주변 장소" });
+  if (list) fireEvent.click(within(list).getByRole("button", { name: /^N서울타워/ }));
+  const summary = within(await screen.findByLabelText("장소 요약"));
+  expect(router.state.location.pathname).toBe(paths.streetMap);
+  fireEvent.click(summary.getByRole("button", { name: "N서울타워" }));
+  expect(router.state.location.pathname).toBe(paths.streetMap);
+  const centered = tiles(map);
   fireEvent.click(await screen.findByRole("link", { name: "N서울타워 상세 보기" }));
   const returnToMap = await screen.findByRole("link", { name: "지도에서 보기" });
-  if (method === "브라우저 뒤로") await act(() => router.navigate(-2));
+  if (method === "브라우저 뒤로") await act(() => router.navigate(-1));
   else fireEvent.click(returnToMap);
   const restored = await screen.findByLabelText("OpenStreetMap 지도 영역");
   expect(router.state.location.pathname).toBe(paths.streetMap);
-  expect(tiles(restored)).toEqual(before);
+  expect(tiles(restored)).toEqual(centered);
   router.dispose();
 });
 
@@ -184,11 +193,43 @@ function mockMapFrames() {
   };
 }
 
+it.each([false, true])("숨은 명소는 같은 배율로 가운데까지 이동한 뒤 목록을 열고, 이동 취소 시 열지 않는다(%s)", async interrupt => {
+  const draw = mockMapFrames();
+  try {
+    const router = visit(paths.discover);
+    const map = await screen.findByLabelText("지도 영역");
+    const pin = () => within(map).getAllByRole<HTMLButtonElement>("button", { name: "숨은 명소 · 잠김" })[0];
+    const start = { x: parseFloat(pin().style.left), y: parseFloat(pin().style.top) };
+    const zoom = () => new URL(map.querySelector<HTMLImageElement>(".osm-tile")!.src).pathname.split("/")[1];
+    const level = zoom();
+    fireEvent.click(pin());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    draw(1260);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(parseFloat(pin().style.left)).toBeCloseTo((start.x + viewport.width / 2) / 2);
+    expect(parseFloat(pin().style.top)).toBeCloseTo((start.y + viewport.height / 2) / 2);
+    expect(zoom()).toBe(level);
+    if (interrupt) fireEvent.keyDown(map, { key: "ArrowRight" });
+    draw(1520);
+    if (interrupt) {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    } else {
+      expect(screen.getByRole("dialog")).toBeTruthy();
+      expect(parseFloat(pin().style.left)).toBeCloseTo(viewport.width / 2);
+      expect(parseFloat(pin().style.top)).toBeCloseTo(viewport.height / 2);
+      expect(zoom()).toBe(level);
+    }
+    router.dispose();
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
+
 it("방향키 이동을 프레임 사이에서 보간하고 정해진 위치에 멈춘다", async () => {
   const draw = mockMapFrames();
   const router = visit(href.streetPlace("tower"));
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
-  const left = () => parseFloat(within(map).getByRole("link", { name: "N서울타워" }).style.left);
+  const left = () => parseFloat(within(map).getByRole("button", { name: "N서울타워" }).style.left);
   expect(left()).toBe(215);
   fireEvent.keyDown(map, { key: "ArrowRight" });
   expect(left()).toBe(215);
@@ -204,7 +245,7 @@ it("방향키 이동을 프레임 사이에서 보간하고 정해진 위치에 
 it("픽셀 단위 터치패드 스크롤은 가로 입력이 섞여도 지도 중심에서 확대·축소한다", async () => {
   const router = visit(href.streetPlace("tower"));
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
-  const pin = () => within(map).getByRole("link", { name: "N서울타워" });
+  const pin = () => within(map).getByRole("button", { name: "N서울타워" });
   const layer = () => map.querySelector<HTMLElement>(".osm-tile-layer")?.style.transform ?? "";
   const scale = () => Number(layer().match(/scale\(([^)]+)\)/)?.[1]);
   expect(fireEvent.wheel(map, { deltaX: 18, deltaY: -10 })).toBe(false);
@@ -244,7 +285,8 @@ it.each([...landmarks.keys()])("%s 안내 지도에서 같은 장소의 실제 �
   expect(real.getAttribute("href")).toBe(href.streetPlace(id));
   fireEvent.click(real);
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
-  expect(within(map).getByRole("link").getAttribute("href")).toBe(href.place(id));
+  const marker = await within(map).findByRole("button", { name: new RegExp("^" + screen.getByRole("heading").textContent) });
+  expect(marker.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByLabelText("뒤로"));
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location.pathname).toBe(href.placeMap(id));
@@ -265,14 +307,15 @@ it("확인된 같은 건물의 장소를 임의로 분산하지 않고 각각 �
   const point = { lat: 37.5564173, lng: 126.9048539 };
   fetchPoints.mockResolvedValueOnce(new Map([["mangwon-05", point], ["mangwon-18", point]]));
   const router = visit(href.streetPlace("mangwon-18"));
-  const group = await screen.findByRole("button", { name: "당도, 수바코2 목록" });
+  const group = await screen.findByRole("button", { name: "당도" });
   expect(group.style.left).toBe("215px");
+  expect(group.getAttribute("aria-description")).toContain("수바코2");
   fireEvent.click(group);
   const dialog = screen.getByRole("dialog", { name: "주변 장소" });
-  expect(within(dialog).getByRole("link", { name: "수바코2" }).getAttribute("href")).toBe(href.place("mangwon-05"));
-  fireEvent.click(within(dialog).getByRole("link", { name: "당도" }));
-  await screen.findByText("지도에서 보기");
-  expect(router.state.location.pathname).toBe(href.place("mangwon-18"));
+  expect(within(dialog).getByRole("button", { name: /^수바코2/ })).toBeTruthy();
+  fireEvent.click(within(dialog).getByRole("button", { name: /^당도/ }));
+  expect(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "당도" })).toBeTruthy();
+  expect(router.state.location.pathname).toBe(href.streetPlace("mangwon-18"));
   router.dispose();
 });
 
@@ -280,7 +323,7 @@ it("조회 실패 시 좌표 미등록과 구분하고 재시도 후 해당 장�
   fetchPoints.mockRejectedValueOnce(new Error("offline"));
   const router = visit(href.streetPlace("tower"));
   fireEvent.click(await screen.findByText("위치 다시 시도"));
-  const pin = await screen.findByRole("link", { name: "N서울타워" });
+  const pin = await screen.findByRole("button", { name: "N서울타워" });
   expect(pin.style.left).toBe("215px");
   expect(pin.style.top).toBe("408px");
   expect(fetchPoints).toHaveBeenCalledTimes(2);
@@ -351,7 +394,7 @@ it("축소된 앱 프레임에서도 두 손가락 확대와 한 손가락 이�
   fireEvent.pointerMove(map, { ...second, clientX: 190 });
   expect(map.querySelector("img")?.src).toContain("tile.openstreetmap.org/13/");
   fireEvent.pointerUp(map, second);
-  const pin = await within(map).findByText("N서울타워");
+  const pin = await within(map).findByRole("button", { name: "N서울타워" });
   const left = parseFloat(pin.style.left);
   fireEvent.pointerMove(map, { ...first, clientX: 110 });
   expect(parseFloat(pin.style.left)).toBeCloseTo(left + 20);

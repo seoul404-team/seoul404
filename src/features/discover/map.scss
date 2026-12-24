@@ -1,4 +1,5 @@
 @use "../../shared/styles/tokens" as *;
+@use "./ui/pinColors";
 
 .dm-map,
 .sm-map {
@@ -151,6 +152,7 @@
   &[data-expanded="true"] { --sheet-top:344px; }
   &[data-saved="true"] { --sheet-top:428px; }
   &[data-selected="true"] { --sheet-top:596px; }
+  &[data-lock-open="true"] { --sheet-top:490px; }
   &[data-detail="true"] {
     .sm-shade { z-index:2; }
     .sm-card { z-index:3; }
@@ -199,6 +201,9 @@
   }
   &:is([data-saved="true"],[data-active="true"],[data-secret="true"],[aria-pressed="true"]) { color:$ink; }
   &[aria-pressed="true"] { z-index:1; > small { font-weight:600; } }
+  &[aria-pressed="true"][data-locked="false"] :is(.sm-pixel, .sm-secret) {
+    outline:2px solid var(--pin-accent, #d4fc4f);
+  }
   &[data-illustrated="true"][aria-pressed="true"] {
     .sm-pixel, .sm-secret { width:48px; height:48px; border-radius:14px; }
     > small {
@@ -206,15 +211,15 @@
       -webkit-text-stroke:0; text-shadow:none; font-size:14px; font-weight:500;
     }
   }
-  &[aria-description] > :is(.sm-dot, .sm-secret, .sm-pixel) {
+  &:has(.sm-pin-count) > :is(.sm-dot, .sm-secret, .sm-pixel) {
     filter:drop-shadow(2px 2px 0 white) drop-shadow(1px 1px 0 #99999e);
   }
   &[data-active="true"][data-saved="false"] .sm-dot {
-    width:22px; height:22px; background:$ink; box-shadow:inset 0 0 0 1.5px $lime;
-    .sm-category-icon { width:13px; height:13px; }
+    width:22px; height:22px; background:var(--pin-light, #eefeb9); box-shadow:inset 0 0 0 1.2px $ink;
+    .sm-category-icon { width:13px; height:13px; background-color:$ink; }
   }
   &[data-saved="true"] .sm-dot {
-    width:20px; height:20px; background:white; box-shadow:inset 0 0 0 1.2px $ink;
+    width:20px; height:20px; background:var(--pin-light, #eefeb9); box-shadow:inset 0 0 0 1.2px $ink;
   }
 }
 :is(.sm-pin, .sm-no-point)[data-reveal="true"] .sm-secret {
@@ -240,7 +245,7 @@
 }
 .sm-saved-badge {
   position:absolute; top:-4px; right:-4px; width:19px; height:19px;
-  display:grid; place-items:center; background:white; border-radius:50%; border:1px solid;
+  display:grid; place-items:center; background:var(--pin-light, #eefeb9); border-radius:50%; border:1px solid;
   img { width:12px; }
 }
 @keyframes sm-light { from { transform:scale(.53); } 65% { transform:scale(1.1); } }
@@ -249,7 +254,7 @@
 .sm-dot, .sm-secret, .sm-pixel {
   display:grid; place-items:center; position:absolute;
 }
-// 4046:116085의 무채색 일반 핀. 작은 흰 도형이 읽히도록 Gray70을 사용한다.
+// 일반 핀은 무채색으로 유지하고, 필터와 찜 상태에서 Accent Light를 표시한다.
 .sm-dot {
   width:18px; height:18px; border-radius:50%; background:$gray; box-shadow:0 0 0 1px white;
   > img { width:12px; height:12px; }
@@ -287,7 +292,7 @@
 }
 .sm-popo {
   position:absolute; width:62px; height:45px; left:99px; bottom:100%; image-rendering:pixelated; pointer-events:none;
-  .sm-map > & { bottom:336px; left:39px; }
+  .sm-map > & { bottom:calc(932px - var(--sheet-top)); left:39px; }
   .sm-map[data-expanded="true"] .sm-sheet & { left:210px; }
   .sm-saved & { left:110px; }
   .sm-map[data-food="true"] .sm-sheet & { left:261px; }
@@ -353,4 +358,10 @@
   background:#fffe;
   border-radius:5px;
   font:11px/15px system-ui,sans-serif;
+}
+
+.sm-pin-count {
+  position:absolute; right:0; bottom:1px; min-width:18px; height:18px; padding:0 3px;
+  display:grid; place-items:center; border-radius:9px; border:1px solid white;
+  background:#1c1c1e; color:white; font-size:11px; font-weight:700;
 }

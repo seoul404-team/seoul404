@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, useTravel } from "../../places";
+import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, useTravel, type Place } from "../../places";
 import { overviewPins } from "../data/seoul";
 import { namsanFocus } from "../data/map";
 import { useMapView } from "../hooks/useMapView";
 import { MapPins } from "./MapPins";
+import { MapCard } from "./MapCard";
+import { MapPlaceList } from "./MapPlaceList";
 import "./PlaceMap.scss";
 
 type Props = {
@@ -23,6 +26,15 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
   const navigate = useNavigate();
   const { pathname, key } = useLocation();
   const { locked, isOpen, saved, countOpen } = useTravel();
+  const [selected, setSelected] = useState<Place>();
+  const [expanded, setExpanded] = useState(false);
+  const [nearby, setNearby] = useState<Place[]>([]);
+  const modal = expanded || (!!selected && locked(selected));
+  function choose(place?: Place) {
+    setSelected(place);
+    setExpanded(false);
+    setNearby([]);
+  }
   const district = title(area);
   const group = area === "namsan"
     ? namsanGroups.find((g) => g.id === groupId && (!placeId || g.ids.includes(placeId)))
@@ -55,6 +67,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
 
   function update(nextFilter: string) {
     if (nextFilter === current) return;
+    choose();
     map.reset();
     navigate(href.districtMap(area), { replace: true, state: { ...selection, filter: nextFilter } });
   }
@@ -65,15 +78,20 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         className="pm-window"
         data-zoomed={map.view.zoom > 1}
         tabIndex={0}
+        inert={modal}
         aria-label="지도 영역"
         role="group"
         {...map.controls}
       >
         <div className="pm-layer">
-          <MapPins area={area} districtPoint={districtPoint} {...selection} list={list} active={active} />
+          <MapPins area={area} districtPoint={districtPoint} {...selection} list={list} active={selected ?? active}
+            openPin={pins => {
+              if (pins.length > 1 || pins[0]?.game) setNearby(pins);
+              else choose(pins[0]);
+            }} />
         </div>
       </div>
-      <header>
+      <header inert={modal}>
         <div>
           <Link
             className="pm-overview"
@@ -94,7 +112,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         </div>
         <Link to={paths.guides} state={{ area }}>여행 가이드</Link>
       </header>
-      <HorizontalScroll as="nav" aria-label="장소 필터" data-restore-scroll="filters">
+      <HorizontalScroll as="nav" aria-label="장소 필터" data-restore-scroll="filters" inert={modal}>
         {filters.map((f) => (
           <button
             key={f}
@@ -110,19 +128,23 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
       </HorizontalScroll>
       <Link
         className="dm-street"
+        inert={modal}
         to={active && !hidden ? href.streetPlace(active.id) : paths.streetMap}
       >
         실제 지도
       </Link>
       <button
         className="pm-locate"
+        disabled={modal}
         aria-label="내 위치"
         aria-haspopup="dialog"
         onClick={onLocate}
       >
         <LineIcon name="locate-fixed" />
       </button>
-      {active ? (
+      {!!nearby.length && <MapPlaceList places={nearby} choose={choose} close={() => setNearby([])} />}
+      {selected ? <MapCard key={selected.id} place={selected} detail={expanded} reveal={false}
+        close={() => choose()} expand={() => setExpanded(true)} collapse={() => setExpanded(false)} /> : active ? (
         <article className="pm-card" aria-live="polite">
           <h2>{hidden ? active.hint : active.name}</h2>
           <span>{active.game ? "숨은 명소" : "유명한 곳"}</span>

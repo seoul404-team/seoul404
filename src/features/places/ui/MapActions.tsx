@@ -1,12 +1,12 @@
 import { Link, useLocation } from "react-router";
-import { href, isFocusedMap, isStreetMap } from "../../../shared/navigation/paths";
+import { href, isFocusedMap, isStreetMap, paths } from "../../../shared/navigation/paths";
 import { type Place } from "../data/catalog";
 import { useTravel } from "../hooks/useTravel";
 
 export function MapActions({ place, summary }: { place: Place; summary?: boolean }) {
   const { saved, toggle, locked, back } = useTravel();
   const { state } = useLocation();
-  const origin = typeof state?.fromMap === "string" && isFocusedMap(state.fromMap) ? state.fromMap : undefined;
+  const origin = typeof state?.fromMap === "string" && (isFocusedMap(state.fromMap) || state.fromMap === paths.discover) ? state.fromMap : undefined;
   const resumeKey = !summary && origin && typeof state?.fromMapKey === "string" ? state.fromMapKey : undefined;
   const target = resumeKey && origin ? origin : origin && isStreetMap(origin)
     ? href.streetPlace(place.id)
@@ -28,7 +28,7 @@ export function MapActions({ place, summary }: { place: Place; summary?: boolean
       <Link
         className={"v-btn " + (summary ? "soft" : "light")}
         to={target}
-        state={{ filter: state?.filter, group: state?.group, ...(resumeKey && { mapResumeKey: resumeKey }) }}
+        state={{ filter: state?.filter, group: state?.group, mapArea: state?.mapArea, ...(resumeKey && { mapResumeKey: resumeKey }) }}
         replace={!!resumeKey || (!!state?.fromMap && summary)}
         onClick={(event) => {
           if (!returning || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

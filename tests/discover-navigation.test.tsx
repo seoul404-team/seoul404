@@ -120,7 +120,12 @@ it.each(areas)("%s 먹거리 핀은 그 동네의 먹거리 목록만 표시한�
 it("남산 네 구역이 각각 자기 장소만 열고 필터로 범위를 넓히지 않는다", async () => {
   const router = open(href.districtMap("namsan"));
   for (const group of namsanGroups) {
-    fireEvent.click(screen.getByRole("link", { name: new RegExp(group.name) }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(group.name) }));
+    const list = within(await screen.findByRole("dialog", { name: "주변 장소" }));
+    expect(list.getAllByRole("listitem")).toHaveLength(group.ids.length);
+    expect(router.state.location.pathname).toBe(href.districtMap("namsan"));
+    fireEvent.click(list.getByRole("button", { name: "닫기" }));
+    await act(() => router.navigate(href.districtPlaces("namsan"), { state: { group: group.id } }));
     await screen.findByText(group.name + " 장소 목록");
     const ids = () => [...document.querySelectorAll(".tv-list .tv-row")].map((el) => el.getAttribute("href")).sort();
     expect(ids()).toEqual(group.ids.map(href.place).sort());
@@ -182,7 +187,7 @@ it.each(["tower", "market", "mangwon-09", "coex", "seongsu-07", "euljiro-27"])(
       expect(screen.getByRole("link", { name: "발견", current: "page" })).toBeTruthy();
       const grid = within(screen.getByLabelText("지도 영역"));
       if (mapPoint(id)) {
-        const pin = grid.getByRole("link", { name: place.name, current: "location" });
+        const pin = grid.getByRole("button", { name: place.name, current: "location" });
         if (id === "tower") expect(pin.querySelector("img")).toBeTruthy();
       } else {
         const marker = grid.getByText("동네 위치").closest("a")!;
@@ -192,7 +197,7 @@ it.each(["tower", "market", "mangwon-09", "coex", "seongsu-07", "euljiro-27"])(
         const y = parseFloat(style.getPropertyValue("--offset-y")) * 9.32;
         expect((parseFloat(marker.style.left) - 215) * zoom + x + 215).toBeCloseTo(215);
         expect((parseFloat(marker.style.top) - 466) * zoom + y + 466).toBeCloseTo(396);
-        expect(grid.queryByRole("link", { current: "location" })).toBeNull();
+        expect(grid.queryByRole("button", { current: "location" })).toBeNull();
       }
       await act(() => router.navigate(-1));
       expect(router.state.location.pathname).toBe(url);
@@ -245,21 +250,18 @@ it("저장 취소 후에도 선택한 장소를 유지하고 잠긴 장소에는
   router.dispose();
 });
 
-it("구역 목록과 지도를 왕복해도 다른 구역이나 남산 타워로 바뀌지 않는다", async () => {
-  const router = open(href.districtMap("namsan"));
-  fireEvent.click(screen.getByRole("link", { name: /필동·장충/ }));
-  fireEvent.click(await screen.findByText("지도에서 보기"));
+it("선택한 구역 지도에서 다른 장소를 열고 복귀해도 구역을 유지한다", async () => {
+  const router = open(href.districtMap("namsan"), { group: "pildong" });
   await screen.findByRole("link", { name: "남산 지도 보기" });
-  const pins = within(screen.getByLabelText("지도 영역")).getAllByRole("link");
-  expect(pins.map((pin) => pin.getAttribute("href"))).toEqual([href.place("hanok"), href.place("bakery")]);
-  fireEvent.click(screen.getByRole("link", { name: "태극당 본점" }));
-  fireEvent.click(await screen.findByText("지도에서 보기"));
-  await screen.findByRole("heading", { name: "태극당 본점" });
-  expect(router.state.location).toMatchObject({ pathname: href.placeMap("bakery"), state: { group: "pildong" } });
-  fireEvent.click(screen.getByText("정보 보기"));
-  fireEvent.click(await screen.findByText("지도에서 보기"));
-  await screen.findByRole("heading", { name: "태극당 본점" });
-  expect(router.state.historyAction).toBe("POP");
+  const grid = within(screen.getByLabelText("지도 영역"));
+  expect(grid.getAllByRole("button").map(pin => pin.getAttribute("aria-label"))).toEqual(["남산골한옥마을", "태극당 본점"]);
+  fireEvent.click(grid.getByRole("button", { name: "태극당 본점" }));
+  const summary = within(await screen.findByLabelText("장소 요약"));
+  fireEvent.click(summary.getByRole("button", { name: "태극당 본점" }));
+  fireEvent.click(await screen.findByRole("link", { name: "태극당 본점 상세 보기" }));
+  fireEvent.click(await screen.findByRole("link", { name: "지도에서 보기" }));
+  await screen.findByRole("link", { name: "남산 지도 보기" });
+  expect(router.state.location).toMatchObject({ pathname: href.districtMap("namsan"), state: { group: "pildong" } });
   router.dispose();
 });
 

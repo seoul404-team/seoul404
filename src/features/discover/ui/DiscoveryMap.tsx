@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Dialog } from "../../../shared/ui/Dialog";
 import { byId, useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
@@ -7,9 +6,10 @@ import type { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import type { useStreetMap } from "../hooks/useStreetMap";
 import { mapFade } from "../model/mapDesign";
 import { discoveryPins } from "../model/discoveryPins";
-import { accuracyRadius, project, screenPoint, tileSize, viewport, type Coordinates } from "../model/streetMap";
+import { accuracyRadius, screenPoint, tileSize, viewport, type Coordinates } from "../model/streetMap";
 import { Tiles } from "../pages/StreetMap";
 import { DiscoveryPin } from "./DiscoveryPins";
+import { MapPlaceList } from "./MapPlaceList";
 import { mapIcon, walkingPopo } from "./mapArt";
 
 export function meters(a: Coordinates, b: Coordinates) {
@@ -34,12 +34,13 @@ type Props = {
 };
 
 export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, selected, reveal, expanded, detail, blocked, choose, dismiss }: Props) {
-  const { view, controls, focusOn, panned } = map;
+  const { view, controls, panned, panTo } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
-  const [nearby, setNearby] = useState<Place[]>([]);
+  const [list, setList] = useState<{ filter: string; places: Place[] }>();
+  const nearby = list?.filter === filter ? list.places.filter(place => eligible.has(place.id)) : [];
   const size = fix ? Math.min(420, accuracyRadius(fix, view.zoom) * 2) : 0;
-  const sheet = selected ? 596 : filter === "저장한 곳" ? 428 : expanded ? 344 : 764;
+  const sheet = selected ? (locked(selected) ? 490 : 596) : filter === "저장한 곳" ? 428 : expanded ? 344 : 764;
   const bottom = sheet - 54;
   const reserved = expanded && !selected ? [] : [{
     left: 370, top: selected ? 538 : filter === "저장한 곳" ? 372 : 704, width: 44, height: 44,
@@ -56,22 +57,6 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
   const pins = detail ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked });
   const name = (p: Place) => locked(p) ? hiddenPinLabel : p.name;
   const fade = mapFade({ ...view, y: Math.round(view.y / tileSize) * tileSize });
-  function inspect(places: Place[]) {
-    gps.stop();
-    // 대표 핀만 중앙에 놓으면 확대할 때 함께 묶인 장소가 화면을 벗어난다.
-    // 전체 묶음이 검색창과 시트 사이에 들어오는 배율까지만 확대한다.
-    for (let zoom = Math.min(17, Math.floor(view.zoom) + 2); zoom > view.zoom; zoom--) {
-      const pixels = places.map(place => project(points.get(place.id)!, zoom));
-      const xs = pixels.map(p => p.x);
-      const ys = pixels.map(p => p.y);
-      const left = Math.min(...xs), right = Math.max(...xs);
-      const top = Math.min(...ys), low = Math.max(...ys);
-      if (right - left > viewport.width - 70 || low - top > bottom - 177 - 40) continue;
-      focusOn({ x: (left + right) / 2, y: (top + low + viewport.height - 177 - bottom) / 2, zoom });
-      return;
-    }
-    setNearby(places);
-  }
 
   return <>
     <div className="osm-window sm-live" role="group" tabIndex={0} aria-label="지도 영역" inert={blocked}
@@ -85,11 +70,17 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
       {pins.map(({ places, left, top, label }) => {
         const place = places[0];
         const current = selected?.id === place.id;
-        const grouped = !current && places.length > 1;
+        const showList = !reveal && (places.length > 1 || !!place.game);
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
           label={label} illustrated={illustrated} selected={current} reveal={reveal && current} locked={locked(place)}
-          groupHint={grouped ? places.map(name).join(", ") + (view.zoom < 17 ? " 확대" : " 선택") : undefined}
-          inactive={reveal && !current} choose={() => grouped ? inspect(places) : choose(place)} />;
+          count={places.length}
+          groupHint={showList ? places.map(name).join(", ") + " 목록" : undefined}
+          inactive={reveal && !current} choose={() => {
+            if (!showList) return choose(place);
+            gps.stop();
+            const point = points.get(place.id);
+            if (point) panTo(point, () => setList({ filter, places }));
+          }} />;
       })}
       {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p),opacity:(i+1)/12}} />)}
       {!detail && fix && !selected && <div className="sm-here" role="img" aria-label="포포 · 내 위치" style={screenPoint(view,fix)}>
@@ -99,12 +90,10 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
     </div>
     {following && fix && <span className="sm-location-status">위치 정확도 약 {Math.ceil(fix.accuracy)}m</span>}
     {issue && <span className="sm-location-status" role="alert">위치 추적이 중단되어 N서울타워로 돌아왔어요</span>}
-    {!!nearby.length && <Dialog label="주변 장소" close={() => setNearby([])}>
-      <div className="osm-nearby">{nearby.map(p => <button key={p.id} onClick={() => {
-        const place = byId(p.id);
-        if (place && eligible.has(place.id)) choose(place);
-        setNearby([]);
-      }}>{locked(p) ? p.hint : p.name}</button>)}</div>
-    </Dialog>}
+    {!blocked && !!nearby.length && <MapPlaceList places={nearby} close={() => setList(undefined)} choose={p => {
+      const place = byId(p.id);
+      setList(undefined);
+      if (place && eligible.has(place.id)) choose(place);
+    }} />}
   </>;
 }
