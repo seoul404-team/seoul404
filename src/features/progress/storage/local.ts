@@ -36,6 +36,10 @@ function restore(raw: Partial<State>): State {
   state.viewedChapters = Array.isArray(raw.viewedChapters)
     ? [...new Set(raw.viewedChapters.filter(viewable))].sort()
     : [];
+  for (const seen of ["talked", "watched"] as const)
+    if (raw[seen]) state[seen] = Array.isArray(raw[seen])
+      ? [...new Set(raw[seen].filter((c) => Number.isInteger(c) && c >= 1 && c <= chapters.length))]
+      : [];
   state.best = {};
   for (const code of gameCodes) {
     const stars = raw.best?.[code];
@@ -75,7 +79,7 @@ function restore(raw: Partial<State>): State {
 }
 
 function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<State> {
-  const { best, plays, highs, runs, viewedChapters, equipped, room, discovered, ...profile } = old;
+  const { best, plays, highs, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
   return profile;
 }
 

@@ -73,7 +73,7 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
   fireEvent.click(screen.getByText("스탬프 받기"));
   expect(await screen.findByText("을지로 스탬프를 받았어요!")).toBeTruthy();
   fireEvent.click(screen.getByText("다음 이야기 보기"));
-  fireEvent.click(await screen.findByRole("link", { name: "엔딩으로 이동" }));
+  fireEvent.click(await screen.findByText("SKIP"));
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
   fireEvent.click(await screen.findByText("SKIP"));
   fireEvent.click(screen.getByText("내 기록 돌아보기"));

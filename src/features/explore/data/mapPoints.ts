@@ -38,6 +38,18 @@ export const toMapPosition = ({ x, y }: { x: number; y: number }) => ({
 });
 export const mapPosition = (code: GameCode) => toMapPosition(stop(code));
 
+// 동네마다 첫 게임 옆 대사, 마지막 게임 옆 컷씬 말풍선이 놓일 자리. 길이 없는 쪽으로 비켜 둔다.
+const bubbles: Record<"talk" | "comic", [x: number, y: number][]> = {
+  talk: [[-44, -30], [47, -12], [44, -30], [-44, -30], [44, -30]],
+  comic: [[-44, -30], [-44, -30], [-44, -30], [44, -30], [44, -30]],
+};
+export function bubbleSpot(kind: "talk" | "comic", chapter: number) {
+  const list = games.filter((game) => game.chapter === chapter);
+  const { x, y } = stop(list.at(kind === "talk" ? 0 : -1)!.code);
+  const [dx, dy] = bubbles[kind][chapter - 1];
+  return { style: toMapPosition({ x: x + dx, y: y + dy }), flipped: dx < 0 };
+}
+
 // 앞 동네의 마지막 게임과 이 동네의 첫 게임 사이
 function chapterEdge(chapter: number) {
   const first = games.findIndex((game) => game.chapter === chapter);

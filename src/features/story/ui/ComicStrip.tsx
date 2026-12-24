@@ -1,0 +1,171 @@
+import "../story.scss";
+import { useEffect, useRef, useState } from "react";
+import { comics, type ComicArt } from "../data/comics";
+import { beep } from "./beep";
+
+// 131 × 233 그림에서 검은 바깥 테두리 안쪽과, 칸을 나누는 사선의 [왼쪽 끝, 오른쪽 끝] 높이. 다섯 장이 같다.
+const left = 5, top = 4, artWidth = 121, artHeight = 223;
+const slants = [[75.55, 46.5], [105.59, 131.5], [193.61, 161.42]];
+const margin = { side: 24, top: 72, bottom: 56 };
+// 켜 둔 자동 넘김은 다음 컷씬에도 이어진다.
+let savedAuto = false;
+
+function layout(width: number, height: number) {
+  const { side, top: above, bottom: below } = margin;
+  const scale = Math.min((width - 2 * side) / (artWidth + 2), (height - above - below) / (artHeight + 2));
+  const x = (width - artWidth * scale) / 2;
+  const y = above + (height - above - below - (artHeight + 2) * scale) / 2 + scale;
+  return { scale, x, y, bottom: y + artHeight * scale };
+}
+
+function paint(
+  g: CanvasRenderingContext2D, width: number, height: number, comic: ComicArt,
+  art: HTMLImageElement, motion: HTMLImageElement, entered: number[], now: number, still: boolean,
+) {
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, width, height);
+  if (!art.complete || !art.naturalWidth) return;
+  const { scale: s, x: L, y: T, bottom } = layout(width, height);
+  const R = L + artWidth * s;
+  const toY = (y: number) => T + (y - top) * s;
+  const slantAt = ([a, b]: number[], x: number) => a + ((b - a) * (x + 0.5 - left)) / artWidth;
+  const edge = (slant: number[], x: number) => toY(slantAt(slant, left + (x - L) / s) - 0.2);
+  const row = (slant: number[], x: number) => Math.round(slantAt(slant, x) - 2.2);
+  entered.forEach((start, panel) => {
+    const above = panel ? slants[panel - 1] : undefined;
+    const below = panel < comic.panels - 1 ? slants[panel] : undefined;
+    const time = now - start;
+    // 첫 칸은 바로, 다음 칸은 오른쪽과 왼쪽에서 번갈아 빠르게 들어온다.
+    const t = still ? 1 : Math.min(1, time / 300);
+    const offset = panel && t < 1 ? (panel % 2 ? 1 : -1) * 2 ** (-10 * t) * width * 1.1 : 0;
+    g.save();
+    g.translate(offset, 0);
+    g.beginPath();
+    g.moveTo(-2, above ? edge(above, -2) : -2);
+    g.lineTo(width + 2, above ? edge(above, width + 2) : -2);
+    g.lineTo(width + 2, below ? edge(below, width + 2) : height + 2);
+    g.lineTo(-2, below ? edge(below, -2) : height + 2);
+    g.closePath();
+    g.clip();
+    g.fillStyle = "#fff";
+    g.fillRect(-4, -4, width + 8, height + 8);
+    g.drawImage(art, left, top, artWidth, artHeight, L, T, artWidth * s, artHeight * s);
+    if (!still && motion.complete && motion.naturalWidth)
+      for (const { panel: on, at: [x, y, w, h], frames, timeline } of comic.motions) {
+        if (on !== panel) continue;
+        let rest = time % timeline.reduce((sum, [, ms]) => sum + ms, 0);
+        const frame = timeline.find(([, ms]) => (rest -= ms) < 0)?.[0];
+        if (frame) g.drawImage(motion, frames[frame - 1], 0, w, h, L + (x - left) * s, toY(y), w * s, h * s);
+      }
+    const crumbs = comic.crumbs;
+    if (!still && crumbs?.panel === panel)
+      for (let i = 0; i < 5; i++) {
+        const cycle = 1.5, seconds = time / 1000, fall = ((seconds + (i * cycle) / 5) % cycle) / 0.85;
+        if (fall > 1) continue;
+        const x = crumbs.left + ((i * 7 + Math.floor(seconds / cycle) * 3) % (crumbs.right - crumbs.left + 1));
+        g.fillStyle = crumbs.colors[i % crumbs.colors.length];
+        g.fillRect(L + (Math.round(x + fall * (i % 2 ? 2 : -2)) - left) * s,
+          toY(Math.round(crumbs.from + fall * fall * (crumbs.to - crumbs.from))), s, s);
+      }
+    // 옆 테두리는 사선에서 끊어 칸과 칸 사이를 비운다.
+    g.fillStyle = "#000";
+    for (const [x, column] of [[L - s, left], [R, left + artWidth - 1]]) {
+      const from = above ? toY(row(above, column) + 3) : T - s;
+      g.fillRect(x, from, s, (below ? toY(row(below, column) + 1) : bottom + s) - from);
+    }
+    if (!above) g.fillRect(L - s, T - s, R - L + 2 * s, s);
+    if (!below) g.fillRect(L - s, bottom, R - L + 2 * s, s);
+    g.restore();
+  });
+}
+
+type Props = { chapter: number; sound: boolean; lastHint: string; onDone: () => void };
+
+export function ComicStrip({ chapter, sound, lastHint, onDone }: Props) {
+  const comic = comics[chapter - 1];
+  const [panel, setPanel] = useState(0);
+  const [auto, setAuto] = useState(savedAuto);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const page = useRef<HTMLButtonElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
+  const entered = useRef<number[]>([]);
+  const last = panel === comic.panels - 1;
+  useEffect(() => page.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    const element = canvas.current!;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches !== false;
+    const art = new Image(), motion = new Image();
+    art.src = `/v8/story/comic-${chapter}.webp`;
+    motion.src = `/v8/story/comic-${chapter}-motion.webp`;
+    entered.current = [performance.now()];
+    let frame = 0;
+    function draw(now: number) {
+      frame = requestAnimationFrame(draw);
+      const { clientWidth: width, clientHeight: height } = element;
+      const ratio = window.devicePixelRatio || 1;
+      if (!width || !height) return;
+      const w = Math.round(width * ratio), h = Math.round(height * ratio);
+      if (element.width !== w || element.height !== h) {
+        element.width = w;
+        element.height = h;
+        const { bottom, scale } = layout(width, height);
+        hint.current!.style.top = Math.round(bottom + scale + 16) + "px";
+      }
+      const g = element.getContext("2d");
+      if (!g) return;
+      g.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint(g, width, height, comic, art, motion, entered.current, now, still);
+    }
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [chapter, comic]);
+  function show(next: number) {
+    entered.current[next] = performance.now();
+    if (sound) beep(next % 2 ? 1500 : 1300, 260, 0.16, "triangle", 0.045);
+    setPanel(next);
+  }
+  useEffect(() => {
+    if (!auto || last) return;
+    const timer = setTimeout(() => show(panel + 1), 1700);
+    return () => clearTimeout(timer);
+  });
+  return (
+    <div
+      className="st-comic"
+      role="dialog"
+      aria-label="컷씬"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onDone();
+      }}
+    >
+      <button
+        type="button"
+        className="st-page"
+        ref={page}
+        aria-label={`${comic.alt}. ${panel + 1} / ${comic.panels}`}
+        onClick={() => {
+          // 두 번 눌러 칸이 한꺼번에 넘어가는 것을 막는다.
+          if (performance.now() - entered.current[panel] < 320) return;
+          if (last) onDone();
+          else show(panel + 1);
+        }}
+      >
+        <canvas ref={canvas} />
+      </button>
+      <button
+        type="button"
+        className="st-auto"
+        aria-pressed={auto}
+        onClick={() => {
+          savedAuto = !auto;
+          setAuto(savedAuto);
+        }}
+      >
+        자동
+      </button>
+      <button type="button" className="st-skip" onClick={onDone}>SKIP</button>
+      <p ref={hint}>{last ? lastHint : "화면을 누르면 넘어가요"}</p>
+    </div>
+  );
+}

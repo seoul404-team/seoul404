@@ -80,6 +80,35 @@ export function stagePicture(number: string, kind: StageKind, ring = false) {
   return picture;
 }
 
+// 게임 버튼 옆 말풍선(13 × 12도트). 대사는 점 세 개, 컷씬은 재생 세모이고 본 뒤에는 흐려진다.
+export function bubblePicture(kind: "talk" | "comic", seen: boolean, flipped: boolean) {
+  const key = [kind, seen, flipped].join();
+  const saved = pictures.get(key);
+  if (saved) return saved;
+  const fill = kind === "comic" ? (seen ? "#c9b56a" : "#ffe05c") : seen ? "#b8b8c0" : "#ffffff";
+  const picture = pixelArt(13, 12, (paint) => {
+    const bubble = (color: string, x: number, y: number, w: number, h: number) =>
+      paint(flipped ? 13 - x - w : x, y, color, w, h);
+    bubble(ink, 1, 0, 11, 9);
+    bubble(ink, 0, 1, 13, 7);
+    bubble(ink, 2, 9, 4, 1);
+    bubble(ink, 2, 10, 3, 1);
+    bubble(ink, 2, 11, 2, 1);
+    bubble(fill, 2, 1, 9, 7);
+    bubble(fill, 1, 2, 11, 5);
+    bubble(fill, 3, 8, 2, 1);
+    bubble(fill, 3, 9, 1, 2);
+    if (kind === "talk") for (const x of [3, 6, 9]) paint(x, 4, ink);
+    else {
+      paint(5, 2, ink, 1, 5);
+      paint(6, 3, ink, 2, 3);
+      paint(8, 4, ink);
+    }
+  });
+  pictures.set(key, picture);
+  return picture;
+}
+
 // 건물과 간판을 지나는 구간에는 징검다리를 놓지 않는다.
 const covered = [[2864, 2906], [2122, 2264], [1546, 1626], [1142, 1224]];
 export const steppingStones = pixelArt(201, 1800, (paint) => {
