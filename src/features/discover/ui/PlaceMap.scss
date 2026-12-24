@@ -339,15 +339,6 @@
   }
 }
 
-.app-shell:has(.pm-map[data-area="mangwon"]) .v-tabs {
-  --tab-fill: #1c1c1e;
-  --tab-moving-fill: #1c1c1ed9;
-  a[aria-current="page"] {
-    color: white;
-    img { filter: invert(1); }
-  }
-}
-
 .pm-pin[data-saved="true"] .pm-thumb {
   outline: 2px solid var(--pin-light, #eefeb9);
 }

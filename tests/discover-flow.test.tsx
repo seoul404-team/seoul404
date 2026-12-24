@@ -169,6 +169,26 @@ it("발견에서 겹친 핀은 배율을 유지해 가운데로 온 뒤 장소 �
   router.dispose();
 });
 
+it("네 카테고리의 저장 핀은 선택하면 원화 하나를 표시하고 닫으면 저장 모양을 되돌린다", async () => {
+  const ids = ["library", "mokmyeok", "comfortable", "park"];
+  localStorage.setItem(key, JSON.stringify({ saved: ids }));
+  const router = await visit(paths.discover);
+  const map = within(screen.getByLabelText("지도 영역"));
+  for (const id of ids) {
+    const place = places.find(p => p.id === id)!;
+    const pin = () => map.getByRole("button", { name: place.name });
+    expect(pin().querySelector(".sm-dot .sm-shape"), place.name).toBeTruthy();
+    fireEvent.click(pin());
+    const sheet = within(await screen.findByLabelText("장소 요약"));
+    expect(sheet.getByRole("button", { name: place.name })).toBeTruthy();
+    expect(pin().querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc(place.thumb));
+    expect(pin().querySelector(".sm-dot, .sm-saved-badge")).toBeNull();
+    fireEvent.click(sheet.getByRole("button", { name: "닫기" }));
+    expect(pin().querySelector(".sm-dot .sm-shape")).toBeTruthy();
+  }
+  router.dispose();
+});
+
 it("배경은 타일을 받았을 때만 처리하고 캔버스 접근 실패 시 일반 이미지로 복구한다", async () => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
@@ -517,13 +537,14 @@ it("핀 카드에서 그룹을 만들고 이동한 뒤 저장한 곳을 그룹�
   const { mapIcon } = await import("../src/features/discover/ui/mapArt");
   expect(mapIcon("heart")).toMatch(/^data:image\/svg/);
   expect(card.getByText("저장됨").querySelector(".sm-shape")?.getAttribute("src")).toBe(mapIcon("heart"));
-  expect(pin.querySelector(".sm-focus")).toBeTruthy();
+  expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
   expect(pin.querySelector(".sm-dot")).toBeNull();
+  expect(pin.querySelector(".sm-saved-badge")).toBeNull();
   fireEvent.click(button("그룹 바꾸기"));
   fireEvent.click(button(/맛집 0곳/));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ saved: ["tower"], savedIn: { tower: "food" } });
   fireEvent.click(button("닫기"));
-  await waitFor(() => expect(pin.querySelector(".sm-shape")?.getAttribute("src")).toBe(mapIcon("fish")));
+  await waitFor(() => expect(pin.querySelector(".sm-dot .sm-shape")?.getAttribute("src")).toBe(mapIcon("fish")));
   fireEvent.click(button("저장한 곳"));
   const groups = within(await screen.findByLabelText("저장 그룹"));
   fireEvent.click(groups.getByText("야경"));
@@ -617,7 +638,7 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
     expect(pin.querySelectorAll(".sm-focus, .sm-secret")).toHaveLength(1);
     expect(!!pin.querySelector(".sm-focus")).toBe(name === "남산케이블카");
     if (name === "잠두봉 포토아일랜드") {
-      expect(pin.querySelector(".sm-saved-badge")).toBeTruthy();
+      expect(pin.querySelector(".sm-saved-badge")).toBeNull();
       fireEvent.click(title);
       const detail = within(await screen.findByLabelText("장소 상세"));
       expect(detail.getByRole("heading", { name }).nextElementSibling?.textContent).toBe(category);
@@ -629,6 +650,9 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
     }
     fireEvent.click(screen.getByLabelText("닫기"));
     await screen.findByLabelText("추천 장소");
+    if (name === "잠두봉 포토아일랜드") {
+      expect(map.getByLabelText(name).querySelector(".sm-saved-badge")).toBeTruthy();
+    }
   }
   await act(() => router.navigate(paths.discover, { state: { focus: "jamdubong", reveal: true } }));
   expect(within(screen.getByLabelText("새로 열린 명소")).getByText("볼거리", { selector: "small" })).toBeTruthy();
@@ -650,7 +674,7 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
   fireEvent.click(pin);
   const card = await screen.findByLabelText("장소 요약");
   expect(pin.querySelector<HTMLElement>(".sm-focus")?.style.backgroundImage).toContain("data:image/svg+xml");
-  expect(pin.querySelector(".sm-focus-tower")?.getAttribute("src")).toMatch(/^data:image\/svg/);
+  expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
   const icons = map.querySelectorAll(".sm-pin img, .sm-popo, .sm-close img, .sm-card footer img");
   expect(icons.length + expectInlineCategories()).toBeGreaterThanOrEqual(map.querySelectorAll(".sm-pin").length + 4);
   for (const img of icons) expect(img.getAttribute("src")).toMatch(/^data:image\//);
