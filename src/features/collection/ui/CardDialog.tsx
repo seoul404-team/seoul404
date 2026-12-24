@@ -1,3 +1,4 @@
+import { gameTitle } from "../../games";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -20,7 +21,7 @@ export function CardDialog({ card, close }: { card: Card; close: () => void }) {
           <p>
             {region(game)} · {game.place && "장소 카드 + "}물건 카드
             <br />
-            {game.code} {game.name}에서 별 1개를 받으면 얻어요
+            {gameTitle(game)}에서 별 1개를 받으면 얻어요
           </p>
           <Link className="v-btn" to={paths.exploration} state={{ code: game.code }}>
             {canPlay(game.code) ? "게임하러 가기" : "잠금 해제 방법 보기"}
@@ -34,7 +35,7 @@ export function CardDialog({ card, close }: { card: Card; close: () => void }) {
     <Dialog close={close} label={title(card)}>
       <div className="rm-item" data-node-id="3188:13333">
         <h2>{title(card)}</h2>
-        <p>{region(game)} · {game.code} {game.name}에서 받았어요</p>
+        <p>{region(game)} · {gameTitle(game)}에서 받았어요</p>
         <div className="rm-story">
           <CardArt card={card} />
           <div>

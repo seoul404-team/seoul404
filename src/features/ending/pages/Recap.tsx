@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { Art, collected } from "../../collection";
-import { games } from "../../games";
+import { games, gameTitle } from "../../games";
 import { useGameStore } from "../../progress";
 
 export function Recap() {
@@ -15,7 +15,7 @@ export function Recap() {
       <Header title="내 서울 탐사 기록" back={paths.base} />
       <section>
         <small>가장 많이 한 게임</small>
-        <h2>{plays ? top.code + " " + top.name : "아직 플레이한 게임이 없어요"}</h2>
+        <h2>{plays ? gameTitle(top) : "아직 플레이한 게임이 없어요"}</h2>
         <p>{state.plays[top.code] ?? 0}번 플레이</p>
       </section>
       <p>

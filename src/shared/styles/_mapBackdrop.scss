@@ -1,0 +1,10 @@
+// 탐사 맵 원화를 어둡게 깐 배경. 세로 위치는 background-position으로 정한다.
+@mixin map-backdrop($fog: true) {
+  $clouds: if(sass($fog): url("/v8/explore/fog-lock.webp"); else: none);
+  background: linear-gradient(#0e0c20bd, #0e0c20bd),
+    $clouds, url("/v8/explore/lights.webp"), url("/v8/explore/landmarks.webp"),
+    url("/v8/explore/near.webp"), url("/v8/explore/mid.webp"),
+    url("/v8/explore/far.webp"), url("/v8/explore/sky.webp"), #0e0c20;
+  background-size: 100% 3850px;
+  background-repeat: no-repeat;
+}

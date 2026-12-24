@@ -1,7 +1,10 @@
 import { games, type Game, type GameCode } from "../data/games";
 
-export const gameTitle = (game: Game) => (game.chapter ? game.code + " " : "") + game.name;
+export const gameTitle = (game: Game) => game.number + " " + game.name;
 export const maxStars = games.length * 3;
+
+// 별 4개마다 착용 아이템이 하나씩 열린다.
+export const starsPerItem = 4;
 
 // 결과 화면에서 다음 별까지 필요한 점수를 안내할 때만 사용합니다.
 const goals: Record<GameCode, number> = {

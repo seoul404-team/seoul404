@@ -5,7 +5,7 @@ import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
-import { games } from "../../games";
+import { games, gameTitle } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, usePlaces, gameSecrets, requiredStars } from "../../places";
 import { useGameStore } from "../../progress";
@@ -21,22 +21,21 @@ export function Rewards() {
   // 카드에 그려진 유명한 곳은 이미 열려 있을 수 있다. 배너는 이 게임으로 열린 장소를 안내한다.
   const rewards = gameSecrets(game.code);
   const unlocked = rewards.find(p => requiredStars(p) <= run.stars);
-  const milestone = game.code === "1-1";
   const showOnMap = !!unlocked && hasHiddenMapPoint(unlocked.id);
-  const remaining = rewards.find(p => requiredStars(p) > run.stars);
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;
   const stamp = run.chapterClear && stamps.includes(game.chapter);
   const finished = completed === games.length;
-  const destination = stamp
-    ? href.chapterClear(String(game.chapter))
+  const nextGame = games.find((g) => g.code === next)!;
+  const primary = stamp
+    ? { to: href.chapterClear(String(game.chapter)), label: "스탬프 받기" }
     : finished
-      ? paths.ending
+      ? { to: paths.ending, label: "엔딩 보기" }
       : pendingChapter
-        ? href.comic(String(pendingChapter))
-        : href.tutorial(next);
+        ? { to: href.comic(String(pendingChapter)), label: "다음 이야기 보기" }
+        : { to: href.tutorial(next), label: gameTitle(nextGame), sub: "다음 게임" };
   return (
-    <div className="ga-cards ga-celebrate" data-node-id={milestone ? "3916:27971" : "3188:12987"} data-milestone={milestone} data-chapter={game.chapter}>
+    <div className="ga-cards ga-celebrate" data-node-id="4046:138211" data-chapter={game.chapter}>
       <img className="ga-celebration-heading" src="/v8/confirmed/reward-new.webp" alt="NEW!" />
       <h1>카드 {place ? 2 : 1}장을 받았어요</h1>
       <div className="ga-pair">
@@ -44,7 +43,7 @@ export function Rewards() {
           <Link to={paths.collection} state={{ code: game.code, place: true }} aria-label={`${place.name} 장소 카드 도감에서 보기`}>
             <CardArt card={{ game, place: true }} />
             <strong>{place.name}</strong>
-            <small>{milestone ? "숨은 명소" : "장소"}</small>
+            <small>{place.game ? "숨은 명소" : "장소"}</small>
           </Link>
         )}
         <Link to={paths.collection} state={{ code: game.code, place: false }} aria-label={`${game.item} 물건 카드 도감에서 보기`}>
@@ -60,24 +59,15 @@ export function Rewards() {
       >
         <div>
           <h2>{unlocked ? "숨은 명소가 열렸어요!" : place ? "장소 카드를 모았어요" : "새 물건이 생겼어요"}</h2>
-          <p>{(milestone ? unlocked?.summary : destinationPlace?.hint) ?? "기지에서 포포의 방을 꾸며 보세요"}</p>
+          <span>{destinationPlace ? "지도에서 보기" : "방에 놓기"}<LineIcon name="chevron-right" size={18} /></span>
         </div>
-        <LineIcon name="chevron-right" size={18} />
+        <p>{unlocked?.summary ?? destinationPlace?.hint ?? "기지에서 포포의 방을 꾸며 보세요"}</p>
       </Link>
-      {milestone && <div className="ga-secret-more">
-        <div><strong>{remaining ? "한 곳 더 남았어요" : "두 곳 모두 열었어요"}</strong>
-          <p>{remaining ? "별 3개를 받으면 감자탕집도 열려요" : rewards[1]?.name}</p>
-        </div>
-        <span>{"★".repeat(run.stars)}{"☆".repeat(3 - run.stars)}</span>
-      </div>}
       <img className="ga-celebration-popo" src="/v8/confirmed/result-happy.webp" alt="" />
-      {milestone ? <footer>
-        <Link to={href.play(game.code)} replace>다시 도전</Link>
-        <Link to={paths.discover} replace state={reveal}>지도에서 보기</Link>
-      </footer> : <footer>
-        <Link to={paths.customize} state={{ tab: 1, item: game.item }}>방에 놓기</Link>
-        <Link to={destination} replace>{destination === paths.ending ? "엔딩 보기" : "다음으로"}</Link>
-      </footer>}
+      <footer>
+        <Link to={href.play(game.code)} replace>다시 플레이</Link>
+        <Link to={primary.to} replace>{primary.sub && <small>{primary.sub}</small>}{primary.label}</Link>
+      </footer>
       <Confetti />
     </div>
   );

@@ -425,6 +425,55 @@
     unit: "점",
     hint: "빨간 점부터 손가락으로 천천히 그어요",
     pad: [],
+    coach: {
+      steps: [
+        {
+          t: "빨간 점부터 선을 따라 그어요",
+          s: "손가락을 떼지 말고 천천히 따라가 봐요",
+          pc: "마우스를 누른 채 천천히 따라가 봐요",
+          miss: "빨간 점에서 시작해 선을 따라가 봐요",
+          enter() {
+            down = false;
+          },
+          holes() {
+            return [
+              { x: W / 2 - 150, y: CY() - 150, w: 300, h: 300, k: 0, at: [150 + pts[idx][0], 150 + pts[idx][1]] },
+            ];
+          },
+          drag: {
+            down(a, b) {
+              down = Math.hypot(pts[idx][0] - a + W / 2, pts[idx][1] - b + CY()) < tol * 1.6;
+              return down ? null : false;
+            },
+            move(a, b) {
+              if (!down) return null;
+              a -= W / 2;
+              b -= CY();
+              const near = (k) => Math.hypot(pts[k][0] - a, pts[k][1] - b);
+              /* 반대 방향으로 그어도 된다 */
+              if (idx === 0 && near(NP - 8) < 9 && near(NP - 8) < near(8)) pts.reverse();
+              let far = 1e9;
+              for (let k = idx; k <= idx + 9; k++) {
+                const d = near(k);
+                far = Math.min(far, d);
+                if (d < tol) idx = k;
+              }
+              if (idx > NP * 0.2) return true;
+              if (far < tol * 2) return null;
+              down = false;
+              return false;
+            },
+            up() {
+              down = false;
+            },
+          },
+        },
+        coGoal("끝까지 떼어내면 점수와 별을 받아요", "선을 벗어나면 금이 가고 하트가 줄어요. 갈수록 선이 좁아지고, 너무 빨라도 금이 가요"),
+      ],
+      move(dt) {
+        stamp = Math.max(0, stamp - dt);
+      },
+    },
     init() {
       round = 0;
       crack = 0;

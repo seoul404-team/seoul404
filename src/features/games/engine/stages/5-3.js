@@ -276,6 +276,33 @@ Object.assign(IM, {
     unit: "점",
     hint: "작은 과녁일수록 점수가 커요!",
     pad: [],
+    coach: {
+      steps: [
+        {
+          t: "꾹 누르고, 노란 점이 과녁에 오면 떼요",
+          s: "과녁 쪽을 누른 채 기다렸다가 손을 떼 봐요",
+          pc: "과녁 쪽을 누른 채 기다렸다가 떼 봐요",
+          miss: "아까워요! 노란 점이 과녁에 왔을 때 떼 봐요",
+          holes: () => [
+            { x: 8, y: wy() + 4, w: W - 16, h: wb() - wy() - 8, k: 0, at: [tg[0].x - 8, tg[0].y - wy()] },
+          ],
+          drag: {
+            down: (a, b) => games[0].down(a, b),
+            move: (a) => games[0].move(a),
+            up() {
+              games[0].up();
+              cn = 0;
+            },
+          },
+        },
+        coGoal("하트를 지키며 점수를 모으면 별을 받아요", "빗나가면 하트가 줄어요. 처음 두 번은 연습이에요. 작은 과녁일수록 점수가 커요"),
+      ],
+      move(dt) {
+        const was = ph;
+        games[0].step(dt);
+        if (was === "fly" && ph === "end") return cb > 0;
+      },
+    },
     init() {
       wd = [];
       dk = sh = null;

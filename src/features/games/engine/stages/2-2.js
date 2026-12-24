@@ -72,6 +72,48 @@ Object.assign(IM, {
       { t: "면", c: "#ffe29a", img: "i_noodle" },
       { t: "계란", c: "#fff", img: "i_egg" },
     ],
+    coach: {
+      steps: [
+        {
+          t: "노란 칸이 지금 넣을 재료예요",
+          s: "손님이 주문한 순서대로 왼쪽부터 넣어요",
+          holes: () => [{ x: 7 * DOT, y: 48 * DOT, w: 201 * DOT, h: 64 * DOT }],
+        },
+        {
+          t: "바늘이 초록 칸에 오면 재료를 눌러요",
+          s: "타이밍을 맞춰 직접 눌러 봐요",
+          pc: "타이밍을 맞춰 눌러 봐요. 숫자 키 1~4도 돼요",
+          miss: "아까워요! 바늘이 초록 칸에 올 때 다시 눌러 봐요",
+          holes: () => {
+            const k = Math.max(0, BT.indexOf(seq[i]));
+            return [
+              { x: 9 * DOT, y: 322 * DOT, w: 197 * DOT, h: 46 * DOT },
+              { pad: k, k },
+            ];
+          },
+          act(k) {
+            const g = games[0],
+              p = g.pos();
+            if (p < g.z - 0.04 || p > g.z + tw + 0.04) return false;
+            g.press(k);
+          },
+        },
+        {
+          t: "하트를 지키며 점수를 모으면 별을 받아요",
+          s: "재료가 틀리거나 타이밍을 놓치면 하트가 줄어요. 손님마다 순서가 달라요!",
+          holes: () => [
+            { x: 4, y: 42, w: 84, h: 34 },
+            { x: W - 84, y: 42, w: 80, h: 34 },
+          ],
+        },
+      ],
+      move(dt) {
+        if (msg <= 0) ph += v * dt;
+        for (const o of drops) o.t += dt * 3;
+        drops = drops.filter((o) => o.t < 1);
+        if (mood && (mood.t -= dt) <= 0) mood = null;
+      },
+    },
     init() {
       life = 3;
       bowl = 0;

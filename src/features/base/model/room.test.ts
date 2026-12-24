@@ -4,7 +4,8 @@ import { arrange, constrain, equip, nextDirection, sprites, toolbarCenter } from
 
 it("가구와 서울템을 모두 놓아도 초기 위치가 겹치지 않고, 하나를 빼도 나머지는 그대로다", () => {
   const items = [...decor[1], ...decor[2]];
-  expect(Object.keys(sprites).sort()).toEqual([...items].sort());
+  // 도마는 목록에서 숨긴 게임의 물건이라 그림만 남아 있다.
+  expect(Object.keys(sprites).sort()).toEqual([...items, "도마"].sort());
   const room = arrange(items);
   const positions = Object.values(room.props).map((p) => p.x + "/" + p.y);
   expect(new Set(positions).size).toBe(items.length);

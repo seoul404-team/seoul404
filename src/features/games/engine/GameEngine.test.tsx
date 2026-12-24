@@ -8,9 +8,10 @@ import { stageDocument } from "./stageDocument";
 afterEach(cleanup);
 
 it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만 연다", async () => {
-  for (const { code, name } of games) {
+  for (const { code, number, name } of games) {
     const html = await stageDocument({
       code,
+      number,
       parentOrigin: window.location.origin,
       sound: true,
       colorIndex: 0,
@@ -29,6 +30,17 @@ it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만
     expect(html).toContain('["나가기", menu]');
     expect(html.match(/games\.push\(/g)).toHaveLength(1);
   }
+});
+
+it("목록에 있는 모든 게임에 화면을 밝히는 안내가 있다", async () => {
+  const coached: string[] = [];
+  for (const { code, number } of games) {
+    const html = await stageDocument({
+      code, number, parentOrigin: window.location.origin, sound: true, colorIndex: 0, showTutorial: true, bestScore: 0,
+    });
+    if (/^ {4}coach: \{$/m.test(html)) coached.push(code);
+  }
+  expect(coached).toEqual(games.map(({ code }) => code));
 });
 
 it("현재 게임 프레임이 보낸 종료 결과만 한 번 전달한다", async () => {

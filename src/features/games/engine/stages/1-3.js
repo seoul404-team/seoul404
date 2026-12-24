@@ -30,6 +30,36 @@ Object.assign(IM, {
     hint: "좌우로 피하고, 붕어빵은 먹어요",
     how: "붕어빵 3개 = 피버! 무적에 점수 2배",
     pad: LR,
+    coach: {
+      steps: [
+        {
+          t: "← →를 누르면 옆으로 움직여요",
+          pt: "양옆을 누르면 옆으로 움직여요",
+          s: "왼쪽이나 오른쪽을 직접 눌러 봐요",
+          pc: "밝은 곳이나 ← → 키를 눌러 봐요",
+          holes: () => coSides({ x: W / 2 - 150, y: TOP + 74, w: 300, h: 140 }),
+          act(k) {
+            this.to = clamp(px + (k ? 90 : -90), 50, W - 50);
+          },
+        },
+        {
+          t: "붕어빵은 먹고, 나머지는 피해요",
+          s: "붕어빵 3개를 먹으면 피버! 무적에 점수가 2배예요",
+          enter() {
+            ob = [
+              { k: "fish", x: W * 0.3, y: TOP + 300, vx: 0 },
+              { k: "ball", x: W * 0.7, y: TOP + 300, vx: 0 },
+            ];
+          },
+          holes: () => [{ x: 40, y: TOP + 240, w: W - 80, h: 120 }],
+        },
+        coGoal("하트를 지키며 멀리 내려가면 별을 받아요", "부딪히면 하트가 줄어요"),
+      ],
+      move(dt) {
+        const to = this.steps[0].to;
+        if (to != null) px += (to - px) * Math.min(1, dt * 8);
+      },
+    },
     init() {
       px = W / 2;
       vx = 0;

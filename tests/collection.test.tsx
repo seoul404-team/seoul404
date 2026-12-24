@@ -13,14 +13,14 @@ import { createSeoulRoutes } from "../src/app/router";
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
 
-it("일반 게임은 장소와 물건을, 보너스 게임은 물건만 보상으로 줍니다", () => {
-  expect(cardCount).toBe(32);
+it("게임은 장소와 물건을, 장소가 없는 막차 잡기는 물건만 보상으로 줍니다", () => {
+  expect(cardCount).toBe(31);
   expect(collected((code) => code === "1-1")).toBe(2);
   expect(collected((code) => code === "bonus-1")).toBe(1);
   expect(collected(() => true)).toBe(cardCount);
   for (const g of games.filter((g) => g.place))
     expect(findPlace(g)?.name).toBe(g.place);
-  for (const g of games.filter((g) => !g.chapter)) expect(findPlace(g)).toBeUndefined();
+  for (const g of games.filter((g) => !g.place)) expect(findPlace(g)).toBeUndefined();
 });
 
 it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은 기지에 표시됩니다", async () => {
@@ -56,7 +56,7 @@ it("누적 별이 새 보상 기준에 도달한 경우에만 아이템을 안�
       element: (
         <>
           <Unlock total={5} delta={0} />
-          <Unlock total={16} delta={2} />
+          <Unlock total={13} delta={2} />
         </>
       ),
     },

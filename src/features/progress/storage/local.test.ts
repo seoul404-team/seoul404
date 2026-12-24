@@ -72,7 +72,7 @@ it("기기 저장소가 차단돼도 진행 상태를 계산할 수 있다", () 
   expect(progress(state).stars).toBe(2);
 });
 
-it("건너뛴 옛 시연 기록을 격리하고 정상적으로 다시 진행해도 뒤 단계가 자동으로 열리지 않는다", () => {
+it("순서를 건너뛴 기록은 유지하고 잘못된 값만 버린다", () => {
   localStorage.setItem(
     key,
     JSON.stringify({
@@ -86,20 +86,19 @@ it("건너뛴 옛 시연 기록을 격리하고 정상적으로 다시 진행해
     }),
   );
   const state = load();
-  expect(state.best).toEqual({ "1-1": 2 });
-  expect(state.plays).toEqual({ "1-1": 1 });
+  expect(state.best).toEqual({ "1-1": 2, "1-3": 3, "2-3": 2 });
+  expect(state.plays).toEqual({ "1-1": 1, "1-3": 3 });
   expect(state).toMatchObject({
-    highs: {},
+    highs: { "1-3": 880 },
     saved: ["tower"],
-    viewedChapters: [],
+    viewedChapters: [1, 2, 3],
     runs: [],
   });
   expect(state).not.toHaveProperty("discovered");
   expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
-  expect(progress(state)).toMatchObject({ completed: 1, stars: 2, next: "1-2" });
+  expect(progress(state)).toMatchObject({ completed: 3, stars: 7, next: "1-2" });
   save(recordRun(state, games[1], "a", { stars: 1, score: 3000, unit: "점" }));
-  expect(progress(load())).toMatchObject({ completed: 2, stars: 3, next: "1-3" });
-  expect(JSON.parse(localStorage.getItem(key + ":before-fow")!).best["1-3"]).toBe(3);
+  expect(progress(load())).toMatchObject({ completed: 4, stars: 8, stamps: [1], next: "2-1" });
 });
 
 it("게스트 이름 700개 조합은 서로 다르고 프로필의 12자 제한을 지킨다", () => {
@@ -151,4 +150,30 @@ it("이미 이름이 저장된 사용자도 단순 열람 기록만 제거하고
   const restored = load();
   expect(restored).toEqual({ ...state, saved: ["tower"] });
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual(restored);
+});
+
+it("예전 순서로 깬 기록은 순서가 바뀌어도 지우지 않고, 새로 끼어든 게임부터 이어 간다", () => {
+  const codes = ["1-1", "1-2", "1-3", "1-4", "2-1", "2-2", "2-3", "3-1", "3-2", "4-1"];
+  const old = {
+    nickname: "포포",
+    best: Object.fromEntries([...codes, "bonus-2"].map((code) => [code, 2])),
+    plays: Object.fromEntries([...codes, "bonus-2"].map((code) => [code, 1])),
+    highs: Object.fromEntries([...codes, "bonus-2"].map((code) => [code, 500])),
+    viewedChapters: [1, 2, 3],
+    runs: [{ id: "old", code: "4-1", stars: 2, score: 500, unit: "m", first: true, delta: 2, total: 51,
+      chapterClear: false, complete: false, record: true }],
+  };
+  localStorage.setItem(key, JSON.stringify(old));
+  let state = load();
+  expect(state).toMatchObject(old);
+  // 숨긴 게임의 별은 합계에서 빠진다.
+  expect(progress(state)).toMatchObject({ completed: 10, stars: 20, stamps: [1, 2], next: "bonus-1" });
+  expect(progress(state).cleared("4-1")).toBe(true);
+
+  state = recordRun(state, games.find((game) => game.code === "bonus-1")!, "last-train", { stars: 1, score: 400, unit: "m" });
+  expect(state.runs[0]).toMatchObject({ chapterClear: true, total: 21 });
+  save(state);
+  expect(load()).toEqual(state);
+  expect(progress(load())).toMatchObject({ stamps: [1, 2, 3], next: "4-2" });
+  expect(localStorage.getItem(key + ":before-fow")).toBeNull();
 });

@@ -1,6 +1,6 @@
 import "../intro.scss";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { asset } from "../../../shared/assets/room";
 import { useBack } from "../../../shared/navigation/useBack";
@@ -16,22 +16,11 @@ import { CardArt } from "../ui/CardArt";
 import { achievements } from "../model/achievements";
 import { Achievements } from "../ui/Achievements";
 
-const regions = [...chapters, "보너스"];
-const filters = ["전체", ...regions];
+const filters = ["전체", ...chapters];
 
 function Introduction({ close }: { close: () => void }) {
   return (
     <Dialog kind="intro" label="도감 안내" close={close}>
-      <div className="rm-intro-background" aria-hidden="true">
-        <b>도감</b>
-        {["food", "ramen", "bench", "", "drone", "", "ramen", "", "food", "view", "drone", "food"].map((icon, i) => (
-          <span key={i}>
-            {icon && (icon === "food"
-              ? <img src={asset("food.svg")} alt="" />
-              : <img src={`/v8/confirmed/achievement-${icon}-locked.webp`} width="72" height="60" alt="" />)}
-          </span>
-        ))}
-      </div>
       <div className="rm-intro-card" data-node-id="3188:13450">
         <img width="72" height="72" src={asset("book.webp")} alt="" />
         <h2 tabIndex={-1}>여기는 내 도감이야!</h2>
@@ -47,7 +36,7 @@ function Introduction({ close }: { close: () => void }) {
 }
 
 export function Collection() {
-  const { state, cleared, completed, stars, canPlay } = useGameStore();
+  const { state, cleared, completed, stars } = useGameStore();
   const { state: incoming } = useLocation();
   const navigate = useNavigate();
   const back = useBack(paths.exploration);
@@ -62,7 +51,7 @@ export function Collection() {
   const activeFilter = useRef<HTMLButtonElement>(null);
   const { open, modal } = useCard(reward?.place === false ? reward : undefined);
   const focusedCard = useRef<HTMLButtonElement>(null);
-  const awards = achievements({ best: state.best, cleared, stars, canPlay });
+  const awards = achievements({ best: state.best, cleared, stars });
   const showCards = tab === "cards" && !(incoming?.welcomeTour && incoming.achievements);
   const count = showCards ? collected(cleared) : awards.filter((award) => award.earned).length;
   useEffect(() => {
@@ -89,9 +78,6 @@ export function Collection() {
       </div>
       {showCards ? (
         <>
-          <Link className="rm-field" to={paths.search}>
-            <LineIcon name="search" size={20} />무엇을 찾고 있냥?
-          </Link>
           <HorizontalScroll as="nav" className="rm-chips" aria-label="도감 지역 필터">
             {filters.map((label) => (
               <button key={label} ref={filter === label ? activeFilter : undefined} aria-pressed={filter === label} onClick={() => select(label)}>
@@ -99,7 +85,7 @@ export function Collection() {
               </button>
             ))}
           </HorizontalScroll>
-          {regions.filter((label) => filter === "전체" || label === filter).map((label) => {
+          {chapters.filter((label) => filter === "전체" || label === filter).map((label) => {
             const group = cards.filter((c) => region(c.game) === label);
             return (
               <section key={label}>

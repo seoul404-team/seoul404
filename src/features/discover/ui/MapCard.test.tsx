@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { byId, placeArtSrc } from "../../places";
-import { href, paths } from "../../../shared/navigation/paths";
+import { href } from "../../../shared/navigation/paths";
 import { MapCard } from "./MapCard";
 
 afterEach(cleanup);
@@ -32,14 +32,14 @@ it.each(["장소 정보 닫기", "닫기", "장소 요약으로 돌아가기"])(
   },
 );
 
-it("잠금 시트에서 실제 해제 조건과 아직 열리지 않은 탐사 경로를 바로 확인한다", () => {
+it("잠금 시트에서 실제 해제 조건과 도전할 게임을 바로 확인한다", () => {
   const place = byId("cliff")!;
   const { close, collapse } = renderDetail(place.id, false);
   const sheet = screen.getByRole("dialog", { name: "잠긴 장소 요약" });
   const content = within(sheet);
   expect(content.getByRole("heading", { name: place.hint })).toBeTruthy();
-  expect(content.getByText(/1-4 해방촌 108계단을 깨면 열려요/)).toBeTruthy();
-  expect(content.getByRole("link", { name: "잠금 해제 방법 보기" }).getAttribute("href")).toBe(paths.exploration);
+  expect(content.getByText(/5-1 해방촌 108계단을 깨면 열려요/)).toBeTruthy();
+  expect(content.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("1-4"));
   expect(sheet.querySelector("img.tv-thumb")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/cliff-locked.webp"));
   expect(content.queryByText(place.name)).toBeNull();
   expect(sheet.querySelector("[data-image-kind='photo']")).toBeNull();

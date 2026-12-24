@@ -26,36 +26,32 @@ export function initialState(nickname = guestName()): State {
   };
 }
 
-// V8 5-2, 5-14, 5-15. 보너스 두 편은 본편의 선행 조건에 포함되지 않는다.
-const main = games.filter((game) => game.chapter > 0);
-const bonus = games.filter((game) => !game.chapter);
-
-export function progress(state: State) {
-  const available = new Set<string>(bonus.map((game) => game.code));
-  const cleared = (code: string, minimum = 1) => available.has(code) && (state.best[code] ?? 0) >= minimum;
-  const stamps: number[] = [];
-  let pendingChapter: number | undefined;
-
-  for (const [i, game] of main.entries()) {
-    available.add(game.code);
-    if (!cleared(game.code)) break;
-    if (main[i + 1]?.chapter === game.chapter) continue;
-    stamps.push(game.chapter);
-    if (game.chapter < chapters.length && !state.viewedChapters?.includes(game.chapter)) {
-      pendingChapter = game.chapter;
-      break;
-    }
-  }
-
-  const canPlay = (code: string) => available.has(code);
+// 안개를 켜면 첫 동네만, 끄면 모든 게임이 열린다. 안개는 기록에 영향을 주지 않는다.
+export function progress(state: State, fog = false) {
+  const canPlay = (code: string) => games.some((game) => game.code === code && (!fog || game.chapter === 1));
+  const cleared = (code: string, minimum = 1) =>
+    games.some((game) => game.code === code) && (state.best[code] ?? 0) >= minimum;
+  const stamps = chapters
+    .map((_, i) => i + 1)
+    .filter((chapter) => games.every((game) => game.chapter !== chapter || cleared(game.code)));
+  const pendingChapter = stamps.find((chapter) => hasNewStory(state, chapter));
   const won = games.filter((game) => cleared(game.code));
   const stars = won.reduce((n, game) => n + state.best[game.code], 0);
-  const next = games.find((game) => !cleared(game.code))?.code ?? games[0].code;
-  return { cleared, canPlay, pendingChapter, stars, completed: won.length, stamps, next };
+  const left = games.filter((game) => !cleared(game.code));
+  const next = (left.find((game) => canPlay(game.code)) ?? left[0] ?? games[0]).code;
+  // 방금 한 게임 뒤에 남은 게임을 먼저 권하고, 없으면 처음부터 찾는다.
+  const nextAfter = (code: string) => {
+    const from = games.findIndex((game) => game.code === code);
+    return games.slice(from + 1).find((game) => !cleared(game.code) && canPlay(game.code))?.code ?? next;
+  };
+  return { cleared, canPlay, pendingChapter, stars, completed: won.length, stamps, next, nextAfter };
 }
 
+const hasNewStory = (state: State, chapter: number) =>
+  chapter < chapters.length && !state.viewedChapters?.includes(chapter);
+
 export function viewChapter(state: State, chapter: number): State {
-  if (progress(state).pendingChapter !== chapter) return state;
+  if (!progress(state).stamps.includes(chapter) || !hasNewStory(state, chapter)) return state;
   return { ...state, viewedChapters: [...(state.viewedChapters ?? []), chapter] };
 }
 

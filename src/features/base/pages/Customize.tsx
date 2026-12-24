@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { Art } from "../../collection";
-import { games } from "../../games";
+import { games, gameTitle, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
 import { availableDecor, categories, decor, itemGroup } from "../model/decor";
 import { arrange, equip, nextDirection, sprites } from "../model/room";
@@ -30,14 +30,12 @@ export function Customize() {
     const game = games.find((g) => g.item === name);
     if (game) {
       return (
-        game.code +
-        " " +
-        game.name +
+        gameTitle(game) +
         (owned.has(name) ? "에서 받은 서울템이에요." : "에서 별을 받으면 열려요.")
       );
     }
     if (itemGroup(name) === 0) {
-      const count = decor[0].indexOf(name) * 5;
+      const count = decor[0].indexOf(name) * starsPerItem;
       if (count === 0) return "포포가 처음 받은 선물이에요.";
       return (
         "별 " + count + (owned.has(name) ? "개를 모아 받은 착용 아이템이에요." : "개를 모으면 열려요.")
@@ -134,13 +132,13 @@ export function Customize() {
               ) : (
                 <Art name={item} />
               )}
-              {!owned.has(item) ? (dress ? "★ " + i * 5 : "???") : item}
+              {!owned.has(item) ? (dress ? "★ " + i * starsPerItem : "???") : item}
             </button>
           ))}
         </div>
         <p>
           {dress
-            ? "별을 5개 모을 때마다 하나씩 열려요"
+            ? `별을 ${starsPerItem}개 모을 때마다 하나씩 열려요`
             : tab === 1
               ? "기념품은 게임을 깨면 하나씩 받아요"
               : tab === 2

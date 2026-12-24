@@ -147,7 +147,8 @@ export async function fetchPlaceRows(): Promise<PlaceRow[]> {
         !/^https:\/\/(map\.naver\.com|naver\.me)\//.test(r.map_url) ||
         !!r.lock_hint !== !!r.unlock_game_code ||
         (r.unlock_game_code &&
-          !games.some((g) => g.code === r.unlock_game_code && areas[g.chapter - 1] === r.area_id)),
+          // 장소의 동네는 화면 순서가 아니라 게임 내부 ID의 첫 숫자와 맞춘다.
+          !games.some((g) => g.code === r.unlock_game_code && areas[Number(g.code[0]) - 1] === r.area_id)),
     )
   ) {
     throw new Error("Invalid place catalogue");

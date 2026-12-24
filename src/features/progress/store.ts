@@ -5,6 +5,8 @@ import { type Score, type State } from "./model/types";
 import { load, save } from "./storage/local";
 
 let current = load();
+// 게임 원본처럼 안개는 저장하지 않고, 새로 열면 꺼진 상태로 시작한다.
+let fog = false;
 
 const listeners = new Set<() => void>();
 
@@ -33,7 +35,13 @@ export function finishComic(chapter: number) {
   if (updated !== current) update(updated);
 }
 
+export function setFog(value: boolean) {
+  fog = value;
+  listeners.forEach((fn) => fn());
+}
+
 export function useGameStore() {
   const state = useSyncExternalStore(subscribe, () => current);
-  return { state, update, ...progress(state) };
+  const foggy = useSyncExternalStore(subscribe, () => fog);
+  return { state, update, fog: foggy, ...progress(state, foggy) };
 }

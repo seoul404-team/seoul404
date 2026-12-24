@@ -18,7 +18,7 @@
     report("arcade:exit");
   }
   function codeOf() {
-    return options.code.startsWith("bonus-") ? "보너스" : options.code;
+    return options.number;
   }
   window.addEventListener("error", () => report("arcade:error"));
   const assets = [];
@@ -996,6 +996,7 @@
       p: "잠깐 쉬는 중이에요",
       btns: [
         ["계속하기", play, 1],
+        ...(G.coach ? [["하는 법", () => coachStart(true)]] : []),
         ["처음부터", restart],
         ["나가기", menu],
       ],
@@ -1031,12 +1032,13 @@
     $("game").hidden = false;
     $("side").hidden = false;
     $("over").hidden = true;
-    $("tut").hidden = true;
+    $("tut").hidden = $("coach").hidden = true;
     $("game").style.setProperty("--bg", g.bg);
     buildPad(g);
     start();
     fit();
-    if (options.showTutorial) tutStart();
+    if (options.showTutorial && G.coach) coachStart();
+    else if (options.showTutorial) tutStart();
     else begin(false);
   }
   function hit(i) {
@@ -1176,7 +1178,7 @@
       x.fillStyle = `rgb(12 8 32/${0.6 * ou * ou})`;
       x.fillRect(0, 0, W, VH);
     }
-    $("pad").style.visibility = mode === "play" ? "" : "hidden";
+    $("pad").style.visibility = mode === "play" || !$("coach").hidden ? "" : "hidden";
   }
   function fit() {
     const gm = $("game"),
@@ -1201,7 +1203,7 @@
     H = H0;
     /* 캔버스 실제 픽셀로 계산: 소수점 때문에 맨 아래 한 줄이 안 그려져 전 화면이 비치던 것 막기 */ VH =
       Math.max(H0, ((cv.height + 1) * W) / cv.width);
-    if (mode === "ready" && $("tut").hidden && $("over").hidden) start();
+    if (mode === "ready" && $("tut").hidden && $("coach").hidden && $("over").hidden) start();
     draw();
   }
   let last = 0,
@@ -1222,6 +1224,7 @@
       T += f * 0.4;
       fxStep(f * 0.7);
     }
+    coachTick(f);
     if (G) draw();
     requestAnimationFrame(loop);
   }
@@ -1260,6 +1263,7 @@
       } else if (G.pad && G.pad.length === 1 && fn === "down") hit(0);
     });
   addEventListener("keydown", (e) => {
+    if (!$("coach").hidden) return coachKey(e);
     if (!$("tut").hidden) {
       if ([" ", "Enter", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
@@ -1647,6 +1651,7 @@
         return button;
       }),
     );
+    $("btns").classList.toggle("four", o.btns.length === 4);
     $("stage").inert = $("pad").inert = true;
     $("over").hidden = false;
     $("over").scrollTop = 0;
@@ -1817,6 +1822,246 @@
     box.append(row);
     return [box];
   }
+
+  /* 밝히기 안내 : 게임에 coach가 있으면 설명 카드 대신, 멈춘 게임 화면에서 누를 곳만 밝힌다.
+     coach.steps = [{ t: 제목, s: 설명, pt·pc: 컴퓨터에서 쓸 제목·설명, holes, act, miss }]
+       holes() = [{ x, y, w, h, k } | { pad, k }] (캔버스 좌표 또는 버튼 번호). k가 있으면 눌러야 하는 곳, quiet면 눌러도 되지만 밝히지 않는 곳
+       act(k)  = 연습 동작. false면 miss 문구를 보이고 다시, "more"면 같은 단계에서 더 눌러 본다. 없으면 아무 데나 눌러 넘어간다
+       drag    = { down, move, up } 긋거나 꾹 누르는 연습. true를 돌려주면 성공, false면 miss
+       enter() = 연습을 시작할 때 장면 준비. off = 밝은 곳 밖을 눌렀을 때 문구
+     coach.move(dt) = 연습 중에만 움직이는 것. true·false를 돌려주면 drag와 같다. 시작하면 init으로 모두 되돌아간다.
+     일시정지에서 다시 볼 때(review)는 진행 중인 판이 바뀌지 않도록 연습 없이 보기만 한다. */
+  const HAND = (() => {
+    const rows = [
+        "...oo......",
+        "..owwo.....",
+        "..owwo.....",
+        "..owwo.....",
+        "..owwooo...",
+        "..owwowwoo.",
+        "oo.wwowwowo",
+        "owowwwwwwwo",
+        "owwwwwwwwwo",
+        ".owwwwwwwwo",
+        "..owwwwwwwo",
+        "..owwwwwwo.",
+        "...oooooo..",
+      ],
+      c = document.createElement("canvas"),
+      g = c.getContext("2d");
+    c.width = 11;
+    c.height = 13;
+    rows.forEach((r, j) =>
+      [...r].forEach((v, i) => {
+        if (v === ".") return;
+        g.fillStyle = v === "o" ? "#14152f" : "#fff";
+        g.fillRect(i, j, 1, 1);
+      }),
+    );
+    return c.toDataURL();
+  })();
+  let coI = 0,
+    coReview = false,
+    coWait = 0,
+    coKey = "",
+    coAt = 0;
+  const coStep = () => G.coach.steps[coI],
+    coTry = () => !!(coStep().act || coStep().drag) && !coReview;
+  /* 여러 게임이 같이 쓰는 자리 : 좌우, 톡 버튼, 마지막 하트와 별 */
+  function coSides(spot) {
+    const half = (k, o) => ({ x: k ? W / 2 + 2 : 6, w: W / 2 - 8, k, ...o });
+    return isPC()
+      ? [0, 1].flatMap((k) => [half(k, { y: spot.y, h: spot.h }), half(k, { y: 44, h: VH, quiet: 1 })])
+      : [0, 1].flatMap((k) => [{ pad: k, k }, half(k, { y: 44, h: VH, quiet: 1 })]).concat(spot);
+  }
+  function coTap(spot) {
+    return [
+      isPC() ? { ...spot, k: 0 } : spot,
+      ...(isPC() ? [] : [{ pad: 0, k: 0 }]),
+      { x: 0, y: 44, w: W, h: VH, k: 0, quiet: 1 },
+    ];
+  }
+  function coGoal(t, s, n = 3) {
+    return {
+      t,
+      s,
+      holes: () => [
+        { x: 4, y: 42, w: n > 3 ? 116 : 84, h: 34 },
+        { x: W - 84, y: 42, w: 80, h: 34 },
+      ],
+    };
+  }
+  function coachStart(review = false) {
+    coReview = review;
+    coI = 0;
+    $("over").hidden = true;
+    $("stage").inert = $("pad").inert = true;
+    $("coach").hidden = false;
+    coachShow();
+  }
+  function coachShow(miss) {
+    if (!miss && !coReview) coStep().enter?.();
+    const s = coStep(),
+      last = coI === G.coach.steps.length - 1;
+    coWait = 0;
+    coKey = "";
+    coAt = performance.now();
+    $("cnum").textContent = coI + 1 + " / " + G.coach.steps.length;
+    $("ctitle").textContent = (isPC() && s.pt) || s.t;
+    $("csub").textContent = miss || (coReview && (s.act || s.drag) ? "" : (isPC() && s.pc) || s.s || "");
+    $("csub").hidden = !$("csub").textContent;
+    $("cbub").classList.toggle("miss", !!miss);
+    $("cnext").hidden = coTry();
+    $("cnext").textContent = last ? (coReview ? "계속하기" : G.levels ? "난이도 고르기" : "시작하기") : "다음";
+    $("cskip").hidden = last;
+    if (!coTry()) setTimeout(() => $("cnext").focus({ preventScroll: true }), 0);
+    coachPlace();
+  }
+  /* 밝힐 자리를 화면 좌표로. 포포나 바늘이 움직이면 따라간다 */
+  function coachHoles() {
+    const box = $("coach").getBoundingClientRect(),
+      r = cv.getBoundingClientRect(),
+      k = r.width / W;
+    return coStep()
+      .holes(coReview)
+      .map((h) => {
+        if (h.pad == null)
+          return { x: r.left - box.left + h.x * k, y: r.top - box.top + h.y * k, w: h.w * k, h: h.h * k, k: h.k, quiet: h.quiet, at: h.at && [h.at[0] * k, h.at[1] * k] };
+        const b = $("pad").children[h.pad].getBoundingClientRect();
+        return { x: b.left - box.left - 5, y: b.top - box.top - 5, w: b.width + 10, h: b.height + 10, k: h.k, quiet: h.quiet, low: 1 };
+      });
+  }
+  function coachPlace() {
+    const L = coachHoles().filter((h) => !h.quiet),
+      box = $("coach"),
+      bub = $("cbub"),
+      vh = box.clientHeight,
+      id = JSON.stringify([L, vh, box.clientWidth, bub.offsetHeight, coI]);
+    if (id === coKey) return;
+    coKey = id;
+    const rects = (a) =>
+      a.map((h) => {
+        const e = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        for (const [n, v] of Object.entries({ x: h.x, y: h.y, width: h.w, height: h.h, rx: 14 })) e.setAttribute(n, v);
+        return e;
+      });
+    $("choles").replaceChildren(...rects(L));
+    $("crings").replaceChildren(...rects(L));
+    $("chands").replaceChildren(
+      ...L.filter((h) => h.k != null).map((h) => {
+        const d = el("div", "chand"),
+          i = new Image();
+        i.src = HAND;
+        i.alt = "";
+        d.append(i);
+        /* 화면 끝에 있는 버튼에서도 손가락이 잘리지 않게 */
+        d.style.left = h.x + (h.at ? h.at[0] : h.w / 2) + "px";
+        d.style.top = Math.min(vh - 50, h.y + (h.at ? h.at[1] : h.h * (h.low ? 0.66 : 0.5))) + "px";
+        return d;
+      }),
+    );
+    /* 말풍선 자리 : 밝힌 곳, 그중에서도 누를 곳을 가장 덜 가리면서 누를 곳에 가까운 높이 */
+    const bh = bub.offsetHeight,
+      tap = L.filter((h) => h.k != null),
+      aim = Math.max(...(tap.length ? tap : L).map((h) => h.y + h.h / 2)),
+      cost = (y) =>
+        L.reduce(
+          (n, h) =>
+            n + Math.max(0, Math.min(y + bh + 16, h.y + h.h + 24) - Math.max(y, h.y)) * (h.k != null ? 10 : 2),
+          Math.abs(y + bh / 2 - aim) * 0.05,
+        );
+    let best = 62;
+    for (let y = 62; y <= vh - 12 - bh; y += 2) if (cost(y) < cost(best)) best = y;
+    bub.style.top = best + "px";
+  }
+  function coachNext() {
+    if (coI < G.coach.steps.length - 1) {
+      coI++;
+      coachShow();
+    } else coachDone();
+  }
+  function coachDone() {
+    $("coach").hidden = true;
+    if (coReview) {
+      mode = "pause";
+      play();
+    } else begin(true);
+  }
+  function coachAct(k) {
+    if (coWait > 0) return;
+    if (k == null) return coachShow(coStep().off || "밝은 곳을 눌러 봐요");
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+    } catch (_) {}
+    coachResult(coStep().act(k) ?? true);
+  }
+  function coachResult(r) {
+    if (coWait > 0 || r == null) return;
+    if (r === false) return coachShow(coStep().miss);
+    if (r === "more") return;
+    $("csub").hidden = false;
+    $("csub").textContent = "좋아요!";
+    $("cbub").classList.remove("miss");
+    $("chands").replaceChildren();
+    coWait = 0.75;
+  }
+  function coachTick(dt) {
+    if ($("coach").hidden) return;
+    if (!coReview) {
+      const r = G.coach.move?.(dt);
+      if (typeof r === "boolean") coachResult(r);
+      fxStep(dt);
+    }
+    if (coWait > 0) {
+      if ((coWait -= dt) <= 0) coachNext();
+    } else coachPlace();
+  }
+  function coachKey(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      return coachDone();
+    }
+    if (e.key === "Tab" || e.repeat) return;
+    const M = G._K || {},
+      onSkip = e.target === $("cskip");
+    if (coTry()) {
+      if (!(e.key in M) || onSkip) return;
+      e.preventDefault();
+      const k = M[e.key];
+      coachAct(coachHoles().some((h) => h.k === k) ? k : null);
+    } else if (!onSkip && [" ", "Enter", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      coachNext();
+    }
+  }
+  $("coach").addEventListener("pointerdown", (e) => {
+    if (e.target === $("cskip") || e.target === $("cnext")) return;
+    e.preventDefault();
+    if (performance.now() - coAt < 200) return;
+    if (!coTry()) return coachNext();
+    if (coStep().drag) {
+      try {
+        $("coach").setPointerCapture(e.pointerId);
+      } catch (_) {}
+      if (coWait <= 0) coachResult(coStep().drag.down(...pos(e)));
+      return;
+    }
+    const b = $("coach").getBoundingClientRect(),
+      a = e.clientX - b.left,
+      c = e.clientY - b.top;
+    coachAct(coachHoles().find((h) => h.k != null && a >= h.x && a <= h.x + h.w && c >= h.y && c <= h.y + h.h)?.k);
+  });
+  for (const [ev, fn] of [
+    ["pointermove", "move"],
+    ["pointerup", "up"],
+    ["pointercancel", "up"],
+  ])
+    $("coach").addEventListener(ev, (e) => {
+      if (!$("coach").hidden && coTry() && coStep().drag && coWait <= 0) coachResult(coStep().drag[fn]?.(...pos(e)));
+    });
+  $("cskip").addEventListener("click", coachDone);
+  $("cnext").addEventListener("click", coachNext);
 
   /* 처음 판: 게임 안 손가락 안내 */
   let hintT = 0;

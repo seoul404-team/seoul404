@@ -14,6 +14,7 @@ const media = import.meta.glob<string>("./media/*.{webp,woff,woff2}", {
 
 type Settings = {
   code: string;
+  number: string;
   parentOrigin: string;
   showTutorial: boolean;
   colorIndex: number;

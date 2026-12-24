@@ -9,28 +9,30 @@ import { games } from "../data/games";
 import { resultTips } from "../data/resultTips";
 import { validPreview } from "../engine/GameEngine";
 import popo from "../engine/media/pause-popo.webp";
-import { gameTitle, maxStars, pointsToNextStar } from "../model/game";
+import { gameTitle, maxStars, pointsToNextStar, starsPerItem } from "../model/game";
 import styles from "./Result.module.scss";
 
 const graphic = (name: string) => "/v8/confirmed/" + name + ".webp";
 
 function RewardMeter({ total, delta }: { total: number; delta: number }) {
-  // 착용 아이템은 별 다섯 개마다 열립니다. 다섯 번째 칸은 자물쇠입니다.
-  const unlocked = Math.floor(total / 5) > Math.floor((total - delta) / 5) && total - delta < 15;
-  const complete = total >= 15;
+  // 별 네 칸을 채우면 마지막 자물쇠가 열립니다. 착용 아이템은 모두 세 개입니다.
+  const last = 3 * starsPerItem;
+  const before = total - delta;
+  const unlocked = Math.floor(total / starsPerItem) > Math.floor(before / starsPerItem) && before < last;
+  const complete = total >= last;
   const open = unlocked || complete;
-  const progress = open ? 5 : total % 5;
+  const progress = open ? starsPerItem : total % starsPerItem;
   return (
     <div className={styles.meter}>
       <div><b>별 +{delta}</b><span>전체 {total} / {maxStars}</span></div>
       <div className={styles.tier} data-open={open} data-unlocked={unlocked}>
-        <div role="img" aria-label={`착용 아이템 해금 진행 ${progress} / 5`}>
+        <div role="img" aria-label={`착용 아이템 해금 진행 ${progress} / ${starsPerItem}`}>
           {[1, 2, 3, 4].map((n) => (
-            <img key={n} className={n > progress ? styles.empty : undefined} src={graphic(n <= progress ? "star-small" : "star-empty-small")} alt="" />
+            <img key={n} src={`/v8/stars/slot-${n <= progress ? "" : "empty-"}24.svg`} alt="" />
           ))}
           <img className={styles.lock} src={graphic(open ? "result-open" : "result-lock")} alt="" />
         </div>
-        <span>{unlocked ? "꾸미기 아이템이 열렸어요!" : complete ? "모두 획득" : `${5 - progress}개 더 모으면 꾸미기 열림`}</span>
+        <span>{unlocked ? "꾸미기 아이템이 열렸어요!" : complete ? "모두 획득" : `${starsPerItem - progress}개 더 모으면 꾸미기 열림`}</span>
       </div>
     </div>
   );
@@ -39,10 +41,10 @@ function RewardMeter({ total, delta }: { total: number; delta: number }) {
 export function Result() {
   const { runId } = useParams();
   const location = useLocation();
-  const { state, next, canPlay, cleared, completed, pendingChapter } = useGameStore();
+  const { state, nextAfter, cleared, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = games.find((g) => g.code === run?.code);
-  if (!run || !game || !canPlay(game.code) || (run.stars > 0 && !cleared(game.code))) return <Missing />;
+  if (!run || !game || (run.stars > 0 && !cleared(game.code))) return <Missing />;
   const { code } = game;
   const preview = validPreview(location.state?.preview) ? location.state.preview : undefined;
   const points = (score: number) => score.toLocaleString("ko-KR") + run.unit;
@@ -51,12 +53,14 @@ export function Result() {
   const recordHint = need > 0
     ? `별 ${run.stars + 1}개까지 ${points(need)} 더${win ? "" : "!"}`
     : `최고 ${points(Math.max(state.highs[code] ?? 0, run.score))}`;
+  const next = nextAfter(code);
   const nextGame = games.find((g) => g.code === next)!;
   const extra = !run.first && gameSecrets(code).find(p =>
     requiredStars(p) > run.stars - run.delta && requiredStars(p) <= run.stars
   );
+  const opened = gameSecrets(code).some((p) => requiredStars(p) <= run.stars);
   const primary = extra ? { to: paths.discover, label: "지도에서 보기", sub: extra.name + " 열림" } : run.first
-    ? { to: href.cards(run.id), label: "받은 카드 보기", sub: `카드 ${game.place ? 2 : 1}장 획득` }
+    ? { to: href.cards(run.id), label: "카드 받기", sub: opened ? "숨은 명소가 열렸어요" : `카드 ${game.place ? 2 : 1}장 획득` }
     : pendingChapter
       ? { to: href.comic(String(pendingChapter)), label: "다음 이야기 보기" }
       : completed === games.length
@@ -93,7 +97,7 @@ export function Result() {
             <small>{recordHint}</small>
           </div>
           <RewardMeter total={run.total} delta={run.delta} />
-          {game.chapter ? (
+          {game.place ? (
             <details className={styles.nearby}>
               <summary className={styles.tip} aria-label={resultTips[code] + " 근처 여행지"}>{resultTips[code]}</summary>
               <NearbyChoices code={code} />

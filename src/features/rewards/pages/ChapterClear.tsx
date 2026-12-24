@@ -2,6 +2,7 @@ import "../rewards.scss";
 import { Link, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
+import { Star } from "../../../shared/ui/Star";
 import { Missing } from "../../../shared/ui/Missing";
 import { chapters, games } from "../../games";
 import { useGameStore } from "../../progress";
@@ -34,7 +35,7 @@ export function ChapterClear() {
         <div className="ga-chapter-circuit" role="img" aria-label={`챕터 스탬프 ${stamps.length} / ${chapters.length}`}>
           <span style={{ width: `calc(${circuitRatio * 100}% - ${circuitRatio * 36}px)` }} />
           {chapters.map((name, index) => (
-            <img key={name} src={`/v8/confirmed/${stamps.includes(index + 1) ? "star-gold" : "star-empty"}.webp`} alt="" />
+            <Star key={name} size={36} won={stamps.includes(index + 1)} />
           ))}
         </div>
         <small>{won ? `${area} 데이터를 모두 되찾았어요` : "회로 복구하기"}</small>

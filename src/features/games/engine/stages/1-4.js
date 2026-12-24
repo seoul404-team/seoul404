@@ -60,6 +60,30 @@
       { t: "◀", c: "#ff9fb8" },
       { t: "▶", c: "#8bdc2f" },
     ],
+    coach: {
+      steps: [
+        {
+          t: "다음 계단이 있는 쪽을 눌러요",
+          s: "포포 바로 위 계단을 보고 직접 눌러 봐요",
+          pc: "포포 바로 위 계단 쪽을 누르거나 ← → 키를 눌러 봐요",
+          miss: "다음 계단은 반대쪽이에요!",
+          holes() {
+            const k = st[i + 1] > st[i] ? 1 : 0;
+            return coSides({ x: W / 2 - 95, y: H * 0.42, w: 190, h: 165 }).map((h) => (h.k == null || h.k === k || h.quiet ? h : { ...h, quiet: 1 }));
+          },
+          act(k) {
+            if (st[i + 1] !== st[i] + (k ? 1 : -1)) return false;
+            games[0].press(k);
+            return i < 3 ? "more" : true;
+          },
+        },
+        coGoal("하트를 지키며 많이 올라가면 별을 받아요", "잘못 누르면 하트가 줄어요. 비둘기한테 잡히면 끝나니 서둘러요!"),
+      ],
+      move(dt) {
+        ca += (st[i] - ca) * Math.min(1, dt * 14);
+        cb += (i - cb) * Math.min(1, dt * 14);
+      },
+    },
     down(a) {
       hit(a < W / 2 ? 0 : 1);
       key.fill(false);

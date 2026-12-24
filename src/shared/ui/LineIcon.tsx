@@ -14,6 +14,7 @@ const bounds = {
   "map-pin": [17.5, 21.5],
   lock: frame,
   "lock-open": frame,
+  list: frame,
 } as const;
 
 export function LineIcon({ name, size = 24 }: { name: keyof typeof bounds; size?: number }) {

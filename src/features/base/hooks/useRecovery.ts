@@ -1,5 +1,5 @@
 import { href, paths } from "../../../shared/navigation/paths";
-import { chapters, games } from "../../games";
+import { chapters, games, gameTitle } from "../../games";
 import { useGameStore } from "../../progress";
 
 export function useRecovery() {
@@ -22,15 +22,15 @@ export function useRecovery() {
     return {
       ...status,
       name: chapters[pendingChapter - 1] + " 탐사 완료",
-      hint: "이야기를 보면 다음 동네가 열려요",
+      hint: "새 이야기가 도착했어요",
       action: "다음 이야기 보기",
       resume: { to: href.comic(String(pendingChapter)) },
     };
   }
   return {
     ...status,
-    name: game.code + " " + game.name,
-    hint: (game.chapter ? "다음 큰 별까지 게임 " : "남은 보너스 게임 ") + left + "개",
+    name: gameTitle(game),
+    hint: "다음 큰 별까지 게임 " + left + "개",
     action: undefined,
     resume: { to: paths.exploration, state: { code: next } },
   };
