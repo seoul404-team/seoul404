@@ -129,6 +129,8 @@ $line: #d1d1d4;
     &[aria-pressed="true"] {
       font-weight: 600;
     }
+    // 번역한 분류는 길이가 달라 글자에 맞춰 넓힌다. 한국어는 시안의 56px을 유지한다.
+    &:not(:lang(ko)) { flex: none; width: auto; min-width: 48px; padding: 0 11px; }
   }
 }
 .tv-guide-item {
