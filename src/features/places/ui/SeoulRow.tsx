@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -20,15 +21,16 @@ export function SeoulRow({
   variant?: "sheet" | "list" | "district";
   origin?: DistrictOrigin;
 }) {
+  const { tr, unlockText } = useDiscoveryCopy();
   const { locked } = useTravel();
   const hidden = locked(place);
   const district = variant === "district";
-  const area = place.id === "gwangjang" ? "을지로·종로" : title(place.area);
+  const area = tr(place.id === "gwangjang" ? "을지로·종로" : title(place.area));
   const subtitle = hidden
-    ? (district ? place.category : area) + " · " + unlock(place)
+    ? (district ? tr(place.category) : area) + " · " + unlockText(unlock(place), place.game, place.minStars)
     : district
-      ? (place.location?.split(" · ")[1] ?? place.hint)
-      : area + " · " + place.category;
+      ? tr(place.location?.split(" · ")[1] ?? place.hint)
+      : area + " · " + tr(place.category);
   return (
     <Link
       className={`seoul-row seoul-row--${variant}`}
@@ -41,14 +43,14 @@ export function SeoulRow({
         <Thumb place={place} locked={hidden} />
       </span>
       <div>
-        <strong>{hidden ? place.hint : place.name}</strong>
+        <strong>{tr(hidden ? place.hint : place.name)}</strong>
         <p>{subtitle}</p>
       </div>
       {district ? (
         <LineIcon name={hidden ? "lock" : "lock-open"} />
       ) : (
         <span className="seoul-row-kind" data-secret={!!place.game}>
-          {hidden ? "잠김" : kind(place)}
+          {tr(hidden ? "잠김" : kind(place))}
         </span>
       )}
     </Link>

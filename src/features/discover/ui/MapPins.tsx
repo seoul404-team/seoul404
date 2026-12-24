@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function MapPins({ area, filter, group, list, active, districtPoint, openPin }: Props) {
+  const { tr, fill } = useDiscoveryCopy();
   const { isOpen, saved } = useTravel();
   const grouped = !group && area === "namsan" && filter === "전체";
   // 잠긴 명소는 남산 필터 시안에 제공된 도식 위치에서만 물음표로 표시한다.
@@ -30,12 +32,12 @@ export function MapPins({ area, filter, group, list, active, districtPoint, open
         style={{ left: districtPoint.x, top: districtPoint.y }}
         to={href.districtPlaces(area)}
         state={{ filter, group }}
-        aria-label={title(area) + " " + filter + " 장소 목록"}
-        aria-description="동네 위치"
+        aria-label={fill("{} 장소 목록", tr(title(area)) + " " + tr(filter))}
+        aria-description={tr("동네 위치")}
         draggable={false}
       >
-        <small>동네 위치</small>
-        {title(area)}<span>{list.length}</span>
+        <small>{tr("동네 위치")}</small>
+        {tr(title(area))}<span>{list.length}</span>
       </Link>
     );
   }
@@ -51,7 +53,7 @@ export function MapPins({ area, filter, group, list, active, districtPoint, open
           return (
             <button key={id} className="pm-group" style={{ left: x, top: y }}
               aria-haspopup="dialog" onClick={() => openPin(matches)}>
-              {name}<span>{count}</span>
+              {tr(name)}<span>{count}</span>
             </button>
           );
         })}
@@ -63,7 +65,7 @@ export function MapPins({ area, filter, group, list, active, districtPoint, open
         const selected = active?.id === p.id;
         if (!isOpen(p)) return (
           <button key={p.id} className="pm-pin pm-question" type="button" aria-haspopup="dialog"
-            onClick={() => openPin([p])} aria-label={"숨은 명소 · " + p.hint}
+            onClick={() => openPin([p])} aria-label={tr("숨은 명소") + " · " + tr(p.hint)}
             aria-current={selected ? "location" : undefined} style={{ left, top }}>?</button>
         );
         const textOnly = area === "mangwon" || p.thumb.endsWith("/Pin.svg");
@@ -74,7 +76,7 @@ export function MapPins({ area, filter, group, list, active, districtPoint, open
             onClick={() => openPin([p])}
             aria-haspopup={p.game ? "dialog" : undefined}
             {...previewIntent(p)}
-            aria-label={p.name}
+            aria-label={tr(p.name)}
             aria-current={selected ? "location" : undefined}
             data-discovered={true}
             data-saved={saved(p.id)}
@@ -84,13 +86,13 @@ export function MapPins({ area, filter, group, list, active, districtPoint, open
             style={{ left, top, "--pin-x": left + "px" } as CSSProperties}
           >
             {textOnly ? (
-              <span className="pm-label">{p.name}</span>
+              <span className="pm-label">{tr(p.name)}</span>
             ) : (
               <>
                 <PlaceVisual className="pm-thumb" place={p} alt="" draggable={false} />
                 {selected && (
                   <span className="pm-caption" data-above={top > 566}>
-                    {p.name}
+                    {tr(p.name)}
                   </span>
                 )}
               </>

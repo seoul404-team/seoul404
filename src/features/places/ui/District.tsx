@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import backIcon from "./icons/back.svg?inline";
@@ -15,6 +16,7 @@ import { SeoulRow } from "./SeoulRow";
 import "./district.scss";
 
 export function District({ area, fromPin = false, courseLink }: { area: string; fromPin?: boolean; courseLink?: ReactNode }) {
+  const { tr, fill, lang, back: backText } = useDiscoveryCopy();
   const { locked, countOpen, back } = useTravel();
   const { key } = useLocation();
   const district = places.filter((p) => p.area === area);
@@ -28,27 +30,27 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
   const mangwon = area === "mangwon";
   const compact = fromPin && area === "namsan";
   const origin = { districtKey: key, fromPin };
-  const count = <span>열린 곳 {found} / {district.length}</span>;
+  const count = <span>{tr("열린 곳")} {found} / {district.length}</span>;
   const size = compact ? 102 : mangwon ? 142 : 112;
   return (
-    <article className={mangwon ? "tv-district seoul-mangwon" : "tv-district"} data-pin-district={compact || undefined}>
+    <article lang={lang} className={mangwon ? "tv-district seoul-mangwon" : "tv-district"} data-pin-district={compact || undefined}>
       {compact ? <header className="tv-pin-header">
-        <button aria-label="뒤로" onClick={back}><img src={backIcon} width={24} height={24} alt="" /></button>
-        <h1>{title(area)}</h1>
+        <button aria-label={backText} onClick={back}><img src={backIcon} width={24} height={24} alt="" /></button>
+        <h1>{tr(title(area))}</h1>
         <Link to={href.districtPlaces(area)}>{count}</Link>
       </header> : <Cover area={area} />}
       <div className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
         {!compact && (
           <>
             <Link to={href.districtPlaces(area)} className="tv-title">
-              <h1>{title(area)}</h1>
+              <h1>{tr(title(area))}</h1>
               {count}
               <span className="tv-next" aria-hidden="true" />
             </Link>
             <div
               className="tv-progress"
               role="progressbar"
-              aria-label={title(area) + " 열린 곳"}
+              aria-label={tr(title(area)) + " " + tr("열린 곳")}
               aria-valuenow={found}
               aria-valuemin={0}
               aria-valuemax={district.length}
@@ -61,12 +63,12 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
         {famous.length > 0 && (
           <>
             <h2>
-              유명한 곳 {famous.length}
-              <small>바로 볼 수 있어요</small>
+              {tr("유명한 곳")} {famous.length}
+              <small>{tr("바로 볼 수 있어요")}</small>
             </h2>
             <HorizontalScroll className="tv-gallery" data-restore-scroll="gallery">
               {famous.map((p, index) => (
-                <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={p.name} {...previewIntent(p)}>
+                <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={tr(p.name)} {...previewIntent(p)}>
                   <PlaceVisual
                     className="tv-thumb"
                     width={size}
@@ -77,16 +79,16 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
                     place={p}
                     alt=""
                   />
-                  {p.name}
+                  {tr(p.name)}
                 </Link>
               ))}
             </HorizontalScroll>
           </>
         )}
-        {!district.length && <p>아직 등록된 장소가 없어요</p>}
+        {!district.length && <p>{tr("아직 등록된 장소가 없어요")}</p>}
         <h2>
-          숨은 명소 {hidden.length}
-          <small>게임을 깨면 열려요</small>
+          {tr("숨은 명소")} {hidden.length}
+          <small>{tr("게임을 깨면 열려요")}</small>
         </h2>
         {hidden.map((p) =>
           mangwon ? (
@@ -98,7 +100,7 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
       </div>
       <footer className="tv-district-actions">
         <Link className="v-btn" to={paths.gameList} state={{ chapter }}>
-          {title(area)} 게임하러 가기
+          {fill("{} 게임하러 가기", tr(title(area)))}
         </Link>
       </footer>
     </article>

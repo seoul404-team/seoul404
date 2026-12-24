@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { placeArtSrc } from "../data/catalog";
 
 // 종합 3638:86597 · 도트가 지정된 상세 화면만 연결한다. 장소 목록의 정렬이나 분류는 바뀔 수 있다.
@@ -17,6 +18,7 @@ export function hasPlaceScene(id: string) {
 }
 
 export function PlacePopo({ id }: { id: string }) {
+  const { tr } = useDiscoveryCopy();
   const scene = poseByPlace.get(id);
   if (!scene) return null;
   const { pose, text } = scene;
@@ -30,7 +32,7 @@ export function PlacePopo({ id }: { id: string }) {
       <i className="tv-spark" />
       <div className="tv-popo-line">
         <img src={placeArtSrc(`/v8/confirmed/place-${sprite}.webp`)} alt="" />
-        <span>{text}</span>
+        <span>{tr(text)}</span>
       </div>
     </div>
   );

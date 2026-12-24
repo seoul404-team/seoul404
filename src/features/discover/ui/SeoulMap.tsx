@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -26,6 +27,7 @@ const chips = ["전체", "저장한 곳", ...filters.filter(f => f !== "전체" 
 const clearPanel = { group: undefined, focus: undefined, expanded: false, reveal: false, detail: false, skipSummary: false, pinSelection: false, course: undefined };
 
 export function SeoulMap({ filter }: { filter: string }) {
+  const { tr, lang } = useDiscoveryCopy();
   const { state } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
@@ -66,8 +68,9 @@ export function SeoulMap({ filter }: { filter: string }) {
     .map(p => p.id));
   if (active) eligible.add(active.id);
   const term = query.trim().toLowerCase();
-  const districts = areas.filter(area => title(area).includes(term));
-  const matches = term ? places.filter(p => (isOpen(p) ? p.name : p.hint).toLowerCase().includes(term) || title(p.area).includes(term)) : [];
+  const matchesText = (value: string) => [value, tr(value)].some(text => text.toLowerCase().includes(term));
+  const districts = areas.filter(area => matchesText(title(area)));
+  const matches = term ? places.filter(p => matchesText(isOpen(p) ? p.name : p.hint) || matchesText(title(p.area))) : [];
   function overview(size: MapSize) {
     const layout = discoveryLayout(size);
     return state?.mapArea === "seoul" ? seoul :
@@ -206,7 +209,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   }, [map.view, map.animating, area, following, issue]);
 
   return (
-    <section className="sm-map" style={layoutStyle} data-food={filter === "먹거리"} aria-label="서울 발견 지도" data-expanded={expanded} data-saved={savedOnly}
+    <section lang={lang} className="sm-map" style={layoutStyle} data-food={filter === "먹거리"} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly}
       data-selected={!!active} data-lock-open={lockOpen} data-detail={detail} data-reveal={reveal}
       onKeyDown={e => {
         if (e.key !== "Escape" || asking) return;
@@ -227,18 +230,18 @@ export function SeoulMap({ filter }: { filter: string }) {
         }} />
       <label className="sm-search" data-tour="search" inert={reveal || !!state?.detail || lockOpen}>
         <LineIcon name="search" />
-        <input type="search" aria-label="장소 검색" placeholder="가고 싶은 곳을 검색해 보라냥" value={query}
+        <input type="search" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
           onFocus={() => setSearching(true)} onClick={() => setSearching(true)}
           onChange={e => { setSearching(true); setQuery(e.target.value); }} />
-        {searching && <button aria-label="검색 닫기" onClick={resetSearch}>×</button>}
+        {searching && <button aria-label={tr("검색 닫기")} onClick={resetSearch}>×</button>}
       </label>
-      <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label="장소 필터">
+      <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")}>
         {chips.map(f => <button key={f} aria-pressed={filter === f} disabled={reveal || !!state?.detail || lockOpen} onClick={e => {
           selectFilter(f);
           e.currentTarget.scrollIntoView?.({block:"nearest",inline:"nearest"});
-        }}>{f}</button>)}
+        }}>{tr(f)}</button>)}
       </HorizontalScroll>
-      {!reveal && !state?.detail && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label="내 위치" aria-pressed={following}
+      {!reveal && !state?.detail && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={following}
         aria-haspopup={following ? undefined : "dialog"} onClick={() => {
           resetSearch();
           if (following) return stopLocation();
@@ -251,7 +254,7 @@ export function SeoulMap({ filter }: { filter: string }) {
             <PlaceVisual place={active} alt="" draggable={false} />
             <UnlockEffect place={active} />
           </span>}
-          표시할 수 있는 위치 정보가 없어요
+          {tr("표시할 수 있는 위치 정보가 없어요")}
         </div>}
         <MapCard key={active.id} place={active} detail={!!state?.detail} reveal={reveal}
           close={close} collapse={collapse} skipSummary={!!state?.skipSummary} expand={() => change({detail:true, reveal:false})}
@@ -264,19 +267,19 @@ export function SeoulMap({ filter }: { filter: string }) {
             name: walkingCourses[courseId].name, stops: coursePins.map(s => s.place), close: () => showDistrict(courseId),
           } : undefined}
           choose={p => choose(p)} following={following} showDistrict={showDistrict} />}
-      {searching && <div className="sm-results" role="region" aria-label="검색 결과">
+      {searching && <div className="sm-results" role="region" aria-label={tr("검색 결과")}>
         {!term && <>
-          <button onClick={() => showDistrict("seoul")}>서울 전체 보기</button>
+          <button onClick={() => showDistrict("seoul")}>{tr("서울 전체 보기")}</button>
           <button onClick={() => navigate(paths.placeList, { state:{ filter } })}>
-            목록으로 보기<small>열린 곳 {countOpen(places)} / {places.length}</small>
+            {tr("목록으로 보기")}<small>{tr("열린 곳")} {countOpen(places)} / {places.length}</small>
           </button>
         </>}
         {districts.map(area =>
-          <button key={area} onClick={() => showDistrict(area)}>{title(area)} 동네 보기</button>)}
+          <button key={area} onClick={() => showDistrict(area)}>{tr(title(area))} {tr("동네 보기")}</button>)}
         {matches.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(isOpen(p) ? p.id : undefined)}>
-          {isOpen(p) ? p.name : p.hint}<small>{title(p.area)} · {isOpen(p) ? p.category : "잠김"}</small>
+          {tr(isOpen(p) ? p.name : p.hint)}<small>{tr(title(p.area))} · {tr(isOpen(p) ? p.category : "잠김")}</small>
         </button>)}
-        {term && !matches.length && !districts.length && <p className="sm-empty">일치하는 장소가 없어요</p>}
+        {term && !matches.length && !districts.length && <p className="sm-empty">{tr("일치하는 장소가 없어요")}</p>}
       </div>}
       {asking && <LocationPrompt follow resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
         locate={position => locate(position, true)} locateOnce={position => locate(position, false)} />}

@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { GalleryImages } from "../ui/GalleryImages";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
@@ -8,6 +9,7 @@ import { HotteokPlace } from "../ui/HotteokPlace";
 import { Missing } from "../../../shared/ui/Missing";
 import { useGameStore } from "../../progress";
 import { guides } from "../../discover/data/guides";
+import { guideCopy } from "../../discover/data/guideCopy";
 import { useSheetDrag } from "../hooks/useSheetDrag";
 import { useTravel } from "../hooks/useTravel";
 import { byId, kind, title } from "../model/place";
@@ -22,10 +24,11 @@ import { canPrefetch, photoIntent } from "../data/photoIntent";
 import { PlaceVisual } from "../ui/PlacePhoto";
 
 export function PlacePage({ detail = false }: { detail?: boolean }) {
+  const { tr, lang, hoursText } = useDiscoveryCopy();
   const { placeId } = useParams();
   const { state } = useLocation();
   const place = byId(placeId ?? "");
-  const { cleared } = useGameStore();
+  const { cleared, state: profile } = useGameStore();
   const { locked, back } = useTravel();
   const navigate = useNavigate();
   const action = useNavigationType();
@@ -47,16 +50,16 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const p = place;
   const isLocked = !!p.game && locked(p);
   const handle = (
-    <button type="button" autoFocus={isLocked} className="tv-handle" aria-label="장소 정보 닫기" {...handleProps} />
+    <button type="button" autoFocus={isLocked} className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
   );
   if (p.game && isLocked)
     return (
-      <div className="tv-overlay" data-area={p.area} data-node-id="3916:27808"
+      <div lang={lang} className="tv-overlay" data-area={p.area} data-node-id="3916:27808"
         onKeyDown={event => { if (event.key === "Escape") close(); }}>
         <div inert aria-hidden="true">
           <District area={p.area} fromPin={state?.fromPin === true} />
         </div>
-        <button className="tv-dim" aria-label="닫기" onClick={close} />
+        <button className="tv-dim" aria-label={tr("닫기")} onClick={close} />
         <section className="tv-sheet tv-lock" role="dialog" aria-modal="true" aria-labelledby="locked-title" {...sheetProps}>
           {handle}
           <PlaceLockContent place={p} headingId="locked-title" locationShown={hasHiddenMapPoint(p.id)} />
@@ -67,29 +70,29 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const market = p.id === "market";
   const heading = (
     <div className="tv-title">
-      <h1>{p.name}</h1>
-      <span className="tv-badge">{kind(p)}</span>
+      <h1>{tr(p.name)}</h1>
+      <span className="tv-badge">{tr(kind(p))}</span>
     </div>
   );
   const guide = p.guide && guides.find((g) => g.id === p.guide);
   const summary = (
-    <div className="tv-summary" data-place={p.id} data-area={p.area}>
-      <button className="tv-map-back" onClick={back} aria-label="닫기">
+    <div lang={lang} className="tv-summary" data-place={p.id} data-area={p.area}>
+      <button className="tv-map-back" onClick={back} aria-label={tr("닫기")}>
         <span>
           <LineIcon name="map-pin" size={20} />
-          {title(p.area)} · {p.name}
+          {tr(title(p.area))} · {tr(p.name)}
         </span>
       </button>
       <section className="tv-sheet" data-expandable={expandable || undefined} {...sheetProps}>
         {handle}
         {heading}
-        <p>{p.info}</p>
+        <p>{tr(p.info)}</p>
         <Link
           className="tv-summary-link"
           {...photoIntent(p.preview ? p.id : undefined)}
           to={href.placeDetail(p.id)}
           state={state}
-          aria-label={p.name + " 상세 보기"}
+          aria-label={tr(p.name) + " " + tr("상세 보기")}
         >
           <PlaceVisual
             preview
@@ -103,25 +106,25 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         </Link>
         {p.hours && (
           <div className="tv-hours">
-            {!market && <h2>영업시간</h2>}
-            {p.hours}
+            {!market && <h2>{tr("영업시간")}</h2>}
+            {hoursText(p.hours)}
           </div>
         )}
         {p.price && (
           <>
-            <h2>대표 가격</h2>
-            <p>{p.price}</p>
+            <h2>{tr("대표 가격")}</h2>
+            <p lang="ko">{p.price}</p>
           </>
         )}
-        <h2>가는 법</h2>
-        <p>{p.directions}</p>
-        <h2>여기서 쓰는 팁</h2>
+        <h2>{tr("가는 법")}</h2>
+        <p lang="ko">{p.directions}</p>
+        <h2>{tr("여기서 쓰는 팁")}</h2>
         <p>
           {guide ? (
             <Link to={href.guide(guide.id)}>
-              {guide.title} <LineIcon name="chevron-right" size={14} />
+              {guideCopy(profile.language).tr(guide.title)} <LineIcon name="chevron-right" size={14} />
             </Link>
-          ) : p.tip ?? p.summary}
+          ) : p.tip ? <span lang="ko">{p.tip}</span> : tr(p.summary ?? "")}
         </p>
         <MapActions place={p} summary />
       </section>
@@ -129,12 +132,12 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   );
   if (!detail) return summary;
   const full = (
-    <article className="tv-detail">
+    <article lang={lang} className="tv-detail">
       <Cover area={p.area} place={p} />
       <div className="tv-surface">
         {heading}
-        <p>{p.location ?? p.info}</p>
-        <p>{p.summary}</p>
+        <p>{tr(p.location ?? p.info)}</p>
+        <p>{tr(p.summary ?? "")}</p>
         <GalleryImages place={p} />
         <PlaceFacts place={p} />
         <MapActions place={p} />

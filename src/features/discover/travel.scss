@@ -259,3 +259,16 @@ $line: #d1d1d4;
     .tv-filters button, .tv-picks small { font-weight: 400; }
   }
 }
+
+.tv-course, .tv-district, .tv-list, .tv-summary, .tv-overlay, .tv-detail, .osm-map { @include typography.readable; }
+.sm-map, .pm-map, .dm-location-consent {
+  @include typography.readable;
+  &:is(:lang(ja), :lang(zh)) {
+    .sm-filters button, .sm-search input, .sm-results button, .sm-area-count { font-weight: 400; }
+    .sm-card-heading button, .sm-sheet .sm-handle, .sm-recommendation strong, .sm-pin small { font-weight: 500; }
+  }
+}
+.sm-map:not(:lang(ko)) {
+  .sm-pin small { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .sm-area-count { font-size: 12px; }
+}

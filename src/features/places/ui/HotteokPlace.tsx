@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { GalleryImages } from "../ui/GalleryImages";
 import { useLocation } from "react-router";
 import { useCard } from "../../collection";
@@ -9,6 +10,7 @@ import { MapActions } from "./MapActions";
 import "./HotteokPlace.scss";
 
 function ReceivedItem({ place }: { place: Place }) {
+  const { tr } = useDiscoveryCopy();
   const game = games.find((g) => g.code === (place.game ?? "2-1"));
   const { open, modal } = useCard();
   if (!game) return null;
@@ -23,7 +25,7 @@ function ReceivedItem({ place }: { place: Place }) {
         <span>
           <img src="/v8/travel/hotteok-cushion.svg" alt="" />
         </span>
-        같이 받은 물건 카드: {game.item} <span aria-hidden="true">›</span>
+        {tr("같이 받은 물건 카드")}: {tr(game.item)} <span aria-hidden="true">›</span>
       </button>
       {modal}
     </>
@@ -32,19 +34,20 @@ function ReceivedItem({ place }: { place: Place }) {
 
 // 3-3 열린 숨은 명소 · 3455:49363
 export function HotteokPlace({ place }: { place: Place }) {
+  const { tr, lang } = useDiscoveryCopy();
   const { key } = useLocation();
   return (
-    <article className="tv-detail hotteok-place">
+    <article lang={lang} className="tv-detail hotteok-place">
       <Cover area={place.area} place={place} />
       <div className="tv-surface">
         <div className="tv-title">
-          <h1>{place.name}</h1>
+          <h1>{tr(place.name)}</h1>
           <span className="hotteok-open">
-            <img src="/v8/travel/hotteok-unlocked.svg" alt="열림" />
+            <img src="/v8/travel/hotteok-unlocked.svg" alt={tr("열림")} />
           </span>
         </div>
-        <p>{place.location}</p>
-        <p>{place.summary}</p>
+        <p>{tr(place.location ?? "")}</p>
+        <p>{tr(place.summary ?? "")}</p>
         <GalleryImages place={place} />
         <PlaceFacts place={place} />
         <ReceivedItem key={key} place={place} />

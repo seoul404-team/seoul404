@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { photoIntent, PlaceVisual, useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import { Shape } from "./SaveGroups";
@@ -33,19 +34,20 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, sel
   illustrated: boolean; locked: boolean; groupHint?: string; count?: number;
   label?: { left: number; top: number; width: number };
 }) {
+  const { tr } = useDiscoveryCopy();
   const { saved, groupFor } = useTravel();
   const group = !locked && saved(place.id) ? groupFor(place.id) : undefined;
   const activeCategory = Object.hasOwn(icons, filter) && place.tags.includes(filter);
   const category = activeCategory && !group ? filter : place.category;
-  const name = locked ? hiddenPinLabel : place.name;
+  const name = tr(locked ? hiddenPinLabel : place.name);
   const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
   const squarePin = !!place.game || illustrated;
   return (
     <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
       data-illustrated={illustrated} data-pin-category={category}
-      aria-haspopup={groupHint ? "dialog" : undefined} aria-description={groupHint ?? (group ? "저장됨" : undefined)}
+      aria-haspopup={groupHint ? "dialog" : undefined} aria-description={groupHint ?? (group ? tr("저장됨") : undefined)}
       data-active={activeCategory}
-      data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · 잠김" : name}
+      data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · " + tr("잠김") : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id)}>
       {squarePin ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
         <PlaceVisual place={place} src={locked ? place.lockedThumb : undefined} alt="" draggable={false} />

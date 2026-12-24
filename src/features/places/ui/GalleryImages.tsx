@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { galleryImages, type GalleryImage } from "../data/galleryImages";
 import type { Place } from "../data/catalog";
@@ -8,6 +9,7 @@ export function GalleryImages({ place, inline = false }: { place: Place; inline?
 }
 
 function PlaceGallery({ place, inline }: { place: Place; inline: boolean }) {
+  const { tr, fill } = useDiscoveryCopy();
   const [images, setImages] = useState<GalleryImage[]>([]);
   const active = useRef(false);
   const retried = useRef(new Set<string>());
@@ -35,12 +37,12 @@ function PlaceGallery({ place, inline }: { place: Place; inline: boolean }) {
   if (!images.length) return null;
   const photos = images.map(({ path, url }, index) => (
     <img key={path} src={url} loading="lazy" fetchPriority="low" decoding="async" draggable={false}
-      data-image-kind="photo" alt={place.name + " 사진 " + (index + 2)}
+      data-image-kind="photo" alt={fill("{} 사진", tr(place.name)) + " " + (index + 2)}
       onError={() => {
         if (retried.current.has(path)) return;
         retried.current.add(path);
         load(true);
       }} />
   ));
-  return inline ? <>{photos}</> : <div className={styles.gallery} role="region" aria-label="장소 사진">{photos}</div>;
+  return inline ? <>{photos}</> : <div className={styles.gallery} role="region" aria-label={tr("장소 사진")}>{photos}</div>;
 }

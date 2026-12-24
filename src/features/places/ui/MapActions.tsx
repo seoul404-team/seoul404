@@ -1,9 +1,11 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link, useLocation } from "react-router";
 import { href, isFocusedMap, isStreetMap, paths } from "../../../shared/navigation/paths";
 import { type Place } from "../data/catalog";
 import { useTravel } from "../hooks/useTravel";
 
 export function MapActions({ place, summary }: { place: Place; summary?: boolean }) {
+  const { tr } = useDiscoveryCopy();
   const { saved, toggle, locked, back } = useTravel();
   const { state } = useLocation();
   const origin = typeof state?.fromMap === "string" && (isFocusedMap(state.fromMap) || state.fromMap === paths.discover) ? state.fromMap : undefined;
@@ -15,14 +17,14 @@ export function MapActions({ place, summary }: { place: Place; summary?: boolean
   if (locked(place))
     return (
       <Link className="v-btn" to={href.place(place.id)}>
-        잠금 해제 방법 보기
+        {tr("잠금 해제 방법 보기")}
       </Link>
     );
   return (
     <div className="tv-actions">
       {summary && (
         <button className="v-btn soft" onClick={() => toggle(place.id)} aria-pressed={saved(place.id)}>
-          {saved(place.id) ? "저장 취소" : "저장하기"}
+          {tr(saved(place.id) ? "저장 취소" : "저장하기")}
         </button>
       )}
       <Link
@@ -36,13 +38,13 @@ export function MapActions({ place, summary }: { place: Place; summary?: boolean
           back();
         }}
       >
-        지도에서 보기
+        {tr("지도에서 보기")}
       </Link>
       {place.visitOnHold ? (
-        <button className="v-btn" disabled>영업 확인 전 방문 보류</button>
+        <button className="v-btn" disabled>{tr("영업 확인 전 방문 보류")}</button>
       ) : (
         <a className="v-btn" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
-          길찾기
+          {tr("길찾기")}
         </a>
       )}
     </div>

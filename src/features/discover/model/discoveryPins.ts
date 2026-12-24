@@ -10,7 +10,7 @@ type Pin = {
 type Options = {
   eligible: Set<string>; selected?: Place; saved: (id: string) => boolean;
   bottom: number; illustrated: boolean; filter: string; reserved: Box[]; locked?: (place: Place) => boolean;
-  size?: MapSize; headerOffset?: number;
+  size?: MapSize; headerOffset?: number; translate?: (name: string) => string;
 };
 const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
 
@@ -30,7 +30,7 @@ function overlaps(a: Box, b: Box) {
 // 글자 수 때문에 다른 좌표의 핀을 묶지 않는다. 아이콘 위치를 먼저 확정하고
 // 이름은 아래, 위, 양옆 순으로 빈 자리를 찾는다.
 export function discoveryPins(view: View, points: MapPoints, options: Options) {
-  const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size: screen = viewport, headerOffset = 0 } = options;
+  const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size: screen = viewport, headerOffset = 0, translate } = options;
   const pins: Pin[] = [];
   const density = mapPinDensity(view.zoom);
   const candidates = places.flatMap(place => {
@@ -75,10 +75,13 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     const current = place.id === selected?.id;
     if (!current && (!labels || (illustrated && selected))) continue;
     const caption = illustrated && current;
-    const name = locked?.(place) ? hiddenPinLabel : place.name;
+    const original = locked?.(place) ? hiddenPinLabel : place.name;
+    const name = translate?.(original) ?? original;
+    // 번역한 이름의 로마자는 한글보다 좁고 글자 수는 더 많다.
+    const latin = name !== original;
     const length = Array.from(name).reduce((n, letter) =>
-      n + (letter === " " ? .4 : /[0-9]/.test(letter) ? .65 : 1), 0);
-    const width = Math.min(caption ? 192 : 136, Math.ceil(length * (caption ? 14 : 12)) + (caption ? 30 : 6));
+      n + (letter === " " ? .4 : /[0-9]/.test(letter) ? .65 : latin && /[a-zé’.-]/.test(letter) ? .63 : latin && /[A-Z&]/.test(letter) ? .8 : 1), 0);
+    const width = Math.min(caption ? 192 : latin ? 168 : 136, Math.ceil(length * (caption ? 14 : 12)) + (caption ? 30 : 6));
     const height = caption ? 32 : 17;
     const clamp = (x: number) => Math.max(6, Math.min(x, screen.width - width - 6));
     const x = clamp(left - width / 2);
