@@ -74,10 +74,8 @@ async function optimize(id, tag) {
     || tagOf(response.headers.get("etag")) !== tag) throw Error("Source changed during sync: " + id);
   const source = new Uint8Array(await response.arrayBuffer());
   const image = await openPhoto(source);
-  const meta = await image.metadata();
-  const ready = meta.format === "webp" && !meta.orientation && Math.max(meta.width, meta.height) <= heroWidth;
   const [hero, sheet] = await Promise.all([
-    ready ? source : webPhoto(image, heroWidth).then(file => file.data),
+    webPhoto(image, heroWidth).then(file => file.data),
     webPhoto(image, galleryWidth).then(file => file.data),
   ]);
   return { tag, hero, sheet };
