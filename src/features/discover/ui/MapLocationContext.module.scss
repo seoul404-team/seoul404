@@ -1,0 +1,29 @@
+@use "../../../shared/styles/tokens" as *;
+
+.context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 3px 9px;
+    border-radius: 13px;
+    background: white;
+    box-shadow: inset 0 0 0 1px #d1d1d4;
+    color: $ink;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .position {
+    background: #edf5ff;
+    box-shadow: inset 0 0 0 1px #adc9ed;
+    color: #154b88;
+  }
+}
