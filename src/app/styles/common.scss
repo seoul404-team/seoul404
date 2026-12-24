@@ -224,6 +224,7 @@ a:active {
 }
 // V8 도형 컴포넌트 · 하단 내비 확정 (4046:142773).
 .v-tabs {
+  &:not(:lang(ko)) a[lang] { font-family: Paperlogy, sans-serif; font-weight: 400; }
   $slide: 240ms cubic-bezier(.32, .72, 0, 1);
   position: absolute;
   z-index: 12;

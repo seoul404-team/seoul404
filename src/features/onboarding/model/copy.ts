@@ -88,7 +88,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       cards: ["Let’s collect Seoul!", "Cards only come from games! Beat one to get place and item cards."],
       achievements: ["Go for achievements!", "Earn stars and beat games to fill these in. Ready to go?"],
     },
-    tabs: { discover: "Discover", guides: "Guide", base: "Base", collection: "Collection", my: "MY" },
+    tabs: { discover: "Find", guides: "Guide", base: "Base", collection: "Collection", my: "MY" },
   },
   日本語: {
     lang: "ja",
@@ -120,7 +120,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       cards: ["ソウルを集めよう！", "図鑑のカードはゲームだけで手に入るよ！クリアすると場所とアイテムのカードがもらえるよ。"],
       achievements: ["実績もねらおう！", "星を集めてゲームをクリアすると、実績が埋まっていくよ。出発しよう！"],
     },
-    tabs: { discover: "発見", guides: "ガイド", base: "基地", collection: "図鑑", my: "MY" },
+    tabs: { discover: "Find", guides: "Guide", base: "Base", collection: "図鑑", my: "MY" },
   },
   中文: {
     lang: "zh-Hans",
@@ -152,7 +152,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
       cards: ["一起收藏首尔吧！", "图鉴卡片只能在游戏中获得！通关就能拿到地点卡和物品卡。"],
       achievements: ["也来挑战成就吧！", "收集星星、通关游戏，成就就会逐个达成。出发吧！"],
     },
-    tabs: { discover: "发现", guides: "指南", base: "基地", collection: "图鉴", my: "MY" },
+    tabs: { discover: "Find", guides: "Guide", base: "Base", collection: "图鉴", my: "MY" },
   },
 };
 

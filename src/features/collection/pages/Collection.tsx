@@ -1,3 +1,4 @@
+import { bookCopy } from "../data/copy";
 import "../intro.scss";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -20,10 +21,11 @@ const regions = [...chapters, "보너스"];
 const filters = ["전체", ...regions];
 
 function Introduction({ close }: { close: () => void }) {
+  const { t } = bookCopy(useGameStore().state.language);
   return (
-    <Dialog kind="intro" label="도감 안내" close={close}>
+    <Dialog kind="intro" label={t("intro")} close={close}>
       <div className="rm-intro-background" aria-hidden="true">
-        <b>도감</b>
+        <b>{t("book")}</b>
         {["food", "ramen", "bench", "", "drone", "", "ramen", "", "food", "view", "drone", "food"].map((icon, i) => (
           <span key={i}>
             {icon && (icon === "food"
@@ -34,13 +36,13 @@ function Introduction({ close }: { close: () => void }) {
       </div>
       <div className="rm-intro-card" data-node-id="3188:13450">
         <img width="72" height="72" src={asset("book.webp")} alt="" />
-        <h2 tabIndex={-1}>여기는 내 도감이야!</h2>
+        <h2 tabIndex={-1}>{t("welcome")}</h2>
         <ul>
-          <li>게임을 깨면 장소 카드와 물건 카드가 모여</li>
-          <li>그림자를 누르면 어느 게임인지 알려줘</li>
-          <li>카드를 누르면 서울 이야기가 나와</li>
+          <li>{t("win")}</li>
+          <li>{t("shadow")}</li>
+          <li>{t("story")}</li>
         </ul>
-        <button className="v-btn" aria-label="도감 둘러보기" onClick={close}>도감 보기</button>
+        <button className="v-btn" aria-label={t("browse")} onClick={close}>{t("view")}</button>
       </div>
     </Dialog>
   );
@@ -48,6 +50,7 @@ function Introduction({ close }: { close: () => void }) {
 
 export function Collection() {
   const { state, cleared, completed, stars, canPlay } = useGameStore();
+  const { t, local, lang, back: backLabel } = bookCopy(state.language);
   const { state: incoming } = useLocation();
   const navigate = useNavigate();
   const back = useBack(paths.exploration);
@@ -62,7 +65,7 @@ export function Collection() {
   const activeFilter = useRef<HTMLButtonElement>(null);
   const { open, modal } = useCard(reward?.place === false ? reward : undefined);
   const focusedCard = useRef<HTMLButtonElement>(null);
-  const awards = achievements({ best: state.best, cleared, stars, canPlay });
+  const awards = achievements({ best: state.best, cleared, stars, canPlay }, state.language);
   const showCards = tab === "cards" && !(incoming?.welcomeTour && incoming.achievements);
   const count = showCards ? collected(cleared) : awards.filter((award) => award.earned).length;
   useEffect(() => {
@@ -77,25 +80,25 @@ export function Collection() {
   }, [navigate, reward]);
 
   return (
-    <div className="rm-page rm-collection" data-node-id={showCards ? completed ? "3188:13524" : "3645:19926" : "3673:23342"}>
+    <div lang={lang} className="rm-page rm-collection" data-node-id={showCards ? completed ? "3188:13524" : "3645:19926" : "3673:23342"}>
       <h1>
-        <button aria-label="뒤로" className="rm-book-back" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
-        {showCards ? "탐사도감" : "도감"}
+        <button aria-label={backLabel} className="rm-book-back" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
+        {showCards ? t("explore") : t("book")}
         <small>{count} / {showCards ? cardCount : awards.length}</small>
       </h1>
-      <div className="rm-collection-tabs" role="group" aria-label="도감 분류">
-        <button type="button" aria-pressed={showCards} onClick={() => setTab("cards")}>카드</button>
-        <button type="button" data-tour="achievements-tab" aria-pressed={!showCards} onClick={() => setTab("achievements")}>업적</button>
+      <div className="rm-collection-tabs" role="group" aria-label={t("tabs")}>
+        <button type="button" aria-pressed={showCards} onClick={() => setTab("cards")}>{t("cards")}</button>
+        <button type="button" data-tour="achievements-tab" aria-pressed={!showCards} onClick={() => setTab("achievements")}>{t("awards")}</button>
       </div>
       {showCards ? (
         <>
           <Link className="rm-field" to={paths.search}>
-            <LineIcon name="search" size={20} />무엇을 찾고 있냥?
+            <LineIcon name="search" size={20} />{t("prompt")}
           </Link>
-          <HorizontalScroll as="nav" className="rm-chips" aria-label="도감 지역 필터">
+          <HorizontalScroll as="nav" className="rm-chips" aria-label={t("filters")}>
             {filters.map((label) => (
               <button key={label} ref={filter === label ? activeFilter : undefined} aria-pressed={filter === label} onClick={() => select(label)}>
-                {label}
+                {local(label)}
               </button>
             ))}
           </HorizontalScroll>
@@ -104,8 +107,8 @@ export function Collection() {
             return (
               <section key={label}>
                 <h2>
-                  {label}
-                  <small>카드 {group.filter((c) => cleared(c.game.code)).length} / {group.length}</small>
+                  {local(label)}
+                  <small>{t("cards")} {group.filter((c) => cleared(c.game.code)).length} / {group.length}</small>
                 </h2>
                 <div className="rm-card-grid">
                   {group.map((c) => {
@@ -116,12 +119,12 @@ export function Collection() {
                         data-tour={c === cards[0] ? "card-place" : c === cards[1] ? "card-item" : undefined}
                         ref={c === reward ? focusedCard : undefined}
                         onClick={() => open(c)}
-                        aria-label={earned ? `${title(c)} ${kind(c)} 카드` : `${gameTitle(c.game)} ${kind(c)} 카드 (잠김)`}
+                        aria-label={earned ? `${local(title(c))} ${local(kind(c))} ${t("card")}` : `${gameTitle(c.game).replace(c.game.name, local(c.game.name))} ${local(kind(c))} ${t("card")} (${t("locked")})`}
                       >
                         <CardArt card={c} locked={!earned} />
                         <span>
-                          <b>{earned ? title(c) : "???"}</b>
-                          <small>{kind(c)}</small>
+                          <b>{earned ? local(title(c)) : "???"}</b>
+                          <small>{local(kind(c))}</small>
                         </span>
                       </button>
                     );

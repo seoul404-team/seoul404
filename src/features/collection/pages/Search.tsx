@@ -1,3 +1,4 @@
+import { bookCopy } from "../data/copy";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useBack } from "../../../shared/navigation/useBack";
@@ -14,6 +15,7 @@ import { CardArt } from "../ui/CardArt";
 
 export function Search() {
   const { state, cleared, update } = useGameStore();
+  const { t, local, lang, back: backLabel } = bookCopy(state.language);
   const { open, modal } = useCard();
   const back = useBack(paths.collection);
   const [query, setQuery] = useState("");
@@ -21,13 +23,13 @@ export function Search() {
   const term = query.trim();
   const ticket =
     state.gift &&
-    ["서울행 승차권", "포포의 첫 선물", welcomeCopy(state.language).ticket].some((s) =>
+    ["서울행 승차권", "포포의 첫 선물", t("gift"), welcomeCopy(state.language).ticket].some((s) =>
       s.toLowerCase().includes(term.toLowerCase()),
     );
   const results = cards.filter(
     (c) =>
       cleared(c.game.code) &&
-      [title(c), region(c.game), kind(c), c.game.name].some((s) =>
+      [title(c), region(c.game), kind(c), c.game.name].flatMap((id) => [id, local(id)]).some((s) =>
         s.toLowerCase().includes(term.toLowerCase()),
       ),
   );
@@ -37,14 +39,14 @@ export function Search() {
   };
   const empty = !!term && !ticket && !results.length;
   return (
-    <div className="rm-page rm-search" data-node-id={empty ? "3188:14931" : "3188:13613"}>
+    <div lang={lang} className="rm-page rm-search" data-node-id={empty ? "3188:14931" : "3188:13613"}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           remember();
         }}
       >
-        <button type="button" onClick={back} aria-label="뒤로">
+        <button type="button" onClick={back} aria-label={backLabel}>
           <LineIcon name="chevron-right" />
         </button>
         <input
@@ -53,16 +55,16 @@ export function Search() {
           maxLength={60}
           autoFocus
           value={query}
-          placeholder="무엇을 찾고 있냥?"
-          aria-label="도감 검색"
+          placeholder={t("prompt")}
+          aria-label={t("search")}
           onChange={(e) => setQuery(e.target.value)}
         />
       </form>
       {history.length > 0 && (
         <>
           <div className="rm-recent">
-            <b>최근 찾은 것</b>
-            <button onClick={() => update({ recentSearches: [] })}>기록 지우기</button>
+            <b>{t("recent")}</b>
+            <button onClick={() => update({ recentSearches: [] })}>{t("clear")}</button>
           </div>
           <HorizontalScroll className="rm-chips">
             {history.map((s) => (
@@ -86,9 +88,9 @@ export function Search() {
           >
             <CardArt card={c} small />
             <span>
-              <b>{title(c)}</b>
+              <b>{local(title(c))}</b>
               <small>
-                {kind(c)} · {region(c.game)}
+                {local(kind(c))} · {local(region(c.game))}
               </small>
             </span>
           </button>
@@ -97,15 +99,15 @@ export function Search() {
         <>
           <div className="rm-empty">
             <img src={asset("search.webp")} width="125" height="100" alt="" />
-            <h2>찾는 카드가 없어요</h2>
+            <h2>{t("empty")}</h2>
             <p>
-              아직 못 얻은 카드는 이름이 안 보여서
+              {t("missing")}
               <br />
-              검색에도 나오지 않아요
+              {t("missing2")}
             </p>
           </div>
           <Link className="v-btn" to={paths.collection} state={{ filter: "전체" }} replace>
-            전체 카드 보기
+            {t("allCards")}
           </Link>
         </>
       )}
