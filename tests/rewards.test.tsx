@@ -65,7 +65,7 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
       finishComic(game.chapter);
   }
   const router = createMemoryRouter(createSeoulRoutes(), {
-    initialEntries: [href.cards("full-5-3")],
+    initialEntries: [href.cards("full-5-4")],
   });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);

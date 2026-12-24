@@ -44,13 +44,15 @@ it("남산 세 게임을 모두 성공한 시점에만 첫 도장을 발급한�
 });
 
 it("게임 16개는 정한 순서대로 도장 5개, 엔딩, 최대 별 48개를 만든다", () => {
-  expect(games.map((game) => game.number)).toEqual([
+  expect(games.map((game) => game.code)).toEqual([
     "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "5-4",
   ]);
   expect(games.filter((game) => game.chapter === 5).map((game) => game.name)).toEqual([
     "해방촌 108계단", "달고나 뽑기", "을지로 야장 먹방", "청계천 소원 동전",
   ]);
   expect(games[8].name).toBe("막차 잡기");
+  // 번호의 앞자리는 늘 챕터와 같다.
+  for (const game of games) expect(game.code[0]).toBe(String(game.chapter));
   const full = { stars: 3, score: 9000, unit: "점" };
   let state = initialState();
   for (const game of games) {
@@ -74,7 +76,7 @@ it("안개를 켜면 남산만, 끄면 모든 게임이 열리고 기록은 그�
   state = recordRun(state, last, "skip", { stars: 3, score: 9000, unit: "점" });
   for (const fog of [false, true])
     expect(progress(state, fog)).toMatchObject({ stars: 3, completed: 1, stamps: [], next: "1-1" });
-  expect(progress(state).canPlay("bonus-2")).toBe(false);
+  expect(progress(state).canPlay("6-1")).toBe(false);
 });
 
 it("어느 동네든 모두 깨면 도장을 주고, 방금 한 게임 다음의 남은 게임을 권한다", () => {

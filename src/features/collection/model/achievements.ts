@@ -24,7 +24,7 @@ export function achievements({ best, stars, cleared }: AchievementProgress, lang
     games.some((game) => game.chapter === i + 1 && cleared(game.code)),
   ).length;
   return [
-    { title: t("first"), earned: !!three, detail: three ? t("inGame", three.number) : t("three"), art: "star-smile", lockedArt: "star-empty" },
+    { title: t("first"), earned: !!three, detail: three ? t("inGame", three.code) : t("three"), art: "star-smile", lockedArt: "star-empty" },
     { title: t("ten"), earned: stars >= 10, detail: stars >= 10 ? t("tenDone") : t("stars", `${stars} / 10`), art: "star-gold", lockedArt: "star-empty" },
     { title: t("hotteok"), earned: cleared("2-1"), detail: cleared("2-1") ? t("inGame", "2-1") : t("finish", "2-1"), art: "achievement-hotteok" },
     { title: t("ramen"), earned: highStar("2-2") >= 3, detail: t("ramenGoal"), item: "한강 라면", lockedArt: "achievement-ramen-locked" },

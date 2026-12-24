@@ -12,7 +12,7 @@ export function CardDialog({ card, close }: { card: Card; close: () => void }) {
   const { state, cleared, canPlay } = useGameStore();
   const { t, local, note } = bookCopy(state.language);
   const { game } = card;
-  const gameName = `${game.number} ${local(game.name)}`;
+  const gameName = `${game.code} ${local(game.name)}`;
   const dest = findPlace(game);
   if (!cleared(game.code))
     return (

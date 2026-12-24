@@ -164,9 +164,9 @@ export function Explore() {
                     setPanel("game");
                   }}
                 >
-                  <img src={stagePicture(g.number, kind)} alt="" />
+                  <img src={stagePicture(g.code, kind)} alt="" />
                   {selected === g && (
-                    <img className="ga-ring" src={stagePicture(g.number, kind, true)} alt="" />
+                    <img className="ga-ring" src={stagePicture(g.code, kind, true)} alt="" />
                   )}
                   {!blocked && (
                     <span className="ga-stage-stars">

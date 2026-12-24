@@ -16,7 +16,7 @@ afterEach(cleanup);
 it("게임은 장소와 물건을, 장소가 없는 막차 잡기는 물건만 보상으로 줍니다", () => {
   expect(cardCount).toBe(31);
   expect(collected((code) => code === "1-1")).toBe(2);
-  expect(collected((code) => code === "bonus-1")).toBe(1);
+  expect(collected((code) => code === "3-3")).toBe(1);
   expect(collected(() => true)).toBe(cardCount);
   for (const g of games.filter((g) => g.place))
     expect(findPlace(g)?.name).toBe(g.place);

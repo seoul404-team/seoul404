@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mockLocation, position } from "./mockLocation";
 
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
   vi.resetModules();

@@ -15,7 +15,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function start(code: string, plays = {}) {
-  localStorage.setItem("seoul404:local-v8:1", JSON.stringify({ onboarded: true, plays }));
+  localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ onboarded: true, plays }));
   const { Play } = await import("./Play");
   render(
     <MemoryRouter initialEntries={[href.tutorial(code)]}>
@@ -26,7 +26,7 @@ async function start(code: string, plays = {}) {
   return screen.getByRole("status").textContent;
 }
 
-it.each(["1-1", "2-2", "bonus-1"])("%s 안내는 한 판을 끝내기 전까지만 자동으로 나온다", async (code) => {
+it.each(["1-1", "2-2", "3-3"])("%s 안내는 한 판을 끝내기 전까지만 자동으로 나온다", async (code) => {
   expect(await start(code)).toBe("안내");
   cleanup();
   vi.resetModules();

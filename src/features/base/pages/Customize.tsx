@@ -31,7 +31,7 @@ export function Customize() {
 
   function description(name: string) {
     const game = games.find((g) => g.item === name);
-    if (game) return t(owned.has(name) ? "reward" : "earn", game.number + " " + label(game.name));
+    if (game) return t(owned.has(name) ? "reward" : "earn", game.code + " " + label(game.name));
     if (itemGroup(name) === 0) {
       const count = decor[0].indexOf(name) * starsPerItem;
       return count === 0 ? t("first") : t(owned.has(name) ? "worn" : "need", count);

@@ -4,7 +4,6 @@ import { catalogLabel, type Labels } from "../../../shared/i18n/catalog";
 
 const text = {
   complete: ["서울 탐사 완료", "Seoul explored", "ソウル探査完了", "首尔探索完成"],
-  bonus: ["보너스", "Bonus", "ボーナス", "奖励关卡"],
   decorate: ["꾸미기", "Decorate", "模様替え", "装饰"],
   chat: ["뭐하냥?", "Meow?", "何してるニャ？", "在干嘛喵？"],
   all: ["착용 아이템 모두 획득", "All outfits unlocked", "着せ替え全種獲得", "已获得全部装扮"],
@@ -21,7 +20,6 @@ const text = {
   unlock: ["새 이야기가 도착했어요", "A new story has arrived.", "新しい物語が届きました。", "新的故事到了。"],
   story: ["다음 이야기 보기", "Next story", "次の物語へ", "下一段故事"],
   remaining: ["다음 큰 별까지 게임 #개", "Games until the next big star: #", "次の大きな星まであと#ゲーム", "再完成#个游戏即可获得下一颗大星星"],
-  left: ["남은 보너스 게임 #개", "Bonus games left: #", "残りのボーナスゲーム：#", "剩余奖励游戏：#个"],
   restore: ["서울 데이터 복구", "Restore Seoul data", "ソウルデータ復旧", "恢复首尔数据"],
   cleared: ["게임 {total}개 중 #개를 깼어요", "Games cleared: # / {total}", "全{total}ゲーム中#ゲームをクリア", "已通关#个游戏，共{total}个"],
   final: ["여행의 마지막 이야기를 만나 보세요", "See how your journey ends.", "旅の最後の物語を見てみよう。", "看看这段旅程的结局吧。"],

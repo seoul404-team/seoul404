@@ -364,7 +364,7 @@
     "reason": "높은 곳에서 도시를 바라보며 커피와 한 끼를 함께 즐길 수 있어요.",
     "tip": "음료와 식사 주문 마감이 다를 수 있어요. 늦은 식사라면 주방 시간을 물어보세요.",
     "lock_hint": "남산 언덕에서 즐기는 전망과 브런치",
-    "unlock_game_code": "1-4",
+    "unlock_game_code": "5-1",
     "map_url": "https://map.naver.com/p/search/용산구 클리프 서울"
   },
   {
@@ -2268,7 +2268,7 @@
     "reason": "개방일에는 종묘 쪽 낮은 지붕과 도심의 높은 건물을 한눈에 비교할 수 있어요.",
     "tip": "도보 시간은 상가 입구까지예요. 옥상까지 올라가는 시간은 별도로 잡으세요.",
     "lock_hint": "전자상가 꼭대기에서 종묘를 찾아보세요.",
-    "unlock_game_code": "5-3",
+    "unlock_game_code": "5-4",
     "map_url": "https://map.naver.com/p/search/세운상가 옥상"
   },
   {
@@ -2284,7 +2284,7 @@
     "reason": "거리에서 올려다보던 간판과 상가 외벽을 같은 눈높이에서 살펴봐요.",
     "tip": "청계상가 입구 기준이에요. 보행로로 올라가는 시간을 별도로 잡으세요.",
     "lock_hint": "자동차가 다니는 길 위로 사람이 걷는 길이 있어요.",
-    "unlock_game_code": "5-3",
+    "unlock_game_code": "5-4",
     "map_url": "https://map.naver.com/p/entry/place/18701553"
   },
   {
@@ -2300,7 +2300,7 @@
     "reason": "철판과 파이프가 생활용품으로 바뀌는 과정을 가게 앞 견본에서 찾아봐요.",
     "tip": "창경궁로5길 일대예요. 불꽃이 튀는 작업장과 화물 운반 동선에서 떨어져 걸어요.",
     "lock_hint": "망치 소리와 금속 간판이 길을 알려줘요.",
-    "unlock_game_code": "5-3",
+    "unlock_game_code": "5-4",
     "map_url": "https://map.naver.com/p/search/중구 창경궁로5길"
   },
   {
@@ -2316,7 +2316,7 @@
     "reason": "작업장 사이로 계단을 올라가면 신진 작가와 기성 작가의 작품을 만날 수 있어요.",
     "tip": "옛 을지예술센터예요. 창경궁로5다길 18 3층으로 가기 전 PS CENTER 전시 공지를 보세요.",
     "lock_hint": "공구 상점 사이 3층에 작품이 기다려요.",
-    "unlock_game_code": "5-1",
+    "unlock_game_code": "5-2",
     "map_url": "https://map.naver.com/p/search/피에스센터 창경궁로5다길 18"
   },
   {
@@ -2332,7 +2332,7 @@
     "reason": "작가 한 사람의 실험과 작품에 집중하기 좋은 작은 전시 공간이에요.",
     "tip": "현재 종로구 이화장1길 10 2층이에요. 을지로 도보 코스와 분리해 대학로 일정에 넣으세요.",
     "lock_hint": "대학로 쪽으로 옮겨 간 작은 전시장이에요.",
-    "unlock_game_code": "5-1",
+    "unlock_game_code": "5-2",
     "map_url": "https://map.naver.com/p/entry/place/1683378014"
   },
   {
@@ -2348,7 +2348,7 @@
     "reason": "한옥 안에서 따뜻한 대추차를 마시며 과일을 달여 만든 차의 농도를 느껴 보세요.",
     "tip": "수표로28길 17-35예요. 임시 휴무는 매장 인스타그램에 공지해요.",
     "lock_hint": "한옥 안에서 달콤한 대추 향을 찾아보세요.",
-    "unlock_game_code": "5-1",
+    "unlock_game_code": "5-2",
     "map_url": "https://map.naver.com/p/entry/place/13060964"
   }
 ]

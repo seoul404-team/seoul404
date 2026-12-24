@@ -9,7 +9,6 @@ export function validPreview(value: unknown): value is string {
 
 type GameEngineProps = {
   code: string;
-  number?: string;
   onFinish: (result: Result) => void;
   onExit: () => void;
   colorIndex?: number;
@@ -43,7 +42,6 @@ export function GameEngine(props: GameEngineProps) {
 
 function Stage({
   code,
-  number = code,
   onFinish,
   onExit,
   onRetry,
@@ -92,7 +90,6 @@ function Stage({
       .then(({ stageDocument }) =>
         stageDocument({
           code,
-          number,
           parentOrigin: window.location.origin,
           showTutorial,
           colorIndex:
@@ -108,7 +105,7 @@ function Stage({
       closed = true;
       window.removeEventListener("message", receive);
     };
-  }, [code, number, colorIndex, sound, showTutorial, bestScore]);
+  }, [code, colorIndex, sound, showTutorial, bestScore]);
 
   useEffect(() => {
     const el = frame.current;
@@ -148,7 +145,7 @@ function Stage({
     <iframe
       ref={frame}
       onLoad={(e) => sizeStage(e.currentTarget)}
-      title={number + " 미니게임"}
+      title={code + " 미니게임"}
       sandbox="allow-scripts"
       srcDoc={html}
       style={{ display: "block", border: 0, width: "100%", height: "100%", flex: 1 }}

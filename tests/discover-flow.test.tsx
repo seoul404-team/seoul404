@@ -34,7 +34,7 @@ function tiles(grid: HTMLElement) {
   return Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"), image => image.src);
 }
 
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
@@ -422,7 +422,7 @@ it("보류된 훈훈호떡은 기본 추천과 핀에서 빼고 원본과 획득
     JSON.stringify({
       onboarded: true,
       viewedChapters: [1],
-      best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1, "2-1": 1 },
+      best: { "1-1": 1, "1-2": 1, "1-3": 1, "5-1": 1, "2-1": 1 },
     }),
   );
   const router = await visit(paths.discover);
@@ -700,7 +700,7 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
 });
 
 it("클리프 서울의 요약과 확장 갤러리는 실사만 표시하고 드래그·휠·탭을 처리한다", async () => {
-  localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1 } }));
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1, "5-1": 1 } }));
   const photos = await import("../src/features/places/data/photos");
   const gallery = await import("../src/features/places/data/galleryImages");
   const hero = vi.spyOn(photos, "getPlacePhoto").mockResolvedValue(new Blob(["hero"], { type: "image/webp" }));

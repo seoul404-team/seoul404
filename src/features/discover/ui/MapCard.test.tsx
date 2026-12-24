@@ -39,7 +39,7 @@ it("잠금 시트에서 실제 해제 조건과 도전할 게임을 바로 확�
   const content = within(sheet);
   expect(content.getByRole("heading", { name: place.hint })).toBeTruthy();
   expect(content.getByText(/5-1 해방촌 108계단을 깨면 열려요/)).toBeTruthy();
-  expect(content.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("1-4"));
+  expect(content.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("5-1"));
   expect(sheet.querySelector("img.tv-thumb")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/cliff-locked.webp"));
   expect(content.queryByText(place.name)).toBeNull();
   expect(sheet.querySelector("[data-image-kind='photo']")).toBeNull();

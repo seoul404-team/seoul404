@@ -1,719 +1,233 @@
-/* 7. 달고나 */
+/* 이태원 : 해방촌 108계단 */
 {
-  let pts,
-    idx,
-    tol,
-    left,
-    crack,
-    round,
-    cool,
-    lick,
-    lastP,
-    down,
-    lastT = 0,
-    spd = 0;
-  const BG = img("@media/5-1-1.webp@"),
-    TB = img("@media/5-1-2.webp@"),
-    CK = img("@media/5-1-3.webp@"),
-    ND = img("@media/5-1-5.webp@");
-  let tod = 0,
-    gk = "",
-    gb = null;
-  /* 달고나에 눌린 홈 : 215x220 (가운데 107,110) 1도트 = 1px 그림. 모양이 바뀌거나 더 잘랐을 때만 다시 그림 */
-  const LC = document.createElement("canvas");
-  LC.width = 215;
-  LC.height = 220;
-  const lc = LC.getContext("2d");
-  const dot = (p) => [Math.round(107 + p[0] / DOT), Math.round(110 + p[1] / DOT)];
-  const walk = (a, b, fn) => {
-    let n = 0;
-    for (let i = a; i < b; i++) {
-      const [p, q] = dot(pts[i]),
-        [u, v] = dot(pts[i + 1]),
-        m = Math.max(Math.abs(u - p), Math.abs(v - q));
-      for (let k = 0; k < m; k++)
-        fn(Math.round(p + ((u - p) * k) / m), Math.round(q + ((v - q) * k) / m), n++);
-    }
+  let st, i, f, dead, ca, cb, chs, stun, life;
+  const DY = 18 * DOT; /* 한 칸 = 28 x 18도트 */
+  const BG = [img("@media/5-1-1.webp@"), img("@media/5-1-2.webp@"), img("@media/5-1-3.webp@")],
+    SP = img("@media/5-1-4.webp@"),
+    DU = [img("@media/5-1-5.webp@"), img("@media/5-1-6.webp@"), img("@media/5-1-7.webp@")];
+  let tod = 0;
+  /* 계단 그림 번호 (st_step.png: 0 돌, 1 금 간 돌, 2·3 담쟁이, 4 화분, 5 벽화, 6 노란 계단, 7~18 = 25~300 숫자, 19 = 108) */
+  const kind = (k) => {
+    if (k === 108) return 19;
+    if (k && k % 25 === 0) return k <= 300 ? 6 + k / 25 : 6;
+    const r = (((Math.sin(k * 91.7) * 43758.5) % 1) + 1) % 1;
+    return r < 0.5 ? 0 : r < 0.64 ? 1 : r < 0.74 ? 2 : r < 0.84 ? 3 : r < 0.94 ? 4 : 5;
   };
-  const groove = () => {
-    const k = round + "/" + NP + "/" + pts[1] + "/" + idx;
-    if (k === gk) return;
-    const K = round + "/" + tol;
-    if (!gb || gb.K !== K) {
-      gb = { K, m: new Uint8Array(215 * 220) };
-      const r = (tol * 0.75) / DOT,
-        R = Math.ceil(r);
-      walk(0, NP, (a, b) => {
-        for (let v = -R; v <= R; v++)
-          for (let u = -R; u <= R; u++) if (u * u + v * v <= r * r) gb.m[(b + v) * 215 + a + u] = 1;
-      });
+  const step = (k, a, b) => {
+    const c = kind(k),
+      z = c === 4 && st[k + 1] < st[k],
+      ti = Math.floor(tod),
+      tf = tod - ti,
+      q = (t) =>
+        snap((s) => {
+          const m = bigOf(SP, s),
+            u = s * DOT,
+            l = Math.round(c * 34 * u),
+            w = Math.round((c + 1) * 34 * u) - l,
+            v = Math.round(t * 46 * u),
+            h = Math.round((t + 1) * 46 * u) - v,
+            X = Math.round((a - 17) * u),
+            Y = Math.round((b - 14) * u);
+          if (z) {
+            x.translate(X + w, 0);
+            x.scale(-1, 1);
+            x.drawImage(m, l, v, w, h, 0, Y, w, h);
+          } else x.drawImage(m, l, v, w, h, X, Y, w, h);
+        });
+    q(ti);
+    if (tf > 0) {
+      const g = x.globalAlpha;
+      x.globalAlpha = g * tf;
+      q(ti + 1);
+      x.globalAlpha = g;
     }
-    gk = k;
-    const m = gb.m,
-      o = lc.createImageData(215, 220),
-      d = o.data,
-      P = (x, y, c) => {
-        const i = (y * 215 + x) * 4;
-        d[i] = c >> 16;
-        d[i + 1] = (c >> 8) & 255;
-        d[i + 2] = c & 255;
-        d[i + 3] = 255;
-      },
-      on = (x, y) => m[y * 215 + x];
-    for (let y = 1; y < 219; y++)
-      for (let x = 1; x < 214; x++)
-        if (on(x, y)) {
-          const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5,
-            f = h - Math.floor(h);
-          P(
-            x,
-            y,
-            !on(x - 1, y) || !on(x, y - 1)
-              ? 0xb06c1c
-              : !on(x + 1, y) || !on(x, y + 1)
-                ? 0xffdf92
-                : f > 0.985
-                  ? 0xc07a1e
-                  : f < 0.012
-                    ? 0xf4c05a
-                    : 0xdb9529,
-          );
-        }
-    /* 앞으로 자를 선 = 점선, 자른 선 = 깊게 파인 홈 */
-    walk(idx, NP, (a, b, n) => {
-      if (n % 7 < 4) {
-        P(a, b, 0x7a4412);
-        P(a + 1, b, 0x7a4412);
-        P(a, b + 1, 0x7a4412);
-        P(a + 1, b + 1, 0xf2bc58);
-      }
-    });
-    walk(0, idx, (a, b) => {
-      for (let v = -1; v < 3; v++)
-        for (let u = -1; u < 3; u++)
-          if (!((u < 0 || u > 1) && (v < 0 || v > 1))) P(a + u, b + v, u + v > 2 ? 0xffe6a8 : 0x8a4c14);
-    });
-    walk(0, idx, (a, b) => {
-      P(a, b, 0x3c1c06);
-      P(a + 1, b, 0x3c1c06);
-      P(a, b + 1, 0x3c1c06);
-      P(a + 1, b + 1, 0x5a2e0a);
-    });
-    lc.putImageData(o, 0, 0);
-  };
-  const spr = (im, u, w, h, X, Y, v = 0) =>
-    snap((s) => {
-      const k = s * DOT,
-        r = (n) => Math.round(n * k);
-      x.drawImage(
-        bigOf(im, s),
-        r(u),
-        r(v),
-        r(u + w) - r(u),
-        r(v + h) - r(v),
-        r(X),
-        r(Y),
-        r(X + w) - r(X),
-        r(Y + h) - r(Y),
-      );
-    });
-  /* 도트 화살표 */
-  const arrow = (a, b, r) => {
-    const c = Math.cos(r),
-      q = Math.sin(r),
-      IN = (u, v, g) => {
-        const f = u * c + v * q,
-          n = -u * q + v * c;
-        return f > -4 - g && f < 6 + g * 1.6 && Math.abs(n) <= (6 - f) * 0.62 + g * 1.3;
-      };
-    for (const [g, k] of [
-      [1.1, "#fff6e0"],
-      [0, "#e8342e"],
-    ])
-      for (let v = -8; v < 9; v++) {
-        let st = null;
-        for (let u = -8; u < 10; u++) {
-          const i = u < 9 && IN(u, v, g);
-          if (i && st === null) st = u;
-          if (!i && st !== null) {
-            dt2(a + st, b + v, u - st, 1, k);
-            st = null;
-          }
-        }
-      }
-  };
-  const SH = [
-    [
-      "동그라미",
-      (n) => {
-        const a = n * 6.2832;
-        return [Math.sin(a) * 80, -Math.cos(a) * 80];
-      },
-    ],
-    [
-      "별",
-      (n) => {
-        const k = n * 10,
-          i = Math.floor(k) % 10,
-          f = k % 1,
-          p = (j) => {
-            const a = j * 0.62832,
-              r = j % 2 ? 42 : 98;
-            return [Math.sin(a) * r, -Math.cos(a) * r];
-          };
-        const a = p(i),
-          b = p((i + 1) % 10);
-        return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      },
-    ],
-    [
-      "하트",
-      (n) => {
-        const a = n * 6.2832;
-        return [
-          80 * Math.sin(a) ** 3,
-          -(65 * Math.cos(a) - 25 * Math.cos(2 * a) - 10 * Math.cos(3 * a) - 5 * Math.cos(4 * a)),
-        ];
-      },
-    ],
-    [
-      "남산타워",
-      (n) =>
-        poly(n, [
-          [0, -105],
-          [10, -60],
-          [34, -52],
-          [26, -28],
-          [12, -24],
-          [14, 50],
-          [44, 90],
-          [-44, 90],
-          [-14, 50],
-          [-12, -24],
-          [-26, -28],
-          [-34, -52],
-          [-10, -60],
-        ]),
-    ],
-    [
-      "집",
-      (n) =>
-        poly(n, [
-          [0, -92],
-          [92, -18],
-          [62, -18],
-          [62, 80],
-          [-62, 80],
-          [-62, -18],
-          [-92, -18],
-        ]),
-    ],
-    [
-      "우산",
-      (n) =>
-        poly(n, [
-          [0, -92],
-          [46, -76],
-          [82, -38],
-          [92, 4],
-          [6, 4],
-          [6, 70],
-          [-8, 86],
-          [-30, 80],
-          [-32, 60],
-          [-20, 62],
-          [-14, 70],
-          [-6, 62],
-          [-6, 4],
-          [-92, 4],
-          [-82, -38],
-          [-46, -76],
-        ]),
-    ],
-    [
-      "궁궐",
-      (n) =>
-        poly(n, [
-          [40, -104],
-          [56, -84],
-          [86, -76],
-          [80, -62],
-          [56, -62],
-          [56, -40],
-          [84, -30],
-          [118, -24],
-          [110, -6],
-          [80, -6],
-          [80, 64],
-          [104, 64],
-          [104, 86],
-          [32, 86],
-          [32, 34],
-          [18, 14],
-          [0, 8],
-          [-18, 14],
-          [-32, 34],
-          [-32, 86],
-          [-104, 86],
-          [-104, 64],
-          [-80, 64],
-          [-80, -6],
-          [-110, -6],
-          [-118, -24],
-          [-84, -30],
-          [-56, -40],
-          [-56, -62],
-          [-80, -62],
-          [-86, -76],
-          [-56, -84],
-          [-40, -104],
-        ]),
-    ],
-    [
-      "눈꽃",
-      (n) =>
-        poly(n, [
-          [-8, -118],
-          [8, -118],
-          [8, -75],
-          [19, -86],
-          [30, -74],
-          [8, -52],
-          [8, -24],
-          [16.8, -18.9],
-          [41, -32.9],
-          [49.1, -63],
-          [65, -59.5],
-          [61, -44.4],
-          [98.2, -65.9],
-          [106.2, -52.1],
-          [69, -30.6],
-          [84, -26.5],
-          [79.1, -11],
-          [49, -19.1],
-          [24.8, -5.1],
-          [24.8, 5.1],
-          [49, 19.1],
-          [79.1, 11],
-          [84, 26.5],
-          [69, 30.6],
-          [106.2, 52.1],
-          [98.2, 65.9],
-          [61, 44.4],
-          [65, 59.5],
-          [49.1, 63],
-          [41, 32.9],
-          [16.8, 18.9],
-          [8, 24],
-          [8, 52],
-          [30, 74],
-          [19, 86],
-          [8, 75],
-          [8, 118],
-          [-8, 118],
-          [-8, 75],
-          [-19, 86],
-          [-30, 74],
-          [-8, 52],
-          [-8, 24],
-          [-16.8, 18.9],
-          [-41, 32.9],
-          [-49.1, 63],
-          [-65, 59.5],
-          [-61, 44.4],
-          [-98.2, 65.9],
-          [-106.2, 52.1],
-          [-69, 30.6],
-          [-84, 26.5],
-          [-79.1, 11],
-          [-49, 19.1],
-          [-24.8, 5.1],
-          [-24.8, -5.1],
-          [-49, -19.1],
-          [-79.1, -11],
-          [-84, -26.5],
-          [-69, -30.6],
-          [-106.2, -52.1],
-          [-98.2, -65.9],
-          [-61, -44.4],
-          [-65, -59.5],
-          [-49.1, -63],
-          [-41, -32.9],
-          [-16.8, -18.9],
-          [-8, -24],
-          [-8, -52],
-          [-30, -74],
-          [-19, -86],
-          [-8, -75],
-        ]),
-    ],
-  ];
-  const poly = (n, v) => {
-    let L = [],
-      s = 0;
-    v.forEach((p, i) => {
-      const q = v[(i + 1) % v.length],
-        l = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      L.push(l);
-      s += l;
-    });
-    let t = n * s;
-    for (let i = 0; i < v.length; i++) {
-      if (t <= L[i] || i === v.length - 1) {
-        const f = Math.min(1, t / L[i]),
-          p = v[i],
-          q = v[(i + 1) % v.length];
-        return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
-      }
-      t -= L[i];
-    }
-  };
-  const CY = () => Math.round((VH + 100) / 2);
-  let NP = 180;
-  // 판마다: [모양, 선 두께, 시간, 점 개수]. 뒤로 갈수록 모양이 복잡
-  const LVS = [
-    ["하트", 28, 28, 180],
-    ["별", 25, 28, 180],
-    ["우산", 23, 30, 200],
-    ["궁궐", 21, 42, 300],
-    ["눈꽃", 20, 52, 440],
-  ];
-  let st0,
-    stamp = 0;
-  const STP = 0.85;
-  /* 누르개 : 가운데 (a,b) 도트, 반지름 r. 은색 판과 나무 손잡이 */
-  const presser = (a, b, r) => {
-    const row = (q, c, dy = 0) => {
-      for (let j = -q; j <= q; j++) {
-        const h = Math.round(Math.sqrt((q + 0.45) ** 2 - j * j) - 0.5);
-        dt2(a - h, b + j + dy, h * 2 + 1, 1, c);
-      }
-    };
-    row(r, "#14152f");
-    row(r - 1, "#7c88a8");
-    row(r - 3, "#d4dbe8", -1);
-    row(r - 5, "#b4bed2");
-    row(r - 6, "#c8d0e0");
-    for (let i = 0; i < 40; i++) {
-      const t = -2.9 + i * 0.04;
-      dt2(a + Math.round(Math.cos(t) * (r - 3)), b - 1 + Math.round(Math.sin(t) * (r - 3)), 1, 1, "#ffffff");
-    }
-    /* 판에 새긴 이번 모양 */ const k = (r - 12) / 100 / DOT;
-    for (let i = 0; i < NP; i += 2) {
-      const p = pts[i];
-      dt2(a + Math.round(p[0] * k), b + Math.round(p[1] * k), 1, 1, "#7c88a8");
-      dt2(a + Math.round(p[0] * k), b + 1 + Math.round(p[1] * k), 1, 1, "#eef2fa");
-    }
-    row(10, "#14152f");
-    row(9, "#a8642a");
-    row(6, "#d99a55", -1);
-    dt2(a - 4, b - 6, 3, 2, "#ffd8a0");
   };
   games.push({
     instructions: {
-      g: "달고나 모양이 깨지지 않게 떼어내요",
-      m: "빨간 점부터 손가락으로 선을 따라 그어요",
-      pc: "빨간 점부터 마우스를 누른 채 선을 따라가요",
-      w: "갈수록 선이 좁아지고, 너무 빨리 그으면 금이 가요",
-      f: "drag",
+      g: "해방촌 108계단을 올라가요",
+      m: "다음 계단이 있는 쪽 화면을 눌러요",
+      pc: "다음 계단 쪽 ← → 를 눌러요",
+      w: "잘못 누르면 하트가 줄어요. 비둘기한테 잡히면 끝!",
     },
-    id: "mg.dalgona",
+    id: "mg.stair",
     dot: 1,
-    title: "달고나 뽑기",
-    bg: "#7a4516",
-    goal: 1200,
-    unit: "점",
-    hint: "빨간 점부터 손가락으로 천천히 그어요",
-    pad: [],
+    title: "해방촌 108계단",
+    bg: "#40306b",
+    goal: 108,
+    unit: "칸",
+    hint: "다음 계단 쪽을 빨리빨리! 밑에서 비둘기가 올라와요",
+    pad: [
+      { t: "◀", c: "#ff9fb8" },
+      { t: "▶", c: "#8bdc2f" },
+    ],
     coach: {
       steps: [
         {
-          t: "빨간 점부터 선을 따라 그어요",
-          s: "손가락을 떼지 말고 천천히 따라가 봐요",
-          pc: "마우스를 누른 채 천천히 따라가 봐요",
-          miss: "빨간 점에서 시작해 선을 따라가 봐요",
-          enter() {
-            down = false;
-          },
+          t: "다음 계단이 있는 쪽을 눌러요",
+          s: "포포 바로 위 계단을 보고 직접 눌러 봐요",
+          pc: "포포 바로 위 계단 쪽을 누르거나 ← → 키를 눌러 봐요",
+          miss: "다음 계단은 반대쪽이에요!",
           holes() {
-            return [
-              { x: W / 2 - 150, y: CY() - 150, w: 300, h: 300, k: 0, at: [150 + pts[idx][0], 150 + pts[idx][1]] },
-            ];
+            const k = st[i + 1] > st[i] ? 1 : 0;
+            return coSides({ x: W / 2 - 95, y: H * 0.42, w: 190, h: 165 }).map((h) => (h.k == null || h.k === k || h.quiet ? h : { ...h, quiet: 1 }));
           },
-          drag: {
-            down(a, b) {
-              down = Math.hypot(pts[idx][0] - a + W / 2, pts[idx][1] - b + CY()) < tol * 1.6;
-              return down ? null : false;
-            },
-            move(a, b) {
-              if (!down) return null;
-              a -= W / 2;
-              b -= CY();
-              const near = (k) => Math.hypot(pts[k][0] - a, pts[k][1] - b);
-              /* 반대 방향으로 그어도 된다 */
-              if (idx === 0 && near(NP - 8) < 9 && near(NP - 8) < near(8)) pts.reverse();
-              let far = 1e9;
-              for (let k = idx; k <= idx + 9; k++) {
-                const d = near(k);
-                far = Math.min(far, d);
-                if (d < tol) idx = k;
-              }
-              if (idx > NP * 0.2) return true;
-              if (far < tol * 2) return null;
-              down = false;
-              return false;
-            },
-            up() {
-              down = false;
-            },
+          act(k) {
+            if (st[i + 1] !== st[i] + (k ? 1 : -1)) return false;
+            games[0].press(k);
+            return i < 3 ? "more" : true;
           },
         },
-        coGoal("끝까지 떼어내면 점수와 별을 받아요", "선을 벗어나면 금이 가고 하트가 줄어요. 갈수록 선이 좁아지고, 너무 빨라도 금이 가요"),
+        coGoal("하트를 지키며 많이 올라가면 별을 받아요", "잘못 누르면 하트가 줄어요. 비둘기한테 잡히면 끝나니 서둘러요!"),
       ],
       move(dt) {
-        stamp = Math.max(0, stamp - dt);
+        ca += (st[i] - ca) * Math.min(1, dt * 14);
+        cb += (i - cb) * Math.min(1, dt * 14);
       },
     },
+    down(a) {
+      hit(a < W / 2 ? 0 : 1);
+      key.fill(false);
+    },
     init() {
-      round = 0;
-      crack = 0;
+      st = [0];
+      i = 0;
+      f = 1;
+      dead = 0;
+      life = 3;
+      chs = -6;
+      stun = 0;
+      this.d = 1;
+      this.run = 3;
+      while (st.length < 40) this.more();
+      ca = 0;
+      cb = 0;
       tod = 0;
-      this.next();
     },
-    lim() {
-      return Math.max(380, 900 - (round - 3) * 70);
-    },
-    next() {
-      const L =
-          round < 5
-            ? LVS[round]
-            : [
-                SH[(round * 3) % SH.length][0],
-                Math.max(11, 19 - (round - 5) * 1.5),
-                Math.max(20, 46 - (round - 5) * 3),
-                320,
-              ],
-        s = SH.find((v) => v[0] === L[0]);
-      if (round === 5) pop("이제부터 진짜 어려워요!", W / 2, TOP + 120, "#ff8a80", 26);
-      this.nm = s[0];
-      NP = L[3];
-      if (round) pop("이번엔 " + L[0] + "!", W / 2, TOP + 84, "#8bf0e0", 30);
-      pts = Array.from({ length: NP + 1 }, (_, i) => s[1]((i / NP) % 1).map((v) => v * 1.12));
-      idx = 0;
-      stamp = 1.3;
-      tol = L[1];
-      left = st0 = L[2];
-      cool = 0;
-      lick = 0;
-      down = false;
-    },
-    down(a, b) {
-      down = true;
-      lastP = [a, b];
-      lastT = performance.now();
-      spd = 0;
-      this.tr(a, b);
-    },
-    move(a, b) {
-      if (!down) return;
-      const now = performance.now(),
-        dm = (now - lastT) / 1000;
-      lastT = now;
-      if (dm > 0) {
-        spd = spd * 0.6 + (Math.hypot(a - lastP[0], b - lastP[1]) / dm) * 0.4;
-        if (round >= 3 && spd > this.lim() && cool <= 0 && idx > 0) {
-          crack++;
-          cool = 0.7;
-          down = false;
-          shake = 1;
-          bad();
-          pop(crack >= 3 ? "와장창!" : "너무 빨라서 금이 갔어!", W / 2, CY() - 60, "#ff8a80", 26);
-          if (crack >= 3) end();
-          return;
-        }
+    more() {
+      if (this.run-- <= 0) {
+        this.d *= -1;
+        this.run = Math.floor(rnd(0, 5));
       }
-      const [p, q] = lastP,
-        n = Math.max(1, Math.ceil(Math.hypot(a - p, b - q) / 5));
-      for (let i = 1; i <= n && down; i++) this.tr(p + ((a - p) * i) / n, q + ((b - q) * i) / n);
-      lastP = [a, b];
-    },
-    up() {
-      down = false;
-    },
-    tr(a, b) {
-      if (cool > 0 || mode !== "play" || stamp > 0) return;
-      a -= W / 2;
-      b -= CY();
-      let bi = -1,
-        bd = 1e9,
-        md = 1e9;
-      for (let i = Math.max(0, idx - 8); i <= Math.min(NP, idx + 9); i++) {
-        const d = Math.hypot(pts[i][0] - a, pts[i][1] - b);
-        md = Math.min(md, d);
-        if (i >= idx && d < bd) {
-          bd = d;
-          bi = i;
-        }
+      let v = st[st.length - 1] + this.d;
+      if (Math.abs(v) > 40) {
+        this.d *= -1;
+        v = st[st.length - 1] + this.d;
       }
-      if (idx === 0) {
-        const rv = Math.min(
-            ...[5, 6, 7, 8, 9, 10, 11, 12].map((k) => Math.hypot(pts[NP - k][0] - a, pts[NP - k][1] - b)),
-          ),
-          fw = Math.min(...[5, 6, 7, 8, 9, 10, 11, 12].map((k) => Math.hypot(pts[k][0] - a, pts[k][1] - b)));
-        if (rv < 9 && rv < fw) {
-          pts.reverse();
-          return;
-        }
-        if (md > tol * 1.4) {
-          down = false;
-          return;
-        }
-      }
-      if (bd < tol) {
-        if (bi > idx) {
-          idx = bi;
-          if (Math.random() < 0.3) burst(W / 2 + pts[idx][0], CY() + pts[idx][1], "#8a5212", 2);
-        }
-      } else if (md > tol * 1.8 && lick <= 0) {
-        crack++;
-        cool = 0.7;
-        down = false;
-        shake = 1;
+      st.push(v);
+    },
+    press(k) {
+      if (dead > 0 || stun > 0) return;
+      f = k === 0 ? -1 : 1;
+      if (st[i + 1] === st[i] + f) {
+        i++;
+        add(1);
+        while (st.length < i + 40) this.more();
+        beep(420 + (i % 8) * 50, 520 + (i % 8) * 50, 0.06, "triangle", 0.08);
+        if (i % 25 === 0) pop(i + "칸!", W / 2, H * 0.3, "#8bf0e0", 36);
+      } else {
+        life--;
+        shake = 0.7;
         bad();
-        pop(crack >= 3 ? "와장창!" : "금이 갔어!", W / 2, CY() - 60, "#ff8a80", 30);
-        if (crack >= 3) {
-          end();
-          return;
+        if (life <= 0) {
+          dead = 0.9;
+          pop("하트를 다 썼어요!", W / 2, H * 0.3, "#ff8a80", 32);
+        } else {
+          stun = 0.45;
+          pop("어어?! 하트 -1", W / 2, H * 0.3, "#ff8a80", 32);
         }
-      }
-      if (idx >= NP - 3) {
-        add(300 + Math.ceil(left) * 10 + Math.max(0, round - 4) * 100);
-        round++;
-        good();
-        burst(W / 2, CY(), PARTY, 30);
-        pop(this.nm + " 성공!", W / 2, CY(), YEL, 38);
-        this.next();
       }
     },
     step(dt) {
-      tod += clamp((round >= 6 ? 2 : round >= 3 ? 1 : 0) - tod, -dt * 0.5, dt * 0.5);
-      if (stamp > 0) {
-        const o = stamp;
-        stamp -= dt;
-        if (o > STP && stamp <= STP) {
-          shake = 0.5;
-          beep(180, 90, 0.16, "square", 0.08);
-          pop("꾹!", W / 2, CY() - 40, "#fff", 40);
-          burst(W / 2, CY() + 60, ["#ffe6a8", "#f0b443"], 12);
-        }
-        if (stamp > 0) return;
-        stamp = 0;
+      tod += clamp((i >= 120 ? 2 : i >= 55 ? 1 : 0) - tod, -dt * 0.5, dt * 0.5);
+      ca += (st[i] - ca) * Math.min(1, dt * 14);
+      cb += (i - cb) * Math.min(1, dt * 14);
+      if (dead > 0) {
+        if ((dead -= dt) <= 0) end();
+        return;
       }
-      cool -= dt;
-      lick -= dt;
-      left -= dt;
-      if (left <= 0) {
-        pop("시간 끝!", W / 2, CY(), "#ff8a80", 34);
-        end();
+      stun -= dt;
+      if (i > 0) chs += dt * (1.2 + Math.min(1.8, i * 0.015));
+      chs = Math.max(chs, i - 7);
+      if (chs >= i) {
+        dead = 0.9;
+        shake = 1;
+        bad();
+        pop("비둘기한테 잡혔다!", W / 2, H * 0.3, "#ff8a80", 30);
       }
     },
     draw() {
-      const cy = Math.round(CY() / DOT),
+      /* 올라갈수록 동네가 아래로 내려감 (최대 190도트) */
+      const dn = Math.round(190 * (1 - Math.exp(-Math.max(0, cb) / 125))),
         ti = Math.floor(tod),
-        tf = tod - ti;
-      x.fillStyle = "#8fb8e0";
-      x.fillRect(0, 0, W, VH);
-      const sc = (t) => {
-        spr(BG, t * 215, 215, 162, 0, cy - 272);
-        spr(TB, t * 215, 215, 380, 0, cy - 110);
-      };
-      sc(ti);
+        tf = tod - ti,
+        yb = VH + dn * DOT,
+        bg = (t) => sheetAt(BG[t], [0, 215, 666], W / 2, yb);
+      bg(ti);
       if (tf > 0) {
         x.globalAlpha = tf;
-        sc(ti + 1);
+        bg(ti + 1);
         x.globalAlpha = 1;
       }
-      const sh = cool > 0 && crack ? Math.round(Math.sin(T * 50) * 1.6) : 0;
-      spr(CK, Math.min(3, crack) * 211, 211, 211, 2 + sh, cy - 105);
-      if (crack < 3 && stamp <= STP) {
-        groove();
-        snap((z) => {
-          const k = z * DOT,
-            y = Math.round((cy - 110) * k);
-          x.imageSmoothingEnabled = false;
-          x.drawImage(LC, Math.round(sh * k), y, Math.round(215 * k), Math.round((cy + 110) * k) - y);
-        });
-      }
-      const D = (p) => {
-          const [u, v] = dot(p);
-          return [u, v + cy - 110];
-        },
-        p = pts[Math.min(idx, NP)],
-        [u, v] = D(p);
-      if (crack < 3 && stamp <= 0) {
-        if (idx < 12) {
-          for (let k = 0; k < 3; k++) {
-            const j = Math.floor((T * 26 + k * 9) % 30) + 4,
-              [e, f] = D(pts[j]);
-            arrow(e, f, Math.atan2(pts[j + 2][1] - pts[j][1], pts[j + 2][0] - pts[j][0]));
-          }
-        }
-        const r = Math.sin(T * 8) > 0 ? 5 : 4;
-        for (const [q, c] of [
-          [r + 1, "#14152f"],
-          [r, "#ffffff"],
-          [r - 1.5, "#e8342e"],
-        ])
-          for (let j = -6; j <= 6; j++) {
-            const h = Math.sqrt((q + 0.3) ** 2 - j * j);
-            if (h > 0) dt2(u - Math.round(h - 0.5), v + j, Math.round(h - 0.5) * 2 + 1, 1, c);
-          }
-        if (idx < 12) txt("여기서 시작!", W / 2 + pts[0][0], (v + 21) * DOT, 21, "#fff", { st: "#7a2a08" });
-        /* 바늘 : 누르는 동안은 손끝, 아니면 다음 자리 위에서 까딱 */ const nx =
-            down && lastP ? Math.round(lastP[0] / DOT) : u + 2,
-          ny = down && lastP ? Math.round(lastP[1] / DOT) : v - 2 - (Math.sin(T * 4) > 0 ? 1 : 0);
-        if (!down && pts[Math.min(NP, idx + 14)][0] > p[0])
-          snap((s) => {
-            x.translate(Math.round((u - 1) * s * DOT), 0);
-            x.scale(-1, 1);
-            const m = bigOf(ND, s);
-            x.drawImage(m, 0, Math.round((ny - 45) * s * DOT));
-          });
-        else spr(ND, 0, 46, 46, nx, ny - 45);
-      }
-      if (stamp > 0) {
-        const t = 1.3 - stamp,
-          h = t < 0.45 ? (1 - t / 0.45) ** 2 : t < 0.7 ? 0 : ((t - 0.7) / 0.6) ** 2,
-          sx = Math.round(h * 230),
-          r = Math.round(70 + h * 8),
-          a = 108 + sx,
-          b = cy - Math.round(h * 10); /* 오른쪽 옆에서 쓱 들어와 꾹 누르고 다시 옆으로 */
-        if (h < 1) {
-          x.globalAlpha = 0.3 * (1 - h);
-          for (let j = -74; j <= 74; j++) {
-            const w = Math.round(Math.sqrt(74.5 ** 2 - j * j) - 0.5);
-            dt2(108 - w, cy + 4 + j, w * 2 + 1, 1, "#5a2e0a");
-          }
-          x.globalAlpha = 1;
-        }
-        presser(a, b, r);
-        snap((z) => {
-          const k = z * DOT;
-          x.imageSmoothingEnabled = false;
-          /* 발은 누르개 오른쪽 가장자리를 잡음 */ x.drawImage(
-            bigOf(paw(1), z),
-            Math.round((a + r - 14) * k),
-            Math.round((b - 23) * k),
+      /* 화면 위치는 전부 도트 단위 : 계단, 포포, 비둘기가 같은 칸에 맞음 */
+      const ox = Math.round(ca * 28),
+        oy = Math.round(cb * 18),
+        px = (k) => 107 + st[k] * 28 - ox,
+        py = (k) => 253 - Math.round(k * 18) + oy;
+      for (let k = Math.min(st.length - 1, i + 18); k >= Math.max(0, i - 9 - Math.ceil((VH - H) / DY)); k--)
+        step(k, px(k), py(k));
+      const sh = stun > 0 && dead <= 0 ? Math.round(Math.sin(T * 40) * 1.4) : 0,
+        hop = Math.round(Math.max(0, Math.min(1, (i - cb) * 2)) * 3);
+      cocoAt(
+        (px(i) + sh + 0.5) * DOT,
+        (py(i) + 3 - hop) * DOT,
+        CAT2,
+        f,
+        1,
+        0,
+        dead > 0 ? 5 : Math.abs(i - cb) > 0.25 ? 3 + (i % 2) : -1,
+        1,
+      );
+      const by = py(chs) + 18,
+        top = by - 12,
+        end = VH / DOT;
+      const dust = (t) => {
+        for (let y = top, n = 0; y < end; y += 27, n++)
+          strip(
+            DU[t],
+            (n % 2 ? -1 : 1) * Math.round(T * (9 - Math.min(n, 3) * 2)) + n * 61,
+            (y + Math.round(Math.sin(T * 2 + n * 1.7) * 1.4)) * DOT,
           );
-        });
+      };
+      dust(ti);
+      if (tf > 0) {
+        x.globalAlpha = tf;
+        dust(ti + 1);
+        x.globalAlpha = 1;
       }
-      txt(round + 1 + "판", W - 30, TOP + 52, 22, "#fff", { st: INK });
-      if (round >= 3 && down && spd > this.lim() * 0.75)
-        txt("천천히!", W / 2, CY() + 184, 26, "#ff8a80", { st: INK });
-      gbar(left / st0, "time", 5 / st0);
+      for (let k = 0; k < 6; k++)
+        at(
+          Math.round(16 + k * 36 + Math.sin(T * 2 + k * 2) * 5) * DOT,
+          Math.round(by + 16 + (k % 2) * 9 + Math.sin(T * 7 + k * 3) * 2) * DOT,
+          () => bird(T * 1.2 + k * 0.21, k % 2 === 1),
+        );
+      for (let k = 0; k < 7; k++)
+        at(
+          Math.round(11 + k * 32 + Math.sin(T * 3 + k) * 4) * DOT,
+          Math.round(by - 4 + Math.sin(T * 9 + k * 2) * 2.4) * DOT,
+          () => bird(T * 1.2 + k * 0.13, k % 2 === 0),
+        );
     },
     top() {
-      hearts(3 - crack);
+      hearts(life);
+      const gap = Math.max(0, i - chs);
+      txt(
+        "비둘기 " + gap.toFixed(1) + "칸",
+        W / 2,
+        TOP + 24,
+        17,
+        gap < 2.5 ? (Math.sin(T * 20) > 0 ? "#ff5c5c" : "#ffb0a0") : "#fff",
+        { sans: 1, w: 900, st: INK, lw: 5 },
+      );
     },
   });
 }

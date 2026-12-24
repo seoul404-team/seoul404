@@ -16,7 +16,8 @@ it("제공된 장소 147곳과 숨은 명소 30곳을 실제 카탈로그에 반
     expect(p.hours).toBe(row.opening_hours);
     expect(p.price).toBe(row.representative_price);
     expect(p.mapUrl).toBe(row.map_url);
-    if (p.game) expect(areas[Number(p.game[0]) - 1]).toBe(p.area);
+    // 해방촌 108계단(5-1)만 을지로 챕터이면서 남산 장소를 연다.
+    if (p.game) expect(p.area).toBe(p.game === "5-1" ? "namsan" : areas[Number(p.game[0]) - 1]);
   }
 });
 
@@ -79,7 +80,7 @@ it("장소가 있는 15개 게임의 보상과 A/B 추천을 분리하고, 다�
       continue;
     }
     expect(reward?.name).toBe(game.place);
-    expect(reward?.area).toBe(areas[Number(game.code[0]) - 1]);
+    expect(reward?.area).toBe(game.code === "5-1" ? "namsan" : areas[game.chapter - 1]);
     expect(reward?.game ?? game.code).toBe(game.code);
     rewards.add(reward!.id);
     expect(choices).toHaveLength(2);

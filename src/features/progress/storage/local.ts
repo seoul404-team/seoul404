@@ -3,7 +3,9 @@ import { migrateGuestName } from "../model/guestName";
 import { initialState } from "../model/progress";
 import { groupShapes, type State } from "../model/types";
 
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
+// 게임 번호를 바꾸기 전의 저장 칸. 게임 기록은 읽지 않고 이름·저장 장소·설정만 한 번 옮긴 뒤 지운다.
+const retiredKey = "seoul404:local-v8:1";
 
 function strings(values?: string[]) {
   return Array.isArray(values) ? [...new Set(values.filter((v) => typeof v === "string" && v))] : [];
@@ -31,13 +33,9 @@ function restore(raw: Partial<State>): State {
 
   const viewable = (chapter: unknown) =>
     Number.isInteger(chapter) && Number(chapter) >= 1 && Number(chapter) < chapters.length;
-  // 이전 버전에는 컷툰 완료 표시가 없다. 이어서 플레이한 기록이 있는 챕터만 이관한다.
   state.viewedChapters = Array.isArray(raw.viewedChapters)
     ? [...new Set(raw.viewedChapters.filter(viewable))].sort()
-    : gameCodes
-        .filter((code) => /^[2-5]-1$/.test(code) && (raw.best?.[code] ?? 0) > 0)
-        .map((code) => Number(code[0]) - 1)
-        .sort();
+    : [];
   state.best = {};
   for (const code of gameCodes) {
     const stars = raw.best?.[code];
@@ -45,7 +43,7 @@ function restore(raw: Partial<State>): State {
       state.best[code] = stars;
   }
 
-  // 게임은 어떤 순서로도 할 수 있으므로 건너뛴 기록과 숨긴 게임의 기록도 그대로 둔다.
+  // 게임은 어떤 순서로도 할 수 있으므로 건너뛴 기록도 그대로 둔다.
   state.plays = {};
   state.highs = {};
   for (const code of gameCodes) {
@@ -76,16 +74,26 @@ function restore(raw: Partial<State>): State {
   return state;
 }
 
+function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<State> {
+  const { best, plays, highs, runs, viewedChapters, equipped, room, discovered, ...profile } = old;
+  return profile;
+}
+
 export function load(): State {
   try {
     const raw = localStorage.getItem(key);
     if (raw) {
-      // 이전 구현이 단순 열람으로 잘못 만든 discovered 기록은 폐기한다.
-      // 게임 성공 기록, 저장 장소 및 나머지 상태는 유지한다.
-      const { discovered: legacyDiscovery, ...stored } = JSON.parse(raw);
+      const stored = JSON.parse(raw);
       const state = restore(stored);
-      if (legacyDiscovery !== undefined || state.nickname !== stored.nickname)
-        save({ ...stored, nickname: state.nickname });
+      // 새로 지은 이름은 다음 접속에도 같아야 하므로 바로 저장한다.
+      if (state.nickname !== stored.nickname) save({ ...stored, nickname: state.nickname });
+      return state;
+    }
+    const retired = localStorage.getItem(retiredKey);
+    if (retired) {
+      const state = restore(withoutGames(JSON.parse(retired)));
+      localStorage.setItem(key, JSON.stringify(state));
+      localStorage.removeItem(retiredKey);
       return state;
     }
   } catch {

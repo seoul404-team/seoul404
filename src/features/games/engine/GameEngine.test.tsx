@@ -8,10 +8,9 @@ import { stageDocument } from "./stageDocument";
 afterEach(cleanup);
 
 it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만 연다", async () => {
-  for (const { code, number, name } of games) {
+  for (const { code, name } of games) {
     const html = await stageDocument({
       code,
-      number,
       parentOrigin: window.location.origin,
       sound: true,
       colorIndex: 0,
@@ -34,9 +33,9 @@ it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만
 
 it("목록에 있는 모든 게임에 화면을 밝히는 안내가 있다", async () => {
   const coached: string[] = [];
-  for (const { code, number } of games) {
+  for (const { code } of games) {
     const html = await stageDocument({
-      code, number, parentOrigin: window.location.origin, sound: true, colorIndex: 0, showTutorial: true, bestScore: 0,
+      code, parentOrigin: window.location.origin, sound: true, colorIndex: 0, showTutorial: true, bestScore: 0,
     });
     if (/^ {4}coach: \{$/m.test(html)) coached.push(code);
   }

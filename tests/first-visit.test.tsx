@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../src/shared/navigation/paths";
 
 HTMLElement.prototype.scrollTo = () => {};
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
@@ -225,11 +225,11 @@ it("첫 안내에서 여행 날짜를 유지하고 실제 기지와 도감에 �
       gift: true,
       welcomeStep: "base",
       trip: { start: "2026-12-24", end: "2026-12-29" },
-      best: { "1-1": 1, "1-2": 2, "1-3": 3, "1-4": 1 },
+      best: { "1-1": 1, "1-2": 2, "1-3": 3, "5-1": 1 },
       runs: [
         {
           id: "last",
-          code: "1-4",
+          code: "5-1",
           first: true,
           score: 108,
           stars: 1,

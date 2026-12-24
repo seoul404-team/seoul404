@@ -4,13 +4,13 @@ import { games } from "../../games";
 import { initialState, progress, recordRun } from "../model/progress";
 import { load, save } from "./local";
 
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
 });
 
-it("기존 V8의 프로필, 기지, 저장 장소와 게임 기록을 이어 쓴다", () => {
+it("저장된 프로필, 기지, 저장 장소와 게임 기록을 이어 쓴다", () => {
   const existing = {
     nickname: "포포",
     saved: ["tonkatsu"],
@@ -76,11 +76,10 @@ it("순서를 건너뛴 기록은 유지하고 잘못된 값만 버린다", () =
   localStorage.setItem(
     key,
     JSON.stringify({
-      best: { "1-1": 2, "1-3": 3, "2-3": 2, "5-1": 8, invalid: 2 },
+      best: { "1-1": 2, "1-3": 3, "2-3": 2, "5-2": 8, invalid: 2 },
       plays: { "1-1": 1, "1-3": 3, invalid: 9 },
       highs: { "1-3": 880 },
       saved: ["tower", "tower"],
-      discovered: ["tower", "tower"],
       viewedChapters: [1, 2, 3],
       runs: [null, {}],
     }),
@@ -94,8 +93,6 @@ it("순서를 건너뛴 기록은 유지하고 잘못된 값만 버린다", () =
     viewedChapters: [1, 2, 3],
     runs: [],
   });
-  expect(state).not.toHaveProperty("discovered");
-  expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("discovered");
   expect(progress(state)).toMatchObject({ completed: 3, stars: 7, next: "1-2" });
   save(recordRun(state, games[1], "a", { stars: 1, score: 3000, unit: "점" }));
   expect(progress(load())).toMatchObject({ completed: 4, stars: 8, stamps: [1], next: "2-1" });
@@ -144,36 +141,31 @@ it("이전 고정 게스트 이름만 한 번 바꾸고 진행도와 저장 장�
   expect(load()).toMatchObject({ ...old, nickname: "호떡 뒤집는 별빛고양이" });
 });
 
-it("이미 이름이 저장된 사용자도 단순 열람 기록만 제거하고 게임과 저장 장소를 보존한다", () => {
-  const state = recordRun(initialState("포포"), games[0], "won", { stars: 1, score: 240, unit: "m" });
-  localStorage.setItem(key, JSON.stringify({ ...state, saved: ["tower"], discovered: ["tower", "ilmi"] }));
-  const restored = load();
-  expect(restored).toEqual({ ...state, saved: ["tower"] });
-  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(restored);
+it("번호를 바꾸기 전의 저장 칸에서는 이름과 저장 장소만 옮기고 게임 기록은 불러오지 않는다", () => {
+  const retired = "seoul404:local-v8:1";
+  const profile = { nickname: "포포", saved: ["tower"], language: "English", onboarded: true };
+  localStorage.setItem(retired, JSON.stringify({
+    ...profile,
+    best: { "1-1": 3, "1-4": 2, "5-1": 3, "bonus-2": 3 },
+    plays: { "1-1": 4, "5-1": 1 },
+    highs: { "1-1": 900, "5-1": 2000 },
+    runs: [{ id: "old", code: "5-1", stars: 3, score: 2000, unit: "점", total: 11 }],
+    viewedChapters: [1],
+    equipped: ["자물쇠"],
+    room: { popoDirection: 1, props: {} },
+    discovered: ["tower"],
+  }));
+  const state = load();
+  expect(state).toMatchObject({ ...profile, best: {}, plays: {}, highs: {}, runs: [], viewedChapters: [], equipped: [] });
+  expect(state).not.toHaveProperty("room");
+  expect(state).not.toHaveProperty("discovered");
+  expect(progress(state)).toMatchObject({ completed: 0, stars: 0, next: "1-1" });
+  expect(localStorage.getItem(retired)).toBeNull();
+  expect(load()).toEqual(state);
 });
 
-it("예전 순서로 깬 기록은 순서가 바뀌어도 지우지 않고, 새로 끼어든 게임부터 이어 간다", () => {
-  const codes = ["1-1", "1-2", "1-3", "1-4", "2-1", "2-2", "2-3", "3-1", "3-2", "4-1"];
-  const old = {
-    nickname: "포포",
-    best: Object.fromEntries([...codes, "bonus-2"].map((code) => [code, 2])),
-    plays: Object.fromEntries([...codes, "bonus-2"].map((code) => [code, 1])),
-    highs: Object.fromEntries([...codes, "bonus-2"].map((code) => [code, 500])),
-    viewedChapters: [1, 2, 3],
-    runs: [{ id: "old", code: "4-1", stars: 2, score: 500, unit: "m", first: true, delta: 2, total: 51,
-      chapterClear: false, complete: false, record: true }],
-  };
-  localStorage.setItem(key, JSON.stringify(old));
-  let state = load();
-  expect(state).toMatchObject(old);
-  // 숨긴 게임의 별은 합계에서 빠진다.
-  expect(progress(state)).toMatchObject({ completed: 10, stars: 20, stamps: [1, 2], next: "bonus-1" });
-  expect(progress(state).cleared("4-1")).toBe(true);
-
-  state = recordRun(state, games.find((game) => game.code === "bonus-1")!, "last-train", { stars: 1, score: 400, unit: "m" });
-  expect(state.runs[0]).toMatchObject({ chapterClear: true, total: 21 });
-  save(state);
-  expect(load()).toEqual(state);
-  expect(progress(load())).toMatchObject({ stamps: [1, 2, 3], next: "4-2" });
-  expect(localStorage.getItem(key + ":before-fow")).toBeNull();
+it("새 저장 칸이 있으면 예전 저장 칸은 보지 않는다", () => {
+  save(recordRun(initialState("포포"), games[0], "new", { stars: 1, score: 300, unit: "m" }));
+  localStorage.setItem("seoul404:local-v8:1", JSON.stringify({ nickname: "옛이름", best: { "5-1": 3 } }));
+  expect(load()).toMatchObject({ nickname: "포포", best: { "1-1": 1 } });
 });

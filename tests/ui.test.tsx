@@ -70,7 +70,7 @@ it("게임으로 바로 진입한 뒤 나가면 같은 게임에 초점을 맞�
   router.dispose();
 });
 
-it.each(["/404", href.play("unknown"), href.play("bonus-2"), href.result("missing"), href.cards("missing")])(
+it.each(["/404", href.play("unknown"), href.play("6-1"), href.result("missing"), href.cards("missing")])(
   "없는 주소나 기록 %s 에서 서울 지도로 돌아간다",
   async (url) => {
     const router = visit(url);

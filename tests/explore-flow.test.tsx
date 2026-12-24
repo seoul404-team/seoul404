@@ -93,11 +93,11 @@ it("열린 지점에는 받은 별만큼 Figma 별을 켜고 잠긴 지점에는
   router.dispose();
 });
 
-it.each([href.tutorial("2-1"), href.play("2-3"), href.play("5-3"), paths.exploration])(
+it.each([href.tutorial("2-1"), href.play("2-3"), href.play("5-4"), paths.exploration])(
   "안개를 켠 동안 잠긴 주소 또는 선택 상태 %s 로 진입해도 게임 엔진을 실행하지 않는다",
   async (path) => {
     await setFog(true);
-    const router = await visit(path, { code: "5-3" });
+    const router = await visit(path, { code: "5-4" });
     expect((await screen.findByRole("status")).textContent).toContain("안개를 끄면 모든 동네가 열려요");
     expect(router.state.location.pathname).toBe(paths.exploration);
     expect(document.querySelector("iframe")).toBeNull();
@@ -107,9 +107,9 @@ it.each([href.tutorial("2-1"), href.play("2-3"), href.play("5-3"), paths.explora
 );
 
 it("안개를 끄면 앞 게임을 깨지 않아도 뒤쪽 게임으로 바로 들어간다", async () => {
-  const router = await visit(href.tutorial("5-3"));
+  const router = await visit(href.tutorial("5-4"));
   await act(async () => {});
-  expect(router.state.location.pathname).toBe(href.tutorial("5-3"));
+  expect(router.state.location.pathname).toBe(href.tutorial("5-4"));
   router.dispose();
 });
 
@@ -118,7 +118,6 @@ it("게임 목록도 안개를 따르고 숨긴 게임은 나오지 않는다", 
   for (const game of games)
     expect(screen.getByRole("link", { name: new RegExp("^" + gameTitle(game)) }).getAttribute("href")).toBe(href.tutorial(game.code));
   expect(screen.queryByRole("region", { name: "다음 동네" })).toBeNull();
-  expect(screen.queryByText(/시장 재료 다듬기|보너스/)).toBeNull();
   await setFog(true);
   expect(screen.getByRole("link", { name: /1-2 남산 돈까스/ })).toBeTruthy();
   expect(screen.queryByText("2-1 시장 카드 뒤집기")).toBeNull();
@@ -172,7 +171,7 @@ it("스크롤로 선택한 지점이 화면에서 사라지면 시작 패널이 
 });
 
 it("도감의 미획득 카드에서도 안개에 덮인 게임을 우회할 수 없다", async () => {
-  localStorage.setItem("seoul404:local-v8:1", JSON.stringify({ gift: true }));
+  localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ gift: true }));
   const router = await visit(paths.collection);
   await setFog(true);
   fireEvent.click(screen.getByRole("button", { name: "2-3 한강 드론쇼 장소 카드 (잠김)" }));

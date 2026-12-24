@@ -18,7 +18,7 @@
     report("arcade:exit");
   }
   function codeOf() {
-    return options.number;
+    return options.code;
   }
   window.addEventListener("error", () => report("arcade:error"));
   const assets = [];
@@ -2143,15 +2143,6 @@
         lead: "0 - 0 3 - 0 4 3 0 - 0 3 - 4 6 5 4 - 4 3 - 0 2 - 0 - 7 - 6 4 3 -",
         bass: "0 0 0 0 3 3 4 4",
       },
-      보너스: {
-        bpm: 152,
-        root: 62,
-        sc: "maj",
-        lw: "square",
-        lv: 0.04,
-        lead: "0 4 7 4 0 4 7 9 8 7 4 2 4 - - - 3 5 8 5 3 5 8 9 8 7 6 4 7 - - -",
-        bass: "0 0 3 3 0 0 4 4",
-      },
     };
     let on = null,
       n = 0,
@@ -2225,7 +2216,7 @@
     const made = {};
     function song(g) {
       if (made[g.id]) return made[g.id];
-      const ch = g.id === "mg.slice" ? "망원동" : themeOf(g) || "남산",
+      const ch = themeOf(g) || "남산",
         base = TH[ch],
         L = CH.find((c) => c[0] === ch)?.[1] || [],
         first = L[0]?.[1] === g.id;

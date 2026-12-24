@@ -23,7 +23,6 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
     <GameEngine
       key={code + String(tutorial)}
       code={code}
-      number={game.number}
       // 안내는 한 판을 끝내기 전까지만 자동으로 띄운다. 그 뒤에는 일시정지의 '하는 법'으로 다시 본다.
       showTutorial={tutorial && !state.plays[code]}
       colorIndex={state.color}
