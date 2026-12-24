@@ -89,7 +89,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         <p>{tr(p.info)}</p>
         <Link
           className="tv-summary-link"
-          {...photoIntent(p.preview ? p.id : undefined)}
+          {...photoIntent(p.id, { gallery: true })}
           to={href.placeDetail(p.id)}
           state={state}
           aria-label={tr(p.name) + " " + tr("상세 보기")}

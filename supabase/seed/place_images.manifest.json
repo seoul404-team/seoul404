@@ -1728,18 +1728,6 @@
     "original_bytes": 73143
   },
   {
-    "place_id": "euljiro-31",
-    "object_path": "euljiro-31.webp",
-    "source_url": "https://flexible.img.hani.co.kr/flexible/normal/970/739/imgdb/original/2025/1002/20251002504121.jpg",
-    "width_px": 970,
-    "height_px": 739,
-    "byte_size": 246692,
-    "sha256": "72eb7eff15599ea84f380e89b32f8c209dd175a906a4403530810f3ddcd6c70d",
-    "source_node": "3684:14488",
-    "figma_image_hash": "3be95dec6e998948fbc7d6c2918cef7694da231c",
-    "original_bytes": 327464
-  },
-  {
     "place_id": "euljiro-32",
     "object_path": "euljiro-32.webp",
     "source_url": "https://t1.daumcdn.net/brunch/service/user/3gc9/image/AGe2OD4YCZvLAfShBZNbln4nVPQ.png",
@@ -1774,17 +1762,5 @@
     "source_node": "3684:14503",
     "figma_image_hash": "aa803c8b07814449e94a3b34e927d82dd7f501c8",
     "original_bytes": 58678
-  },
-  {
-    "place_id": "euljiro-35",
-    "object_path": "euljiro-35.webp",
-    "source_url": "https://korean.visitseoul.net/comm/getImage?srvcId=MEDIA&parentSn=5930&fileTy=MEDIA&fileNo=3",
-    "width_px": 1200,
-    "height_px": 857,
-    "byte_size": 208806,
-    "sha256": "3a043a0eb02aac7b752fc06478f966637db141133afc43870b6c371e9349616c",
-    "source_node": "3684:14508",
-    "figma_image_hash": "45bbd6c6c1ebacc2423d1ba4944bab68d296ce73",
-    "original_bytes": 299060
   }
 ]

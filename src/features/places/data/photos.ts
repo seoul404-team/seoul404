@@ -5,6 +5,7 @@ const ttl = 30 * 60_000;
 const maxBytes = 8 * 1024 * 1024;
 const cache = new Map<string, { blob: Blob; tag?: string; expires: number }>();
 const pending = new Map<string, Promise<Blob | undefined>>();
+const gallerySources = new Map<string, { url: string; until: number }>();
 const versions = new Map<string, string | null>();
 const listeners = new Map<string, Set<(removed: boolean) => void>>();
 const failed = new Set<string>();
@@ -77,13 +78,26 @@ async function download(id: string, tag?: string) {
     data = result.data;
   }
   if (!data?.size || data.type !== "image/webp" || version(id) !== tag) return;
-  if (data.size <= maxBytes) {
-    forget(id);
-    while (bytes + data.size > maxBytes) forget(cache.keys().next().value!);
-    cache.set(id, { blob: data, tag, expires: Date.now() + ttl });
-    bytes += data.size;
-  }
+  remember(id, data, ttl, tag);
   return data;
+}
+
+function remember(key: string, blob: Blob, lifetime: number, tag?: string) {
+  if (blob.size > maxBytes) return;
+  forget(key);
+  while (bytes + blob.size > maxBytes) forget(cache.keys().next().value!);
+  cache.set(key, { blob, tag, expires: Date.now() + lifetime });
+  bytes += blob.size;
+}
+
+function cachedBlob(key: string, tag?: string) {
+  const cached = cache.get(key);
+  if (cached && cached.tag === tag && cached.expires > Date.now()) {
+    cache.delete(key);
+    cache.set(key, cached);
+    return cached.blob;
+  }
+  if (cached) forget(key);
 }
 
 export function cachedPhoto(id: string) {
@@ -91,13 +105,43 @@ export function cachedPhoto(id: string) {
   const tag = version(id);
   if (tag === null) return;
   if (base && tag === base.tags.get(id) && base.ready.has(id)) return base.ready.get(id);
-  const cached = cache.get(id);
-  if (cached && cached.tag === tag && cached.expires > Date.now()) {
-    cache.delete(id);
-    cache.set(id, cached);
-    return cached.blob;
+  return cachedBlob(id, tag);
+}
+
+export function setGalleryPhotoSource(path: string, url: string, blob?: Blob) {
+  if (gallerySources.get(path)?.url !== url) forget(path);
+  gallerySources.set(path, { url, until: Date.now() + 300000 });
+  if (blob) remember(path, blob, 300000);
+}
+
+async function fetchGalleryPhoto(path: string) {
+  const source = gallerySources.get(path);
+  if (source && source.until > Date.now()) {
+    try {
+      const response = await fetch(source.url, { signal: AbortSignal.timeout(2500) });
+      if (response.ok && response.headers.get("content-type")?.startsWith("image/webp")) {
+        const blob = await response.blob();
+        if (blob.size) return blob;
+      }
+    } catch {
+      // CDN 장애 중에는 같은 축소본을 Storage에서 읽는다.
+    }
   }
-  if (cached) forget(id);
+  const { data } = await (await bucket()).download(path, {}, { signal: AbortSignal.timeout(10000) });
+  if (data?.size && data.type === "image/webp") return data;
+}
+
+export function galleryPhoto(path: string): Promise<Blob | undefined> {
+  const cached = cachedBlob(path);
+  if (cached) return Promise.resolve(cached);
+  const existing = pending.get(path);
+  if (existing) return existing;
+  const request = fetchGalleryPhoto(path).then(blob => {
+    if (blob) remember(path, blob, 300000);
+    return blob;
+  }).catch(() => undefined).finally(() => pending.delete(path));
+  pending.set(path, request);
+  return request;
 }
 
 export async function getPlacePhoto(id: string): Promise<Blob | undefined> {

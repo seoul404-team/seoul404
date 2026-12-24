@@ -21,7 +21,7 @@ export function MapPlaceList({ places, choose, close }: {
             {places.map(place => {
               const hidden = locked(place);
               return <li key={place.id}>
-                <button type="button" onClick={() => choose(place)} {...photoIntent(hidden ? undefined : place.id)}>
+                <button type="button" onClick={() => choose(place)} {...photoIntent(hidden ? undefined : place.id, { gallery: true })}>
                   <PlaceVisual place={place} src={hidden ? place.lockedThumb : undefined} alt="" />
                   <span><strong>{tr(hidden ? place.hint : place.name)}</strong>
                     <small>{tr(hidden ? "잠김" : place.category)}</small></span>

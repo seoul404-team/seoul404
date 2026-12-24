@@ -31,11 +31,9 @@ export const hiddenPreviewPoints: MapPoints = new Map([
   ["euljiro-28", { lat: 37.5688551, lng: 126.9952774 }],
   ["euljiro-29", { lat: 37.5683392, lng: 126.9953132 }],
   ["euljiro-30", { lat: 37.5672078, lng: 126.9977764 }],
-  ["euljiro-31", { lat: 37.5677864, lng: 126.9969019 }],
   ["euljiro-32", { lat: 37.5677361, lng: 126.9965929 }],
   ["euljiro-33", { lat: 37.5772145, lng: 127.0050943 }],
   ["euljiro-34", { lat: 37.5736732, lng: 126.9894157 }],
-  ["euljiro-35", { lat: 37.562132, lng: 126.9822389 }],
 ]);
 
 export function hasHiddenMapPoint(id: string) {

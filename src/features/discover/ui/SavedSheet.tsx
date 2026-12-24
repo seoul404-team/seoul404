@@ -22,7 +22,7 @@ export function SavedSheet({ list, group, select, close, choose }: {
       </button>)}
     </HorizontalScroll>
     <div key={group}>
-      {list.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(p.id)}>
+      {list.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(p.id, { gallery: true })}>
         <PlaceVisual place={p} alt="" />
         <span><strong>{tr(p.name)}</strong>{" "}<small>{tr(caption(p))}</small></span>
         <Shape shape={groupFor(p.id).shape} />

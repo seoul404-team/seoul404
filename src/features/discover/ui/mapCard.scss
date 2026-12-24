@@ -56,15 +56,10 @@
 .sm-gallery {
   display:flex; gap:8px; margin-top:11px; overflow:auto hidden; scrollbar-width:none;
   > * { flex:0 0 auto; width:130px; height:96px; border-radius:14px; overflow:hidden; object-fit:cover; position:relative; }
-  > .sm-cover > img { width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
-  // 64px 원화의 가운데 62px은 정비율로 두고 양쪽 끝 1px만 여백까지 연장한다.
-  .sm-full-art > span {
-    display:block; height:100%; image-rendering:pixelated;
-    border-image-slice:0 1 fill; border-image-width:0 calc((100% - 62 / 64 * 100cqh) / 2);
-  }
-  > .sm-full-art { container-type:size; }
-  > .sm-photo-pending { background:#e5e5e8; }
-  > img[data-placeholder="true"] { display:none; }
+  &:not(:has(.sm-photo-pending, [data-gallery-pending], img[src]:not([data-placeholder="true"]))) { display:none; }
+  > .sm-photo-expand > * { display:block; width:100%; height:100%; object-fit:cover; }
+  .sm-photo-pending { background:#e5e5e8; }
+  > img[data-placeholder="true"], > .sm-photo-expand:has(> img[data-placeholder="true"]) { display:none; }
 }
 .sm-card[data-detail="true"] {
   touch-action:auto;
