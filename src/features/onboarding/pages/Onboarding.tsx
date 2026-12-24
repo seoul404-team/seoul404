@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { preload } from "react-dom";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
@@ -69,8 +69,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const { state, update } = useGameStore();
   const navigate = useNavigate();
   const copy = welcomeCopy(state.language);
-  const restart = useLocation().state?.restartOnboarding === true;
-  const [step, setStep] = useState(restart ? undefined : state.welcomeStep);
+  const [step, setStep] = useState(state.welcomeStep);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
@@ -85,7 +84,6 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   function receiveGift() {
     if (!state.onboarded) update({ gift: true, welcomeStep: "discover" });
     else if (!state.gift) update({ gift: true });
-    if (restart) navigate(paths.discover, { replace: true, state: { welcomeTour: true } });
   }
   const endStory = useCallback(() => {
     if (replay) navigate(paths.my, { replace: true });
@@ -93,7 +91,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   }, [navigate, replay, advance]);
 
   if (replay) return <TimedScene story next={endStory} />;
-  if (!restart && (state.onboarded || state.gift)) return <Entry />;
+  if (state.onboarded || state.gift) return <Entry />;
   if (step === "guest" || step === "gift") {
     preload("/v8/discovery/map.webp", { as: "image", fetchPriority: "high" });
   }

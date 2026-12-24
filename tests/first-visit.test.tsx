@@ -54,13 +54,13 @@ async function openBrowser(path: string, type: NavigationTimingType) {
   }
 }
 
-it.each(["/", paths.onboarding])("기본 진입 %s 에서는 기존 기록을 유지하고 스플래시부터 시작한다", async (path) => {
+it.each(["/", paths.onboarding])("기본 진입 %s 에서는 안내 완료 후 기존 기록을 유지하고 발견으로 이동한다", async (path) => {
   const existing = { onboarded: true, gift: true, best: { "1-1": 2 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(existing));
   const router = await openBrowser(path, "navigate");
-  expect(await screen.findByLabelText("서울404 시작")).toBeTruthy();
-  expect(router.state.location.pathname).toBe(paths.onboarding);
-  expect(screen.queryByLabelText("서울 발견 지도")).toBeNull();
+  expect(await screen.findByLabelText("서울 발견 지도")).toBeTruthy();
+  expect(router.state.location.pathname).toBe(paths.discover);
+  expect(screen.queryByLabelText("서울404 시작")).toBeNull();
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ ...existing, nickname: expect.any(String) });
   router.dispose();
 });
@@ -76,7 +76,7 @@ it.each([
   router.dispose();
 });
 
-it("게임 주소에서 새로고침하면 스플래시부터 안내를 다시 보고 저장된 게임 정보는 유지한다", async () => {
+it("게임 새로고침은 플레이 주소와 저장된 게임 정보를 유지한다", async () => {
   const existing = {
     onboarded: true,
     gift: true,
@@ -88,53 +88,29 @@ it("게임 주소에서 새로고침하면 스플래시부터 안내를 다시 �
     linked: "Google",
   };
   localStorage.setItem(key, JSON.stringify(existing));
-  const router = await throughSplash(() => openBrowser("/games/1-1/play", "reload"));
-  expect(router.state.location).toMatchObject({ pathname: paths.onboarding, search: "" });
-  expect(router.state.historyAction).toBe("REPLACE");
-  fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
-  fireEvent.click(screen.getByText("게스트로 시작하기"));
+  const router = await openBrowser("/games/1-1/play", "reload");
+  expect(router.state.location.pathname).toBe("/games/1-1/play");
+  expect(screen.queryByLabelText("서울404 시작")).toBeNull();
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
-  fireEvent.click(screen.getByText("선물 받기"));
-  await tour(...discoverTour);
-  expect(await screen.findByText("6%")).toBeTruthy();
-  expect(screen.getByText("서울 데이터 복구율")).toBeTruthy();
-  expect(screen.getByText("1-2 남산 돈까스 ›")).toBeTruthy();
-  await tour(...baseTour);
-  expect(await screen.findByText("2 / 32")).toBeTruthy();
-  expect(screen.getByText("자물쇠")).toBeTruthy();
-  expect(screen.getByText("잠두봉 포토아일랜드")).toBeTruthy();
-  await tour("나랑 같이 서울을 모아보자!");
-  expect(await screen.findByLabelText("업적")).toBeTruthy();
-  await tour("업적도 노려봐!");
-  await screen.findByLabelText("서울 발견 지도");
-  expect(router.state.location).toMatchObject({ pathname: paths.discover, state: null });
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
-  await act(() => router.navigate(paths.my));
-  expect(router.state.location.pathname).toBe(paths.my);
   router.dispose();
 });
 
-it("안내 중 새로고침해도 이전 단계를 덮어쓰지 않고 스플래시부터 보여 준다", async () => {
+it("안내를 중단하고 다시 방문하면 기지 안내부터 이어진다", async () => {
   const existing = { onboarded: false, gift: true, welcomeStep: "base", saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(existing));
-  const router = await throughSplash(() => openBrowser(paths.base, "reload"));
-  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  const router = await openBrowser("/", "navigate");
+  expect(await screen.findByText("여기가 내 기지야!")).toBeTruthy();
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
   router.dispose();
 });
 
-it("승차권이 없는 기존 사용자도 수령할 때만 승차권이 저장된다", async () => {
-  const existing = { onboarded: true, best: { "1-1": 2 }, saved: ["tower"] };
-  localStorage.setItem(key, JSON.stringify({ ...existing, gift: false }));
-  const router = await throughSplash(() => openBrowser(paths.discover, "reload"));
-  fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
-  fireEvent.click(screen.getByText("게스트로 시작하기"));
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ ...existing, gift: false });
-  fireEvent.click(screen.getByText("선물 받기"));
-  await screen.findByText("여기는 발견이야!");
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ ...existing, gift: true });
+it.each([paths.discover, paths.guides, paths.base, paths.my])("승차권이 없는 기존 사용자도 %s 새로고침 시 현재 화면을 유지한다", async (path) => {
+  const existing = { onboarded: true, gift: false, best: { "1-1": 2 }, saved: ["tower"] };
+  localStorage.setItem(key, JSON.stringify(existing));
+  const router = await openBrowser(path, "reload");
+  expect(router.state.location.pathname).toBe(path);
+  expect(screen.queryByLabelText("서울404 시작")).toBeNull();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
   router.dispose();
 });
 
