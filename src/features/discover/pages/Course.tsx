@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
-import { areas, byId, districtPhotos, photoIntent, previewIntent, Row, Thumb, title, useTravel, type Place } from "../../places";
+import { areas, byId, previewIntent, Row, Thumb, title, useTravel, type Place } from "../../places";
 import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
 import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
 import { useMapSize } from "../hooks/useMapSize";
@@ -56,7 +56,7 @@ export function Course() {
   const first = stops[0];
   const areaName = tr(title(first.area));
   const districtLink = (
-    <Link className="v-btn light" to={href.district(first.area)} {...photoIntent(districtPhotos[first.area])}>
+    <Link className="v-btn light" to={href.district(first.area)}>
       {fill("{} 둘러보기", areaName)}
     </Link>
   );

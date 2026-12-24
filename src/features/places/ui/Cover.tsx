@@ -2,7 +2,6 @@ import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { placePlaceholder, type Place } from "../data/catalog";
-import { districtPhotos } from "../data/photoIntent";
 import { useTravel } from "../hooks/useTravel";
 import { asset } from "../model/place";
 import backIcon from "./icons/back.svg?inline";
@@ -14,16 +13,18 @@ import { PlacePopo } from "./PlacePopo";
 const districtArt: Record<string, string> = {
   namsan: asset("namsan"),
   mangwon: asset("market"),
+  gangnam: "/v8/districts/gangnam.png",
+  seongsu: "/v8/districts/seongsu.png",
+  euljiro: "/v8/districts/euljiro.webp",
 };
 
 export function Cover({ place, area }: { place?: Place; area: string }) {
   const { tr, back: backText } = useDiscoveryCopy();
   const { back, saved, toggle } = useTravel();
-  const photoId = place?.id ?? districtPhotos[area];
   return (
     <div className="tv-cover">
-      {photoId ? (
-        <PlacePhoto placeId={photoId} width={430} height={place ? 400 : 310} alt="" />
+      {place ? (
+        <PlacePhoto placeId={place.id} width={430} height={400} alt="" />
       ) : (
         <PlaceImage
           src={districtArt[area] ?? placePlaceholder}
@@ -32,6 +33,7 @@ export function Cover({ place, area }: { place?: Place; area: string }) {
           height={310}
           fetchPriority="high"
           data-image-kind="illustration"
+          data-district-cover={area}
         />
       )}
       {place && <PlacePopo key={place.id} id={place.id} />}

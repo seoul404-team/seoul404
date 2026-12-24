@@ -1,9 +1,3 @@
-export const districtPhotos: Partial<Record<string, string>> = {
-  gangnam: "gangnam-03",
-  seongsu: "seongsu-07",
-  euljiro: "euljiro-27",
-};
-
 export type PhotoPack = { area: string; url: string; sizes: Record<string, number> };
 export type GalleryTransfer = { data: ArrayBuffer; indexLength: number };
 type Catalog = { tags: Record<string, string | null>; packs: Record<string, PhotoPack> };
@@ -26,7 +20,7 @@ declare global {
 }
 
 // HTML에서 앱보다 먼저 실행된다. 첫 사진은 버전 목록과 독립적으로 요청한다.
-export function startGallery(areas: Record<string, string>, districts: typeof districtPhotos) {
+export function startGallery(areas: Record<string, string>) {
   const navigation = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type;
   const reload = navigation === "reload";
   const map = /^\/discover\/(districts|places)\/([a-z0-9-]+)\/map\/?$/.exec(location.pathname);
@@ -34,8 +28,8 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
   const path = reload && !map && !list && !street ? "/" : location.pathname;
   const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path)?.[1];
-  const id = district ? districts[district] : /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
-  const sheet = !!id && !district && !path.includes("/detail");
+  const id = /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
+  const sheet = !!id && !path.includes("/detail");
   const area = map ? (map[1] === "places" ? areas[map[2]] : map[2])
     : street?.[1] ? areas[street[1]] : list?.[1] ?? district ?? (id && areas[id]);
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;

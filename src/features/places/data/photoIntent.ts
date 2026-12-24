@@ -2,7 +2,6 @@ import type { PointerEvent } from "react";
 import type { Place } from "./catalog";
 import { prepareGallery } from "./galleryImages";
 import { getPlacePhoto } from "./photos";
-export { districtPhotos } from "./firstPhoto";
 
 export function canPrefetch() {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { startGallery, districtPhotos } from "./firstPhoto";
+import { startGallery } from "./firstPhoto";
 import { applyPhotoVersions, cachedPhoto, getPlacePhoto, subscribePhoto, watchPlacePhotos } from "./photos";
 
 const a = "a".repeat(32) + "-1";
@@ -25,7 +25,7 @@ function visit(pathname: string, fetch: typeof globalThis.fetch) {
     removeEventListener: events.removeEventListener.bind(events),
     head: { append: () => {} }, createElement: () => ({}),
   });
-  startGallery({ "gangnam-03": "gangnam", "gangnam-19": "gangnam" }, districtPhotos);
+  startGallery({ "gangnam-03": "gangnam", "gangnam-19": "gangnam" });
   return { background, gallery: window.placeGallery! };
 }
 
@@ -37,13 +37,13 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
     if (url === "/pack") return new Response("oldtwo");
     return reply(url.startsWith("/media/photos") ? "new" : "old");
   });
-  const { background, gallery } = visit("/discover/districts/gangnam", fetch);
+  const { background, gallery } = visit("/places/gangnam-03/detail", fetch);
   const id = "gangnam-03";
   const refresh = vi.fn(() => getPlacePhoto(id));
   const off = subscribePhoto(id, refresh);
   const stop = watchPlacePhotos();
   expect(await (await getPlacePhoto(id))?.text()).toBe("old");
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/hero/gangnam-03", "/media/versions"]);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/hero/gangnam-03", "/media/gallery/gangnam-03", "/media/versions"]);
   const next = { [id]: b, "gangnam-19": a, ilmi: b };
   finish(Response.json({ tags: next, packs: { area: {
     area: "gangnam", url: "/pack", sizes: { [id]: 3, "gangnam-19": 3 },
@@ -55,7 +55,7 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
   expect(gallery.ready.size).toBe(1);
   expect(await cachedPhoto(id)?.text()).toBe("new");
   expect(cachedPhoto("gangnam-19")).toBeUndefined();
-  expect(fetch.mock.calls.slice(2).map(([url]) => url)).toEqual(["/media/photos/" + id + "/" + b]);
+  expect(fetch.mock.calls.slice(3).map(([url]) => url)).toEqual(["/media/photos/" + id + "/" + b]);
   applyPhotoVersions({ [id]: null });
   expect(await getPlacePhoto(id)).toBeUndefined();
   applyPhotoVersions({ [id]: a });
@@ -106,7 +106,7 @@ it("버전 목록보다 개별 사진이 먼저 도착해도 원본으로 우회
   const fetch = vi.fn(async (url: RequestInfo | URL) => url === "/media/versions"
     ? new Response(null, { status: 503 }) : reply("direct"));
   visit("/", fetch);
-  startGallery({ tower: "namsan" }, districtPhotos);
+  startGallery({ tower: "namsan" });
   expect(await (await getPlacePhoto(id))?.text()).toBe("direct");
   expect(fetch.mock.calls.at(-1)?.[0]).toBe("/media/hero/tower");
 });
