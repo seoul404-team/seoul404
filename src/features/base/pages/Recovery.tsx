@@ -6,27 +6,28 @@ import { RecoveryBoard } from "../ui/RecoveryBoard";
 import { useRecovery } from "../hooks/useRecovery";
 
 export function Recovery() {
-  const { name, percent, finished, completed, pendingChapter, hint, action, resume } = useRecovery();
+  const { copy, name, percent, finished, completed, pendingChapter, hint, action, resume } = useRecovery();
+  const { t } = copy;
   return (
-    <div className="rm-recovery">
-      <Header title="서울 데이터 복구" back={paths.base} />
+    <div className="rm-recovery" lang={copy.lang}>
+      <Header title={t("restore")} backLabel={copy.back} back={paths.base} />
       <strong>{percent}%</strong>
       <p>
-        게임 {games.length}개 중 {completed}개를 깼어요
+        {t("cleared", completed).replace("{total}", String(games.length))}
       </p>
       <RecoveryBoard />
       <section>
         <b>{finished ? hint : name}</b>
         <p>
           {finished
-            ? "여행의 마지막 이야기를 만나 보세요"
+            ? t("final")
             : pendingChapter
               ? hint
-              : "이 게임을 깨면 별이 켜지고 회로가 이어져요"}
+              : t("circuit")}
         </p>
       </section>
       <Link className="v-btn" {...resume}>
-        {action ?? "게임하러 가기"}
+        {action ?? t("go")}
       </Link>
     </div>
   );

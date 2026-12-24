@@ -1,3 +1,4 @@
+import { baseCopy } from "../data/copy";
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
@@ -15,10 +16,11 @@ const chips = [
 const color = (lit: boolean, active: boolean) => (lit ? "#d4fc4f" : active ? "#fff" : "#545457");
 
 export function RecoveryBoard() {
-  const { completed, cleared, next, pendingChapter } = useGameStore();
+  const { state, completed, cleared, next, pendingChapter } = useGameStore();
+  const { t, label } = baseCopy(state.language);
   const active = completed === games.length || pendingChapter ? undefined : next;
   return (
-    <div className="rm-board" role="group" aria-label="서울 데이터 복구 회로">
+    <div className="rm-board" role="group" aria-label={t("board")}>
       <svg viewBox="0 0 382 460" aria-hidden="true">
         <rect width="382" height="460" rx="5" fill="#1c1c1e" />
         {[
@@ -86,9 +88,9 @@ export function RecoveryBoard() {
                 ),
               } as CSSProperties
             }
-            aria-label={chapters[i] + " 게임 " + count + " / " + list.length}
+            aria-label={label(chapters[i]) + " " + t("games") + " " + count + " / " + list.length}
           >
-            <span>{chapters[i]}</span>
+            <span>{label(chapters[i])}</span>
             <b>
               {count}/{list.length}
             </b>

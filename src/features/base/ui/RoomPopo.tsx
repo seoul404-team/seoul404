@@ -400,9 +400,9 @@ const hanbok = [
 
 const outfits: Record<string, ReactNode[]> = { 갓: gat, 노리개: norigae, 선글라스: glasses, 한복: hanbok };
 
-type RoomPopoProps = { direction: number; outfit?: string; color: number };
+type RoomPopoProps = { popoLabel: string; outfitLabel?: string; direction: number; outfit?: string; color: number };
 
-export function RoomPopo({ direction, outfit, color }: RoomPopoProps) {
+export function RoomPopo({ direction, outfit, color, popoLabel, outfitLabel }: RoomPopoProps) {
   const { body, ears, feet } = popoColors[color] ?? popoColors[0];
   const mirror = direction > 4;
   const view = mirror ? 8 - direction : direction;
@@ -410,8 +410,8 @@ export function RoomPopo({ direction, outfit, color }: RoomPopoProps) {
   return (
     <svg
       role="img"
-      aria-label="포포"
-      aria-description={outfit}
+      aria-label={popoLabel}
+      aria-description={outfitLabel}
       width="100%"
       height="100%"
       viewBox="0 0 44 44"
