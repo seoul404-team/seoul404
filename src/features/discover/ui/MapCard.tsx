@@ -88,7 +88,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
     pending={<span className="sm-photo-pending" aria-hidden="true" />} />;
 
   return <>
-    {(detail || reveal) && <button className="sm-shade" aria-label={tr(toSummary ? "장소 요약으로 돌아가기" : "지도로 돌아가기")} onClick={dismiss} />}
+    {(detail || reveal) && <button className="sm-shade" aria-label={tr("지도로 돌아가기")} onClick={close} />}
     {reveal ? <article className="sm-found" aria-label={tr("새로 열린 명소")}>
       <button className="sm-found-popo" onClick={expand}><img src={mapIcon("jump")} alt="" /><b>{tr("찾았다냥!")}</b></button>
       {heading}

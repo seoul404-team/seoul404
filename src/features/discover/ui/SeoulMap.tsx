@@ -17,6 +17,7 @@ import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
 import { RecommendationSheet } from "./RecommendationSheet";
 import { MapCard } from "./MapCard";
+import { MapPlaceList } from "./MapPlaceList";
 import { DiscoveryMap, meters } from "./DiscoveryMap";
 import { UnlockEffect } from "./DiscoveryPins";
 import { LocationPrompt } from "./LocationPrompt";
@@ -37,6 +38,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [nearby, setNearby] = useState<Place[]>([]);
   const [allowFollow, setAllowFollow] = useState(false);
   const points = useDiscoveryPoints();
   const requestedCourse: unknown = state?.course;
@@ -125,6 +127,16 @@ export function SeoulMap({ filter }: { filter: string }) {
     navigate(paths.discover, { replace: !push, state: { ...state, ...patch } });
   }
   function resetSearch() { setQuery(""); setSearching(false); }
+  function dismissPanel() {
+    if (active || expanded || savedOnly) {
+      change({ ...clearPanel, filter: savedOnly ? "전체" : filter });
+    }
+  }
+  function startSearch() {
+    if (searching) return;
+    dismissPanel();
+    setSearching(true);
+  }
   function showDistrict(area: string) {
     resetSearch();
     if (issue) gps.reset();
@@ -225,6 +237,10 @@ export function SeoulMap({ filter }: { filter: string }) {
         illustrated={illustrated}
         blocked={searching || detail || lockOpen} reveal={reveal} expanded={expanded} detail={detail}
         choose={p => reveal ? change({detail:true,reveal:false}) : choose(p, true)}
+        showList={places => {
+          dismissPanel();
+          setNearby(places);
+        }}
         dismiss={() => {
           if (active) close();
           else if (expanded && coursePins) change({ expanded: false });
@@ -233,8 +249,8 @@ export function SeoulMap({ filter }: { filter: string }) {
       <label className="sm-search" data-tour="search" inert={reveal || !!state?.detail || lockOpen}>
         <LineIcon name="search" />
         <input type="search" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
-          onFocus={() => setSearching(true)} onClick={() => setSearching(true)}
-          onChange={e => { setSearching(true); setQuery(e.target.value); }} />
+          onFocus={startSearch} onClick={startSearch}
+          onChange={e => { startSearch(); setQuery(e.target.value); }} />
         {searching && <button aria-label={tr("검색 닫기")} onClick={resetSearch}>×</button>}
       </label>
       <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")}>
@@ -247,9 +263,14 @@ export function SeoulMap({ filter }: { filter: string }) {
         aria-haspopup={following ? undefined : "dialog"} onClick={() => {
           resetSearch();
           if (following) return stopLocation();
+          dismissPanel();
           setAsking(true);
         }}><LineIcon name="locate-fixed" /></button>}
-      {active ? <>
+      {nearby.length ? <MapPlaceList places={nearby} close={() => setNearby([])} choose={p => {
+        setNearby([]);
+        const place = byId(p.id);
+        if (place && eligible.has(place.id)) choose(place, true);
+      }} /> : active ? <>
         {!reveal && !state?.detail && !following && <img className="sm-popo" src={walkingPopo} alt="" />}
         {!point && !state?.detail && <div className="sm-no-point" role="status" data-reveal={reveal}>
           {reveal && <span className="sm-secret">

@@ -1,6 +1,5 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { useState } from "react";
-import { byId, useTravel, type Place } from "../../places";
+import { useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
 import type { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
@@ -14,7 +13,6 @@ import { Tiles } from "../pages/StreetMap";
 import { DiscoveryPin } from "./DiscoveryPins";
 import { CourseMapOverlay } from "./CourseMapOverlay";
 import { MapLocationContext } from "./MapLocationContext";
-import { MapPlaceList } from "./MapPlaceList";
 import { mapIcon, walkingPopo } from "./mapArt";
 
 export function meters(a: Coordinates, b: Coordinates) {
@@ -39,16 +37,15 @@ type Props = {
   detail: boolean;
   blocked: boolean;
   choose: (place: Place) => void;
+  showList: (places: Place[]) => void;
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, layout, sheet, detail, blocked, choose, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, layout, sheet, detail, blocked, choose, showList, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
   const { view, size, controls, panned, panTo } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
-  const [list, setList] = useState<{ filter: string; places: Place[] }>();
-  const nearby = list?.filter === filter ? list.places.filter(place => eligible.has(place.id)) : [];
   const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
   const bottom = Math.min(size.height - 12, sheet - (selected ? 24 : 54));
   const { headerOffset } = layout;
@@ -94,17 +91,17 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
       {pins.map(({ places, left, top, label }) => {
         const place = places[0];
         const current = selected?.id === place.id;
-        const showList = !reveal && (places.length > 1 || !!place.game);
+        const needsList = !reveal && (places.length > 1 || !!place.game);
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
           label={label} illustrated={illustrated} selected={current} reveal={reveal && current} locked={locked(place)}
           count={places.length}
-          groupHint={showList ? fill("{} 목록", places.map(name).join(", ")) : undefined}
+          groupHint={needsList ? fill("{} 목록", places.map(name).join(", ")) : undefined}
           inactive={reveal && !current} choose={() => {
-            if (!showList) return choose(place);
+            if (!needsList) return choose(place);
             gps.stop();
             const point = points.get(place.id);
             if (point) panTo(point);
-            setList({ filter, places });
+            showList(places);
           }} />;
       })}
     </div>
@@ -114,10 +111,5 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
     </div>}
     {following && fix && <span className="sm-location-status">{tr("위치 정확도 약")} {Math.ceil(fix.accuracy)}m</span>}
     {issue && <span className="sm-location-status" role="alert">{tr("위치 추적이 중단되어 N서울타워로 돌아왔어요")}</span>}
-    {!blocked && !!nearby.length && <MapPlaceList places={nearby} close={() => setList(undefined)} choose={p => {
-      const place = byId(p.id);
-      setList(undefined);
-      if (place && eligible.has(place.id)) choose(place);
-    }} />}
   </>;
 }

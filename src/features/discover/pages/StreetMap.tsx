@@ -189,7 +189,7 @@ function MapView({ selected, center, points, history }: {
   const [fix, setFix] = useState<Fix>();
   const [nearby, setNearby] = useState<Place[]>([]);
   const { restored, remember } = history;
-  const { view, size, controls, setView, focusOn, panTo, zoom } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
+  const { view, size, controls, setView, focusOn, panTo, zoom, panned } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
   const [active, setActive] = useState<Place>();
   const [expanded, setExpanded] = useState(false);
   const modal = expanded || (!!active && locked(active));
@@ -226,6 +226,9 @@ function MapView({ selected, center, points, history }: {
         aria-label={"OpenStreetMap " + tr("지도 영역")}
         tabIndex={0}
         inert={modal}
+        onClick={event => {
+          if (event.target === event.currentTarget && !panned.current) choose();
+        }}
         {...controls}
       >
         <Tiles view={view} size={size} />
@@ -248,6 +251,7 @@ function MapView({ selected, center, points, history }: {
               if (!showList) return choose(place);
               const point = available?.get(place.id);
               if (point) panTo(point);
+              setActive(undefined);
               setNearby(places);
             }} />;
         })}
@@ -275,19 +279,22 @@ function MapView({ selected, center, points, history }: {
           location={fix ? position ? "last" : "offscreen" : undefined} />
       </div>}
       <div className="osm-actions" inert={modal}>
-        <button onClick={() => focusOn(center ? project(center, 16) : seoul)}>
+        <button onClick={() => {
+          choose();
+          focusOn(center ? project(center, 16) : seoul);
+        }}>
           {tr(center ? "장소로 돌아가기" : "서울 중심")}
         </button>
         <div>
           <button aria-label={tr("확대")} disabled={view.zoom === maxZoom} onClick={() => zoom(1)}>+</button>
           <button aria-label={tr("축소")} disabled={view.zoom === minZoom} onClick={() => zoom(-1)}>−</button>
-          <button aria-label={tr("내 위치")} aria-haspopup="dialog" onClick={() => { setFix(undefined); setAsking(true); }}>
+          <button aria-label={tr("내 위치")} aria-haspopup="dialog" onClick={() => { choose(); setFix(undefined); setAsking(true); }}>
             <LineIcon name="locate-fixed" />
           </button>
         </div>
       </div>
-      {!!nearby.length && <MapPlaceList places={nearby} close={() => setNearby([])} choose={choose} />}
-      {active && <MapCard key={active.id} place={active} detail={expanded} reveal={false}
+      {nearby.length ? <MapPlaceList places={nearby} close={() => setNearby([])} choose={choose} /> :
+        active && <MapCard key={active.id} place={active} detail={expanded} reveal={false}
         close={() => choose()} expand={() => setExpanded(true)} collapse={() => setExpanded(false)} />}
       {asking && <LocationPrompt close={() => setAsking(false)} locate={locate} />}
     </>

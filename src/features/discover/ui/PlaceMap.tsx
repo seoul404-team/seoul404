@@ -84,13 +84,18 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
         inert={modal}
         aria-label={tr("지도 영역")}
         role="group"
+        onClick={event => {
+          if (event.target === event.currentTarget && !map.panned.current) choose();
+        }}
         {...map.controls}
       >
         <div className="pm-layer">
           <MapPins area={area} districtPoint={districtPoint} {...selection} list={list} active={selected ?? active}
             openPin={pins => {
-              if (pins.length > 1 || pins[0]?.game) setNearby(pins);
-              else choose(pins[0]);
+              if (pins.length > 1 || pins[0]?.game) {
+                setSelected(undefined);
+                setNearby(pins);
+              } else choose(pins[0]);
             }} />
         </div>
       </div>
@@ -145,8 +150,8 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
       >
         <LineIcon name="locate-fixed" />
       </button>
-      {!!nearby.length && <MapPlaceList places={nearby} choose={choose} close={() => setNearby([])} />}
-      {selected ? <MapCard key={selected.id} place={selected} detail={expanded} reveal={false}
+      {nearby.length ? <MapPlaceList places={nearby} choose={choose} close={() => setNearby([])} /> :
+        selected ? <MapCard key={selected.id} place={selected} detail={expanded} reveal={false}
         close={() => choose()} expand={() => setExpanded(true)} collapse={() => setExpanded(false)} /> : active ? (
         <article className="pm-card" aria-live="polite">
           <h2>{tr(hidden ? active.hint : active.name)}</h2>
