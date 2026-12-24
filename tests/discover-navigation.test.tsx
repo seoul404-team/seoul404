@@ -279,12 +279,13 @@ it("시트의 현금 팁은 해당 가이드를 열고 돌아가면 같은 장�
 it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 위치를 유지한다", async () => {
   const router = open();
   const grid = screen.getByLabelText("지도 영역");
+  const zoom = Number(grid.querySelector<HTMLImageElement>(".osm-tile")!.src.split("/").at(-3));
   fireEvent.keyDown(grid, { key: "+" });
   fireEvent.keyDown(grid, { key: "ArrowRight" });
   const tiles = () => Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"),
     img => [img.src, img.style.left, img.style.top, img.parentElement?.style.transform]);
   const moved = tiles();
-  expect(moved[0][0]).toContain("/16/");
+  expect(moved[0][0]).toContain("/" + (zoom + 1) + "/");
   const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
   for (const expanded of [true, false]) {
     fireEvent.click(handle);

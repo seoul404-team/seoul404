@@ -58,9 +58,11 @@ export function SeoulMap({ filter }: { filter: string }) {
     const p = byId(id);
     return p && isOpen(p) && (!state?.group || groupFor(p.id).id === state.group) ? [p] : [];
   });
-  const district = !browsing && areas.includes(state?.mapArea) ? state.mapArea : undefined;
+  const initialDistrict = !state?.area && !active && !fix && !issue ? "gangnam" : undefined;
+  const mapArea = state?.mapArea ?? initialDistrict;
+  const district = !browsing && areas.includes(mapArea) ? mapArea : undefined;
   const results = (savedOnly ? savedPlaces : filterPlaces(places, filter, saved))
-    .filter(p => !district || p.area === district);
+    .filter(p => !district || p.area === district || (savedOnly && !state?.mapArea));
   const category = !savedOnly && filter !== "전체" && filter !== "숨은 명소";
   const illustrated = !!district && category;
   const eligible = new Set((category && !illustrated ? places : results)

@@ -32,8 +32,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function visit(url: string) {
-  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [url] });
+function visit(url: string, state?: object) {
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [{ pathname: url, state }] });
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -268,7 +268,7 @@ it("픽셀 단위 터치패드 스크롤은 가로 입력이 섞여도 지도 �
 
 it("발견 지도에서 여행지를 누르면 현재 위치에서 출발해 점차 여행지를 화면 중심에 놓는다", async () => {
   const draw = mockMapFrames();
-  const router = visit(paths.discover);
+  const router = visit(paths.discover, { mapArea: "namsan" });
   const map = within(await screen.findByLabelText("지도 영역"));
   const pin = () => map.getByRole("button", { name: "남산케이블카" });
   const left = () => parseFloat(pin().style.left);
