@@ -6,6 +6,7 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
 import { games } from "../../games";
+import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, usePlaces, gameSecrets, requiredStars } from "../../places";
 import { useGameStore } from "../../progress";
 
@@ -21,6 +22,7 @@ export function Rewards() {
   const rewards = gameSecrets(game.code);
   const unlocked = rewards.find(p => requiredStars(p) <= run.stars);
   const milestone = game.code === "1-1";
+  const showOnMap = !!unlocked && hasHiddenMapPoint(unlocked.id);
   const remaining = rewards.find(p => requiredStars(p) > run.stars);
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;
@@ -53,8 +55,8 @@ export function Rewards() {
       </div>
       <Link
         className="ga-reward-info"
-        to={milestone ? paths.discover : destinationPlace ? href.placeMap(destinationPlace.id) : paths.customize}
-        state={milestone ? reveal : destinationPlace ? undefined : { tab: 1, item: game.item }}
+        to={showOnMap ? paths.discover : destinationPlace ? href.placeMap(destinationPlace.id) : paths.customize}
+        state={showOnMap ? reveal : destinationPlace ? undefined : { tab: 1, item: game.item }}
       >
         <div>
           <h2>{unlocked ? "숨은 명소가 열렸어요!" : place ? "장소 카드를 모았어요" : "새 물건이 생겼어요"}</h2>

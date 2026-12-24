@@ -24,10 +24,10 @@ function open(pathname: string = paths.discover, state?: object) {
   return router;
 }
 
-it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 네모 핀 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
+it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 장소 검색 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
   const router = open(paths.discover, { filter: "산책" });
-  const pin = () => within(screen.getByLabelText("지도 영역")).getByLabelText(/모양이 다른 옛 돌/);
-  fireEvent.click(pin());
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "모양이 다른 옛 돌" } });
+  fireEvent.click(within(screen.getByLabelText("검색 결과")).getByRole("button", { name: /모양이 다른 옛 돌/ }));
   const handle = await screen.findByRole("button", { name: "장소 정보 닫기" });
   expect(router.state.location.pathname).toBe(href.place("dasan"));
   expect(screen.queryByText("다산성곽길")).toBeNull();
@@ -49,15 +49,18 @@ it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   await screen.findByLabelText("지도 영역");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { filter: "산책" } });
-  expect(pin().getAttribute("data-locked")).toBe("true");
+  expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/다산성곽길|모양이 다른 옛 돌/)).toBeNull();
   router.dispose();
 });
 
 it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르면 보던 추천으로 돌아온다", async () => {
   const router = open();
+  fireEvent.click(screen.getByLabelText("장소 검색"));
+  fireEvent.click(screen.getByRole("button", { name: /서울 전체 보기/ }));
+  await screen.findByText(/서울 전체 · 열린 곳/);
   const toggle = () => screen.getByRole("button", { name: "이런 곳 어때요?" });
   fireEvent.click(toggle());
-  const original = await screen.findByText("망원시장");
+  const original = await within(screen.getByLabelText("추천 장소")).findByText("망원시장");
   const body = original.closest(".sm-content")!;
   body.scrollTop = 90;
   fireEvent.scroll(body);
@@ -72,7 +75,7 @@ it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르�
   expect(router.state.location.pathname).toBe(href.placeDetail("market"));
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   fireEvent.click(await screen.findByRole("button", { name: "장소 정보 닫기" }));
-  const restored = await screen.findByText("망원시장");
+  const restored = await within(await screen.findByLabelText("추천 장소")).findByText("망원시장");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: { expanded: true } });
   expect(toggle().getAttribute("aria-expanded")).toBe("true");
   expect(restored.closest(".sm-content")?.scrollTop).toBe(90);
@@ -271,15 +274,16 @@ it("시트의 현금 팁은 해당 가이드를 열고 돌아가면 같은 장�
 it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 위치를 유지한다", async () => {
   const router = open();
   const grid = screen.getByLabelText("지도 영역");
-  const map = screen.getByLabelText("서울 발견 지도");
   fireEvent.keyDown(grid, { key: "+" });
   fireEvent.keyDown(grid, { key: "ArrowRight" });
+  const tiles = () => Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"), img => [img.src, img.style.left, img.style.top]);
+  const moved = tiles();
+  expect(moved[0][0]).toContain("/16/");
   const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
   for (const expanded of [true, false]) {
     fireEvent.click(handle);
     await screen.findByRole("button", { name: "이런 곳 어때요?", expanded });
-    expect(map.style.getPropertyValue("--zoom")).toBe("1.5");
-    expect(map.style.getPropertyValue("--offset-x")).toBe("-10%");
+    expect(tiles()).toEqual(moved);
   }
   router.dispose();
 });

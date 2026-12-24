@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
+import { hasHiddenMapPoint } from "../../discover";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { HotteokPlace } from "../ui/HotteokPlace";
@@ -73,7 +74,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
               잠금 해제 방법 보기
             </Link>
           )}
-          <small>정확한 위치와 이름은 게임을 깨면 보여요</small>
+          <small>{hasHiddenMapPoint(p.id) ? "이름과 장소 정보는 게임을 깨면 보여요" : "정확한 위치와 이름은 게임을 깨면 보여요"}</small>
         </section>
       </div>
     );

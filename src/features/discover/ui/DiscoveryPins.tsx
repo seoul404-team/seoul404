@@ -1,4 +1,5 @@
 import { photoIntent, PlaceVisual, useTravel, type Place } from "../../places";
+import { hiddenPinLabel } from "../data/hiddenPoints";
 import { Shape } from "./SaveGroups";
 import { mapIcon, type CategoryIcon } from "./mapArt";
 
@@ -11,7 +12,7 @@ const fragments = [
   [-22, -76, 12, 30], [29, 81, 14, -25], [108, 34, 8, 0], [-38, 83, 8, -40],
 ] as const;
 
-function UnlockEffect({ place }: { place: Place }) {
+export function UnlockEffect({ place }: { place: Place }) {
   return <>
     <span className="sm-mask" aria-hidden="true">
       <PlaceVisual place={place} src={place.lockedThumb} alt="" draggable={false} />
@@ -27,33 +28,36 @@ function UnlockEffect({ place }: { place: Place }) {
   </>;
 }
 
-export function DiscoveryPin({ place, filter, top, left, selected, reveal, inactive, labelAbove, choose }: {
+export function DiscoveryPin({ place, filter, top, left, label, illustrated, selected, reveal, locked, groupHint, inactive, choose }: {
   place: Place; filter: string; top: number; left: number; selected: boolean; reveal: boolean; inactive?: boolean; choose: () => void;
-  labelAbove?: boolean;
+  illustrated: boolean; locked: boolean; groupHint?: string;
+  label?: { left: number; top: number; width: number };
 }) {
-  const { locked, saved, groupFor } = useTravel();
-  const hidden = locked(place);
-  const group = !hidden && saved(place.id) ? groupFor(place.id) : undefined;
+  const { saved, groupFor } = useTravel();
+  const group = !locked && saved(place.id) ? groupFor(place.id) : undefined;
+  const name = locked ? hiddenPinLabel : place.name;
   const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
-  const name = hidden ? "숨은 명소" : place.name;
   return (
-    <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={hidden ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game} data-locked={hidden}
-      data-active={filter !== "전체" && !hidden && place.tags.includes(filter)}
-      data-saved={!!group} data-reveal={reveal} aria-label={hidden ? name + " · " + place.hint : name}
-      aria-pressed={selected} onClick={choose} {...photoIntent(hidden || inactive ? undefined : place.id)}>
-      {selected && !place.game && <span className="sm-focus" style={{ backgroundImage: `url("${mapIcon("bubble")}")` }}>
+    <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
+      data-illustrated={illustrated} aria-description={groupHint}
+      data-active={filter !== "전체" && place.tags.includes(filter)}
+      data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · 잠김" : name}
+      aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id)}>
+      {place.game || illustrated ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
+        <PlaceVisual place={place} src={locked ? place.lockedThumb : undefined} alt="" draggable={false} />
+        {reveal && <UnlockEffect place={place} />}
+      </span> : selected ? <span className="sm-focus" style={{ backgroundImage: `url("${mapIcon("bubble")}")` }}>
         {place.id === "tower"
           ? <img alt="" className="sm-focus-tower" decoding="sync" src={mapIcon("focus")} />
           : <PlaceVisual place={place} alt="" decoding="sync" />}
-      </span>}
-      {place.game ? <span className="sm-secret">
-        <PlaceVisual place={place} src={hidden ? place.lockedThumb : place.thumb} alt="" draggable={false} />
-        {reveal && <UnlockEffect place={place} />}
       </span> : <span className="sm-dot">
-        {group ? <Shape shape={group.shape} /> : <img src={mapIcon(icon)} alt="" />}
+        {group ? <Shape shape={group.shape} /> : <span className="sm-category-icon" aria-hidden="true"
+          style={{ maskImage: `url("${mapIcon(icon)}")` }} />}
       </span>}
       {!reveal && group && place.game && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
-      {!reveal && <small data-above={labelAbove || undefined}>{name}</small>}
+      {!reveal && label && <small style={{
+        left: label.left - left + 22, top: label.top - top + 22, width: label.width,
+      }}>{name}</small>}
     </button>
   );
 }

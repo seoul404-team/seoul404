@@ -1,0 +1,100 @@
+import { useEffect, useMemo, useState } from "react";
+import { places, usePlaces } from "../../places";
+import { minZoom, project, seoul, tileSize, viewport, type Coordinates, type View } from "../model/streetMap";
+import { hiddenPreviewPoints } from "./hiddenPoints";
+import { fetchMapPoints, type MapPoints } from "./mapPoints";
+import { publicPoints, towerView } from "./publicPoints";
+
+export { publicPoints };
+
+// 현재 화면 중심에서 1.5km 안의 공개 장소만 동네 판정에 쓴다.
+// 서울 전체 보기나 등록된 동네 밖에서는 특정 동네에 귀속시키지 않는다.
+export function areaAtCenter(view: View, points: MapPoints) {
+  if (view.zoom <= seoul.zoom) return;
+  const world = tileSize * 2 ** view.zoom;
+  const pixelsPerMeter = world * Math.cosh(Math.PI * (1 - 2 * view.y / world)) / 40075016.686;
+  let distance = 1500 * pixelsPerMeter;
+  let area: string | undefined;
+  for (const place of places) {
+    if (place.game || place.visitOnHold) continue;
+    const point = points.get(place.id);
+    if (!point) continue;
+    const { x, y } = project(point, view.zoom);
+    const delta = Math.hypot(x - view.x, y - view.y);
+    if (delta < distance) {
+      distance = delta;
+      area = place.area;
+    }
+  }
+  return area;
+}
+
+export function useDiscoveryPoints(): MapPoints {
+  const catalog = usePlaces();
+  const [remote, setRemote] = useState<MapPoints>();
+
+  useEffect(() => {
+    const request = new AbortController();
+    fetchMapPoints(request.signal).then((points) => {
+      if (!request.signal.aborted) setRemote(points);
+    }).catch(() => {
+      // 연결 불가·빈 응답·검증 실패 시 기본 좌표를 유지한다.
+    });
+    return () => request.abort();
+  }, []);
+
+  return useMemo(() => {
+    const points = new Map<string, Coordinates>();
+    for (const { id, game, visitOnHold } of catalog) {
+      const fallback = game ? hiddenPreviewPoints.get(id) : publicPoints.get(id);
+      const point = visitOnHold ? (game ? fallback : undefined) : remote?.get(id) ?? fallback;
+      if (point) points.set(id, point);
+    }
+    return points;
+  }, [catalog, remote]);
+}
+
+// 멀리 떨어진 한두 곳 때문에 동네 전체가 너무 작아지지 않도록
+// 양 끝 10%는 초기 화면 계산에서만 제외한다. 핀은 원 좌표를 유지한다.
+function extent(values: number[], trimEdges: boolean) {
+  values.sort((a, b) => a - b);
+  const trim = trimEdges ? Math.floor(values.length / 10) : 0;
+  const low = values[trim];
+  const high = values[values.length - trim - 1];
+  return { center: (low + high) / 2, span: high - low };
+}
+
+export function districtView(area: string, points: MapPoints, hiddenOnly = false): View {
+  if (!hiddenOnly && area === "namsan") {
+    // 타워의 높이와 배율을 유지하고 백범광장과 한옥마을 양쪽에 같은 여백을 둔다.
+    const tower = points.get("tower");
+    const park = points.get("park");
+    const hanok = points.get("hanok");
+    if (tower && park && hanok) {
+      return project({ lat: tower.lat, lng: (park.lng + hanok.lng) / 2 }, towerView.zoom);
+    }
+  }
+
+  const closest = 17;
+  const pins = places.flatMap((place) => {
+    if (place.area !== area || !!place.game !== hiddenOnly || (!hiddenOnly && place.visitOnHold)) return [];
+    const point = points.get(place.id);
+    return point ? [project(point, closest)] : [];
+  });
+  if (!pins.length) return seoul;
+
+  const x = extent(pins.map((pin) => pin.x), !hiddenOnly);
+  const y = extent(pins.map((pin) => pin.y), !hiddenOnly);
+  // 검색창과 필터 아래부터 하단 조작부 위까지 핀을 배치한다.
+  const width = viewport.width - 2 * 40;
+  const top = hiddenOnly ? 212 : 185;
+  const bottom = hiddenOnly ? 680 : viewport.height - 116;
+  const fit = Math.min(1, width / x.span, (bottom - top) / y.span);
+  const zoom = Math.max(minZoom, closest + Math.floor(Math.log2(fit)));
+  const scale = 2 ** (zoom - closest);
+  return {
+    zoom,
+    x: x.center * scale,
+    y: y.center * scale + (viewport.height - top - bottom) / 2,
+  };
+}

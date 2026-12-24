@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import sharp from "sharp";
 import { StrictMode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -89,4 +90,23 @@ it("취소한 요청의 늦은 응답으로 화면과 설정을 바꾸지 않는
   get.mock.calls[0][0](position);
   expect(locate).not.toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem(key)!).location).toBe(false);
+});
+
+it("안내와 권한 거절 모두 투명한 포포를 추가 요청 없이 표시한다", async () => {
+  mockLocation().mockImplementationOnce((_, fail) => fail?.({ code: 1 } as GeolocationPositionError));
+  await openPrompt();
+  async function checkPopo() {
+    const src = screen.getByRole("dialog").querySelector("img")!.src;
+    expect(src).toMatch(/^data:image\/webp;base64,/);
+    const data = Uint8Array.from(atob(src.split(",")[1]), c => c.charCodeAt(0));
+    const { data: rgba, info } = await sharp(data).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { width, height } = info;
+    for (const offset of [0, width - 1, width * (height - 1), width * height - 1]) {
+      expect(rgba[offset * 4 + 3]).toBe(0);
+    }
+    return src;
+  }
+  const initial = await checkPopo();
+  fireEvent.click(screen.getByText("이번만 확인"));
+  expect(await checkPopo()).not.toBe(initial);
 });

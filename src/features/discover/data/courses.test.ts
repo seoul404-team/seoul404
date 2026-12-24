@@ -43,11 +43,13 @@ it("숨은 명소 추천은 해금 전 이름, 도착지, 외부 지도 링크�
   expect(screen.getByText("을지로 둘러보기").getAttribute("href")).toBe(href.district("euljiro"));
 });
 
-it("망원동 피크닉은 망원시장에서 시작해 망원한강공원에서 끝난다", () => {
+it("망원시장과 한강공원을 지나 망리단길로 가고 발견 지도와 출발지 길찾기를 구분한다", () => {
   const course = openCourse("mangwon");
-  expect([...course.querySelectorAll("ol a")].map((a) => a.getAttribute("href"))).toEqual(
-    ["market", "street", "river"].map(href.place),
+  expect([...course.querySelectorAll("ol a")].map(a => [a.querySelector("strong")?.textContent, a.getAttribute("href")])).toEqual(
+    ["market", "river", "street"].map(id => [byId(id)?.name, paths.discover]),
   );
-  expect(screen.getByText("출발지 지도 검색").getAttribute("href")).toBe(byId("market")?.mapUrl);
+  expect(screen.getByText("발견 지도에서 보기").getAttribute("href")).toBe(paths.discover);
+  const directions = screen.getByText("네이버지도 길찾기").getAttribute("href")!;
+  expect(decodeURIComponent(directions)).toMatch(/^https:\/\/map.naver.com\/p\/directions\/-\/[^/]+,망원시장,,\/-\/walk$/);
   expect(course.textContent).not.toContain(byId("riverside")!.name);
 });

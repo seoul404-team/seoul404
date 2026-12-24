@@ -69,9 +69,9 @@ it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표와
 it("실제 지도는 권한 없이 열리고 축소 시 겹치는 핀은 묶어 확대한다", async () => {
   const get = mockLocation();
   const router = visit(paths.discover);
-  expect(document.querySelector("[src*='tile.openstreetmap.org']")).toBeNull();
-  fireEvent.focus(screen.getByLabelText("장소 검색"));
-  fireEvent.click(screen.getByRole("link", { name: "실제 지도" }));
+  expect(document.querySelector("[src*='tile.openstreetmap.org']")).toBeTruthy();
+  fireEvent.click(screen.getByText("이런 곳 어때요?"));
+  fireEvent.click(await screen.findByRole("link", { name: "실제 지도" }));
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
   expect(router.state.location.pathname).toBe(paths.streetMap);
   expect(screen.getByRole("link", { name: /OpenStreetMap contributors/ }).getAttribute("href")).toContain("/copyright");
@@ -156,8 +156,8 @@ it("잠긴 장소의 위치를 노출하거나 핀을 빌리지 않는다", () =
 it("내 위치를 표시하고 이동할 때에도 좌표를 라우터에 저장하지 않으며 앞으로 가기에서 다시 요청하지 않는다", async () => {
   const get = mockLocation();
   const router = visit(paths.discover);
-  fireEvent.focus(screen.getByLabelText("장소 검색"));
-  fireEvent.click(screen.getByRole("link", { name: "실제 지도" }));
+  fireEvent.click(screen.getByText("이런 곳 어때요?"));
+  fireEvent.click(await screen.findByRole("link", { name: "실제 지도" }));
   fireEvent.click(await screen.findByLabelText("내 위치"));
   fireEvent.click(await screen.findByText("다음부터 안내 생략하고 확인"));
   const pin = await screen.findByLabelText("포포 · 내 위치");

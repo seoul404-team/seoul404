@@ -1,4 +1,4 @@
-import { byId, type Place } from "../../places";
+import { byId, places, type Place } from "../../places";
 
 // 2-1 서울 개요도(430×932). 동네별 고정 앵커이며 GPS 좌표가 아니다.
 // 개별 지점이 등록되지 않은 장소에서 동네 위치를 안내한다.
@@ -10,16 +10,20 @@ const districts = [
   { area: "gangnam", x: 269, y: 607 },
 ] as const;
 
-export const recommendations = [
-  { id: "mangwon", text: "시장에서 먹거리를 사서\n한강공원으로 피크닉 가기!" },
-  { id: "rain", text: "코엑스와 별마당도서관에서\n비를 피해 실내 산책하기" },
-  { id: "hidden", text: "을지로 골목에 숨어 있는\n세 곳을 게임으로 열어 보기" },
-] as const;
+const highlights: Record<string, string[]> = {
+  namsan: ["hanok", "jamdubong", "tower", "cable", "library", "piknic"],
+  mangwon: ["market", "river", "street", "mangwon-09"],
+  gangnam: ["coex", "starfield", "gangnam-03"],
+  seongsu: ["forest", "yeonmu", "seongsu-07"],
+  euljiro: ["euljiro-01", "euljiro-02", "euljiro-27"],
+};
 
-export function featured() {
-  return ["market", "tower", "gangnam-03", "seongsu-07", "euljiro-27", "mangwon-09"]
-    .map(byId)
-    .filter((p): p is Place => !!p && !p.game && !p.visitOnHold);
+export function featured(area?: string, isOpen: (p: Place) => boolean = p => !p.game) {
+  const ids = area ? highlights[area] : ["market", "tower", "gangnam-03", "seongsu-07", "euljiro-27", "mangwon-09"];
+  const picks = ids.map(byId).filter((p): p is Place => !!p && (!area || p.area === area) && isOpen(p) && !p.visitOnHold);
+  if (!area) return picks;
+  const rest = places.filter(p => p.area === area && !p.game && !p.visitOnHold && !ids.includes(p.id));
+  return [...picks, ...rest].slice(0, 3);
 }
 
 export function overviewPins(results: Place[]) {

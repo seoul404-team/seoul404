@@ -70,6 +70,7 @@ function visit(pathname: string, saveData = false) {
 }
 
 const tag = "a".repeat(32);
+const backgroundArt = ["/v8/travel/map.webp", "/v8/onboarding/gangnam.webp"];
 const reply = () => new Response("hero", { headers: { "Content-Type": "image/webp", "X-Photo-Tag": tag } });
 function data(url: string) {
   if (url === "/media/versions") return Response.json({
@@ -137,31 +138,43 @@ it("발견 카드가 개별 응답을 기다리는 중에 같은 사진 묶음�
   const result = gallery.request("place-0")!;
   expect(signal?.aborted).toBe(false);
   await gallery.initial;
-  expect(headers).toContainEqual(expect.objectContaining({ href: "/v8/discovery/map.webp", fetchPriority: "high" }));
+  expect(headers).toHaveLength(0);
   expect(fetch).toHaveBeenCalledWith("/pack-0", expect.anything());
   await start();
+  expect(headers.map(item => item.href)).toEqual(backgroundArt);
   expect(await (await result)?.text()).toBe("abcd");
   expect(signal?.aborted).toBe(true);
   expect(gallery.ready.get("place-0")).toBe(await result);
 });
 
-it("로컬에서도 공개 지도 핀을 먼저 받아 두며 잠긴 곳과 지도 밖은 제외한다", async () => {
+it("화면에 보이는 카드가 포함된 묶음을 다른 동네 표지와 화면 밖 카드보다 먼저 받는다", async () => {
+  const fetch = vi.fn(async (url: string) => data(url));
+  vi.stubGlobal("fetch", fetch);
+  const { gallery } = visit("/discover");
+  gallery.prioritize("namsan", ["place-4"]);
+  await gallery.initial;
+  expect(fetch.mock.calls[1][0]).toBe("/pack-4");
+  await vi.waitFor(() => expect(gallery.ready.size).toBe(11));
+  expect(fetch).toHaveBeenCalledTimes(packs.length + 1);
+});
+
+it("로컬 발견 진입 시 실제 좌표가 화면 안에 있는 공개 카드만 한 번씩 준비한다", async () => {
   vi.resetModules();
-  const { cachedPhoto, getPlacePhoto, watchPlacePhotos } = await import("./photos");
-  vi.stubGlobal("window", { setInterval, clearInterval });
+  const { cachedPhoto, getPlacePhoto } = await import("./photos");
+  const location = { pathname: "/discover" };
+  vi.stubGlobal("window", { setInterval: vi.fn(), location });
+  vi.stubGlobal("location", location);
+  vi.stubGlobal("navigator", {});
   vi.stubGlobal("document", new EventTarget());
-  list.mockResolvedValue({ data: ["mokmyeok", "ilmi", "market"].map(id =>
+  list.mockResolvedValue({ data: ["tower", "mokmyeok", "ilmi", "market", "huam"].map(id =>
     ({ name: id + ".webp", metadata: { eTag: tag } })) });
   const photo = new Blob(["photo"], { type: "image/webp" });
   download.mockResolvedValue({ data: photo, error: null });
-  const stop = watchPlacePhotos(["mokmyeok", "ilmi"]);
-  try {
-    await vi.waitFor(() => expect(cachedPhoto("mokmyeok")).toBe(photo));
-    expect(await getPlacePhoto("mokmyeok")).toBe(photo);
-    expect(download).toHaveBeenCalledExactlyOnceWith("mokmyeok.webp", { cacheNonce: tag });
-  } finally {
-    stop();
-  }
+  await import("../../../startPhotos");
+  await vi.waitFor(() => expect(cachedPhoto("mokmyeok")).toBe(photo));
+  expect(await getPlacePhoto("tower")).toBe(photo);
+  expect(await getPlacePhoto("mokmyeok")).toBe(photo);
+  expect(download.mock.calls.map(([path]) => path).sort()).toEqual(["mokmyeok.webp", "tower.webp"]);
 });
 
 it.each(["/", "/onboarding"])("%s 재생 중에는 첫 프레임 이후 유휴 시간에 한 묶음만 요청한다", async (path) => {
@@ -177,8 +190,7 @@ it.each(["/", "/onboarding"])("%s 재생 중에는 첫 프레임 이후 유휴 �
   expect(headers).toHaveLength(0);
   gallery.warmSplash();
   gallery.warmSplash();
-  expect(headers).toHaveLength(3);
-  expect(headers[0].href).toBe("/v8/discovery/map.webp");
+  expect(headers.map(item => item.href)).toEqual(backgroundArt);
   expect(headers.every(h => h.fetchPriority === "low")).toBe(true);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(idle).toHaveLength(1);
@@ -206,7 +218,7 @@ it("데이터 절약 중에는 스플래시에서 지도와 사진 묶음을 요
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-it("유휴 콜백이 없는 브라우저도 다음 프레임까지 사진 묶음을 미루고 발견 지도는 한 번만 받는다", async () => {
+it("유휴 콜백이 없으면 사진 묶음은 다음 프레임으로 미루고 지도 타일은 미리 받지 않는다", async () => {
   const fetch = vi.fn(async (url: string) => data(url));
   vi.stubGlobal("fetch", fetch);
   const { gallery, headers } = visit("/onboarding");
@@ -214,7 +226,7 @@ it("유휴 콜백이 없는 브라우저도 다음 프레임까지 사진 묶음
   Object.assign(window, { requestAnimationFrame: (fn: () => void) => frames.push(fn) });
   gallery.warmSplash();
   await gallery.initial;
-  expect(headers.filter(h => h.href === "/v8/discovery/map.webp")).toHaveLength(1);
+  expect(headers.map(item => item.href)).toEqual(backgroundArt);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(frames).toHaveLength(1);
   frames.shift()!();
