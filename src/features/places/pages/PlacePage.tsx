@@ -12,6 +12,7 @@ import { guides } from "../../discover/data/guides";
 import { guideCopy } from "../../discover/data/guideCopy";
 import { useSheetDrag } from "../hooks/useSheetDrag";
 import { useTravel } from "../hooks/useTravel";
+import { proseLang, usePlaceProse } from "../hooks/usePlaceProse";
 import { byId, kind, title } from "../model/place";
 import { Cover } from "../ui/Cover";
 import { District } from "../ui/District";
@@ -28,6 +29,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const { placeId } = useParams();
   const { state } = useLocation();
   const place = byId(placeId ?? "");
+  const prose = usePlaceProse(place);
   const { cleared, state: profile } = useGameStore();
   const { locked, back } = useTravel();
   const navigate = useNavigate();
@@ -113,18 +115,18 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         {p.price && (
           <>
             <h2>{tr("대표 가격")}</h2>
-            <p lang="ko">{p.price}</p>
+            <p lang={proseLang(prose.price ?? "")}>{prose.price}</p>
           </>
         )}
         <h2>{tr("가는 법")}</h2>
-        <p lang="ko">{p.directions}</p>
+        <p lang={proseLang(prose.directions ?? "")}>{prose.directions}</p>
         <h2>{tr("여기서 쓰는 팁")}</h2>
         <p>
           {guide ? (
             <Link to={href.guide(guide.id)}>
               {guideCopy(profile.language).tr(guide.title)} <LineIcon name="chevron-right" size={14} />
             </Link>
-          ) : p.tip ? <span lang="ko">{p.tip}</span> : tr(p.summary ?? "")}
+          ) : p.tip ? <span lang={proseLang(prose.tip ?? "")}>{prose.tip}</span> : tr(p.summary ?? "")}
         </p>
         <MapActions place={p} summary />
       </section>

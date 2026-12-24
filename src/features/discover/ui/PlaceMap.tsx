@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, useTravel, type Place } from "../../places";
+import { districtPhotos, filterPlaces, filters, hasMapPoint, namsanGroups, photoIntent, places, previewIntent, title, unlock, usePlaceProse, useTravel, type Place } from "../../places";
 import { overviewPins } from "../data/seoul";
 import { namsanFocus } from "../data/map";
 import { useMapView } from "../hooks/useMapView";
@@ -52,6 +52,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
     ?? list.find((p) => isOpen(p) && hasMapPoint(p.id))
     ?? list.find(isOpen)
     ?? list[0];
+  const prose = usePlaceProse(active);
   const hidden = active && locked(active);
   const category = active?.tags.includes(current)
     ? current
@@ -154,7 +155,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
             {tr(district)} · {tr(category)}
           </p>
           <p>
-            {hidden ? unlockText(unlock(active), active.game, active.minStars) : directions ? active.directions : (active.hours ? hoursText(active.hours) : tr(active.hint))}
+            {hidden ? unlockText(unlock(active), active.game, active.minStars) : directions ? prose.directions : (active.hours ? hoursText(active.hours) : tr(active.hint))}
           </p>
           <div>
             <Link

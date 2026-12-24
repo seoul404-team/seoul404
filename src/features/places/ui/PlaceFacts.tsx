@@ -1,4 +1,5 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
+import { proseLang, usePlaceProse } from "../hooks/usePlaceProse";
 import star from "./icons/star.svg?inline";
 import pin from "./icons/pin.svg?inline";
 import clock from "./icons/clock.svg?inline";
@@ -7,12 +8,13 @@ import type { Place } from "../data/catalog";
 
 export function PlaceFacts({ place, compact = false }: { place: Place; compact?: boolean }) {
   const { tr, hoursText } = useDiscoveryCopy();
+  const { reason, directions, price, tip } = usePlaceProse(place);
   const facts = [
-    [star, "왜 좋은지", place.reason ?? place.hint],
-    [pin, "가는 법", place.directions],
+    [star, "왜 좋은지", reason ?? tr(place.hint)],
+    [pin, "가는 법", directions],
     [clock, "영업시간", place.hours && hoursText(place.hours)],
-    [star, "대표 가격", compact ? undefined : place.price],
-    [bulb, "여기서 쓰는 팁", place.tip],
+    [star, "대표 가격", compact ? undefined : price],
+    [bulb, "여기서 쓰는 팁", tip],
   ] as const;
   return (
     <div className="tv-facts">
@@ -22,7 +24,7 @@ export function PlaceFacts({ place, compact = false }: { place: Place; compact?:
             <img src={icon} alt="" />
             <div>
               <h2>{tr(label)}</h2>
-              <p lang={label === "영업시간" ? undefined : "ko"}>{value}</p>
+              <p lang={proseLang(value)}>{value}</p>
             </div>
           </div>
         ) : null,

@@ -1,6 +1,7 @@
 .gallery {
   display: flex;
   gap: 8px;
+  margin-top: 12px;
   overflow-x: auto;
   scrollbar-width: none;
   &:empty { display: none; }
