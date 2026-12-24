@@ -1,3 +1,4 @@
+@use "../../shared/i18n/typography";
 @use "../../shared/styles/tokens" as *;
 
 .rm-collection,
@@ -295,4 +296,21 @@
   display: grid;
   place-items: center;
   transform: rotate(180deg);
+}
+
+.rm-collection, .rm-search {
+  @include typography.readable;
+  &:not(:lang(ko)) .rm-card-grid {
+    button { height: auto; min-height: 140px; }
+    .rm-art + span {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      b { white-space: normal; overflow-wrap: anywhere; }
+    }
+  }
+  &:is(:lang(ja), :lang(zh)) {
+    .rm-collection-tabs button, .rm-chips button { font-weight: 400; }
+    h1 small, h2 small { font-weight: 400; }
+    .rm-card-grid b, [data-tour="achievements"] b { font-weight: 500; }
+  }
 }

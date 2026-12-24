@@ -5,11 +5,13 @@ export function Dialog({
   close,
   kind = "sheet",
   label,
+  closeLabel = "닫기",
 }: {
   children: ReactNode;
   close: () => void;
   kind?: "sheet" | "intro" | "unlock";
   label: string;
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Dialog({
       }}
     >
       <article>
-        {kind === "sheet" && <button className="rm-handle" aria-label="닫기" onClick={close} />}
+        {kind === "sheet" && <button className="rm-handle" aria-label={closeLabel} onClick={close} />}
         {children}
       </article>
     </dialog>
