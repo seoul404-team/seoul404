@@ -278,8 +278,6 @@
   position:absolute; bottom:30px; width:48px; height:59.2px; background:center/contain no-repeat;
   display:flex; justify-content:center; padding-top:4.5px;
   img { width:40px; height:40px; object-fit:cover; border-radius:50%; image-rendering:pixelated; }
-  // 3916:28654 SVG의 40px 원 주위에 포함된 투명 여백을 유지한다.
-  .sm-focus-tower { position:absolute; top:-3.68px; width:auto; height:auto; max-width:none; }
 }
 .sm-locate {
   width:44px; height:44px; background:white; box-shadow:inset 0 0 0 1.5px #d1d1d4; border-radius:12px; display:grid; place-items:center;

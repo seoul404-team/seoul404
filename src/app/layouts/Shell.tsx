@@ -7,7 +7,7 @@ import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
 import { byId, useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
-const tabIcons = import.meta.glob<string>(["/public/v8/confirmed/tab-*.webp", "/public/v8/discovery/guide*.svg"], {
+const tabIcons = import.meta.glob<string>("/public/v8/confirmed/tab-*.svg", {
   eager: true, query: "?inline", import: "default",
 });
 
@@ -58,8 +58,8 @@ export function Shell() {
             <NavLink end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
               state={page === "guides" ? { area: guideArea } : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
-                <img src={page === "guides" ? tabIcons["/public/v8/discovery/guide.svg"] : tabIcons[`/public/v8/confirmed/tab-${page}.webp`]} alt="" />
-                <img src={page === "guides" ? tabIcons["/public/v8/discovery/guide-active.svg"] : tabIcons[`/public/v8/confirmed/tab-${page}-active.webp`]} alt="" />
+                <img src={tabIcons[`/public/v8/confirmed/tab-${page}.svg`]} alt="" />
+                <img src={tabIcons[`/public/v8/confirmed/tab-${page}-active.svg`]} alt="" />
               </span>
               {copy.tabs[page]}
             </NavLink>

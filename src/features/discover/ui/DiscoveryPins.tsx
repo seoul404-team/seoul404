@@ -39,6 +39,7 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, sel
   const category = activeCategory && !group ? filter : place.category;
   const name = locked ? hiddenPinLabel : place.name;
   const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
+  const squarePin = !!place.game || illustrated;
   return (
     <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
       data-illustrated={illustrated} data-pin-category={category}
@@ -46,18 +47,16 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, sel
       data-active={activeCategory}
       data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · 잠김" : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id)}>
-      {place.game || illustrated ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
+      {squarePin ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
         <PlaceVisual place={place} src={locked ? place.lockedThumb : undefined} alt="" draggable={false} />
         {reveal && <UnlockEffect place={place} />}
       </span> : selected ? <span className="sm-focus" style={{ backgroundImage: `url("${mapIcon("bubble")}")` }}>
-        {place.id === "tower"
-          ? <img alt="" className="sm-focus-tower" decoding="sync" src={mapIcon("focus")} />
-          : <PlaceVisual place={place} alt="" decoding="sync" />}
+        <PlaceVisual place={place} alt="" decoding="sync" />
       </span> : <span className="sm-dot">
         {group ? <Shape shape={group.shape} /> : <span className="sm-category-icon" aria-hidden="true"
           style={{ maskImage: `url("${mapIcon(icon)}")` }} />}
       </span>}
-      {!reveal && group && (place.game || illustrated || selected) && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
+      {!selected && group && squarePin && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
       {count > 1 && <span className="sm-pin-count" aria-hidden="true">{count}</span>}
       {!reveal && label && <small style={{
         left: label.left - left + 22, top: label.top - top + 22, width: label.width,
