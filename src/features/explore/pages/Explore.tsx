@@ -1,14 +1,15 @@
 import "../explore.scss";
-import { type AnimationEvent, type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { type AnimationEvent, type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
 import { chapters, games, gameTitle, maxStars, type Game } from "../../games";
-import { setFog, useGameStore } from "../../progress";
-import { chapterAt, fogHeight, mapPosition } from "../data/mapPoints";
-import { stagePicture, steppingStones } from "../model/pixelArt";
+import { seeStory, setFog, useGameStore } from "../../progress";
+import { ComicStrip, Talk } from "../../story";
+import { bubbleSpot, chapterAt, fogHeight, mapPosition } from "../data/mapPoints";
+import { bubblePicture, stagePicture, steppingStones } from "../model/pixelArt";
 import { MapScenery } from "../ui/MapScenery";
 import { Walker } from "../ui/Walker";
 import { LockNotice } from "./LockNotice";
@@ -61,6 +62,15 @@ export function Explore() {
     return request?.placeId || request?.gameId ? "game" : null;
   });
   const focused = panel && panel !== "game" ? panel.target : selected;
+  // 동네의 첫 게임 앞에 처음 도착하면 대사를 한 번 자동으로 연다.
+  const [story, setStory] = useState<{ kind: "talk" | "comic"; chapter: number } | null>(() => {
+    const { chapter, code } = selected;
+    const arrived = !panel && games.find((g) => g.chapter === chapter)!.code === code;
+    return arrived && !state.talked?.includes(chapter) ? { kind: "talk", chapter } : null;
+  });
+  useEffect(() => {
+    if (story) seeStory(story.kind === "talk" ? "talked" : "watched", story.chapter);
+  }, [story]);
   const map = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const point = useRef<HTMLButtonElement>(null);
@@ -125,7 +135,10 @@ export function Explore() {
             if (top + point.current.offsetHeight < 74 || top > el.clientHeight) setPanel(null);
           }
           const y = ((el.scrollTop + el.clientHeight * 0.45) / el.scrollHeight) * 3600;
-          setZone(chapterAt(y));
+          // 고른 게임이 화면에 보이면 그 동네 이름을 유지한다.
+          const spot = point.current ? point.current.offsetTop - el.scrollTop : -1;
+          const bottom = el.clientHeight - (popup.current?.offsetHeight ?? 0) - 20;
+          setZone(panel && spot > 70 && spot < bottom ? focused.chapter : chapterAt(y));
         }}
       >
         <div className="ga-land">
@@ -161,6 +174,7 @@ export function Explore() {
                       return;
                     }
                     select(g);
+                    setZone(g.chapter);
                     setPanel("game");
                   }}
                 >
@@ -176,7 +190,34 @@ export function Explore() {
                 </button>
               );
             })}
-            <Walker target={focused.code} color={state.color} />
+            {chapters.flatMap((area, i) => {
+              const chapter = i + 1;
+              if (!games.some((g) => g.chapter === chapter && canPlay(g.code))) return [];
+              return (["talk", "comic"] as const).map((kind) => {
+                const { style, flipped } = bubbleSpot(kind, chapter);
+                const seen = kind === "talk"
+                  ? !!state.talked?.includes(chapter)
+                  : !!state.watched?.includes(chapter) || !!state.viewedChapters?.includes(chapter);
+                return (
+                  <button
+                    type="button"
+                    className="ga-bubble"
+                    key={kind + chapter}
+                    aria-label={area + (kind === "talk" ? " 대사 보기" : " 컷씬 보기")}
+                    data-new={!seen || undefined}
+                    style={style}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPanel(null);
+                      setStory({ kind, chapter });
+                    }}
+                  >
+                    <img src={bubblePicture(kind, seen, flipped)} alt="" />
+                  </button>
+                );
+              });
+            })}
+            {story?.kind !== "talk" && <Walker target={focused.code} color={state.color} />}
           </div>
         </div>
       </div>
@@ -184,9 +225,7 @@ export function Explore() {
         <Link to={paths.base} aria-label="기지로">
           <img src="/v8/map-back.svg" alt="" />
         </Link>
-        <h1>
-          {zone} {chapters[zone - 1]}
-        </h1>
+        <h1 key={zone}>{chapters[zone - 1]}</h1>
         <span>
           <Star size={24} alt="별" />
           {stars} / {maxStars}
@@ -241,6 +280,12 @@ export function Explore() {
             게임하러 가기
           </Link>
         </article>
+      )}
+      {story?.kind === "talk" && (
+        <Talk chapter={story.chapter} color={state.color} sound={state.sound} onDone={() => setStory(null)} />
+      )}
+      {story?.kind === "comic" && (
+        <ComicStrip chapter={story.chapter} sound={state.sound} lastHint="화면을 누르면 맵으로 돌아가요" onDone={() => setStory(null)} />
       )}
     </section>
   );

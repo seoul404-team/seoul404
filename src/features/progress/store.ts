@@ -35,6 +35,11 @@ export function finishComic(chapter: number) {
   if (updated !== current) update(updated);
 }
 
+export function seeStory(kind: "talked" | "watched", chapter: number) {
+  const seen = current[kind] ?? [];
+  if (!seen.includes(chapter)) update({ [kind]: [...seen, chapter] });
+}
+
 export function setFog(value: boolean) {
   fog = value;
   listeners.forEach((fn) => fn());

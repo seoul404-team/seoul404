@@ -1,0 +1,169 @@
+.st-talk, .st-comic {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+.st-skip, .st-auto {
+  position: absolute;
+  z-index: 1;
+  top: max(20px, env(safe-area-inset-top));
+  height: 36px;
+  border-radius: 18px;
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: 0 2px #0002;
+  font-size: 14px;
+  font-weight: 700;
+  &::after { content: ""; position: absolute; inset: -6px -8px; }
+}
+.st-skip { right: 14px; width: 62px; padding: 0; }
+.st-auto {
+  left: 14px;
+  padding: 0 15px;
+  &[aria-pressed="true"] { background: #893fff; color: #fff; }
+}
+
+// 대화창: 원본의 도트 글꼴과 색
+.st-talk {
+  background: #0a0a0e94;
+  font-family: Galmuri11, monospace;
+}
+.st-cast {
+  position: absolute;
+  inset: auto 18px calc(224px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.st-actor {
+  position: relative;
+  margin: 0 6px;
+  &[data-off] { opacity: .45; }
+  > span { display: block; position: relative; }
+  i {
+    display: block;
+    width: clamp(120px, 40vw, 162px);
+    max-width: 162px;
+    aspect-ratio: 30 / 26;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+  }
+  [data-mood="surprised"]::before, [data-mood="thinking"]::before {
+    content: "!";
+    position: absolute;
+    z-index: 1;
+    left: 47%;
+    top: 0;
+    translate: -50% -50%;
+    color: #ffd84a;
+    font-size: 28px;
+    font-weight: 700;
+    text-shadow: 2px 0 #14152f, -2px 0 #14152f, 0 2px #14152f, 0 -2px #14152f;
+  }
+  [data-mood="thinking"]::before { content: "..."; color: #fff; letter-spacing: 2px; top: -6px; }
+}
+.st-box {
+  position: absolute;
+  inset: auto 14px calc(16px + env(safe-area-inset-bottom));
+  height: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px 20px 14px;
+  border: 2px solid #14152f;
+  border-radius: 14px;
+  background: #fff7e3;
+  color: #2a2440;
+  box-shadow: inset 0 -3px #ecdcb8, 0 4px #0000004d;
+  font-family: inherit;
+  text-align: left;
+  &:focus-visible { outline-offset: -5px; }
+  > b {
+    position: absolute;
+    top: -14px;
+    left: 14px;
+    padding: 5px 11px 4px;
+    border-radius: 8px;
+    background: #14152f;
+    color: #c6f36b;
+    font-size: 14px;
+    line-height: 1;
+  }
+  &[data-who="cat"] > b { color: #ffbfe0; }
+  > span {
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.55;
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+  small {
+    width: 100%;
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    color: #8f86a8;
+    font-size: 12px;
+    i { font-style: normal; }
+  }
+  &[data-who="action"] > span { color: #8f86a8; }
+  &[data-who="sound"] {
+    background: repeating-linear-gradient(#0000 0 3px, #7dff9a14 3px 4px), #10202a;
+    box-shadow: 0 4px #0000004d;
+    > span { color: #7dff9a; text-shadow: 2px 0 #ff3d6e80, -2px 0 #3de0ff80; }
+    small { color: #3f8a5a; }
+  }
+}
+
+// 챕터 끝 컷씬: 만화책 한 쪽처럼 흰 여백 안에 그린다.
+.st-comic {
+  z-index: 7;
+  background: #fff;
+  .st-page { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; background: none; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  p {
+    position: absolute;
+    inset: auto 0;
+    color: #8e8e93;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-actor i { animation: st-blink 1.9s steps(1) infinite; }
+  .st-actor[data-who="cat"] i { animation-delay: -.95s; }
+  .st-actor [data-mood="calm"] { animation: st-hop .3s steps(3); }
+  .st-actor [data-mood="happy"] { animation: st-hop .3s steps(3) 2; }
+  .st-actor [data-mood="surprised"] { animation: st-jolt .35s steps(4); }
+  .st-actor [data-mood="sad"] { animation: st-sink .5s steps(4) forwards; }
+  .st-actor [data-mood="surprised"]::before { animation: st-bang .4s steps(3); }
+  .st-actor [data-mood="thinking"]::before { animation: st-dots 1.2s steps(1) infinite; }
+  .st-box[data-mood="surprised"] { animation: st-shake .32s steps(6); }
+  .st-box[data-who="sound"] { animation: st-glitch .18s steps(2) 4; }
+  .st-box[data-who="sound"] > span { animation: st-jitter .12s steps(2) infinite; }
+  .st-box small i { animation: st-next .6s steps(2) infinite; }
+  .st-comic { animation: st-fade .4s ease-out; }
+}
+@keyframes st-blink { 92% { background-position-x: var(--blink); } }
+@keyframes st-hop { 50% { transform: translateY(-10px); } }
+@keyframes st-sink { to { transform: translateY(8px); } }
+@keyframes st-jolt {
+  25% { transform: translateY(-18px); }
+  50% { transform: translateY(-6px); }
+  75% { transform: translate(3px, -10px); }
+}
+@keyframes st-bang { 0% { scale: .6; } 60% { scale: 1.3; } }
+@keyframes st-dots { 0% { content: "."; } 33% { content: ".."; } 66% { content: "..."; } }
+@keyframes st-shake {
+  20% { transform: translate(-6px, 2px); }
+  40% { transform: translate(5px, -2px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translate(3px, 1px); }
+}
+@keyframes st-glitch { 50% { transform: translateX(-3px); filter: brightness(1.6); } }
+@keyframes st-jitter { 50% { translate: 1px 0; } }
+@keyframes st-next { 50% { translate: 0 3px; } }
+@keyframes st-fade { from { opacity: 0; } }

@@ -135,7 +135,7 @@ it("챕터를 마치고 나갔다가 돌아와도 다음 이야기를 볼 수 �
     finish(g, g.code, { stars: 1, score: 500, unit: "점" });
   const router = await visit(paths.gameList);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
-  fireEvent.click(await screen.findByRole("link", { name: "망원동 탐사 열기" }));
+  fireEvent.click(await screen.findByText("SKIP"));
   await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
   router.dispose();
   cleanup();
@@ -224,5 +224,53 @@ it("5-10은 플레이 기록에 따라 스탬프와 별을 표시하고 다음 �
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   await screen.findByRole("link", { name: "목록" });
   expect(router.state.location.pathname).toBe(paths.exploration);
+  router.dispose();
+});
+
+it("동네에 처음 도착하면 대사가 한 번만 자동으로 나오고 말풍선으로 다시 본다", async () => {
+  const router = await visit(paths.exploration);
+  expect(screen.getByRole("heading", { name: "남산" })).toBeTruthy();
+  const talk = screen.getByRole("dialog", { name: "동네 이야기" });
+  const box = () => screen.getByRole("button", { name: /^포포: / });
+  expect(box().getAttribute("aria-label")).toBe("포포: 으앗! 여기는 어디지?");
+  // 첫 번째 누름은 문장을 다 보여주고, 두 번째 누름이 다음 대사로 넘긴다.
+  fireEvent.click(box());
+  expect(talk.textContent).toContain("1 / 10");
+  expect(box().textContent).toContain("으앗! 여기는 어디지?");
+  fireEvent.click(box());
+  expect(talk.textContent).toContain("2 / 10");
+  fireEvent.click(screen.getByText("SKIP"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  router.dispose();
+  cleanup();
+  vi.resetModules();
+  const again = await visit(paths.exploration);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "을지로 대사 보기" }));
+  expect(screen.getByRole("dialog").textContent).toContain("1 / ");
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await setFog(true);
+  expect(screen.queryByRole("button", { name: "을지로 대사 보기" })).toBeNull();
+  expect(screen.getByRole("button", { name: "남산 컷씬 보기" })).toBeTruthy();
+  again.dispose();
+});
+
+it("맵에서 본 컷씬은 칸을 모두 넘기면 맵으로 돌아오고 진행은 바뀌지 않는다", async () => {
+  const router = await visit(paths.exploration);
+  fireEvent.click(screen.getByText("SKIP"));
+  fireEvent.click(screen.getByRole("button", { name: "을지로 컷씬 보기" }));
+  const now = vi.spyOn(performance, "now");
+  const start = performance.now();
+  for (const step of [1, 2, 3]) {
+    now.mockReturnValue(start + step * 1000);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(step + " / 3$") }));
+  }
+  now.mockRestore();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(router.state.location.pathname).toBe(paths.exploration);
+  const saved = JSON.parse(localStorage.getItem("seoul404:local-v9:1")!);
+  expect(saved).toMatchObject({ talked: [1], watched: [5] });
+  expect(saved.viewedChapters ?? []).toEqual([]);
   router.dispose();
 });

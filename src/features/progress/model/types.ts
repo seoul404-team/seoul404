@@ -24,6 +24,9 @@ export type State = {
   savedIn?: Record<string, string>;
   trip?: { start: string; end: string };
   viewedChapters?: number[];
+  // 맵에서 본 동네별 대사와 컷씬. 진행에는 영향을 주지 않고 말풍선 색과 자동 재생에만 쓴다.
+  talked?: number[];
+  watched?: number[];
   best: Record<string, number>;
   plays: Record<string, number>;
   highs: Record<string, number>;
