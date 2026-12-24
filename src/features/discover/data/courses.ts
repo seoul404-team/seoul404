@@ -70,8 +70,8 @@ export function isWalkingCourse(id: unknown): id is keyof typeof walkingCourses 
 
 export const courses = {
   ...walkingCourses,
-  // 을지로4가역 인근의 세 장소를 게임 해금 순서로 보여준다.
-  hidden: { name: "한 블록 옆 숨은 명소", ids: ["euljiro-32", "euljiro-31", "euljiro-30"] },
+  // 을지로4가역 인근의 장소를 게임 해금 순서로 보여준다.
+  hidden: { name: "한 블록 옆 숨은 명소", ids: ["euljiro-32", "euljiro-30"] },
   rain: {
     name: "비 오는 날 가기 좋은 곳",
     ids: ["coex", "starfield"],
