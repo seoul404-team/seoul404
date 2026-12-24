@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
-import { useLocation, useNavigate, useNavigationType, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { byId, District, useTravel } from "../../places";
+import { isWalkingCourse, walkingCourses } from "../data/courses";
 
 export function DistrictPage() {
   const { districtId } = useParams();
@@ -21,5 +22,8 @@ export function DistrictPage() {
     void navigate(href.place(openId), { state: { districtKey: key, fromPin: true } });
   }, [openId, action, navigate, key]);
 
-  return <District area={districtId ?? ""} fromPin={fromPin} />;
+  const course = isWalkingCourse(districtId) ? <Link className="v-btn light" to={href.course(districtId)}>
+    {walkingCourses[districtId].name}
+  </Link> : undefined;
+  return <District area={districtId ?? ""} fromPin={fromPin} courseLink={course} />;
 }

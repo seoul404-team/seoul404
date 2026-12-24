@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
 import { byId } from "../../places";
 import { Course } from "../pages/Course";
-import { courses } from "./courses";
+import { courseStops, courses, recommendations, walkingCourses } from "./courses";
+import { publicPoints } from "./publicPoints";
 
 afterEach(cleanup);
 
@@ -25,7 +26,7 @@ it("비 오는 날 추천은 코엑스와 별마당도서관을 안내하고 강
   expect(screen.getByText("코엑스").closest("a")?.getAttribute("href")).toBe(href.place("coex"));
   expect(screen.getByText("별마당도서관").closest("a")?.getAttribute("href")).toBe(href.place("starfield"));
   expect(screen.getByText("강남 둘러보기").getAttribute("href")).toBe(href.district("gangnam"));
-  expect(course.querySelector(".tv-course-map")).toBeNull();
+  expect(course.querySelector(".walking-map")).toBeNull();
   expect(screen.queryByText("길찾기")).toBeNull();
 });
 
@@ -39,9 +40,36 @@ it("숨은 명소 추천은 해금 전 이름, 도착지, 외부 지도 링크�
     expect(course.textContent).not.toContain(place.name);
     expect(course.textContent).not.toContain(place.directions);
   }
-  expect(course.querySelector('a[href^="http"], .tv-course-map')).toBeNull();
+  expect(course.querySelector('a[href^="http"], .walking-map')).toBeNull();
   expect(screen.getByText("을지로 둘러보기").getAttribute("href")).toBe(href.district("euljiro"));
 });
+
+it.each(["namsan", "mangwon", "gangnam", "seongsu", "euljiro"] as const)(
+  "%s 권역에 공개 경유지와 지도 핀, 추천 진입점을 제공한다", (id) => {
+    const page = openCourse(id);
+    expect(screen.getByRole("heading", { level: 1, name: walkingCourses[id].name })).toBeTruthy();
+    expect(recommendations(id)[0].id).toBe(id);
+    expect(recommendations().some(card => card.id === id)).toBe(true);
+    const map = within(screen.getByRole("group", { name: "코스 방문 순서" }));
+    const stops = courseStops(id);
+    expect(stops).toHaveLength(walkingCourses[id].ids.length);
+    stops.forEach((place, i) => {
+      expect(place).toMatchObject({ area: id, game: undefined, visitOnHold: false });
+      expect(publicPoints.has(place.id)).toBe(true);
+      expect(map.getByRole("link", { name: `${i + 1}. ${place.name}` }).getAttribute("href")).toBe(paths.discover);
+    });
+    const buttons = map.getAllByRole("link");
+    for (const [index, button] of buttons.entries()) {
+      const location = (el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)];
+      const [x, y] = location(button);
+      for (const other of buttons.slice(index + 1)) {
+        const [otherX, otherY] = location(other);
+        expect(Math.hypot(x - otherX, y - otherY)).toBeGreaterThanOrEqual(38);
+      }
+    }
+    if (id !== "mangwon") expect(page.querySelectorAll(".tv-stop time")).toHaveLength(stops.length);
+  },
+);
 
 it("망원시장과 한강공원을 지나 망리단길로 가고 발견 지도와 출발지 길찾기를 구분한다", () => {
   const course = openCourse("mangwon");

@@ -14,18 +14,19 @@ type Props = {
   filter: string;
   area?: string;
   results: Place[];
+  course?: { name: string; stops: Place[]; close: () => void };
   choose: (place: Place) => void;
   following?: boolean;
   showDistrict: (area: string) => void;
 };
 
-export function RecommendationSheet({ expanded, changeSheet, filter, area, results, choose, following, showDistrict }: Props) {
+export function RecommendationSheet({ expanded, changeSheet, filter, area, results, course, choose, following, showDistrict }: Props) {
   const { saved, isOpen, groupFor, countOpen } = useTravel();
   const [saving, setSaving] = useState<string>();
   const all = filter === "전체";
   const local = area ? results.filter(p => p.area === area) : results;
-  const items = all ? featured(area, isOpen) : local;
-  const heading = all ? "이런 곳 어때요?" : filter + " " + items.length;
+  const items = course?.stops ?? (all ? featured(area, isOpen) : local);
+  const heading = course?.name ?? (all ? "이런 곳 어때요?" : filter + " " + items.length);
   const sheet = useRef<HTMLElement>(null);
   const start = useRef<{ id: number; x: number; y: number; scale: number; offset: number } | null>(null);
   const dragged = useRef(false);
@@ -113,7 +114,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
       >
         <span>{heading}</span>
       </button>
-      {all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList}
+      {course ? <button type="button" className="sm-area-count" onClick={course.close}>코스 닫기</button> : all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList}
         state={{ filter }} {...photoIntent(area ? districtPhotos[area] : undefined)}>
         {area ? title(area) : "서울 전체"} · 열린 곳 {countOpen(local)}/{local.length}
       </Link>}
@@ -139,7 +140,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
             if (dy > 44 && dy > Math.abs(finger.clientX - origin.x)) changeSheet(false);
           }}
         >
-          {all && (
+          {all && !course && (
             <HorizontalScroll className="sm-courses" data-restore-scroll="courses">
               {recommendations(area).map((card) => (
                 <Link to={href.course(card.id)} key={card.id} state={{ area }}>
@@ -160,7 +161,7 @@ export function RecommendationSheet({ expanded, changeSheet, filter, area, resul
               </span>
             </>;
             return <div className="sm-recommendation" key={p.id}>
-              {area ? <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button> :
+              {area || course ? <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button> :
                 <Link to={href.place(p.id)} state={{ filter }} {...previewIntent(p, locked)}>{content}</Link>}
               {!locked && <button type="button" className="sm-save" aria-label={p.name + (group ? " 저장 그룹 변경" : " 저장")}
                 aria-haspopup="dialog" onClick={() => setSaving(p.id)}>

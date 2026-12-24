@@ -8,11 +8,13 @@ import { areas, placeArtSrc, places, title } from "../src/features/places";
 import { hasMapPoint, mapPoint } from "../src/features/discover/data/map";
 
 import { mapFade } from "../src/features/discover/model/mapDesign";
+import { courseStops } from "../src/features/discover/data/courses";
+import { courseMapStops, courseMapView } from "../src/features/discover/model/courseMap";
 import { districtView, publicPoints } from "../src/features/discover/data/discoveryPoints";
 import { hiddenPreviewPoints } from "../src/features/discover/data/hiddenPoints";
 import { fetchMapPoints } from "../src/features/discover/data/mapPoints";
 import { towerView } from "../src/features/discover/data/publicPoints";
-import { accuracyRadius, project, screenPoint, visibleTiles } from "../src/features/discover/model/streetMap";
+import { accuracyRadius, project, screenPoint, viewport, visibleTiles } from "../src/features/discover/model/streetMap";
 
 // 실제 서버의 비공개 데이터 없이 승인된 응답과 잠금 조건을 함께 검증한다.
 vi.mock("../src/features/discover/data/mapPoints", () => ({
@@ -321,8 +323,22 @@ it("접힌 시트를 열고 코스로 이동한 뒤 돌아와 지도를 누르�
   expect(router.state.location).toMatchObject({ pathname:paths.discover, state:{ focus:"river", mapArea:"mangwon" } });
   await act(() => router.navigate(-1));
   fireEvent.click(await screen.findByText("발견 지도에서 보기"));
-  await screen.findByText(/망원동 · 열린 곳/);
-  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(districtView("mangwon", publicPoints)).map(t => t.src));
+  const area = screen.getByLabelText("지도 영역");
+  const route = within(area).getByRole("group", { name: "코스 방문 순서" });
+  const pins = courseMapStops(courseStops("mangwon"), publicPoints);
+  const view = courseMapView(pins, viewport, 198, 698)!;
+  expect(tiles(area)).toEqual(visibleTiles(view).map(t => t.src));
+  expect(route.querySelectorAll("line")).toHaveLength(2);
+  for (const { place, point, number } of pins) {
+    const marker = within(route).getByRole("button", { name: `${number}. ${place.name}` });
+    expect(parseFloat(marker.style.left)).toBeCloseTo(screenPoint(view, point).left);
+    expect(parseFloat(marker.style.top)).toBeCloseTo(screenPoint(view, point).top);
+  }
+  fireEvent.click(within(route).getByRole("button", { name: "2. 망원한강공원" }));
+  await screen.findByLabelText("장소 요약");
+  expect(router.state.location.state).toMatchObject({ course: "mangwon", focus: "river" });
+  await act(() => router.navigate(-1));
+  expect(within(area).getByRole("button", { name: "2. 망원한강공원" }).getAttribute("aria-pressed")).toBe("false");
   await act(() => router.navigate(-1));
   await act(() => router.navigate(-1));
   await screen.findByText("비 오는 날 가기 좋은 곳");

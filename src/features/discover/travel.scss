@@ -18,28 +18,6 @@ $line: #d1d1d4;
     font-size: 14px;
   }
 }
-.tv-course-map {
-  margin: 12px 0 16px;
-  position: relative;
-  height: 150px;
-  background: url("/v8/travel/map.webp") center 40%/128% auto;
-  svg {
-    width: 100%;
-    height: 100%;
-  }
-  a {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: $ink;
-    color: white;
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-  }
-}
 .tv-metrics {
   display: flex;
   gap: 8px;
