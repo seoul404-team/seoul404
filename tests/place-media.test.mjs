@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import sharp from "sharp";
 import { serve } from "../netlify/functions/place-media.mjs";
 import { publish, versions } from "../netlify/media/publish.mjs";
+import { publishAlbums } from "../netlify/media/albums.mjs";
 import { groupOf } from "../netlify/media/store.mjs";
 import places from "../src/features/places/data/places.snapshot.json" with { type: "json" };
 
@@ -130,4 +131,50 @@ it("긴 변이 960px 이하인 기존 WebP도 CDN 전송용으로 인코딩한�
   const hero = Buffer.from(await (await get("hero/tower")).arrayBuffer());
   expect((await sharp(hero).metadata()).width).toBe(600);
   expect(hero.equals(original)).toBe(false);
+});
+
+it("publishes the registered public gallery in order and sends its first two photos together", async () => {
+  const names = ["tower/first.webp", "tower/second.webp", "tower/third.webp", "cliff/secret.webp"];
+  const photos = await Promise.all(names.map((_, index) => sharp({
+    create: { width: 100 + index, height: 80, channels: 3, background: "blue" },
+  }).webp().toBuffer()));
+  const downloaded = [];
+  let towerOpen = true;
+  fetch.mockImplementation(async (input) => {
+    const { pathname } = new URL(input);
+    if (pathname === "/rest/v1/places") return open([{ id: towerOpen ? "tower" : "hanok" }]);
+    if (pathname === "/rest/v1/place_images") {
+      return Response.json(names.map(object_path => ({ place_id: object_path.split("/")[0], object_path })));
+    }
+    if (pathname.includes("/list-v2/")) {
+      return Response.json({ hasNext: false, objects: [...names].reverse().map(name =>
+        ({ name, metadata: { eTag: tag, mimetype: "image/webp" } })) });
+    }
+    const name = pathname.split("/place-images/")[1];
+    downloaded.push(name);
+    return source(photos[names.indexOf(name)]);
+  });
+  expect(await publishAlbums(store)).toEqual(["gallery-album-tower"]);
+  expect(downloaded).toEqual(names.slice(0, 3));
+  expect(await publishAlbums(store)).toEqual([]);
+  expect(downloaded).toHaveLength(3);
+  fetch.mockClear();
+
+  const initial = await get("gallery/tower");
+  const bytes = Buffer.from(await initial.arrayBuffer());
+  const index = Number(initial.headers.get("X-Gallery-Index-Length"));
+  expect(JSON.parse(bytes.subarray(0, index).toString()).map(([path]) => path)).toEqual(names.slice(0, 3));
+  expect(bytes.subarray(index)).toEqual(Buffer.concat(photos.slice(0, 2)));
+  expect(initial.headers.get("Netlify-Cache-Tag")).toBe("gallery-album-tower");
+  const later = await get("gallery/tower/" + tag + "/third.webp");
+  expect(Buffer.from(await later.arrayBuffer())).toEqual(photos[2]);
+  expect(later.headers.get("Cache-Control")).toContain("immutable");
+  expect((await get("gallery/cliff")).status).toBe(404);
+  expect((await get("gallery/cliff/" + tag + "/secret.webp")).status).toBe(404);
+  expect(fetch).not.toHaveBeenCalled();
+
+  towerOpen = false;
+  expect(await publishAlbums(store)).toEqual(["gallery-album-tower"]);
+  expect((await get("gallery/tower")).status).toBe(404);
+  expect((await get("gallery/tower/" + tag + "/third.webp")).status).toBe(404);
 });

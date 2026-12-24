@@ -46,7 +46,7 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, sel
       aria-haspopup={groupHint ? "dialog" : undefined} aria-description={groupHint ?? (group ? "저장됨" : undefined)}
       data-active={activeCategory}
       data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · 잠김" : name}
-      aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id)}>
+      aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id, { gallery: count === 1 })}>
       {squarePin ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
         <PlaceVisual place={place} src={locked ? place.lockedThumb : undefined} alt="" draggable={false} />
         {reveal && <UnlockEffect place={place} />}

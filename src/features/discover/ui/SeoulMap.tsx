@@ -273,7 +273,7 @@ export function SeoulMap({ filter }: { filter: string }) {
         </>}
         {districts.map(area =>
           <button key={area} onClick={() => showDistrict(area)}>{title(area)} 동네 보기</button>)}
-        {matches.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(isOpen(p) ? p.id : undefined)}>
+        {matches.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(isOpen(p) ? p.id : undefined, { gallery: true })}>
           {isOpen(p) ? p.name : p.hint}<small>{title(p.area)} · {isOpen(p) ? p.category : "잠김"}</small>
         </button>)}
         {term && !matches.length && !districts.length && <p className="sm-empty">일치하는 장소가 없어요</p>}

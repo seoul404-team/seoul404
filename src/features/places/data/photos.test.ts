@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { getPlacePhoto } from "./photos";
+import { galleryPhoto, getPlacePhoto, setGalleryPhotoSource } from "./photos";
 import { districtPhotos, startGallery, type PhotoPack } from "./firstPhoto";
 
 const { download, from } = vi.hoisted(() => {
@@ -41,6 +41,32 @@ it("잘못된 경로는 요청하지 않고 일시적인 실패는 캐시하지 
   expect(await getPlacePhoto("hotteok")).toBeUndefined();
   expect(await getPlacePhoto("hotteok")).toBe(data);
   expect(download).toHaveBeenCalledTimes(2);
+});
+
+it("추가 WebP를 직접 받고 시트를 확장해도 같은 다운로드와 전송본을 재사용한다", async () => {
+  const path = "tower/east.webp";
+  const data = new Blob(["gallery"], { type: "image/webp" });
+  download.mockResolvedValue({ data, error: null });
+  const request = galleryPhoto(path);
+  expect(galleryPhoto(path)).toBe(request);
+  expect(await request).toBe(data);
+  expect(await galleryPhoto(path)).toBe(data);
+  expect(download).toHaveBeenCalledExactlyOnceWith(path, {}, { signal: expect.any(AbortSignal) });
+  expect(from).toHaveBeenCalledExactlyOnceWith("place-images");
+});
+
+it("갤러리 CDN 장애 시 같은 경로의 축소본을 Storage에서 한 번 받는다", async () => {
+  const path = "tower/lane.webp";
+  const url = "/media/gallery/tower/" + "a".repeat(32) + "/lane.webp";
+  const fetchPhoto = vi.fn(async () => new Response(null, { status: 503 }));
+  vi.stubGlobal("fetch", fetchPhoto);
+  const webp = new Blob(["webp"], { type: "image/webp" });
+  download.mockResolvedValue({ data: webp, error: null });
+  setGalleryPhotoSource(path, url);
+  expect(await galleryPhoto(path)).toBe(webp);
+  expect(await galleryPhoto(path)).toBe(webp);
+  expect(fetchPhoto).toHaveBeenCalledExactlyOnceWith(url, { signal: expect.any(AbortSignal) });
+  expect(download).toHaveBeenCalledExactlyOnceWith(path, {}, { signal: expect.any(AbortSignal) });
 });
 
 const packs: PhotoPack[] = [
