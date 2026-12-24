@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { games, type GameCode } from "../../games";
+import { games, type Game, type GameCode } from "../../games";
 import { fetchDiscoveryRules, type DiscoveryRule } from "../api/discoveryRules";
 import snapshot from "./places.snapshot.json";
 import { graphql } from "../../../shared/api/graphql";
@@ -124,6 +124,9 @@ const query = `query TravelCatalogue($cursor: Cursor) {
 // 이전 배포나 캐시 응답에서도 삭제된 장소를 다시 표시하지 않는다.
 const retiredPlaceIds = new Set(["euljiro-31", "euljiro-35"]);
 
+// 해방촌 108계단은 을지로 챕터지만 여는 장소는 남산에 있다.
+const unlockArea = (game: Game) => (game.code === "5-1" ? "namsan" : areas[game.chapter - 1]);
+
 export async function fetchPlaceRows(): Promise<PlaceRow[]> {
   const rows: PlaceRow[] = [];
   let cursor: string | null = null;
@@ -150,7 +153,7 @@ export async function fetchPlaceRows(): Promise<PlaceRow[]> {
         !/^https:\/\/(map\.naver\.com|naver\.me)\//.test(r.map_url) ||
         !!r.lock_hint !== !!r.unlock_game_code ||
         (r.unlock_game_code &&
-          !games.some((g) => g.code === r.unlock_game_code && areas[g.chapter - 1] === r.area_id)),
+          !games.some((g) => g.code === r.unlock_game_code && unlockArea(g) === r.area_id)),
     )
   ) {
     throw new Error("Invalid place catalogue");

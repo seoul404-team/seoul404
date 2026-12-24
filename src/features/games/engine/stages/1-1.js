@@ -492,6 +492,31 @@ Object.assign(IM, {
     hint: "낮 → 노을 → 밤 → 우주!",
     how: "처음 보는 발판은 이름이 떠요",
     pad: LR,
+    coach: {
+      steps: [
+        {
+          t: "← →를 누르면 옆으로 움직여요",
+          pt: "양옆을 누르면 옆으로 움직여요",
+          s: "점프는 저절로 해요. 직접 눌러 봐요",
+          pc: "점프는 저절로 해요. ← → 키를 눌러도 돼요",
+          holes: () => coSides({ x: W / 2 - 125, y: H - 330, w: 250, h: 246 }),
+          act(k) {
+            s.face = k ? 1 : -1;
+            s.to = clamp(s.x + s.face * 80, 40, W - 40);
+          },
+        },
+        coGoal("하트를 지키며 높이 올라가면 별을 받아요", "발판을 밟고 올라가요. 떨어지면 하트가 줄어요"),
+      ],
+      move(dt) {
+        s.vy += GR * dt;
+        s.y += s.vy * dt;
+        if (s.y >= -20) {
+          s.y = -20;
+          s.vy = JUMP;
+        }
+        if (s.to != null) s.x += (s.to - s.x) * Math.min(1, dt * 9);
+      },
+    },
     init: reset,
     step,
     draw,

@@ -21,7 +21,6 @@ export const tiles: Record<string, Tile> = {
   포장마차: [food, 88, 120, 0, 4, 46, 37],
   "소원 동전": [bike, 621, 58, 550, 1, 15, 15],
   신호등: ["/v8/room/directions/signal.webp", 192, 24, 0, 0, 24, 24],
-  도마: ["/v8/room/directions/board.webp", 192, 24, 0, 0, 24, 24],
   교통카드: ["/v8/room/directions/card.webp", 192, 24, 0, 0, 24, 24],
   벤치: [bike, 621, 58, 278, 0, 39, 26],
 };

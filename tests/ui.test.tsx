@@ -52,10 +52,10 @@ it("장소 상세에서 뒤로 가면 목록의 필터가 복원되고 주소에
   router.dispose();
 });
 
-it("보너스 게임으로 바로 진입한 뒤 나가면 같은 게임에 초점을 맞춘다", async () => {
-  const code = "bonus-2";
+it("게임으로 바로 진입한 뒤 나가면 같은 게임에 초점을 맞춘다", async () => {
+  const code = "1-1";
   const router = visit(href.play(code));
-  const frame = await screen.findByTitle<HTMLIFrameElement>("bonus-2 미니게임");
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-1 미니게임");
   expect(screen.queryByLabelText("주 메뉴")).toBeNull();
   act(() => {
     window.dispatchEvent(new MessageEvent("message", {
@@ -64,13 +64,13 @@ it("보너스 게임으로 바로 진입한 뒤 나가면 같은 게임에 초�
       data: { type: "arcade:exit", code },
     }));
   });
-  const selected = await screen.findByRole("button", { name: "시장 재료 다듬기", pressed: true });
+  const selected = await screen.findByRole("button", { name: "1-1 끝없는 남산", pressed: true });
   expect(selected).toBeTruthy();
   expect(router.state.location).toMatchObject({ pathname: paths.exploration, search: "", state: { code } });
   router.dispose();
 });
 
-it.each(["/404", href.play("unknown"), href.result("missing"), href.cards("missing")])(
+it.each(["/404", href.play("unknown"), href.play("6-1"), href.result("missing"), href.cards("missing")])(
   "없는 주소나 기록 %s 에서 서울 지도로 돌아간다",
   async (url) => {
     const router = visit(url);

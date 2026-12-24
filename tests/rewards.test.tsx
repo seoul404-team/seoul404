@@ -17,11 +17,11 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   const { finish } = await import("../src/features/progress");
   const namsan = games.filter((game) => game.chapter === 1);
   for (const game of namsan) finish(game, game.code, { stars: 1, score: 500, unit: "점" });
-  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("1-4")] });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("1-3")] });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
-  fireEvent.click(screen.getByText("받은 카드 보기"));
-  const stamp = await screen.findByText("다음으로");
+  fireEvent.click(screen.getByText("카드 받기"));
+  const stamp = await screen.findByText("스탬프 받기");
   expect(document.querySelectorAll('.ga-cards > [aria-hidden="true"] > i')).toHaveLength(34);
   expect(stamp.getAttribute("href")).toBe(href.chapterClear("1"));
   const cards = document.querySelectorAll(".ga-pair a");
@@ -31,7 +31,7 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   expect(await screen.findByText("남산 스탬프를 받았어요!")).toBeTruthy();
   expect(document.querySelectorAll('.ga-clear > [aria-hidden="true"] > i')).toHaveLength(34);
   expect(router.state.location.pathname).toBe(href.chapterClear("1"));
-  expect(screen.getByText("18% → 24%")).toBeTruthy();
+  expect(screen.getByText("13% → 19%")).toBeTruthy();
   expect(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }).querySelectorAll("img")).toHaveLength(5);
   expect(screen.getByText("마이에서 보기").getAttribute("href")).toBe(paths.my);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
@@ -56,7 +56,7 @@ it("획득하지 않은 스탬프에는 컨페티를 표시하지 않는다", as
   router.dispose();
 });
 
-it("마지막 보너스 보상에서 엔딩과 전체 기록을 열고 도감으로 돌아간다", async () => {
+it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로 돌아간다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, finishComic } = await import("../src/features/progress");
   for (const game of games) {
@@ -65,19 +65,23 @@ it("마지막 보너스 보상에서 엔딩과 전체 기록을 열고 도감으
       finishComic(game.chapter);
   }
   const router = createMemoryRouter(createSeoulRoutes(), {
-    initialEntries: [href.cards("full-bonus-2")],
+    initialEntries: [href.cards("full-5-4")],
   });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("카드 1장을 받았어요")).toBeTruthy();
-  fireEvent.click(screen.getByText("엔딩 보기"));
+  expect(screen.getByText("카드 2장을 받았어요")).toBeTruthy();
+  fireEvent.click(screen.getByText("스탬프 받기"));
+  expect(await screen.findByText("을지로 스탬프를 받았어요!")).toBeTruthy();
+  fireEvent.click(screen.getByText("다음 이야기 보기"));
+  fireEvent.click(await screen.findByRole("link", { name: "엔딩으로 이동" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
   fireEvent.click(await screen.findByText("SKIP"));
   fireEvent.click(screen.getByText("내 기록 돌아보기"));
   await screen.findByText("내 서울 탐사 기록");
   expect(router.state.location.pathname).toBe(paths.recap);
-  expect(screen.getByText("51")).toBeTruthy();
+  expect(screen.getByText("48")).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: /모은 물건/ }));
-  expect(await screen.findByText("32 / 32")).toBeTruthy();
+  expect(await screen.findByText("31 / 31")).toBeTruthy();
   router.dispose();
 });
 
@@ -94,7 +98,7 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   render(<RouterProvider router={router} />);
   expect(await screen.findByRole("link", { name: "훈훈호떡 장소 카드 도감에서 보기" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!.*빈 병/ }));
+  fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!.*빈 용기/ }));
   expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("알맹상점 망원점");
   expect(router.state.location).toMatchObject({
     pathname: paths.discover,

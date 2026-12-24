@@ -41,9 +41,9 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
 
 it("망원동에서 실제로 연 숨은 명소에만 이름과 열린 자물쇠를 표시한다", async () => {
   localStorage.setItem(
-    "seoul404:local-v8:1",
+    "seoul404:local-v9:1",
     JSON.stringify({
-      best: { "1-1": 1, "1-2": 1, "1-3": 1, "1-4": 1, "2-1": 1 },
+      best: { "1-1": 1, "1-2": 1, "1-3": 1, "5-1": 1, "2-1": 1 },
       viewedChapters: [1],
     }),
   );
@@ -61,13 +61,13 @@ it("망원동에서 실제로 연 숨은 명소에만 이름과 열린 자물쇠
 });
 
 it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 않는다", async () => {
-  const key = "seoul404:local-v8:1";
+  const key = "seoul404:local-v9:1";
   localStorage.setItem(key, JSON.stringify({ saved: ["tower"] }));
   const { placesRoutes } = await import("./routes");
   const { discoverRoutes } = await import("../discover/routes");
   const { places } = await import("./data/catalog");
   const router = createMemoryRouter([...placesRoutes, ...discoverRoutes], {
-    initialEntries: [paths.discover],
+    initialEntries: [{ pathname: paths.discover, state: { mapArea: "namsan" } }],
   });
   render(<RouterProvider router={router} />);
   fireEvent.focus(screen.getByLabelText("장소 검색"));
@@ -106,7 +106,7 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
 
 it("옛 단순 열람 기록은 공개 장소와 숨은 명소 어느 쪽의 해금에도 영향을 주지 않는다", async () => {
   localStorage.setItem(
-    "seoul404:local-v8:1",
+    "seoul404:local-v9:1",
     JSON.stringify({ discovered: ["night", "night", "unknown", "market", "tower"] }),
   );
   const { discoverRoutes } = await import("../discover/routes");
@@ -122,9 +122,9 @@ it("옛 단순 열람 기록은 공개 장소와 숨은 명소 어느 쪽의 해
 
 it("이미 개방된 유명한 곳은 게임 보상이거나 열람해도 다시 집계하지 않는다", async () => {
   localStorage.setItem(
-    "seoul404:local-v8:1",
+    "seoul404:local-v9:1",
     JSON.stringify({
-      best: { "1-1": 3, "1-2": 1, "1-3": 1, "1-4": 1 },
+      best: { "1-1": 3, "1-2": 1, "1-3": 1, "5-1": 1 },
       viewedChapters: [1],
     }),
   );

@@ -77,7 +77,6 @@
 .tier {
   > div { display: flex; gap: 4px; align-items: center; }
   img { width: 24px; height: 24px; }
-  .empty { opacity: .35; }
   .lock { width: 26px; height: 28.6px; }
   &[data-open="true"] {
     color: #ffe05c;
@@ -149,9 +148,9 @@
     width: 150px;
     background: #fff;
     border: 1px solid #d1d1d4;
-    border-radius: 29px;
+    border-radius: 20px;
     color: #1c1c1e;
-    font: 700 15px/1.2 "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
+    font: 700 16px/1.2 "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
   }
   .primary { flex: 1; border: none; background: #ffe05c; }
   small { font-size: 12px; font-weight: 500; color: #1c1c1e99; }

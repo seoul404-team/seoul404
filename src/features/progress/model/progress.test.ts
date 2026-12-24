@@ -27,71 +27,68 @@ it("같은 요청은 한 번만 처리하고 재도전에서는 최고 별의 �
   expect(progress(state)).toMatchObject({ completed: 1, stars: 3 });
 });
 
-it("남산 네 게임을 모두 성공한 시점에만 첫 도장을 발급한다", () => {
+it("남산 세 게임을 모두 성공한 시점에만 첫 도장을 발급한다", () => {
   const chapter = games.filter((game) => game.chapter === 1);
-  expect(chapter).toHaveLength(4);
-  const scores = [300, 3000, 350, 108];
-  const units = ["m", "점", "m", "칸"];
+  expect(chapter).toHaveLength(3);
+  const scores = [300, 3000, 350];
+  const units = ["m", "점", "m"];
   let state = initialState();
   chapter.forEach((game, i) => {
     state = recordRun(state, game, game.code, { stars: 1, score: scores[i], unit: units[i] });
-    expect(state.runs[0].chapterClear).toBe(i === 3);
-    expect(progress(state).stamps).toEqual(i === 3 ? [1] : []);
+    expect(state.runs[0].chapterClear).toBe(i === 2);
+    expect(progress(state).stamps).toEqual(i === 2 ? [1] : []);
   });
   state = recordRun(state, chapter[0], "replay", { stars: 2, score: 420, unit: "m" });
   expect(state.runs[0].chapterClear).toBe(false);
   expect(progress(state).stamps).toEqual([1]);
 });
 
-it("정규 게임 15개는 도장 5개, 보너스 포함 17개는 최초 엔딩과 최대 별 51개를 만든다", () => {
-  const regular = games.filter((game) => game.chapter > 0);
-  const bonus = games.filter((game) => !game.chapter);
-  expect(regular).toHaveLength(15);
-  expect(bonus).toHaveLength(2);
-  expect(new Set(games.map((game) => game.code)).size).toBe(17);
+it("게임 16개는 정한 순서대로 도장 5개, 엔딩, 최대 별 48개를 만든다", () => {
+  expect(games.map((game) => game.code)).toEqual([
+    "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "5-4",
+  ]);
+  expect(games.filter((game) => game.chapter === 5).map((game) => game.name)).toEqual([
+    "해방촌 108계단", "달고나 뽑기", "을지로 야장 먹방", "청계천 소원 동전",
+  ]);
+  expect(games[8].name).toBe("막차 잡기");
+  // 번호의 앞자리는 늘 챕터와 같다.
+  for (const game of games) expect(game.code[0]).toBe(String(game.chapter));
   const full = { stars: 3, score: 9000, unit: "점" };
   let state = initialState();
-  for (const game of regular) {
+  for (const game of games) {
+    expect(state.runs.some((run) => run.complete)).toBe(false);
     state = recordRun(state, game, game.code, full);
     if (state.runs[0].chapterClear) state = viewChapter(state, game.chapter);
   }
-  expect(progress(state)).toMatchObject({ completed: 15, stars: 45, stamps: [1, 2, 3, 4, 5] });
-  expect(state.runs.some((run) => run.complete)).toBe(false);
-  state = recordRun(state, bonus[0], "bonus1", full);
-  expect(state.runs[0].complete).toBe(false);
-  state = recordRun(state, bonus[1], "bonus2", full);
-  expect(state.runs[0]).toMatchObject({ complete: true, chapterClear: false });
-  expect(progress(state)).toMatchObject({ completed: 17, stars: 51, stamps: [1, 2, 3, 4, 5] });
-  state = recordRun(state, bonus[1], "again", full);
-  expect(state.runs[0]).toMatchObject({ complete: false, delta: 0, total: 51 });
+  expect(state.runs[0]).toMatchObject({ complete: true, chapterClear: true });
+  expect(progress(state)).toMatchObject({ completed: 16, stars: 48, stamps: [1, 2, 3, 4, 5] });
+  state = recordRun(state, games[15], "again", full);
+  expect(state.runs[0]).toMatchObject({ complete: false, delta: 0, total: 48 });
 });
 
-it("본편은 한 단계씩만 열리며 실패, 재시도, 보너스 기록으로 건너뛰지 못한다", () => {
-  const full = { stars: 3, score: 9000, unit: "점" };
+it("안개를 켜면 남산만, 끄면 모든 게임이 열리고 기록은 그대로다", () => {
   let state = initialState();
-  const main = games.filter((g) => g.chapter);
-  for (const g of games.filter((g) => !g.chapter)) state = recordRun(state, g, g.code, full);
-  expect(progress(state).next).toBe("1-1");
-  for (const [index, g] of main.entries()) {
-    const before = progress(state);
-    expect(before.next).toBe(g.code);
-    expect(main.filter((t) => before.canPlay(t.code))).toEqual(main.slice(0, index + 1));
-    expect(viewChapter(state, g.chapter)).toBe(state);
-    for (const later of main.slice(index + 1)) {
-      expect(recordRun(state, later, "blocked", full)).toBe(state);
-    }
-    const loss = recordRun(state, g, "loss" + g.code, { ...full, stars: 0, score: 0 });
-    expect(progress(loss).next).toBe(g.code);
-    state = recordRun(loss, g, g.code, { ...full, stars: 1 });
-    state = recordRun(state, g, "retry" + g.code, full);
-    const following = main[index + 1];
-    if (following && following.chapter !== g.chapter) {
-      expect(progress(state).pendingChapter).toBe(g.chapter);
-      expect(progress(state).canPlay(following.code)).toBe(false);
-      expect(recordRun(state, following, "before-comic", full)).toBe(state);
-      state = viewChapter(state, g.chapter);
-      expect(progress(state).canPlay(following.code)).toBe(true);
-    }
-  }
-  expect(progress(state)).toMatchObject({ stars: 51, completed: 17, stamps: [1, 2, 3, 4, 5] });
+  const open = (fog: boolean) => games.filter((game) => progress(state, fog).canPlay(game.code));
+  expect(open(false)).toEqual(games);
+  expect(open(true)).toEqual(games.filter((game) => game.chapter === 1));
+  // 앞 게임을 건너뛰어도 기록되고, 안개를 켜도 별과 다음 게임은 그대로 계산된다.
+  const last = games.at(-1)!;
+  state = recordRun(state, last, "skip", { stars: 3, score: 9000, unit: "점" });
+  for (const fog of [false, true])
+    expect(progress(state, fog)).toMatchObject({ stars: 3, completed: 1, stamps: [], next: "1-1" });
+  expect(progress(state).canPlay("6-1")).toBe(false);
+});
+
+it("어느 동네든 모두 깨면 도장을 주고, 방금 한 게임 다음의 남은 게임을 권한다", () => {
+  let state = initialState();
+  const full = { stars: 3, score: 9000, unit: "점" };
+  for (const game of games.filter((game) => game.chapter === 2)) state = recordRun(state, game, game.code, full);
+  expect(state.runs[0].chapterClear).toBe(true);
+  expect(progress(state)).toMatchObject({ stamps: [2], pendingChapter: 2, next: "1-1" });
+  expect(progress(state).nextAfter("2-3")).toBe("3-1");
+  expect(progress(state, true).nextAfter("2-3")).toBe("1-1");
+  expect(viewChapter(state, 1)).toBe(state);
+  state = viewChapter(state, 2);
+  expect(progress(state).pendingChapter).toBeUndefined();
+  expect(viewChapter(state, 2)).toBe(state);
 });

@@ -29,7 +29,7 @@ const entries: Record<Page, string> = {
   exploration: "/explore",
   gameList: "/explore/games",
   tutorial: "/games/1-1/tutorial",
-  play: "/games/bonus-2/play",
+  play: "/games/5-4/play",
   result: "/runs/session1/result",
   cards: "/runs/session1/cards",
   chapterClear: "/chapters/1/clear",

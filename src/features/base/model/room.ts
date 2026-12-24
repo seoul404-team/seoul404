@@ -18,7 +18,6 @@ export const sprites: Record<string, string> = {
   포장마차: "stall",
   "소원 동전": "coin",
   교통카드: "card",
-  도마: "board",
   벤치: "bench",
   망원경: "telescope",
 };

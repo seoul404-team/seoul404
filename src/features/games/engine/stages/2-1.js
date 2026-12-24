@@ -138,6 +138,20 @@ Object.assign(IM, {
   }; /* 도트 단위 */
   const LIFE = 5;
   const slot = (j, n) => j + (n === 6 ? 3 : n === 8 ? (j > 5 ? 1 : 0) : 0);
+  /* 안내에서 밝힐 카드들을 감싸는 네모 */
+  const coCards = (a) => {
+    const r = a.map((j) => box(slot(j, cards.length), cards.length).map((v) => v * DOT)),
+      l = Math.min(...r.map((v) => v[0])) - 4,
+      t = Math.min(...r.map((v) => v[1])) - 4;
+    return [
+      {
+        x: l,
+        y: t,
+        w: Math.max(...r.map((v) => v[0] + v[2])) + 4 - l,
+        h: Math.max(...r.map((v) => v[1] + v[3])) + 4 - t,
+      },
+    ];
+  };
   games.push({
     instructions: {
       g: "같은 시장 음식 카드 두 장을 찾아요",
@@ -156,6 +170,39 @@ Object.assign(IM, {
     noFast: true,
     how: "맞히면 시장 음식 이름을 알려줘요",
     pad: [],
+    coach: {
+      steps: [
+        {
+          t: "카드가 보일 때 자리를 외워요",
+          s: "잠깐 보여주고 다시 뒤집혀요",
+          holes: () => coCards(cards.map((_, j) => j)),
+        },
+        {
+          t: "같은 그림 두 장을 눌러요",
+          s: "밝은 카드를 차례로 눌러 봐요",
+          enter() {
+            peek = 0;
+            cards.forEach((c) => (c.up = false));
+          },
+          /* 다시 볼 때는 답이 드러나지 않게 카드 전체를 밝힌다 */
+          holes: (review) =>
+            review
+              ? coCards(cards.map((_, j) => j))
+              : cards.flatMap((c, j) =>
+                  c.i === cards[0].i ? [{ ...coCards([j])[0], k: c.up || c.ok ? undefined : j }] : [],
+                ),
+          act(j) {
+            const r = coCards([j])[0];
+            games[0].down(r.x + r.w / 2, r.y + r.h / 2);
+            return cards[j].ok || "more";
+          },
+        },
+        coGoal("하트를 지키며 점수를 모으면 별을 받아요", "짝이 틀리면 하트가 줄어요", LIFE),
+      ],
+      move(dt) {
+        for (const c of cards) c.f += ((c.up || c.ok ? 1 : 0) - c.f) * Math.min(1, dt * 14);
+      },
+    },
     init() {
       last = null;
       ch = LIFE;

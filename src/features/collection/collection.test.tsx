@@ -39,9 +39,9 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   expect(screen.getByText("0 / 9")).toBeTruthy();
   fireEvent.click(screen.getByText("카드"));
   expect(screen.getByText("카드 0 / 6")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "보너스" }));
-  expect(await screen.findByText("카드 0 / 2")).toBeTruthy();
-  expect(screen.getAllByText("???")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "을지로" }));
+  expect(await screen.findByText("카드 0 / 8")).toBeTruthy();
+  expect(screen.getAllByText("???")).toHaveLength(8);
 });
 
 it("획득 전 전달된 보상 상태로는 물건을 열 수 없다", () => {
@@ -50,7 +50,7 @@ it("획득 전 전달된 보상 상태로는 물건을 열 수 없다", () => {
     <Collection />
   </MemoryRouter>);
   expect(screen.queryByRole("dialog", { name: "드론" })).toBeNull();
-  expect(screen.getByText("0 / 32")).toBeTruthy();
+  expect(screen.getByText("0 / 31")).toBeTruthy();
 });
 
 it("보상 카드로 진입하면 그 지역과 획득 카드를 찾고, 검색에서 돌아와도 물건 시트는 다시 열리지 않는다", async () => {
@@ -60,19 +60,22 @@ it("보상 카드로 진입하면 그 지역과 획득 카드를 찾고, 검색�
   const place = render(<MemoryRouter initialEntries={[entry(true)]}><Collection /></MemoryRouter>);
   const target = screen.getByRole("button", { name: game.place + " 장소 카드" });
   expect(document.activeElement).toBe(target);
-  expect(screen.getByText("카드 2 / 8")).toBeTruthy();
+  expect(screen.getByText("카드 2 / 6")).toBeTruthy();
   place.unmount();
 
-  render(<MemoryRouter initialEntries={[entry(false)]}>
+  const item = render(<MemoryRouter initialEntries={[entry(false)]}><Collection /></MemoryRouter>);
+  const dialog = screen.getByRole("dialog", { name: game.item });
+  expect(within(dialog).getByText("같이 받은 장소").getAttribute("href")).toBe("/places/jamdubong");
+  fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+  expect(screen.queryByText("무엇을 찾고 있냥?")).toBeNull();
+  item.unmount();
+
+  render(<MemoryRouter initialEntries={[paths.collection, paths.search]}>
     <Routes>
       <Route path={paths.collection} element={<Collection />} />
       <Route path={paths.search} element={<Search />} />
     </Routes>
   </MemoryRouter>);
-  const dialog = screen.getByRole("dialog", { name: game.item });
-  expect(within(dialog).getByText("같이 받은 장소").getAttribute("href")).toBe("/places/jamdubong");
-  fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
-  fireEvent.click(screen.getByText("무엇을 찾고 있냥?"));
   const search = await screen.findByRole("searchbox");
   fireEvent.change(search, { target: { value: "자물쇠" } });
   fireEvent.submit(search.closest("form")!);
@@ -82,6 +85,6 @@ it("보상 카드로 진입하면 그 지역과 획득 카드를 찾고, 검색�
   fireEvent.click(screen.getByText("자물쇠"));
   expect(screen.queryByText("찾는 카드가 없어요")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
-  expect(await screen.findByText("카드 2 / 8")).toBeTruthy();
+  expect(await screen.findByText("카드 2 / 6")).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
 });

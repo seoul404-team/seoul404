@@ -33,7 +33,7 @@ export function useRecovery() {
   return {
     ...status,
     name: game.code + " " + label(game.name),
-    hint: t(game.chapter ? "remaining" : "left", left),
+    hint: t("remaining", left),
     action: undefined,
     resume: { to: paths.exploration, state: { code: next } },
   };

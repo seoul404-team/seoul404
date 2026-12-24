@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../src/shared/navigation/paths";
 
 HTMLElement.prototype.scrollTo = () => {};
-const key = "seoul404:local-v8:1";
+const key = "seoul404:local-v9:1";
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
@@ -166,10 +166,10 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   expect(document.querySelectorAll('[data-earned="true"]')).toHaveLength(0);
   await tour(...baseTour);
   expect(await screen.findByText("서울행 승차권")).toBeTruthy();
-  expect(screen.getByText("0 / 32")).toBeTruthy();
+  expect(screen.getByText("0 / 31")).toBeTruthy();
   expect(screen.queryByText("옛날 꿀호떡")).toBeNull();
   expect(screen.queryByText("NEW")).toBeNull();
-  expect(screen.getByText("무엇을 찾고 있냥?").closest("main")?.hasAttribute("inert")).toBe(true);
+  expect(screen.getByText("탐사도감").closest("main")?.hasAttribute("inert")).toBe(true);
   expect(screen.queryByLabelText("도감 안내")).toBeNull();
   expect(router.state.location.pathname).toBe(paths.collection);
   await tour("나랑 같이 서울을 모아보자!");
@@ -177,7 +177,7 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   await tour("업적도 노려봐!");
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: null });
-  expect(screen.queryByText("0 / 32")).toBeNull();
+  expect(screen.queryByText("0 / 31")).toBeNull();
   expect(JSON.parse(localStorage.getItem(key)!).best).toEqual({});
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, onboarded: true });
   cleanup();
@@ -225,11 +225,11 @@ it("첫 안내에서 여행 날짜를 유지하고 실제 기지와 도감에 �
       gift: true,
       welcomeStep: "base",
       trip: { start: "2026-12-24", end: "2026-12-29" },
-      best: { "1-1": 1, "1-2": 2, "1-3": 3, "1-4": 1 },
+      best: { "1-1": 1, "1-2": 2, "1-3": 3, "5-1": 1 },
       runs: [
         {
           id: "last",
-          code: "1-4",
+          code: "5-1",
           first: true,
           score: 108,
           stars: 1,
@@ -246,11 +246,11 @@ it("첫 안내에서 여행 날짜를 유지하고 실제 기지와 도감에 �
   const router = await open();
   expect(await screen.findByText("서울 데이터 복구율")).toBeTruthy();
   expect(JSON.parse(localStorage.getItem(key)!).trip.start).toBe("2026-12-24");
-  expect(screen.getByText("24%")).toBeTruthy();
+  expect(screen.getByText("25%")).toBeTruthy();
   expect(screen.getByLabelText("챕터 완료 1 / 5")).toBeTruthy();
   expect(screen.getByAltText("남산 완료")).toBeTruthy();
   await tour(...baseTour);
-  expect(await screen.findByText("8 / 32")).toBeTruthy();
+  expect(await screen.findByText("8 / 31")).toBeTruthy();
   expect(screen.getByText("계단 블록")).toBeTruthy();
   router.dispose();
 });

@@ -1,4 +1,4 @@
-import { chapters, games, type Game, type GameCode } from "../../games";
+import { chapters, games, gameTitle, type Game, type GameCode } from "../../games";
 import { areas, places, type Place } from "../data/catalog";
 
 export const title = (id: string) => chapters[areas.indexOf(id)];
@@ -9,12 +9,11 @@ export const kind = (place: Place) => (place.game ? "숨은 명소" : "유명한
 
 export const asset = (id: string) => "/v8/travel/" + id + ".webp";
 
-// 기존 게임 보상 카드와 1:1 연결. 새로 배정된 숨은 명소는 같은 게임을 깨면 함께 열린다.
-const rewardIds: Record<Exclude<GameCode, `bonus-${string}`>, string> = {
+// 게임 보상 카드와 1:1 연결. 막차 잡기(3-3)는 장소 카드가 없다. 새로 배정된 숨은 명소는 같은 게임을 깨면 함께 열린다.
+const rewardIds: Record<Exclude<GameCode, "3-3">, string> = {
   "1-1": "jamdubong",
   "1-2": "dasan",
   "1-3": "jinsoa",
-  "1-4": "stair",
   "2-1": "hotteok",
   "2-2": "riverside",
   "2-3": "night",
@@ -23,9 +22,10 @@ const rewardIds: Record<Exclude<GameCode, `bonus-${string}`>, string> = {
   "4-1": "forest",
   "4-2": "yeonmu",
   "4-3": "popup",
-  "5-1": "euljiro-34",
-  "5-2": "euljiro-03",
-  "5-3": "euljiro-02",
+  "5-1": "stair",
+  "5-2": "euljiro-34",
+  "5-3": "euljiro-03",
+  "5-4": "euljiro-02",
 };
 
 // 유명한 곳은 초기 개방, 숨은 명소는 명시된 게임 성공 후 개방한다.
@@ -45,7 +45,7 @@ export function countOpenPlaces(list: readonly Place[], cleared: (code: GameCode
 }
 
 export function findPlace({ code }: Game) {
-  if (code === "bonus-1" || code === "bonus-2") return undefined;
+  if (code === "3-3") return undefined;
   return byId(rewardIds[code]);
 }
 
@@ -60,9 +60,9 @@ export function filterPlaces(list: Place[], filter: string, saved: (id: string) 
 export function unlock(place: Place) {
   const game = games.find((g) => g.code === place.game);
   if (!game) return "";
-  if (game.code === "1-1") return game.code + " " + game.name + "에서 별 " + requiredStars(place) + "개를 받으면 열려요";
+  if (game.code === "1-1") return gameTitle(game) + "에서 별 " + requiredStars(place) + "개를 받으면 열려요";
   const name = game.name;
   const last = name.charCodeAt(name.length - 1);
   const particle = last >= 44032 && (last - 44032) % 28 ? "을" : "를";
-  return game.code + " " + name + particle + " 깨면 열려요";
+  return gameTitle(game) + particle + " 깨면 열려요";
 }

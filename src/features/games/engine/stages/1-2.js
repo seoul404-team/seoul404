@@ -228,6 +228,37 @@ Object.assign(IM, {
     hint: "「덜 익음」이 사라지면 콕! ⚠가 뜨면 빨리!",
     how: "「빨리!」 붙은 새우는 먼저! 점수도 더 줘요",
     pad: [],
+    coach: {
+      steps: [
+        {
+          t: "「덜 익음」이 사라지면 콕 눌러요",
+          s: "튀김이 익을 때까지 기다렸다가 눌러 봐요",
+          miss: "아직 덜 익었어요! 글자가 사라지면 눌러 봐요",
+          holes() {
+            const [a, b, h] = games[0].at(0);
+            return [{ x: a - 70, y: b - h / 2, w: 140, h, k: 0, at: [100, h * 0.7] }];
+          },
+          act() {
+            if (sl[0].t < RAW) return false;
+            const [a, b] = games[0].at(0);
+            games[0].down(a, b);
+          },
+        },
+        coGoal("하트를 지키며 점수를 모으면 별을 받아요", "덜 익었거나 타면 하트가 줄어요. 「빨리!」가 붙은 튀김부터 꺼내요"),
+      ],
+      move(dt) {
+        for (const s of sl) if (s.on) s.t = Math.min(s.t + dt * 0.9, Math.max(s.t, (OK + GOLD) / 2));
+        for (const f of lf) f.t += dt;
+        lf = lf.filter((f) => f.t < 0.6);
+        for (const p of dp) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 260 * dt;
+          p.l -= dt;
+        }
+        dp = dp.filter((p) => p.l > 0);
+      },
+    },
     init() {
       lf = [];
       dp = [];

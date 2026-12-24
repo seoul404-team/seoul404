@@ -4,7 +4,6 @@ import { catalogLabel, type Labels } from "../../../shared/i18n/catalog";
 
 const text = {
   complete: ["서울 탐사 완료", "Seoul explored", "ソウル探査完了", "首尔探索完成"],
-  bonus: ["보너스", "Bonus", "ボーナス", "奖励关卡"],
   decorate: ["꾸미기", "Decorate", "模様替え", "装饰"],
   chat: ["뭐하냥?", "Meow?", "何してるニャ？", "在干嘛喵？"],
   all: ["착용 아이템 모두 획득", "All outfits unlocked", "着せ替え全種獲得", "已获得全部装扮"],
@@ -18,10 +17,9 @@ const text = {
   restored: ["서울 데이터 복구 완료!", "Seoul data restored!", "ソウルデータ復旧完了！", "首尔数据已恢复！"],
   ending: ["엔딩 보기", "View ending", "エンディングを見る", "观看结局"],
   areaDone: ["# 탐사 완료", "# explored", "#の探査完了", "#探索完成"],
-  unlock: ["이야기를 보면 다음 동네가 열려요", "Watch the story to unlock the next area.", "物語を見ると次のエリアが開放されます。", "看完故事即可解锁下一区域。"],
+  unlock: ["새 이야기가 도착했어요", "A new story has arrived.", "新しい物語が届きました。", "新的故事到了。"],
   story: ["다음 이야기 보기", "Next story", "次の物語へ", "下一段故事"],
   remaining: ["다음 큰 별까지 게임 #개", "Games until the next big star: #", "次の大きな星まであと#ゲーム", "再完成#个游戏即可获得下一颗大星星"],
-  left: ["남은 보너스 게임 #개", "Bonus games left: #", "残りのボーナスゲーム：#", "剩余奖励游戏：#个"],
   restore: ["서울 데이터 복구", "Restore Seoul data", "ソウルデータ復旧", "恢复首尔数据"],
   cleared: ["게임 {total}개 중 #개를 깼어요", "Games cleared: # / {total}", "全{total}ゲーム中#ゲームをクリア", "已通关#个游戏，共{total}个"],
   final: ["여행의 마지막 이야기를 만나 보세요", "See how your journey ends.", "旅の最後の物語を見てみよう。", "看看这段旅程的结局吧。"],
@@ -48,7 +46,7 @@ const text = {
   turn: ["포포 돌리기", "Rotate Popo", "ポポを回転", "旋转波波"],
   count: ["꾸민 물건 #개", "Items placed: #", "配置したアイテム：#個", "已布置#件物品"],
   tabs: ["착용/기념품/가구/벽지/바닥", "Outfits/Souvenirs/Furniture/Walls/Floor", "着せ替え/お土産/家具/壁紙/床", "装扮/纪念品/家具/壁纸/地板"],
-  tips: ["별을 5개 모을 때마다 하나씩 열려요/기념품은 게임을 깨면 하나씩 받아요/가구를 원하는 곳에 놓아 보세요/벽지를 누르면 바로 미리 보여요/바닥을 누르면 바로 미리 보여요", "Unlock an outfit every 5 stars./Clear a game to earn a souvenir./Drag furniture to place it./Tap a wallpaper to preview it./Tap a floor to preview it.", "星を5個集めるごとに衣装が開放されます。/ゲームをクリアするとお土産がもらえます。/家具を好きな場所に置いてみよう。/壁紙をタップしてプレビュー。/床をタップしてプレビュー。", "每集齐5颗星解锁一件装扮。/每通关一个游戏就能获得一件纪念品。/把家具拖到喜欢的位置。/点击壁纸即可预览。/点击地板即可预览。"],
+  tips: ["별을 4개 모을 때마다 하나씩 열려요/기념품은 게임을 깨면 하나씩 받아요/가구를 원하는 곳에 놓아 보세요/벽지를 누르면 바로 미리 보여요/바닥을 누르면 바로 미리 보여요", "Unlock an outfit every 4 stars./Clear a game to earn a souvenir./Drag furniture to place it./Tap a wallpaper to preview it./Tap a floor to preview it.", "星を4個集めるごとに衣装が開放されます。/ゲームをクリアするとお土産がもらえます。/家具を好きな場所に置いてみよう。/壁紙をタップしてプレビュー。/床をタップしてプレビュー。", "每集齐4颗星解锁一件装扮。/每通关一个游戏就能获得一件纪念品。/把家具拖到喜欢的位置。/点击壁纸即可预览。/点击地板即可预览。"],
   directions: ["정면/왼쪽 앞/왼쪽/왼쪽 뒤/뒷면/오른쪽 뒤/오른쪽/오른쪽 앞", "Front/Front left/Left/Back left/Back/Back right/Right/Front right", "正面/左前/左/左後ろ/背面/右後ろ/右/右前", "正面/左前/左侧/左后/背面/右后/右侧/右前"],
 } satisfies Record<string, Labels>;
 

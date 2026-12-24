@@ -159,6 +159,32 @@ Object.assign(IM, {
     unit: "권",
     hint: "책이 딱 맞을 때 톡!",
     pad: [{ t: "톡!" }],
+    coach: {
+      steps: [
+        {
+          t: "책이 딱 맞을 때 톡 눌러요",
+          s: "움직이는 책이 아래 책 위에 오면 눌러 봐요",
+          pc: "아래 책 위에 오면 밝은 곳이나 Space를 눌러 봐요",
+          miss: "아까워요! 아래 책과 겹칠 때 다시 눌러 봐요",
+          holes: () => coTap({ x: 6, y: games[0].y(2) - 40, w: W - 12, h: BH * 3 + 50 }),
+          act() {
+            if (!mv || Math.abs(mv.x - st[st.length - 1].x) > 45) return false;
+            games[0].press();
+          },
+        },
+        coGoal("높이 쌓을수록 별을 많이 받아요", "삐져나온 부분은 잘리고, 완전히 빗나가면 끝나요. 딱 맞추면 다시 커져요"),
+      ],
+      move(dt) {
+        for (const c of cut) {
+          c.v += 1200 * dt;
+          c.y += c.v * dt;
+        }
+        if (!mv) return;
+        mv.x += mv.d * mv.v * dt;
+        if (mv.x < -mv.w * 0.6) mv.d = 1;
+        if (mv.x > W - mv.w * 0.4) mv.d = -1;
+      },
+    },
     init() {
       st = [{ x: W / 2 - 85, w: 170 }];
       camY = 0;
