@@ -6,9 +6,10 @@ import type { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import type { useStreetMap } from "../hooks/useStreetMap";
 import { mapFade } from "../model/mapDesign";
 import { discoveryPins } from "../model/discoveryPins";
-import { accuracyRadius, screenPoint, tileSize, viewport, type Coordinates } from "../model/streetMap";
+import { accuracyRadius, screenPoint, seoul, tileSize, viewport, visibleMapPosition, type Coordinates } from "../model/streetMap";
 import { Tiles } from "../pages/StreetMap";
 import { DiscoveryPin } from "./DiscoveryPins";
+import { MapLocationContext } from "./MapLocationContext";
 import { MapPlaceList } from "./MapPlaceList";
 import { mapIcon, walkingPopo } from "./mapArt";
 
@@ -21,6 +22,7 @@ type Props = {
   map: ReturnType<typeof useStreetMap>;
   gps: ReturnType<typeof useDiscoveryGPS>;
   points: MapPoints;
+  area?: string;
   filter: string;
   illustrated: boolean;
   eligible: Set<string>;
@@ -33,7 +35,7 @@ type Props = {
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, selected, reveal, expanded, detail, blocked, choose, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, area, filter, illustrated, eligible, selected, reveal, expanded, detail, blocked, choose, dismiss }: Props) {
   const { view, controls, panned, panTo } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
@@ -42,6 +44,8 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
   const size = fix ? Math.min(420, accuracyRadius(fix, view.zoom) * 2) : 0;
   const sheet = selected ? (locked(selected) ? 490 : 596) : filter === "저장한 곳" ? 428 : expanded ? 344 : 764;
   const bottom = sheet - 54;
+  const showContext = !blocked && !reveal;
+  const position = visibleMapPosition(view, fix, 174, sheet - 24);
   const reserved = expanded && !selected ? [] : [{
     left: 370, top: selected ? 538 : filter === "저장한 곳" ? 372 : 704, width: 44, height: 44,
   }];
@@ -49,8 +53,8 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
     left: selected ? 39 : filter === "먹거리" ? 261 : filter === "저장한 곳" ? 110 : expanded ? 210 : 99,
     top: sheet - 45, width: 62, height: 45,
   });
-  if (fix && !selected) {
-    const { left, top } = screenPoint(view, fix);
+  if (position && !selected) {
+    const { left, top } = position;
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
@@ -67,6 +71,12 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
       <div className="sm-tiles" style={{ maskImage: fade, WebkitMaskImage: fade }}>
         <Tiles view={view} quiet />
       </div>
+      {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p),opacity:(i+1)/12}} />)}
+      {!detail && position && <div className="sm-here" role="img" aria-label="포포 · 내 위치"
+        aria-description={following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치"} style={position}>
+        {following ? <><i style={{width:size,height:size}}/><img src={walkingPopo} alt="" /><b>같이 걷자냥!</b></> :
+          <img src={mapIcon("ears")} alt=""/>}
+      </div>}
       {pins.map(({ places, left, top, label }) => {
         const place = places[0];
         const current = selected?.id === place.id;
@@ -82,12 +92,11 @@ export function DiscoveryMap({ map, gps, points, filter, illustrated, eligible, 
             if (point) panTo(point, () => setList({ filter, places }));
           }} />;
       })}
-      {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p),opacity:(i+1)/12}} />)}
-      {!detail && fix && !selected && <div className="sm-here" role="img" aria-label="포포 · 내 위치" style={screenPoint(view,fix)}>
-        {following ? <><i style={{width:size,height:size}}/><img src={walkingPopo} alt="" /><b>같이 걷자냥!</b></> :
-          <img src={mapIcon("ears")} alt=""/>}
-      </div>}
     </div>
+    {showContext && <div className="sm-map-context">
+      <MapLocationContext area={area} overview={view.zoom <= seoul.zoom}
+        location={fix ? position ? following ? "following" : "last" : "offscreen" : undefined} />
+    </div>}
     {following && fix && <span className="sm-location-status">위치 정확도 약 {Math.ceil(fix.accuracy)}m</span>}
     {issue && <span className="sm-location-status" role="alert">위치 추적이 중단되어 N서울타워로 돌아왔어요</span>}
     {!blocked && !!nearby.length && <MapPlaceList places={nearby} close={() => setList(undefined)} choose={p => {

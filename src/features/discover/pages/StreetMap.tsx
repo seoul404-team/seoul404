@@ -3,6 +3,7 @@ import { useLocation, useNavigationType, useParams } from "react-router";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { byId, useTravel, type Place } from "../../places";
+import { areaAtCenter, publicPoints } from "../data/discoveryPoints";
 import { hiddenPinLabel, hiddenPreviewPoints } from "../data/hiddenPoints";
 import { fetchMapPoints, type MapPoints } from "../data/mapPoints";
 import { positionIcon } from "../data/map";
@@ -12,10 +13,11 @@ import { styleMapTile } from "../model/mapDesign";
 import { mapPinDensity } from "../model/discoveryPins";
 import {
   accuracyRadius, atTileZoom, maxZoom, minZoom, project, screenPoint, seoul,
-  tileSize, viewport, visibleTiles, type Coordinates, type Fix, type View,
+  tileSize, viewport, visibleMapPosition, visibleTiles, type Coordinates, type Fix, type View,
 } from "../model/streetMap";
 import { LocationPrompt } from "../ui/LocationPrompt";
 import { MapCard } from "../ui/MapCard";
+import { MapLocationContext } from "../ui/MapLocationContext";
 import { MapPlaceList } from "../ui/MapPlaceList";
 import { DiscoveryPin } from "../ui/DiscoveryPins";
 import "./streetMap.scss";
@@ -204,6 +206,8 @@ function MapView({ selected, center, points, history }: {
   }
 
   const radius = fix && accuracyRadius(fix, view.zoom);
+  const position = visibleMapPosition(view, fix, 157, active ? 572 : viewport.height - 34);
+  const area = areaAtCenter(view, points ?? publicPoints);
   const maxLabels = mapPinDensity(view.zoom).labels;
   const available = useMemo(() => points && new Map([
     ...points, ...[...hiddenPreviewPoints].filter(([id]) => !points.has(id)),
@@ -243,8 +247,8 @@ function MapView({ selected, center, points, history }: {
               if (point) panTo(point, () => setNearby(places));
             }} />;
         })}
-        {fix && (
-          <div className="osm-position" role="img" aria-label="포포 · 내 위치" style={screenPoint(view, fix)}>
+        {position && !expanded && (
+          <div className="osm-position" role="img" aria-label="포포 · 내 위치" aria-description="마지막으로 확인한 기기 위치" style={position}>
             {!!radius && <span style={{ width: radius * 2, height: radius * 2 }} />}
             <img src={positionIcon} alt="" />
           </div>
@@ -253,7 +257,7 @@ function MapView({ selected, center, points, history }: {
       <header inert={modal}>
         <button aria-label="뒤로" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
         <div>
-          <h1>{center && !fix ? selected?.name : "실제 지도"}</h1>
+          <h1>{center ? selected?.name : "실제 지도"}</h1>
           {selected && points && !center && !fix && (
             <p role="status">{selected.visitOnHold ? "영업 확인 전 방문 보류" : selected.game
               ? "공개된 위치가 없어 서울 지도를 표시해요"
@@ -262,6 +266,10 @@ function MapView({ selected, center, points, history }: {
         </div>
         {fix && <span role="status">위치 정확도 약 {Math.ceil(fix.accuracy).toLocaleString("ko-KR")}m</span>}
       </header>
+      {!modal && <div className="osm-map-context">
+        <MapLocationContext area={area} overview={view.zoom <= seoul.zoom}
+          location={fix ? position ? "last" : "offscreen" : undefined} />
+      </div>}
       <div className="osm-actions" inert={modal}>
         <button onClick={() => focusOn(center ? project(center, 16) : seoul)}>
           {center ? "장소로 돌아가기" : "서울 중심"}

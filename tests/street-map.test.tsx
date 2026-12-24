@@ -352,8 +352,15 @@ it("내 위치를 표시하고 이동할 때에도 좌표를 라우터에 저장
   const pin = await screen.findByLabelText("포포 · 내 위치");
   expect(pin.style.left).toBe("215px");
   expect(screen.getByText(/약 22m/)).toBeTruthy();
+  const context = within(screen.getByRole("group", { name: "지도 위치 정보" }));
+  expect(context.getByText("마지막 확인")).toBeTruthy();
   fireEvent.keyDown(screen.getByLabelText("OpenStreetMap 지도 영역"), { key: "ArrowRight" });
   expect(pin.style.left).toBe("135px");
+  for (let step = 0; step < 3; step++) {
+    fireEvent.keyDown(screen.getByLabelText("OpenStreetMap 지도 영역"), { key: "ArrowRight" });
+  }
+  expect(context.getByText("화면 밖")).toBeTruthy();
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
   for (const value of [position.coords.latitude, position.coords.longitude]) {
     expect(JSON.stringify(router.state.location)).not.toContain(String(value));
     expect(JSON.stringify(localStorage)).not.toContain(String(value));

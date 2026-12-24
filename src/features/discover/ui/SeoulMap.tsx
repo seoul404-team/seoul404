@@ -87,7 +87,8 @@ export function SeoulMap({ filter }: { filter: string }) {
   function resetSearch() { setQuery(""); setSearching(false); }
   function showDistrict(area: string) {
     resetSearch();
-    gps.reset();
+    if (issue) gps.reset();
+    else gps.stop();
     setBrowsing(false);
     focusOn(area === "seoul" ? seoul : districtView(area, points));
     change({ ...clearPanel, mapArea: area, area: area === "seoul" ? undefined : area, filter: "전체" });
@@ -178,7 +179,7 @@ export function SeoulMap({ filter }: { filter: string }) {
         else if (active) close();
         else selectFilter("전체");
       }}>
-      <DiscoveryMap map={map} gps={gps} points={points} eligible={eligible} filter={filter} selected={active}
+      <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} selected={active}
         illustrated={illustrated}
         blocked={searching || detail || lockOpen} reveal={reveal} expanded={expanded} detail={detail}
         choose={p => reveal ? change({detail:true,reveal:false}) : choose(p, true)}

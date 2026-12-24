@@ -76,6 +76,15 @@ export function screenPoint(view: View, point: Coordinates) {
   };
 }
 
+export function visibleMapPosition(view: View, fix: Fix | undefined, top: number, bottom: number) {
+  if (!fix) return;
+  const position = screenPoint(view, fix);
+  const edge = 18;
+  if (position.left >= edge && position.left <= viewport.width - edge && position.top >= top && position.top <= bottom) {
+    return position;
+  }
+}
+
 export function accuracyRadius(fix: Fix, zoom: number) {
   return fix.accuracy * world(zoom) / (40075016.686 * Math.cos(fix.lat * radians));
 }
