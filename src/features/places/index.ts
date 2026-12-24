@@ -14,3 +14,4 @@ export { preparePhoto } from "./data/preparePhoto";
 export { PlaceFacts } from "./ui/PlaceFacts";
 export { useSheetDrag } from "./hooks/useSheetDrag";
 export { GalleryImages } from "./ui/GalleryImages";
+export { PlaceLockContent } from "./ui/PlaceLockContent";

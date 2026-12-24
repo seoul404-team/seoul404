@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { namsanGroups, PlaceVisual, previewIntent, title, useTravel, type Place } from "../../places";
 import { mapPoint } from "../data/map";
@@ -11,11 +11,11 @@ type Props = {
   list: Place[];
   active?: Place;
   districtPoint?: { x: number; y: number };
+  openPin: (places: Place[]) => void;
 };
 
-export function MapPins({ area, filter, group, list, active, districtPoint }: Props) {
-  const { isOpen } = useTravel();
-  const { pathname, key } = useLocation();
+export function MapPins({ area, filter, group, list, active, districtPoint, openPin }: Props) {
+  const { isOpen, saved } = useTravel();
   const grouped = !group && area === "namsan" && filter === "전체";
   // 잠긴 명소는 남산 필터 시안에 제공된 도식 위치에서만 물음표로 표시한다.
   const open = list.filter(isOpen);
@@ -44,19 +44,15 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
     <>
       {grouped &&
         namsanGroups.map(({ id, name, ids, x, y }) => {
-          const count = list.filter((place) => ids.includes(place.id)).length;
+          const matches = list.filter((place) => ids.includes(place.id));
+          const count = matches.length;
           // 같은 자리에 구역 버튼과 선택한 장소 핀을 겹쳐 놓지 않는다.
           if (!count || (active && isOpen(active) && mapPoint(active.id) && ids.includes(active.id))) return null;
           return (
-            <Link
-              key={id}
-              className="pm-group"
-              style={{ left: x, top: y }}
-              to={href.districtPlaces(area)}
-              state={{ filter, group: id }}
-            >
+            <button key={id} className="pm-group" style={{ left: x, top: y }}
+              aria-haspopup="dialog" onClick={() => openPin(matches)}>
               {name}<span>{count}</span>
-            </Link>
+            </button>
           );
         })}
       {pins.map((p) => {
@@ -64,23 +60,25 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
         if (!point) return null;
         const [x, top] = point;
         const left = grouped && p.id === "tower" ? 205 : x;
-        const selected = active === p;
+        const selected = active?.id === p.id;
         if (!isOpen(p)) return (
-          <Link key={p.id} className="pm-pin pm-question" draggable={false}
-            to={href.place(p.id)} state={{ filter, fromMap:pathname, fromMapKey:key }}
-            aria-label={"숨은 명소 · " + p.hint} aria-current={selected ? "location" : undefined}
-            style={{ left, top }}>?</Link>
+          <button key={p.id} className="pm-pin pm-question" type="button" aria-haspopup="dialog"
+            onClick={() => openPin([p])} aria-label={"숨은 명소 · " + p.hint}
+            aria-current={selected ? "location" : undefined} style={{ left, top }}>?</button>
         );
         const textOnly = area === "mangwon" || p.thumb.endsWith("/Pin.svg");
         return (
-          <Link
+          <button
             key={p.id}
-            to={href.place(p.id)}
+            type="button"
+            onClick={() => openPin([p])}
+            aria-haspopup={p.game ? "dialog" : undefined}
             {...previewIntent(p)}
-            state={{ filter, group, fromMap: pathname, fromMapKey: key }}
             aria-label={p.name}
             aria-current={selected ? "location" : undefined}
             data-discovered={true}
+            data-saved={saved(p.id)}
+            data-pin-category={p.category}
             className="pm-pin"
             draggable={false}
             style={{ left, top, "--pin-x": left + "px" } as CSSProperties}
@@ -97,7 +95,7 @@ export function MapPins({ area, filter, group, list, active, districtPoint }: Pr
                 )}
               </>
             )}
-          </Link>
+          </button>
         );
       })}
     </>

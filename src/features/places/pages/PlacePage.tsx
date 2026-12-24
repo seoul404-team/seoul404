@@ -2,7 +2,7 @@ import { GalleryImages } from "../ui/GalleryImages";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { hasHiddenMapPoint } from "../../discover";
-import { href, paths } from "../../../shared/navigation/paths";
+import { href } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { HotteokPlace } from "../ui/HotteokPlace";
 import { Missing } from "../../../shared/ui/Missing";
@@ -10,11 +10,11 @@ import { useGameStore } from "../../progress";
 import { guides } from "../../discover/data/guides";
 import { useSheetDrag } from "../hooks/useSheetDrag";
 import { useTravel } from "../hooks/useTravel";
-import { byId, kind, title, unlock } from "../model/place";
+import { byId, kind, title } from "../model/place";
 import { Cover } from "../ui/Cover";
 import { District } from "../ui/District";
 import { MapActions } from "../ui/MapActions";
-import { Thumb } from "../ui/PlaceRow";
+import { PlaceLockContent } from "../ui/PlaceLockContent";
 import { hasPlaceScene } from "../ui/PlacePopo";
 import { PlaceFacts } from "../ui/PlaceFacts";
 import { getPlacePhoto } from "../data/photos";
@@ -25,7 +25,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const { placeId } = useParams();
   const { state } = useLocation();
   const place = byId(placeId ?? "");
-  const { canPlay, cleared } = useGameStore();
+  const { cleared } = useGameStore();
   const { locked, back } = useTravel();
   const navigate = useNavigate();
   const action = useNavigationType();
@@ -59,23 +59,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         <button className="tv-dim" aria-label="닫기" onClick={close} />
         <section className="tv-sheet tv-lock" role="dialog" aria-modal="true" aria-labelledby="locked-title" {...sheetProps}>
           {handle}
-          <Thumb place={p} locked />
-          <h1 id="locked-title">{p.hint}</h1>
-          <p>
-            {p.clue ?? title(p.area) + " · " + p.category}
-            <br />
-            {unlock(p)}
-          </p>
-          {canPlay(p.game) ? (
-            <Link className="v-btn" to={href.tutorial(p.game)}>
-              게임으로 열기
-            </Link>
-          ) : (
-            <Link className="v-btn" to={paths.exploration} state={{ code: p.game, placeId: p.id }}>
-              잠금 해제 방법 보기
-            </Link>
-          )}
-          <small>{hasHiddenMapPoint(p.id) ? "이름과 장소 정보는 게임을 깨면 보여요" : "정확한 위치와 이름은 게임을 깨면 보여요"}</small>
+          <PlaceLockContent place={p} headingId="locked-title" locationShown={hasHiddenMapPoint(p.id)} />
         </section>
       </div>
     );

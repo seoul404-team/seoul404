@@ -1,10 +1,9 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigationType, useParams } from "react-router";
-import { href } from "../../../shared/navigation/paths";
-import { Dialog } from "../../../shared/ui/Dialog";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigationType, useParams } from "react-router";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
-import { byId, PlaceVisual, useTravel, type Place } from "../../places";
+import { byId, useTravel, type Place } from "../../places";
+import { hiddenPinLabel, hiddenPreviewPoints } from "../data/hiddenPoints";
 import { fetchMapPoints, type MapPoints } from "../data/mapPoints";
 import { positionIcon } from "../data/map";
 import { useMapHistory } from "../hooks/useMapHistory";
@@ -16,6 +15,9 @@ import {
   tileSize, viewport, visibleTiles, type Coordinates, type Fix, type View,
 } from "../model/streetMap";
 import { LocationPrompt } from "../ui/LocationPrompt";
+import { MapCard } from "../ui/MapCard";
+import { MapPlaceList } from "../ui/MapPlaceList";
+import { DiscoveryPin } from "../ui/DiscoveryPins";
 import "./streetMap.scss";
 
 const Tile = memo(function Tile({ src, left, top, quiet, onReady, onError }: {
@@ -102,20 +104,20 @@ export function Tiles({ view, quiet = false }: { view: View; quiet?: boolean }) 
   );
 }
 
-function mapPins(view: View, points: MapPoints, isOpen: (place: Place) => boolean, selected?: Place) {
-  const pins: { left: number; top: number; places: Place[]; point: Coordinates }[] = [];
+function mapPins(view: View, points: MapPoints, selected?: Place) {
+  const pins: { left: number; top: number; places: Place[] }[] = [];
   // 선택한 장소가 묶음의 기준점이 되도록 한다. 같은 건물의 다른 매장으로 중심을 옮기지 않는다.
   const ordered = [...points];
   const spacing = mapPinDensity(view.zoom).spacing;
   if (selected) ordered.sort(([a], [b]) => Number(b === selected.id) - Number(a === selected.id));
   for (const [id, point] of ordered) {
     const place = byId(id);
-    if (!place || place.visitOnHold || !isOpen(place)) continue;
+    if (!place || place.visitOnHold) continue;
     const { left, top } = screenPoint(view, point);
     if (left < 0 || top < 0 || left > viewport.width || top > viewport.height) continue;
     const group = pins.find(pin => Math.abs(pin.left - left) < spacing + 18 && Math.abs(pin.top - top) < spacing + 12);
     if (group) group.places.push(place);
-    else pins.push({ left, top, places: [place], point });
+    else pins.push({ left, top, places: [place] });
   }
   return pins;
 }
@@ -147,7 +149,7 @@ export function StreetMap() {
   }, [attempt, blocked]);
 
   if (blocked) return <Missing />;
-  const center = selected && !selected.visitOnHold ? points?.get(selected.id) : undefined;
+  const center = selected && !selected.visitOnHold ? points && (points.get(selected.id) ?? hiddenPreviewPoints.get(selected.id)) : undefined;
   // 상세 진입 시 첫 타일부터 목적지 중심으로 요청한다. 서울 전체 지도와 GPS는 조회를 기다리지 않는다.
   return (
     <section className="osm-map" aria-label="실제 지도">
@@ -173,16 +175,23 @@ export function StreetMap() {
 function MapView({ selected, center, points, history }: {
   selected?: Place; center?: Coordinates; points?: MapPoints; history: ReturnType<typeof useMapHistory>;
 }) {
-  const { back, isOpen } = useTravel();
-  const { state, pathname, key } = useLocation();
+  const { back, locked } = useTravel();
+  const { state } = useLocation();
   const navigation = useNavigationType();
   // 뒤로 가기, 앞으로 가기, 새로고침에서는 권한 요청을 재생하지 않는다.
   const [asking, setAsking] = useState(navigation === "PUSH" && state?.locate === true);
   const [fix, setFix] = useState<Fix>();
   const [nearby, setNearby] = useState<Place[]>([]);
   const { restored, remember } = history;
-  const { view, controls, setView, focusOn, zoom } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
-  const placeState = { fromMap: pathname, fromMapKey: key };
+  const { view, controls, setView, focusOn, panTo, zoom } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
+  const [active, setActive] = useState<Place>();
+  const [expanded, setExpanded] = useState(false);
+  const modal = expanded || (!!active && locked(active));
+  function choose(place?: Place) {
+    setActive(place);
+    setExpanded(false);
+    setNearby([]);
+  }
   useLayoutEffect(() => remember({ view }), [remember, view]);
 
   function locate(position: Fix) {
@@ -196,7 +205,10 @@ function MapView({ selected, center, points, history }: {
 
   const radius = fix && accuracyRadius(fix, view.zoom);
   const maxLabels = mapPinDensity(view.zoom).labels;
-  const pins = points ? mapPins(view, points, isOpen, selected) : [];
+  const available = useMemo(() => points && new Map([
+    ...points, ...[...hiddenPreviewPoints].filter(([id]) => !points.has(id)),
+  ]), [points]);
+  const pins = available && !expanded ? mapPins(view, available, active ?? selected) : [];
   const names: { left: number; right: number; y: number }[] = [];
   return (
     <>
@@ -205,48 +217,31 @@ function MapView({ selected, center, points, history }: {
         role="group"
         aria-label="OpenStreetMap 지도 영역"
         tabIndex={0}
+        inert={modal}
         style={viewport}
         {...controls}
       >
         <Tiles view={view} />
-        {pins.map(({ places, left, top, point }) => {
+        {pins.map(({ places, left, top }) => {
           const [place] = places;
-          if (places.length > 1) {
-            const showList = view.zoom >= 16;
-            const focused = showList && place.id === selected?.id;
-            return (
-              <button
-                key={place.id}
-                className={focused ? "osm-pin osm-focus" : "osm-group"}
-                style={{ left, top }}
-                aria-haspopup={showList ? "dialog" : undefined}
-                aria-label={places.map((p) => p.name).join(", ") + (showList ? " 목록" : " 확대")}
-                onClick={() => showList ? setNearby(places) : focusOn(project(point, Math.min(Math.floor(view.zoom) + 2, 16)))}
-              >
-                {focused ? <><PlaceVisual place={place} alt="" />{place.name} 외 {places.length - 1}곳</> : places.length + "곳"}
-              </button>
-            );
-          }
-          const current = place.id === selected?.id;
-          const labelWidth = Math.min(150, Array.from(place.name).length * 12 + 16);
+          const current = (active ?? selected)?.id === place.id;
+          const showList = places.length > 1 || !!place.game;
+          const title = locked(place) ? hiddenPinLabel : place.name;
+          const labelWidth = Math.min(150, Array.from(title).length * 12 + 16);
           const name = { left: left - labelWidth / 2, right: left + labelWidth / 2, y: top };
           const showName = current || (names.length < maxLabels && !names.some(other =>
             Math.abs(other.y - name.y) < 22 && other.left < name.right && name.left < other.right));
           if (showName) names.push(name);
-          return (
-            <Link
-              key={place.id}
-              className="osm-pin"
-              to={href.place(place.id)}
-              state={placeState}
-              style={{ left, top }}
-              aria-label={place.name}
-              draggable={false}
-            >
-              <PlaceVisual place={place} alt="" />
-              {showName && place.name}
-            </Link>
-          );
+          return <DiscoveryPin key={place.id} place={place} filter={place.category} left={left} top={top}
+            label={showName ? { left: name.left, top: top + 25, width: labelWidth } : undefined}
+            selected={current} locked={locked(place)} illustrated={false} reveal={false}
+            groupHint={showList ? places.map(p => locked(p) ? hiddenPinLabel : p.name).join(", ") + " 목록" : undefined}
+            count={places.length}
+            choose={() => {
+              if (!showList) return choose(place);
+              const point = available?.get(place.id);
+              if (point) panTo(point, () => setNearby(places));
+            }} />;
         })}
         {fix && (
           <div className="osm-position" role="img" aria-label="포포 · 내 위치" style={screenPoint(view, fix)}>
@@ -255,7 +250,7 @@ function MapView({ selected, center, points, history }: {
           </div>
         )}
       </div>
-      <header>
+      <header inert={modal}>
         <button aria-label="뒤로" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
         <div>
           <h1>{center && !fix ? selected?.name : "실제 지도"}</h1>
@@ -267,7 +262,7 @@ function MapView({ selected, center, points, history }: {
         </div>
         {fix && <span role="status">위치 정확도 약 {Math.ceil(fix.accuracy).toLocaleString("ko-KR")}m</span>}
       </header>
-      <div className="osm-actions">
+      <div className="osm-actions" inert={modal}>
         <button onClick={() => focusOn(center ? project(center, 16) : seoul)}>
           {center ? "장소로 돌아가기" : "서울 중심"}
         </button>
@@ -279,20 +274,9 @@ function MapView({ selected, center, points, history }: {
           </button>
         </div>
       </div>
-      {nearby.length > 0 && (
-        <Dialog label="주변 장소" close={() => setNearby([])}>
-          <div className="osm-nearby">
-            <h2>주변 장소</h2>
-            {nearby.filter(isOpen).map((place) => (
-              <Link key={place.id} to={href.place(place.id)} state={placeState}>
-                <PlaceVisual place={place} alt="" />
-                {place.name}
-                <LineIcon name="chevron-right" size={18} />
-              </Link>
-            ))}
-          </div>
-        </Dialog>
-      )}
+      {!!nearby.length && <MapPlaceList places={nearby} close={() => setNearby([])} choose={choose} />}
+      {active && <MapCard key={active.id} place={active} detail={expanded} reveal={false}
+        close={() => choose()} expand={() => setExpanded(true)} collapse={() => setExpanded(false)} />}
       {asking && <LocationPrompt close={() => setAsking(false)} locate={locate} />}
     </>
   );

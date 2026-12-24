@@ -133,6 +133,7 @@ it("발견은 원형 아이콘을 강조하고 동네 필터는 2-13의 픽셀 �
   await waitFor(() => expect(target().dataset.active).toBe("true"));
   expect(target().querySelector(".sm-dot")).toBeTruthy();
   expect(map.getByLabelText("N서울타워").dataset.active).toBe("false");
+  expect(map.getByLabelText("해방촌 신흥시장").dataset.pinCategory).toBe("먹거리");
   fireEvent.click(food);
   await waitFor(() => expect(target().dataset.active).toBe("false"));
   fireEvent.click(search("남산").getByRole("button", { name: "남산 동네 보기" }));
@@ -149,20 +150,22 @@ it("발견은 원형 아이콘을 강조하고 동네 필터는 2-13의 픽셀 �
   router.dispose();
 });
 
-it("수치 배지 없이 가까운 핀을 확대하고 남은 묶음의 개별 장소도 선택한다", async () => {
+it("발견에서 겹친 핀은 배율을 유지해 가운데로 온 뒤 장소 목록을 연다", async () => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
+  const zoom = () => new URL(tiles(grid)[0]).pathname.split("/")[1];
+  const before = zoom();
   const market = within(grid).getByLabelText("해방촌 신흥시장");
   expect(market.getAttribute("aria-description")).toContain("오잇");
   fireEvent.click(market);
-  expect(tiles(grid)[0]).toContain("/17/");
-  const stack = grid.querySelector<HTMLButtonElement>('.sm-pin[aria-description$="선택"]')!;
-  fireEvent.click(stack);
   const dialog = within(await screen.findByRole("dialog", { name: "주변 장소" }));
-  const place = dialog.getAllByRole("button").find(button => button.textContent)!;
-  const name = place.textContent;
-  fireEvent.click(place);
-  expect((await screen.findByLabelText("장소 요약")).textContent).toContain(name);
+  expect(zoom()).toBe(before);
+  expect(parseFloat(market.style.left)).toBeCloseTo(215);
+  expect(parseFloat(market.style.top)).toBeCloseTo(408);
+  expect(screen.queryByLabelText("장소 요약")).toBeNull();
+  fireEvent.click(dialog.getByRole("button", { name: /^오잇/ }));
+  expect(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "오잇" })).toBeTruthy();
+  expect(router.state.location.pathname).toBe(paths.discover);
   router.dispose();
 });
 
@@ -385,7 +388,7 @@ it("보류된 훈훈호떡은 기본 추천과 핀에서 빼고 원본과 획득
     }),
   );
   const router = await visit(paths.discover);
-  expect(within(screen.getByLabelText("지도 영역")).queryByRole("link", { name: "훈훈호떡" })).toBeNull();
+  expect(within(screen.getByLabelText("지도 영역")).queryByRole("button", { name: "훈훈호떡" })).toBeNull();
   fireEvent.click(screen.getByLabelText("장소 검색"));
   fireEvent.click(screen.getByRole("button", {name:/서울 전체 보기/}));
   await screen.findByText(/서울 전체 · 열린 곳/);
@@ -436,8 +439,8 @@ it("동네 지도에서는 해금한 장소만 개별 핀으로 표시하고 발
   expect(screen.getAllByRole("button", { name: /동네 보기$/ })).toHaveLength(areas.length);
   await act(() => router.navigate(href.districtMap("mangwon")));
   const grid = () => within(screen.getByLabelText("지도 영역"));
-  expect(grid().queryByRole("link", { name: "망원정" })).toBeNull();
-  expect(grid().queryByRole("link", { name: "서울함공원" })).toBeNull();
+  expect(grid().queryByRole("button", { name: "망원정" })).toBeNull();
+  expect(grid().queryByRole("button", { name: "서울함공원" })).toBeNull();
   const { finish, finishComic } = await import("../src/features/progress");
   const { games } = await import("../src/features/games");
   act(() => {
@@ -447,8 +450,8 @@ it("동네 지도에서는 해금한 장소만 개별 핀으로 표시하고 발
     for (const g of games.filter((g) => ["2-1", "2-2"].includes(g.code)))
       finish(g, g.code, { stars: 1, score: 500, unit: "점" });
   });
-  expect(grid().getByRole("link", { name: "망원정" }).getAttribute("href")).toBe("/places/riverside");
-  expect(grid().queryByRole("link", { name: "서울함공원" })).toBeNull();
+  expect(grid().getByRole("button", { name: "망원정" }).getAttribute("aria-haspopup")).toBe("dialog");
+  expect(grid().queryByRole("button", { name: "서울함공원" })).toBeNull();
   await act(() => router.navigate(paths.discover));
   fireEvent.focus(screen.getByLabelText("장소 검색"));
   expect(screen.getAllByRole("button", { name: /동네 보기$/ })).toHaveLength(areas.length);
@@ -591,8 +594,9 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
   expect(map.getByLabelText("N서울타워")).toBeTruthy();
   const square = await map.findByLabelText("잠두봉 포토아일랜드");
   expect(square.querySelectorAll(".sm-secret")).toHaveLength(1);
-  expect(square.getAttribute("aria-description")).toBeNull();
+  expect(square.getAttribute("aria-haspopup")).toBe("dialog");
   fireEvent.click(square);
+  fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^잠두봉 포토아일랜드/ }));
   await screen.findByLabelText("장소 요약");
   expect(map.getByLabelText("잠두봉 포토아일랜드").querySelectorAll(".sm-secret, .sm-focus")).toHaveLength(1);
   expect(map.getByLabelText("잠두봉 포토아일랜드").querySelector(".sm-focus")).toBeNull();
@@ -621,6 +625,7 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
       expect(detail.getByText(/노을 질 때/).querySelector(".sm-peek")).toBeTruthy();
       expect(detail.getByLabelText("장소 이미지").firstElementChild?.children).toHaveLength(1);
       expect(screen.getByLabelText("지도 영역").querySelector(".sm-pin")).toBeNull();
+      fireEvent.click(detail.getByRole("button", { name: "닫기" }));
     }
     fireEvent.click(screen.getByLabelText("닫기"));
     await screen.findByLabelText("추천 장소");
@@ -675,7 +680,7 @@ it("요약과 상세 갤러리에서 시작한 드래그·휠을 시트가 가�
     fireEvent.pointerDown(target, { ...start, pointerType: "touch" });
     fireEvent.pointerUp(target, { ...start, pointerType: "touch", clientY: 40 });
     expect(screen.getByLabelText(label)).toBe(sheet);
-    if (label === "장소 요약") fireEvent.click(within(sheet).getByLabelText("N서울타워 상세 보기"));
+    if (label === "장소 요약") fireEvent.click(within(sheet).getByLabelText("N서울타워 장소 정보 펼치기"));
   }
   router.dispose();
 });
@@ -763,7 +768,14 @@ it("게스트는 1-1 첫 성공 전후 같은 위치에서 잠두봉의 실루�
   expect(parseFloat(silhouette.style.top)).toBeCloseTo(top);
   expect(map.queryByLabelText("잠두봉 포토아일랜드")).toBeNull();
   fireEvent.click(silhouette);
-  expect((await screen.findByRole("link", { name: "게임으로 열기" })).getAttribute("href")).toBe(href.tutorial("1-1"));
+  const hidden = within(await screen.findByRole("dialog"));
+  expect(hidden.queryByText("잠두봉 포토아일랜드")).toBeNull();
+  fireEvent.click(hidden.getByRole("button", { name: /나무 사이로 도심이 열리는 전망대/ }));
+  const summary = within(await screen.findByRole("dialog", { name: "잠긴 장소 요약" }));
+  expect(summary.getByRole("heading", { name: /나무 사이로 도심이 열리는 전망대/ })).toBeTruthy();
+  expect(summary.getByText(/별 1개를 받으면 열려요/)).toBeTruthy();
+  expect(summary.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("1-1"));
+  expect(router.state.location.pathname).toBe(paths.discover);
   await act(() => router.navigate(paths.discover));
   const { finish } = await import("../src/features/progress");
   const { games } = await import("../src/features/games");
@@ -775,6 +787,7 @@ it("게스트는 1-1 첫 성공 전후 같은 위치에서 잠두봉의 실루�
   expect(screen.queryByLabelText("열린 숨은 명소 · 지도 위치 미표시")).toBeNull();
   expect(screen.queryByLabelText("일미집")).toBeNull();
   fireEvent.click(square);
+  fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^잠두봉 포토아일랜드/ }));
   expect(within(await screen.findByLabelText("장소 요약")).getByText("잠두봉 포토아일랜드")).toBeTruthy();
   router.dispose();
 });

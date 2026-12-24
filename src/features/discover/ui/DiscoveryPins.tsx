@@ -28,19 +28,22 @@ export function UnlockEffect({ place }: { place: Place }) {
   </>;
 }
 
-export function DiscoveryPin({ place, filter, top, left, label, illustrated, selected, reveal, locked, groupHint, inactive, choose }: {
+export function DiscoveryPin({ place, filter, top, left, label, illustrated, selected, reveal, locked, groupHint, count = 1, inactive, choose }: {
   place: Place; filter: string; top: number; left: number; selected: boolean; reveal: boolean; inactive?: boolean; choose: () => void;
-  illustrated: boolean; locked: boolean; groupHint?: string;
+  illustrated: boolean; locked: boolean; groupHint?: string; count?: number;
   label?: { left: number; top: number; width: number };
 }) {
   const { saved, groupFor } = useTravel();
   const group = !locked && saved(place.id) ? groupFor(place.id) : undefined;
+  const activeCategory = Object.hasOwn(icons, filter) && place.tags.includes(filter);
+  const category = activeCategory && !group ? filter : place.category;
   const name = locked ? hiddenPinLabel : place.name;
   const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
   return (
     <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
-      data-illustrated={illustrated} aria-description={groupHint}
-      data-active={filter !== "전체" && place.tags.includes(filter)}
+      data-illustrated={illustrated} data-pin-category={category}
+      aria-haspopup={groupHint ? "dialog" : undefined} aria-description={groupHint ?? (group ? "저장됨" : undefined)}
+      data-active={activeCategory}
       data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · 잠김" : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id)}>
       {place.game || illustrated ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
@@ -54,7 +57,8 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, sel
         {group ? <Shape shape={group.shape} /> : <span className="sm-category-icon" aria-hidden="true"
           style={{ maskImage: `url("${mapIcon(icon)}")` }} />}
       </span>}
-      {!reveal && group && place.game && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
+      {!reveal && group && (place.game || illustrated || selected) && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
+      {count > 1 && <span className="sm-pin-count" aria-hidden="true">{count}</span>}
       {!reveal && label && <small style={{
         left: label.left - left + 22, top: label.top - top + 22, width: label.width,
       }}>{name}</small>}

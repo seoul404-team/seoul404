@@ -1,9 +1,9 @@
-import { GalleryImages } from "../../places";
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { placeArtSrc, PlaceFacts, PlacePhoto, PlaceVisual, title, useSheetDrag, useTravel, type Place } from "../../places";
+import { GalleryImages, placeArtSrc, PlaceFacts, PlaceLockContent, PlacePhoto, PlaceVisual, title, useSheetDrag, useTravel, type Place } from "../../places";
 import { SaveGroups, Shape } from "./SaveGroups";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
@@ -29,14 +29,17 @@ function GalleryArtwork({ place }: { place: Place }) {
   </span>;
 }
 
-export function MapCard({ place, detail, reveal, close, expand, collapse, distance }: {
+export function MapCard({ place, detail, reveal, close, expand, collapse, distance, skipSummary = false }: {
   place: Place; detail: boolean; reveal: boolean; close: () => void; expand: () => void;
-  collapse: () => void; distance?: string;
+  collapse: () => void; distance?: string; skipSummary?: boolean;
 }) {
-  const { groupFor, saved } = useTravel();
-  const toSummary = detail && !place.game;
+  const { groupFor, saved, locked } = useTravel();
+  const { pathname, key, state } = useLocation();
+  const placeState = { fromMap: pathname, fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea };
+  const hidden = locked(place);
+  const toSummary = detail && !hidden && !reveal && !skipSummary;
   const dismiss = toSummary ? collapse : close;
-  const { handleProps, sheetProps } = useSheetDrag(dismiss, detail ? undefined : expand);
+  const { handleProps, sheetProps } = useSheetDrag(dismiss, detail || hidden ? undefined : expand);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
@@ -48,6 +51,19 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
     const timer = setTimeout(() => setMessage(""), 4000);
     return () => clearTimeout(timer);
   }, [message]);
+  if (hidden) return <>
+    <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label="지도로 돌아가기" onClick={dismiss} />
+    <article className="sm-card sm-locked-card tv-lock" data-detail={false} {...sheetProps}
+      role="dialog" aria-modal="true" aria-label="잠긴 장소 요약" onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        dismiss();
+      }}>
+      <button className="tv-handle" aria-label="장소 정보 닫기" {...handleProps} />
+      <button autoFocus className="sm-close" aria-label="닫기" onClick={dismiss}><img src={mapIcon("close")} alt="" /></button>
+      <PlaceLockContent place={place} locationShown />
+    </article>
+  </>;
   async function share() {
     const url = new URL(href.placeDetail(place.id), window.location.origin).href;
     try {
@@ -101,7 +117,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
         <HorizontalScroll className="sm-gallery" role="region" aria-label="장소 이미지" tabIndex={0} wheel>
           {detail ? <div className="sm-cover">
             <PlaceVisual place={place} src={place.wide} alt={place.name + " 그림"} draggable={false} />
-          </div> : <button className="sm-cover" onClick={expand} aria-label={place.name + " 상세 보기"}>
+          </div> : <button className="sm-cover" onClick={expand} aria-label={place.name + " 장소 정보 펼치기"}>
             <PlaceVisual place={place} src={place.wide} alt="" draggable={false} />
           </button>}
           <PlacePhoto placeId={place.id} alt={place.name + " 사진"} draggable={false}
@@ -111,6 +127,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
         </HorizontalScroll>
         {detail && <PlaceFacts place={place} compact />}
       </div>
+      {detail && <Link className="sm-detail-link" to={href.placeDetail(place.id)} state={placeState} aria-label={place.name + " 상세 보기"}>상세 보기</Link>}
       {actions}
     </article>}
     {saving && <SaveGroups placeId={place.id} close={() => setSaving(false)} done={g => {
