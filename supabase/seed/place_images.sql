@@ -1,7 +1,7 @@
 -- Upload the 149 WebP files to the private place-images bucket BEFORE running this seed.
 -- The source node and original image hash are recorded in place_images.manifest.json.
 begin;
-create temporary table place_image_seed (like public.place_images including constraints) on commit drop;
+create temporary table place_image_seed (like public.place_images including defaults including constraints) on commit drop;
 insert into place_image_seed (place_id, object_path, source_url, width_px, height_px, byte_size, sha256) values
   ('tower', 'tower.webp', 'https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/11/79/b1/f1.jpg', 674, 446, 60432, '96515b864881b000f774ed234fc00c94257c768f86ad9dfd963bbce28149690b'),
   ('cable', 'cable.webp', 'https://cdn.kimkim.com/files/a/images/1d00ef86dc88d65ae232ead64294b849c62d3048/original-1e4457924564e6613a85e0361732f2f2.jpg', 1024, 683, 171990, '12cf654c425685565aa1b8b86bd67e8dc5036e25b83e006666d4bb7352fb85da'),
@@ -161,9 +161,11 @@ begin
   if exists (
     select 1 from place_image_seed i
     left join public.places p on p.id = i.place_id
+    left join public.place_images current on current.object_path = i.object_path
     left join storage.objects o on o.bucket_id = 'place-images' and o.name = i.object_path
     where p.id is null or o.id is null
-      or (o.metadata->>'size')::bigint is distinct from i.byte_size::bigint
+      or (o.metadata->>'size')::bigint is distinct from
+        coalesce(case when to_jsonb(current)->>'original_path' is not null then current.byte_size end, i.byte_size)::bigint
       or lower(o.metadata->>'mimetype') is distinct from 'image/webp'
   ) then
     raise exception 'Missing place, object, or mismatching object metadata';
@@ -172,12 +174,13 @@ end $$;
 
 insert into public.place_images (place_id, object_path, source_url, width_px, height_px, byte_size, sha256)
 select place_id, object_path, source_url, width_px, height_px, byte_size, sha256 from place_image_seed
-on conflict (place_id) do update set
+on conflict (object_path) do update set
   object_path = excluded.object_path,
   source_url = excluded.source_url,
   width_px = excluded.width_px,
   height_px = excluded.height_px,
   byte_size = excluded.byte_size,
-  sha256 = excluded.sha256;
+  sha256 = excluded.sha256
+where to_jsonb(place_images)->>'original_path' is null;
 
 commit;

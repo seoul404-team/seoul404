@@ -13,3 +13,4 @@ export { districtPhotos, photoIntent, previewIntent } from "./data/photoIntent";
 export { preparePhoto } from "./data/preparePhoto";
 export { PlaceFacts } from "./ui/PlaceFacts";
 export { useSheetDrag } from "./hooks/useSheetDrag";
+export { GalleryImages } from "./ui/GalleryImages";

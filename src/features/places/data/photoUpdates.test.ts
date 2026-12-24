@@ -29,7 +29,7 @@ function visit(pathname: string, fetch: typeof globalThis.fetch) {
   return { background, gallery: window.placeGallery! };
 }
 
-it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 묶음이 나중에 도착해도 유지한다", async () => {
+it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 화면 밖 사진은 기다리지 않는다", async () => {
   let finish!: (response: Response) => void;
   const feed = new Promise<Response>((resolve) => { finish = resolve; });
   const fetch = vi.fn(async (url) => {
@@ -52,10 +52,10 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
   expect(await (await getPlacePhoto(id))?.text()).toBe("new");
   applyPhotoVersions(next);
   await background();
-  await vi.waitFor(() => expect(gallery.ready.size).toBe(2));
+  expect(gallery.ready.size).toBe(1);
   expect(await cachedPhoto(id)?.text()).toBe("new");
-  expect(await cachedPhoto("gangnam-19")?.text()).toBe("two");
-  expect(fetch.mock.calls.slice(2).map(([url]) => url)).toEqual(["/media/photos/" + id + "/" + b, "/pack"]);
+  expect(cachedPhoto("gangnam-19")).toBeUndefined();
+  expect(fetch.mock.calls.slice(2).map(([url]) => url)).toEqual(["/media/photos/" + id + "/" + b]);
   applyPhotoVersions({ [id]: null });
   expect(await getPlacePhoto(id)).toBeUndefined();
   applyPhotoVersions({ [id]: a });
@@ -64,7 +64,7 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
   stop();
 });
 
-it("다른 화면의 교체분도 미리 받고, 이전 요청이 늦어도 최신 사진만 남긴다", async () => {
+it("선택한 사진의 버전이 교체되면, 이전 요청이 늦어도 최신 사진만 남긴다", async () => {
   const id = "gangnam-19";
   let finish!: (response: Response) => void;
   const slow = new Promise<Response>((resolve) => { finish = resolve; });
@@ -77,7 +77,7 @@ it("다른 화면의 교체분도 미리 받고, 이전 요청이 늦어도 최�
   applyPhotoVersions({ [id]: b });
   const request = getPlacePhoto(id);
   applyPhotoVersions({ [id]: c });
-  await vi.waitFor(() => expect(cachedPhoto(id)).toBeTruthy());
+  expect(await (await getPlacePhoto(id))?.text()).toBe("newest");
   finish(reply("late"));
   await request;
   expect(await cachedPhoto(id)?.text()).toBe("newest");

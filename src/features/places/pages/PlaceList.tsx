@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
@@ -25,7 +24,6 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const group = area === "namsan" ? namsanGroups.find((g) => g.id === state?.group) : undefined;
   const filter = savedOnly ? "저장한 곳" : filters.includes(state?.filter) ? state.filter : "전체";
   const listKey = `${area}:${group?.id ?? ""}:${filter}`;
-  useEffect(() => window.placeGallery?.prioritize(area), [area]);
   if (districtId && !areas.includes(districtId)) return <Missing />;
   const all = places.filter((p) =>
     (area === "all" || p.area === area) && (!group || group.ids.includes(p.id)),

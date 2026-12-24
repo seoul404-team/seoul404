@@ -7,6 +7,11 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", ["VITE_", "NETLIFY"]);
   const areas = Object.fromEntries(snapshot.filter(p => p.unlock_game_code === null).map(p => [p.id, p.area_id]));
   return {
+    test: {
+      setupFiles: ["./tests/photo-blob.setup.mjs"],
+      // 일반 UI 테스트는 스냅샷과 테스트 응답으로 실행하고, 실제 연결은 supabase 모드에서 확인한다.
+      env: mode === "test" ? { VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" } : {},
+    },
     build: {
       rolldownOptions: {
         output: {

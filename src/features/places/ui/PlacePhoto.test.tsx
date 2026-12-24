@@ -19,6 +19,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("테스트 브라우저의 실제 Object URL을 통해 응답의 사진 바이트를 읽을 수 있다", async () => {
+  const blob = await new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/webp" } }).blob();
+  vi.mocked(getPlacePhoto).mockResolvedValueOnce(blob);
+  const { container, unmount } = render(<PlacePhoto placeId="market" alt="망원시장 사진" />);
+  const img = container.querySelector("img")!;
+  await waitFor(() => expect(img.src).toMatch(/^blob:/));
+  const url = img.src;
+  expect(new Uint8Array(await (await fetch(url)).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+  unmount();
+  await expect(fetch(url)).rejects.toThrow();
+});
+
 it("실사만 Storage에서 가져오고 화면을 떠날 때 임시 URL을 해제한다", async () => {
   const revokeObjectURL = vi.fn();
   vi.stubGlobal("URL", class extends URL {

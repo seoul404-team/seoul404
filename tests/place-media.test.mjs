@@ -119,3 +119,15 @@ it("동기화 후 방문 시 원본 조회·변환 없이 필요한 크기로 �
   await publish(store);
   expect((await get("hero/tower")).status).toBe(404);
 });
+
+it("긴 변이 960px 이하인 기존 WebP도 CDN 전송용으로 인코딩한다", async () => {
+  const image = sharp({ create: { width: 600, height: 400, channels: 3, background: "#b26635" } });
+  const original = await image.webp({ lossless: true }).toBuffer();
+  fetch.mockResolvedValueOnce(open())
+    .mockResolvedValueOnce(Response.json([entry("tower")]))
+    .mockResolvedValueOnce(source(original));
+  await publish(store);
+  const hero = Buffer.from(await (await get("hero/tower")).arrayBuffer());
+  expect((await sharp(hero).metadata()).width).toBe(600);
+  expect(hero.equals(original)).toBe(false);
+});

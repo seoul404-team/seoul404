@@ -1,0 +1,14 @@
+.gallery {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  img {
+    flex: 0 0 auto;
+    width: min(80%, 280px);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+}

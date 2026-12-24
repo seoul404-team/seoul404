@@ -1,3 +1,4 @@
+import { GalleryImages } from "../../places";
 import { useEffect, useState } from "react";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -105,6 +106,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
           </button>}
           <PlacePhoto placeId={place.id} alt={place.name + " 사진"} draggable={false}
             pending={<span className="sm-photo-pending" aria-hidden="true" />} />
+          <GalleryImages place={place} inline />
           <GalleryArtwork place={place} />
         </HorizontalScroll>
         {detail && <PlaceFacts place={place} compact />}

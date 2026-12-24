@@ -1,3 +1,4 @@
+import { GalleryImages } from "../ui/GalleryImages";
 import { useLocation } from "react-router";
 import { useCard } from "../../collection";
 import { games } from "../../games";
@@ -44,6 +45,7 @@ export function HotteokPlace({ place }: { place: Place }) {
         </div>
         <p>{place.location}</p>
         <p>{place.summary}</p>
+        <GalleryImages place={place} />
         <PlaceFacts place={place} />
         <ReceivedItem key={key} place={place} />
         <MapActions place={place} />
