@@ -103,6 +103,10 @@ a {
   cursor: pointer;
   touch-action: manipulation;
 }
+// Netlify가 배포 화면에 자동으로 넣는 배지를 가린다.
+#nl-badge-frame {
+  display: none !important;
+}
 button:disabled {
   cursor: default;
 }
