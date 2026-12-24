@@ -5,6 +5,7 @@ export const districtPhotos: Partial<Record<string, string>> = {
 };
 
 export type PhotoPack = { area: string; url: string; sizes: Record<string, number> };
+export type GalleryTransfer = { data: ArrayBuffer; indexLength: number };
 type Catalog = { tags: Record<string, string | null>; packs: Record<string, PhotoPack> };
 
 declare global {
@@ -17,6 +18,7 @@ declare global {
       saveData: boolean;
       isPublic: (id: string) => boolean;
       request: (id: string) => Promise<Blob | null | undefined> | undefined;
+      requestAlbum: (id: string) => Promise<GalleryTransfer | undefined> | undefined;
       warmSplash: () => void;
       finishSplash: () => void;
     };
@@ -41,6 +43,7 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   const ready = new Map<string, Blob>();
   const tags = new Map<string, string>();
   const singles = new Map<string, Promise<Blob | null | undefined>>();
+  const albums = new Map<string, Promise<GalleryTransfer | undefined>>();
   const isPublic = (key: string) => Object.hasOwn(areas, key);
   const splash = (path === "/" || path === "/onboarding") && navigation !== "back_forward";
   let warmed = false;
@@ -79,6 +82,29 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
     return result;
   }
 
+  function requestAlbum(key: string) {
+    if (!isPublic(key)) return;
+    const pending = albums.get(key);
+    if (pending) return pending;
+    const controller = new AbortController();
+    let timeout = setTimeout(() => controller.abort(), 2000);
+    const album = fetch("/media/gallery/" + key, { priority: "high", signal: controller.signal })
+      .then(async response => {
+        clearTimeout(timeout);
+        if (!response.ok || !response.headers.get("content-type")?.startsWith("application/octet-stream")) return;
+        const indexLength = Number(response.headers.get("X-Gallery-Index-Length"));
+        if (!Number.isSafeInteger(indexLength) || indexLength <= 0) return;
+        timeout = setTimeout(() => controller.abort(), 8000);
+        return { indexLength, data: await response.arrayBuffer() };
+      }).catch(() => undefined).finally(() => {
+        clearTimeout(timeout);
+        // 직접 진입에서 앱이 마운트할 때 HTML이 먼저 시작한 요청을 이어 받는다.
+        setTimeout(() => albums.delete(key), 5000);
+      });
+    albums.set(key, album);
+    return album;
+  }
+
   async function versions() {
     try {
       const response = await fetch("/media/versions", { priority: "low", signal: AbortSignal.timeout(10000) });
@@ -95,7 +121,12 @@ export function startGallery(areas: Record<string, string>, districts: typeof di
   }
 
   if (id) void request(id);
-  window.placeGallery = { ready, tags, versions, initial: versions(), saveData: !!save, isPublic, request, warmSplash, finishSplash: warmSplash };
+  const albumId = street?.[1] ?? (map?.[1] === "places" ? map[2] : undefined) ?? (path.endsWith("/detail") ? id : undefined);
+  if (albumId && !save) {
+    void request(albumId);
+    void requestAlbum(albumId);
+  }
+  window.placeGallery = { ready, tags, versions, initial: versions(), saveData: !!save, isPublic, request, requestAlbum, warmSplash, finishSplash: warmSplash };
   function image(href: string, important: boolean) {
     const link = document.createElement("link");
     link.rel = "preload";

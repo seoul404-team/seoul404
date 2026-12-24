@@ -4,6 +4,7 @@ import { paths } from "../../../shared/navigation/paths";
 import { isPlaceOpen } from "../model/place";
 import type { GameCode } from "../../games";
 import { usePlaces } from "../data/catalog";
+import { prepareGallery, prepareUnlockedGalleryPaths } from "../data/galleryImages";
 import { canPrefetch } from "../data/photoIntent";
 import { getPlacePhoto } from "../data/photos";
 
@@ -18,11 +19,13 @@ export function useUnlockedPhotos(cleared: (code: GameCode, minimum?: number) =>
     previous.current = unlocked;
     if (onboarding || !unlocked || !canPrefetch()) return;
     let stopped = false;
-    const queue = unlocked.split(",").filter(id => !known.has(id)).reverse().values();
+    const ids = unlocked.split(",");
+    prepareUnlockedGalleryPaths(ids);
+    const queue = ids.filter(id => !known.has(id)).reverse().values();
     async function worker() {
       for (const id of queue) {
         if (stopped) return;
-        await getPlacePhoto(id);
+        await Promise.all([getPlacePhoto(id), prepareGallery(id)]);
       }
     }
     void worker();

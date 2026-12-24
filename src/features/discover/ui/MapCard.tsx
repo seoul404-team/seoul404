@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { GalleryImages, placeArtSrc, PlaceFacts, PlaceLockContent, PlacePhoto, PlaceVisual, title, useSheetDrag, useTravel, type Place } from "../../places";
+import { GalleryImages, PlaceFacts, PlaceLockContent, PlacePhoto, title, useSheetDrag, useTravel, type Place } from "../../places";
 import { SaveGroups, Shape } from "./SaveGroups";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
@@ -15,18 +15,6 @@ function openingLabel(place: Place) {
   const starts = [...hours.matchAll(/(\d{1,2}:\d{2})\s*[–~-]/g)].map(match => match[1]);
   return starts.length && starts.every(time => time === starts[0]) && !/휴무|휴관|휴일 제외/.test(hours)
     ? starts[0] + "에 열어요" : hours;
-}
-
-function GalleryArtwork({ place }: { place: Place }) {
-  const alt = place.name + " 원화";
-  if (place.preview && place.preview !== place.thumb) {
-    return <PlaceVisual place={place} src={place.preview} alt={alt} draggable={false} />;
-  }
-  if (!place.thumb.startsWith("/v8/pixels/")) return null;
-  // 별도 가로 원화가 없는 곳은 첫 컷에 잘린 위아래까지 원본 전체를 보여 준다.
-  return <span className="sm-full-art" role="img" aria-label={alt}>
-    <span style={{ borderImageSource: `url("${placeArtSrc(place.thumb)}")` }} />
-  </span>;
 }
 
 export function MapCard({ place, detail, reveal, close, expand, collapse, distance, skipSummary = false }: {
@@ -94,6 +82,9 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
     <small>{place.category}</small>
   </div>;
 
+  const photo = <PlacePhoto placeId={place.id} alt={place.name + " 사진"} draggable={false}
+    pending={<span className="sm-photo-pending" aria-hidden="true" />} />;
+
   return <>
     {(detail || reveal) && <button className="sm-shade" aria-label={toSummary ? "장소 요약으로 돌아가기" : "지도로 돌아가기"} onClick={dismiss} />}
     {reveal ? <article className="sm-found" aria-label="새로 열린 명소">
@@ -115,15 +106,10 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
           </p>
         </div>
         <HorizontalScroll className="sm-gallery" role="region" aria-label="장소 이미지" tabIndex={0} wheel>
-          {detail ? <div className="sm-cover">
-            <PlaceVisual place={place} src={place.wide} alt={place.name + " 그림"} draggable={false} />
-          </div> : <button className="sm-cover" onClick={expand} aria-label={place.name + " 장소 정보 펼치기"}>
-            <PlaceVisual place={place} src={place.wide} alt="" draggable={false} />
+          {detail ? photo : <button className="sm-photo-expand" onClick={expand} aria-label={place.name + " 장소 정보 펼치기"}>
+            {photo}
           </button>}
-          <PlacePhoto placeId={place.id} alt={place.name + " 사진"} draggable={false}
-            pending={<span className="sm-photo-pending" aria-hidden="true" />} />
           <GalleryImages place={place} inline />
-          <GalleryArtwork place={place} />
         </HorizontalScroll>
         {detail && <PlaceFacts place={place} compact />}
       </div>
