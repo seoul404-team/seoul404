@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import type { ReactNode } from "react";
 import type { Place } from "../../places";
 import type { CourseMapStop } from "../model/courseMap";
@@ -18,6 +19,7 @@ const offsets = [[0, 0], [0, -40], [0, 40], [-48, 0], [48, 0], [-30, -30], [30, 
 
 // 4046:143656의 원형 번호와 점선은 실제 장소 좌표를 따라 이동한다.
 export function CourseMapOverlay({ view, size = viewport, stops, separate = false, pinBounds, renderPin }: Props) {
+  const { tr } = useDiscoveryCopy();
   const pins = stops.map(stop => ({ ...stop, ...screenPoint(view, stop.point, size) }));
   const placed: { left: number; top: number }[] = [];
   for (const { left, top } of pins) {
@@ -29,7 +31,7 @@ export function CourseMapOverlay({ view, size = viewport, stops, separate = fals
       placed.every(other => Math.hypot(p.left - other.left, p.top - other.top) >= 44));
     placed.push(next || { left, top });
   }
-  return <div className={styles.overlay} role="group" aria-label="코스 방문 순서">
+  return <div className={styles.overlay} role="group" aria-label={tr("코스 방문 순서")}>
     <svg viewBox={`0 0 ${size.width} ${size.height}`} className={styles.line} aria-hidden="true">
       {pins.slice(1).map((pin, i) => {
         const previous = pins[i];
@@ -45,7 +47,7 @@ export function CourseMapOverlay({ view, size = viewport, stops, separate = fals
       })}
     </svg>
     {pins.map(({ place, number }, i) => renderPin({
-      place, number, label: `${number}. ${place.name}`, style: placed[i], className: styles.pin,
+      place, number, label: `${number}. ${tr(place.name)}`, style: placed[i], className: styles.pin,
     }))}
   </div>;
 }

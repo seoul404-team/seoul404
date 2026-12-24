@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { myCopy } from "../../my";
 import { useGameStore } from "../../progress";
 import { Link, useLocation, useParams } from "react-router";
@@ -22,6 +23,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const { state } = useLocation();
   const { state: profile } = useGameStore();
   const t = myCopy(profile.language);
+  const { tr, fill } = useDiscoveryCopy();
   const { locked, saved, countOpen } = useTravel();
   const { districtId } = useParams();
   const area = districtId ?? "all";
@@ -39,16 +41,16 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const mapUrl = districtId ? href.districtMap(districtId) : paths.discover;
   if (seoul) list.sort((a, b) => seoulRank(a.id) - seoulRank(b.id));
   return (
-    <article lang={savedOnly ? t.lang : undefined} className={seoul ? "tv-list seoul-list" : "tv-list"}>
+    <article lang={t.lang} className={seoul ? "tv-list seoul-list" : "tv-list"}>
       <div className="tv-list-head">
         <Header
-          backLabel={savedOnly ? t.back : undefined}
-          title={savedOnly ? t.saved : heading ? heading + " 장소 목록" : "장소 목록"}
+          backLabel={t.back}
+          title={savedOnly ? t.saved : heading ? fill("{} 장소 목록", tr(heading)) : tr("장소 목록")}
           back={savedOnly ? paths.my : mapUrl}
-          right={savedOnly ? t.count(list.length) : "열린 곳 " + countOpen(all) + " / " + all.length}
+          right={savedOnly ? t.count(list.length) : tr("열린 곳") + " " + countOpen(all) + " / " + all.length}
         />
         {!savedOnly && (
-          <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label="장소 필터">
+          <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")}>
             {filters.map((f) => (
               <Link
                 to={districtId ? href.districtPlaces(districtId) : paths.placeList}
@@ -57,7 +59,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
                 key={f}
                 aria-current={filter === f}
               >
-                {f}
+                {tr(f)}
               </Link>
             ))}
           </HorizontalScroll>
@@ -77,13 +79,13 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
         )}
         {!list.length && (
           <div className="tv-empty">
-            <p>{savedOnly ? t.emptySaved : filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요"}</p>
+            <p>{savedOnly ? t.emptySaved : tr(filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요")}</p>
           </div>
         )}
       </div>
       <footer className="tv-list-actions">
         <Link className="v-btn" to={mapUrl} state={mapState}>
-          {savedOnly ? t.map : "지도에서 보기"}
+          {savedOnly ? t.map : tr("지도에서 보기")}
         </Link>
       </footer>
     </article>

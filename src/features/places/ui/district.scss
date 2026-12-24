@@ -90,6 +90,8 @@
       padding-right: 10px;
       white-space: nowrap;
       text-overflow: ellipsis;
+      // 번역한 이름은 길어서 두 줄까지 보여 준다.
+      &:not(:lang(ko)) { white-space: normal; line-height: 1.2; }
     }
   }
 }

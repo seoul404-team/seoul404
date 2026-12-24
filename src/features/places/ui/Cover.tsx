@@ -1,3 +1,4 @@
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { placePlaceholder, type Place } from "../data/catalog";
@@ -16,6 +17,7 @@ const districtArt: Record<string, string> = {
 };
 
 export function Cover({ place, area }: { place?: Place; area: string }) {
+  const { tr, back: backText } = useDiscoveryCopy();
   const { back, saved, toggle } = useTravel();
   const photoId = place?.id ?? districtPhotos[area];
   return (
@@ -33,19 +35,19 @@ export function Cover({ place, area }: { place?: Place; area: string }) {
         />
       )}
       {place && <PlacePopo key={place.id} id={place.id} />}
-      <button aria-label="뒤로" onClick={back}>
+      <button aria-label={backText} onClick={back}>
         <img src={backIcon} alt="" />
       </button>
       {place ? (
         <button
-          aria-label={saved(place.id) ? "저장 취소" : "저장하기"}
+          aria-label={tr(saved(place.id) ? "저장 취소" : "저장하기")}
           aria-pressed={saved(place.id)}
           onClick={() => toggle(place.id)}
         >
           <img src={bookmarkIcon} alt="" />
         </button>
       ) : (
-        <Link to={paths.saved} aria-label="저장한 곳">
+        <Link to={paths.saved} aria-label={tr("저장한 곳")}>
           <img src={bookmarkIcon} alt="" />
         </Link>
       )}
