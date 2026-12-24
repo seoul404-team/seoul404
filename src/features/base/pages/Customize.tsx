@@ -1,3 +1,4 @@
+import { baseCopy } from "../data/copy";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
@@ -12,6 +13,8 @@ import { Scene } from "../ui/Scene";
 
 export function Customize() {
   const { state, update, cleared, stars, completed } = useGameStore();
+  const copy = baseCopy(state.language);
+  const { t, label } = copy;
   const nav = useNavigate();
   const { state: incoming } = useLocation();
   const { owned, equipped } = availableDecor(state.equipped, stars, cleared);
@@ -28,24 +31,12 @@ export function Customize() {
 
   function description(name: string) {
     const game = games.find((g) => g.item === name);
-    if (game) {
-      return (
-        game.code +
-        " " +
-        game.name +
-        (owned.has(name) ? "에서 받은 서울템이에요." : "에서 별을 받으면 열려요.")
-      );
-    }
+    if (game) return t(owned.has(name) ? "reward" : "earn", game.code + " " + label(game.name));
     if (itemGroup(name) === 0) {
       const count = decor[0].indexOf(name) * 5;
-      if (count === 0) return "포포가 처음 받은 선물이에요.";
-      return (
-        "별 " + count + (owned.has(name) ? "개를 모아 받은 착용 아이템이에요." : "개를 모으면 열려요.")
-      );
+      return count === 0 ? t("first") : t(owned.has(name) ? "worn" : "need", count);
     }
-    return itemGroup(name) === 2
-      ? "기본 가구예요. 원하는 곳으로 끌어서 놓을 수 있어요."
-      : "포포의 기지에서 자유롭게 사용할 수 있어요.";
+    return t(itemGroup(name) === 2 ? "furniture" : "free");
   }
 
   function changeItems(next: string[]) {
@@ -83,22 +74,22 @@ export function Customize() {
   };
 
   return (
-    <div className="rm-custom">
+    <div lang={copy.lang} className="rm-custom">
       <div className="rm-hero">
         <Scene items={items} draft={room} mode={dress ? "dress" : "furnish"} editor={editor} />
         <div className="rm-tools">
-          <Link to={paths.base} replace aria-label="취소">
-            <span>취소</span>
+          <Link to={paths.base} replace aria-label={t("cancel")}>
+            <span>{t("cancel")}</span>
           </Link>
-          <h1>꾸미기</h1>
+          <h1>{t("decorate")}</h1>
           <button
-            aria-label="저장"
+            aria-label={copy.save}
             onClick={() => {
               update({ equipped: items, room });
               nav(paths.base, { replace: true });
             }}
           >
-            <span>저장</span>
+            <span>{copy.save}</span>
           </button>
         </div>
       </div>
@@ -113,7 +104,7 @@ export function Customize() {
                 setSelected("");
               }}
             >
-              {i === 1 ? "기념품" : label}
+              {copy.tabs[i]}
             </button>
           ))}
         </div>
@@ -122,7 +113,7 @@ export function Customize() {
             <button
               key={item}
               aria-pressed={items.includes(item)}
-              aria-label={item}
+              aria-label={label(item)}
               onClick={() => choose(item)}
             >
               {!owned.has(item) ? (
@@ -134,26 +125,20 @@ export function Customize() {
               ) : (
                 <Art name={item} />
               )}
-              {!owned.has(item) ? (dress ? "★ " + i * 5 : "???") : item}
+              {!owned.has(item) ? (dress ? "★ " + i * 5 : "???") : label(item)}
             </button>
           ))}
         </div>
         <p>
-          {dress
-            ? "별을 5개 모을 때마다 하나씩 열려요"
-            : tab === 1
-              ? "기념품은 게임을 깨면 하나씩 받아요"
-              : tab === 2
-                ? "가구를 원하는 곳에 놓아 보세요"
-                : tab === 3 ? "벽지를 누르면 바로 미리 보여요" : "바닥을 누르면 바로 미리 보여요"}
+          {copy.tips[tab]}
         </p>
       </section>
       {info && (
-        <Dialog label={info} close={() => setInfo("")}>
-          <h2>{info}</h2>
+        <Dialog label={label(info)} close={() => setInfo("")}>
+          <h2>{label(info)}</h2>
           <p>{description(info)}</p>
           <button className="v-btn" onClick={() => setInfo("")}>
-            확인
+            {t("ok")}
           </button>
         </Dialog>
       )}

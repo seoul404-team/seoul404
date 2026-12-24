@@ -1,6 +1,7 @@
+import { baseCopy } from "../data/copy";
 import { useRef, type PointerEvent } from "react";
 import { asset } from "../../../shared/assets/room";
-import type { Placement } from "../../progress";
+import { useGameStore, type Placement } from "../../progress";
 import { itemGroup } from "../model/decor";
 import { constrain, directions, sprites, stage, toolbarCenter } from "../model/room";
 
@@ -51,22 +52,23 @@ export function Actions({
   editor: RoomEditor;
   name?: string;
   turn?: boolean;
-  offset?: number;
+  offset?: number | string;
 }) {
+  const { t, label } = baseCopy(useGameStore().state.language);
   return (
     <div
       className="rm-actions"
       role="group"
-      aria-label={(name ?? "포포") + " 편집"}
+      aria-label={t("edit", name ? label(name) : t("popo"))}
       style={{ marginLeft: offset }}
     >
-      {turn && <button onClick={() => editor.turn(name ?? "포포")}>돌리기</button>}
+      {turn && <button onClick={() => editor.turn(name ?? "포포")}>{t("rotate")}</button>}
       {name && (
         <>
           <button onClick={() => editor.remove(name)}>
-            {itemGroup(name) === 0 ? "벗기기" : "빼기"}
+            {t(itemGroup(name) === 0 ? "takeOff" : "remove")}
           </button>
-          <button onClick={() => editor.info(name)}>정보</button>
+          <button onClick={() => editor.info(name)}>{t("info")}</button>
         </>
       )}
     </div>
@@ -82,6 +84,7 @@ export function RoomItem({
   position: Placement;
   editor?: RoomEditor;
 }) {
+  const copy = baseCopy(useGameStore().state.language);
   const drag = useRef<Drag | null>(null);
   const selected = editor?.selected === name;
   const { x, y, direction } = position;
@@ -138,8 +141,8 @@ export function RoomItem({
     >
       <button
         type="button"
-        aria-label={"배치한 " + name}
-        aria-description={directions[direction]}
+        aria-label={copy.t("placed", copy.label(name))}
+        aria-description={copy.directions[direction]}
         aria-pressed={selected}
         disabled={!editor}
         onClick={() => editor?.select(name)}
@@ -167,7 +170,7 @@ export function RoomItem({
           </span>
         )}
       </button>
-      {selected && <Actions editor={editor} name={name} turn offset={menu.x - x} />}
+      {selected && <Actions editor={editor} name={name} turn offset={`min(${menu.x - x}px, 100cqw - ${x + 93}px)`} />}
     </div>
   );
 }
