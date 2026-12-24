@@ -6,12 +6,12 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { areas, byId, filterPlaces, filters, photoIntent, places, PlaceVisual, title, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
-import { areaAtCenter, districtView, useDiscoveryPoints } from "../data/discoveryPoints";
+import { areaAtCenter, districtView, seoulOverview, useDiscoveryPoints } from "../data/discoveryPoints";
 import { courseStops, isWalkingCourse, walkingCourses } from "../data/courses";
 import { towerView } from "../data/publicPoints";
 import { discoveryLayout, mapFooter } from "../model/discoveryLayout";
 import { courseMapStops, courseMapView } from "../model/courseMap";
-import { project, seoul, viewport, type Fix, type MapSize, type View } from "../model/streetMap";
+import { project, viewport, type Fix, type MapSize, type View } from "../model/streetMap";
 import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
@@ -77,7 +77,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   const matches = term ? places.filter(p => matchesText(isOpen(p) ? p.name : p.hint) || matchesText(title(p.area))) : [];
   function overview(size: MapSize) {
     const layout = discoveryLayout(size);
-    return state?.mapArea === "seoul" ? seoul :
+    return state?.mapArea === "seoul" ? seoulOverview(points, size) :
       (coursePins && courseMapView(coursePins, size, 198 + layout.headerOffset, layout.collapsed - 66)) ??
       (district ? districtView(district, points, filter === "숨은 명소", size) : towerView);
   }
@@ -110,7 +110,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   const fitOverview = useEffectEvent(() => {
     const first = measured.current === viewport;
     measured.current = size;
-    if ((first && restored) || browsing || fix || (!district && !coursePins)) return;
+    if ((first && restored) || browsing || fix || (!district && !coursePins && mapArea !== "seoul")) return;
     const next = overview(size);
     previousView.current = next;
     if (!active) setView(next);
@@ -142,7 +142,9 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (issue) gps.reset();
     else gps.stop();
     setBrowsing(false);
-    focusOn(area === "seoul" ? seoul : districtView(area, points, false, size));
+    const next = area === "seoul" ? seoulOverview(points, size) : districtView(area, points, false, size);
+    previousView.current = next;
+    focusOn(next);
     change({ ...clearPanel, mapArea: area, area: area === "seoul" ? undefined : area, filter: "전체" });
   }
   function choose(p: Place, fromPin = false) {

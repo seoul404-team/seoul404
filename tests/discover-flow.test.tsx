@@ -456,6 +456,29 @@ it("단일 지도에서 장소를 열고 정보와 저장 상태를 공유한다
   router.dispose();
 });
 
+it("서울 전체 보기에서 다섯 권역의 대표 핀을 가운데에 맞추고 새로 열어도 같은 구도를 유지한다", async () => {
+  const router = await visit(paths.discover);
+  fireEvent.click(screen.getByLabelText("장소 검색"));
+  fireEvent.click(screen.getByRole("button", { name: /서울 전체 보기/ }));
+  const positions = () => {
+    const map = within(screen.getByLabelText("지도 영역"));
+    return ["market", "tower", "coex", "forest", "euljiro-01"].map(id => {
+      const pin = map.getByRole("button", { name: places.find(p => p.id === id)!.name });
+      return { x: parseFloat(pin.style.left), y: parseFloat(pin.style.top) };
+    });
+  };
+  const pins = positions();
+  expect(pins[0].x + pins[2].x).toBeCloseTo(viewport.width);
+  expect(pins[4].y + pins[2].y).toBeCloseTo(185 + 700);
+  expect(pins[0].x).toBeGreaterThanOrEqual(39);
+  const state = router.state.location.state;
+  router.dispose();
+  cleanup();
+  const reopened = await visit(paths.discover, state);
+  expect(positions()).toEqual(pins);
+  reopened.dispose();
+});
+
 it("보류된 훈훈호떡은 기본 추천과 핀에서 빼고 원본과 획득 카드는 유지한다", async () => {
   localStorage.setItem(
     key,

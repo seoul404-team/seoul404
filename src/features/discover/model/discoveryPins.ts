@@ -1,7 +1,7 @@
 import { places, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
-import { screenPoint, viewport, type MapSize, type View } from "./streetMap";
+import { screenPoint, seoul, viewport, type MapSize, type View } from "./streetMap";
 
 type Box = { left: number; top: number; width: number; height: number };
 type Pin = {
@@ -12,7 +12,7 @@ type Options = {
   bottom: number; illustrated: boolean; filter: string; reserved: Box[]; locked?: (place: Place) => boolean;
   size?: MapSize; headerOffset?: number; translate?: (name: string) => string;
 };
-const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
+export const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
 
 export function mapPinDensity(zoom: number) {
   if (zoom <= 12) return { spacing: 52, labels: 6 };
@@ -62,6 +62,8 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
       if (density.spacing < 34 && icon.width === 36 && pin.icon.width === 36) {
         return Math.hypot(Math.max(0, dx - 12), Math.max(0, dy - 12)) < 26;
       }
+      // 전체 지도에서도 서로 다른 권역의 대표 핀은 실제 아이콘이 겹칠 때만 묶는다.
+      if (landmarks.has(place.id) && landmarks.has(pin.places[0].id)) return overlaps(pin.icon, icon);
       return overlaps(pin.icon, icon) || (dx < density.spacing && dy < density.spacing);
     });
     if (group) group.places.push(place);
@@ -69,6 +71,14 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
   }
 
   const occupied = [...reserved, ...pins.map(pin => pin.icon)];
+  if (view.zoom <= seoul.zoom) {
+    // 묶음 숫자는 44px 버튼의 오른쪽 아래에 있어 작은 아이콘보다 더 넓은 공간을 차지한다.
+    for (const pin of pins) {
+      if (pin.places.length < 2) continue;
+      const width = pin.places.length >= 10 ? 22 : 18;
+      occupied.push({ left: pin.left + 22 - width, top: pin.top + 3, width, height: 18 });
+    }
+  }
   let labels = density.labels;
   for (const pin of pins) {
     const { left, top, icon, places: [place] } = pin;
