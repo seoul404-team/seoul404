@@ -66,13 +66,13 @@ export function interpolateMapView(from: View, to: View, t: number, widen = fals
   return move({ x, y, zoom }, 0, 0);
 }
 
-export function screenPoint(view: View, point: Coordinates) {
+export function screenPoint(view: View, point: Coordinates, size = viewport) {
   const { x, y } = project(point, view.zoom);
-  const size = world(view.zoom);
+  const worldSize = world(view.zoom);
   const dx = x - view.x;
   return {
-    left: viewport.width / 2 + dx - Math.round(dx / size) * size,
-    top: viewport.height / 2 + y - view.y,
+    left: size.width / 2 + dx - Math.round(dx / worldSize) * worldSize,
+    top: size.height / 2 + y - view.y,
   };
 }
 

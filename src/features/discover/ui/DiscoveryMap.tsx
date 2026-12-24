@@ -6,9 +6,11 @@ import type { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import type { useStreetMap } from "../hooks/useStreetMap";
 import { mapFade } from "../model/mapDesign";
 import { discoveryPins } from "../model/discoveryPins";
+import type { CourseMapStop } from "../model/courseMap";
 import { accuracyRadius, screenPoint, seoul, tileSize, viewport, visibleMapPosition, type Coordinates } from "../model/streetMap";
 import { Tiles } from "../pages/StreetMap";
 import { DiscoveryPin } from "./DiscoveryPins";
+import { CourseMapOverlay } from "./CourseMapOverlay";
 import { MapLocationContext } from "./MapLocationContext";
 import { MapPlaceList } from "./MapPlaceList";
 import { mapIcon, walkingPopo } from "./mapArt";
@@ -23,6 +25,7 @@ type Props = {
   gps: ReturnType<typeof useDiscoveryGPS>;
   points: MapPoints;
   area?: string;
+  coursePins?: CourseMapStop[];
   filter: string;
   illustrated: boolean;
   eligible: Set<string>;
@@ -35,7 +38,7 @@ type Props = {
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, area, filter, illustrated, eligible, selected, reveal, expanded, detail, blocked, choose, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, detail, blocked, choose, dismiss }: Props) {
   const { view, controls, panned, panTo } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
@@ -58,7 +61,7 @@ export function DiscoveryMap({ map, gps, points, area, filter, illustrated, elig
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
-  const pins = detail ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked });
+  const pins = detail || coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked });
   const name = (p: Place) => locked(p) ? hiddenPinLabel : p.name;
   const fade = mapFade({ ...view, y: Math.round(view.y / tileSize) * tileSize });
 
@@ -77,6 +80,11 @@ export function DiscoveryMap({ map, gps, points, area, filter, illustrated, elig
         {following ? <><i style={{width:size,height:size}}/><img src={walkingPopo} alt="" /><b>같이 걷자냥!</b></> :
           <img src={mapIcon("ears")} alt=""/>}
       </div>}
+      {!detail && coursePins && <CourseMapOverlay view={view} stops={coursePins}
+        renderPin={({ place, number, label, style, className }) => style.top >= 162 && style.top <= bottom &&
+          style.left >= 10 && style.left <= 420 && <button key={place.id} type="button"
+          className={className} style={style} aria-label={label} aria-pressed={selected?.id === place.id}
+          onClick={() => choose(place)}><span>{number}</span></button>} />}
       {pins.map(({ places, left, top, label }) => {
         const place = places[0];
         const current = selected?.id === place.id;

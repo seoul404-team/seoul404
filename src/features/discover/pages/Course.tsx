@@ -3,9 +3,11 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
 import { areas, byId, districtPhotos, photoIntent, previewIntent, Row, Thumb, title, useTravel, type Place } from "../../places";
-import { caption, courses, courseStops, namsanCoursePins } from "../data/courses";
-import { publicPoints } from "../data/publicPoints";
-import { project, tileSize, viewport, visibleTiles } from "../model/streetMap";
+import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
+import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
+import { courseMapStops, courseMapView, coursePreview } from "../model/courseMap";
+import { project, tileSize, visibleTiles } from "../model/streetMap";
+import { CourseMapOverlay } from "../ui/CourseMapOverlay";
 import "./course.scss";
 
 function walkingDirections(place: Place) {
@@ -18,19 +20,23 @@ function walkingDirections(place: Place) {
   return "https://map.naver.com/p/directions/-/" + destination.join(",") + ",,/-/walk";
 }
 
-function WalkingMap({ first }: { first: Place }) {
-  const point = publicPoints.get(first.id);
-  if (!point) return null;
-  const x = (viewport.width - 382) / 2;
-  const y = (viewport.height - 150) / 2;
-  return <Link className="walking-map" aria-label={title(first.area) + " 지도"}
-    to={paths.discover} state={{ mapArea:first.area, area:first.area }}>
-    {visibleTiles(project(point, 16)).map(({ src, left, top }) =>
-      left + tileSize > x && top + tileSize > y && left < x + 382 && top < y + 150 &&
-      <img key={src} src={src} alt="" width={tileSize} height={tileSize} draggable={false}
-        style={{ left:left - x, top:top - y }} onError={e => { e.currentTarget.hidden = true; }} />
-    )}
-  </Link>;
+function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: string; area: string; course: string } }) {
+  const points = useDiscoveryPoints();
+  const pins = courseMapStops(stops, points);
+  const view = courseMapView(pins, coursePreview, 22, 128);
+  if (!view) return null;
+  return <div className="walking-map">
+    <Link className="walking-map-tiles" aria-label={title(mapState.area) + " 코스 지도 열기"} to={paths.discover} state={mapState}>
+      {visibleTiles(view, coursePreview).map(({ src, left, top }) =>
+        <img key={src} src={src} alt="" width={tileSize} height={tileSize} draggable={false}
+          style={{ left, top }} onError={e => { e.currentTarget.hidden = true; }} />
+      )}
+    </Link>
+    <CourseMapOverlay view={view} size={coursePreview} stops={pins} separate renderPin={({ place, number, label, style, className }) =>
+      <Link key={place.id} className={className} style={style} aria-label={label} to={paths.discover}
+        state={{ ...mapState, focus: place.id }} {...previewIntent(place)}><span>{number}</span></Link>
+    } />
+  </div>;
 }
 
 export function Course() {
@@ -39,7 +45,6 @@ export function Course() {
   const { locked } = useTravel();
   if (!courseId || !Object.hasOwn(courses, courseId)) return <Missing />;
   const id = courseId as keyof typeof courses;
-  const course = courses[id];
   const stops = courseStops(id, areas.includes(state?.area) ? state.area : undefined);
   if (!stops.length) return <Missing />;
   const first = stops[0];
@@ -50,10 +55,10 @@ export function Course() {
     </Link>
   );
   // 테마별 추천 장소는 이동 경로나 소요 시간이 정해져 있지 않다.
-  if (courseId === "rain" || courseId === "hidden") {
+  if (!isWalkingCourse(id)) {
     return (
       <article className="tv-course theme-course">
-        <Header title={course.name} back={paths.discover} />
+        <Header title={courses[id].name} back={paths.discover} />
         <h2>{areaName} · {stops.length}곳</h2>
         {stops.map((place) => (
           <Row key={place.id} place={place} locked={locked(place)} course />
@@ -62,18 +67,22 @@ export function Course() {
       </article>
     );
   }
-  const near = "near" in course ? byId(course.near) : undefined;
+  const course: WalkingCourse = walkingCourses[id];
+  const { schedule } = course;
+  const near = course.near ? byId(course.near) : undefined;
+  const mapState = { mapArea: first.area, area: first.area, course: id };
   function stopLink(place: Place) {
     if (locked(place)) return { to:href.district(place.area), state:{ lockedPin:place.id } };
     return {
       to:paths.discover,
-      state:{ mapArea:place.area, area:place.area, focus:place.id, detail:!!place.game },
+      state:{ mapArea:place.area, area:place.area, focus:place.id, detail:!!place.game,
+        course: place.game ? undefined : mapState.course },
       ...previewIntent(place),
     };
   }
   const actions = (
     <div className="tv-actions">
-      <Link className="v-btn light" to={paths.discover} state={{ mapArea:first.area, area:first.area }}>
+      <Link className="v-btn light" to={paths.discover} state={mapState}>
         발견 지도에서 보기
       </Link>
       {!locked(first) && !first.visitOnHold && (
@@ -85,11 +94,11 @@ export function Course() {
     </div>
   );
   // 4046:115950 · 망원동은 산책 순서를, 4046:143649 남산은 시간표를 보여준다.
-  if (courseId === "mangwon") {
+  if (!schedule) {
     return (
       <article className="tv-course walking-course">
         <Header title={course.name} back={paths.discover} />
-        <WalkingMap first={first} />
+        <WalkingMap stops={stops.filter(p => !locked(p))} mapState={mapState} />
         <h2>{stops.length}곳을 걸어서 돌아봐요</h2>
         <ol>
           {stops.map((place, index) => (
@@ -115,40 +124,20 @@ export function Course() {
     );
   }
   return (
-    <article className="tv-course">
+    <article className="tv-course scheduled-course">
       <Header title={course.name} back={paths.discover} />
-      <div className="tv-course-map">
-        <svg viewBox="0 0 382 150" preserveAspectRatio="none" aria-hidden="true">
-          <polyline
-            points={namsanCoursePins.slice(0, stops.length).join(" ")}
-            stroke="#adadb2"
-            strokeDasharray="6 4"
-            fill="none"
-            strokeWidth="2"
-          />
-        </svg>
-        {stops.map((p, i) => (
-          <Link
-            key={p.id}
-            {...stopLink(p)}
-            aria-label={locked(p) ? p.hint : p.name}
-            style={{ left: (namsanCoursePins[i][0] / 382) * 100 + "%", top: namsanCoursePins[i][1] }}
-          >
-            {i + 1}
-          </Link>
-        ))}
-      </div>
+      <WalkingMap stops={stops.filter(p => !locked(p))} mapState={mapState} />
       <div className="tv-metrics">
-        <span>총 6시간 30분</span>
+        <span>{schedule.duration}</span>
         <span>장소 {stops.length}곳</span>
-        <span>걷기 약 45분</span>
+        {schedule.walk && <span>{schedule.walk}</span>}
       </div>
-      <h2>하루 일정</h2>
+      <h2>{schedule.heading}</h2>
       {stops.map((p, i) => (
         <div className="tv-stop" key={p.id}>
           <strong>
-            {["10:00", "11:20", "12:25", "13:00", "15:00"][i]}
-            {i < 4 && <small>도보 {[20, 3, 5, 15][i]}분</small>}
+            <time>{schedule.times[p.id]}</time>
+            {i < stops.length - 1 && schedule.walkAfter?.[p.id] && <small>도보 {schedule.walkAfter[p.id]}분</small>}
           </strong>
           <Link className="tv-row" {...stopLink(p)}>
             <Thumb place={p} locked={locked(p)} />
@@ -157,7 +146,7 @@ export function Course() {
           </Link>
         </div>
       ))}
-      <p>회현역 4번 출구까지 걸어서 8분</p>
+      {schedule.finish && <p>{schedule.finish}</p>}
       {near && (
         <Link className="tv-near" {...stopLink(near)}>
           코스 근처 숨은 명소 · {locked(near) ? near.hint : near.name} ›

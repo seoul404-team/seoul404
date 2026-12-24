@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import backIcon from "./icons/back.svg?inline";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -13,7 +14,7 @@ import { Row } from "./PlaceRow";
 import { SeoulRow } from "./SeoulRow";
 import "./district.scss";
 
-export function District({ area, fromPin = false }: { area: string; fromPin?: boolean }) {
+export function District({ area, fromPin = false, courseLink }: { area: string; fromPin?: boolean; courseLink?: ReactNode }) {
   const { locked, countOpen, back } = useTravel();
   const { key } = useLocation();
   const district = places.filter((p) => p.area === area);
@@ -54,6 +55,7 @@ export function District({ area, fromPin = false }: { area: string; fromPin?: bo
             >
               <span style={{ width: (district.length ? found / district.length : 0) * 100 + "%" }} />
             </div>
+            {courseLink}
           </>
         )}
         {famous.length > 0 && (
