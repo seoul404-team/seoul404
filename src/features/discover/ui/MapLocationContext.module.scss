@@ -6,6 +6,11 @@
   gap: 6px;
   pointer-events: none;
 
+  &:not(:has(> .position)),
+  > p:not(.position) {
+    display: none;
+  }
+
   p {
     display: flex;
     align-items: center;
