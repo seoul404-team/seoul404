@@ -1,40 +1,47 @@
-import { useState } from "react";
+import { myCopy } from "../data/copy";
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { useGameStore } from "../../progress";
-import { countries, flagOffset } from "../data/countries";
+import { countryGroups, countryName } from "../data/countryNames";
+import { flagOffset } from "../data/countries";
 
 export function Nationality() {
   const { state, update } = useGameStore();
+  const t = myCopy(state.language);
   const navigate = useNavigate();
   const { state: origin } = useLocation();
   const back = origin?.from === paths.emergency ? paths.emergency : paths.my;
   const [selected, select] = useState(state.country);
   const [query, search] = useState("");
-  const q = query.trim().replaceAll(" ", "");
-  const results = Object.entries(countries)
+  const normalize = (value: string) => value.toLowerCase().replace(/\s/g, "");
+  const q = normalize(query);
+  const groups = useMemo(() => countryGroups(t.lang), [t.lang]);
+  const results = Object.entries(groups)
     .map(([key, names]) => ({
       key,
-      names: names.filter((name) => q === key || name.replaceAll(" ", "").includes(q)),
+      names: names.filter((name) =>
+        q === key || normalize(name).includes(q) || normalize(countryName(name, t.lang)).includes(q),
+      ),
     }))
     .filter((group) => group.names.length);
   return (
-    <div className="pr-settings pr-country">
-      <Header title="국적" back={back} />
-      <p>긴급할 때 우리나라 대사관 번호를 보여줘요</p>
+    <div lang={t.lang} className="pr-settings pr-country">
+      <Header backLabel={t.back} title={t.country} back={back} />
+      <p>{t.countryHint}</p>
       <input
         type="search"
-        aria-label="나라 검색"
-        placeholder="나라 검색"
+        aria-label={t.search}
+        placeholder={t.search}
         value={query}
         onChange={(e) => search(e.target.value)}
       />
       <div className="pr-countries" key={q}>
-        {!results.length && <p role="status">검색 결과가 없어요</p>}
+        {!results.length && <p role="status">{t.empty}</p>}
         {results.map(({ key, names }) => (
           <section key={key}>
-            <h2>{key}</h2>
+            {key && <h2>{key}</h2>}
             {names.map((name) => (
               <button
                 type="button"
@@ -43,7 +50,7 @@ export function Nationality() {
                 onClick={() => select(name)}
               >
                 <span aria-hidden="true" style={{ backgroundPositionY: flagOffset[name] }} />
-                {name}
+                {countryName(name, t.lang)}
               </button>
             ))}
           </section>
@@ -58,7 +65,7 @@ export function Nationality() {
           else navigate(back, { replace: true });
         }}
       >
-        저장
+        {t.save}
       </button>
     </div>
   );

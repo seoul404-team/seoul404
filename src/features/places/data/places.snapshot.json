@@ -2304,22 +2304,6 @@
     "map_url": "https://map.naver.com/p/search/중구 창경궁로5길"
   },
   {
-    "id": "euljiro-31",
-    "area_id": "euljiro",
-    "sort_order": 31,
-    "name": "산림동 골목",
-    "kind": "산책 · 골목",
-    "opening_hours": "야외 개방",
-    "directions": "을지로4가역 1번출구 · 도보 약 4분",
-    "representative_price": "무료",
-    "summary": "상가 뒤편 산림동의 좁은 길",
-    "reason": "큰길의 반듯한 상가와 작은 공구점 사이 골목의 폭을 비교하며 걸어 보세요.",
-    "tip": "대림상가 서쪽 산림동 방면이에요. 작업장 입구를 막지 말고 오토바이에 길을 양보하세요.",
-    "lock_hint": "큰 상가 뒤로 작은 공구점이 이어져요.",
-    "unlock_game_code": "5-2",
-    "map_url": "https://map.naver.com/p/search/서울 중구 산림동"
-  },
-  {
     "id": "euljiro-32",
     "area_id": "euljiro",
     "sort_order": 32,
@@ -2366,21 +2350,5 @@
     "lock_hint": "한옥 안에서 달콤한 대추 향을 찾아보세요.",
     "unlock_game_code": "5-1",
     "map_url": "https://map.naver.com/p/entry/place/13060964"
-  },
-  {
-    "id": "euljiro-35",
-    "area_id": "euljiro",
-    "sort_order": 35,
-    "name": "산동교자",
-    "kind": "먹거리 · 중식",
-    "opening_hours": "현재 영업 여부 미확인",
-    "directions": "명동 남대문로 52-13 · 경로 미확인",
-    "representative_price": "가격 미확인",
-    "summary": "물만두와 오향장육으로 알려진 중식당",
-    "reason": "부추를 넣은 물만두와 향신료로 맛을 낸 고기 요리가 소개된 곳이에요.",
-    "tip": "명동 옛 주소 기준이에요. 압구정 산동교자관과 다른 곳이라 영업 확인 전 방문을 보류하세요.",
-    "lock_hint": "작은 만두피 안에 부추 향이 가득해요.",
-    "unlock_game_code": "5-2",
-    "map_url": "https://map.naver.com/p/search/남대문로 52-13"
   }
 ]

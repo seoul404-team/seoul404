@@ -101,12 +101,12 @@ it("같은 화면 위치에 핀이 모이면 축소 지도에서 대표 아이�
 
 it("을지로에서 잠긴 핀과 열린 핀이 겹치면 열린 핀의 원화를 보여 준다", () => {
   const view = districtView("euljiro", hiddenPreviewPoints, true);
-  const eligible = new Set(["euljiro-31", "euljiro-32"]);
+  const eligible = new Set(["euljiro-30", "euljiro-32"]);
   const pins = discoveryPins(view, hiddenPreviewPoints, {
-    ...defaults, eligible, filter: "숨은 명소", locked: place => place.id === "euljiro-31",
+    ...defaults, eligible, filter: "숨은 명소", locked: place => place.id === "euljiro-30",
   });
   expect(pins).toHaveLength(1);
-  expect(pins[0].places.map(p => p.id)).toEqual(["euljiro-32", "euljiro-31"]);
+  expect(pins[0].places.map(p => p.id)).toEqual(["euljiro-32", "euljiro-30"]);
   expect(pins[0]).toMatchObject(screenPoint(view, hiddenPreviewPoints.get("euljiro-32")!));
 });
 

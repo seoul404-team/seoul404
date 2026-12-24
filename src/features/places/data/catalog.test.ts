@@ -5,11 +5,11 @@ import snapshot from "./places.snapshot.json";
 import { byId, filterPlaces } from "../model/place";
 import { hasMapPoint } from "../../discover/data/map";
 
-it("제공된 장소 149곳과 숨은 명소 32곳을 실제 카탈로그에 반영한다", () => {
-  expect(places).toHaveLength(149);
-  expect(areas.map((a) => places.filter((p) => p.area === a).length)).toEqual([29, 29, 25, 31, 35]);
-  expect(filterPlaces(places, "숨은 명소", () => false)).toHaveLength(32);
-  expect(new Set(places.map((p) => p.id)).size).toBe(149);
+it("제공된 장소 147곳과 숨은 명소 30곳을 실제 카탈로그에 반영한다", () => {
+  expect(places).toHaveLength(147);
+  expect(areas.map((a) => places.filter((p) => p.area === a).length)).toEqual([29, 29, 25, 31, 33]);
+  expect(filterPlaces(places, "숨은 명소", () => false)).toHaveLength(30);
+  expect(new Set(places.map((p) => p.id)).size).toBe(147);
   for (const p of places) {
     const row = snapshot.find((r) => r.id === p.id)!;
     expect(p.name).toBe(row.name);
@@ -96,7 +96,8 @@ it("장소가 있는 15개 게임의 보상과 A/B 추천을 분리하고, 다�
   }
   expect(rewards.size).toBe(15);
   expect(suggestions.size).toBe(30);
-  expect(places.filter((p) => p.visitOnHold).map((p) => p.name)).toEqual(["산동교자"]);
+  expect(byId("euljiro-31")).toBeUndefined();
+  expect(byId("euljiro-35")).toBeUndefined();
 });
 
 it("남산은 시안의 중복 필터를 유지하고 물음표 핀과 공개 핀을 구분한다", () => {

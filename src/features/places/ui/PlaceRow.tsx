@@ -19,6 +19,7 @@ export function Thumb({ place, locked }: { place: Place; locked: boolean }) {
 export type DistrictOrigin = { districtKey: string; fromPin: boolean };
 
 export function Row({
+  badge,
   place,
   locked,
   origin,
@@ -28,6 +29,7 @@ export function Row({
 }: {
   place: Place;
   locked: boolean;
+  badge?: string;
   origin?: DistrictOrigin;
   course?: boolean;
   filter?: string;
@@ -45,7 +47,7 @@ export function Row({
       {course ? (
         <span className="tv-next" />
       ) : (
-        <span className="tv-badge">{locked ? "잠김" : kind(place)}</span>
+        <span className="tv-badge">{badge ?? (locked ? "잠김" : kind(place))}</span>
       )}
     </Link>
   );

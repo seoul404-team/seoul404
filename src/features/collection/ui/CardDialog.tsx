@@ -1,4 +1,4 @@
-import { gameTitle } from "../../games";
+import { bookCopy } from "../data/copy";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -9,48 +9,50 @@ import { CardArt } from "./CardArt";
 
 export function CardDialog({ card, close }: { card: Card; close: () => void }) {
   usePlaces();
-  const { cleared, canPlay } = useGameStore();
+  const { state, cleared, canPlay } = useGameStore();
+  const { t, local, note } = bookCopy(state.language);
   const { game } = card;
+  const gameName = `${game.number} ${local(game.name)}`;
   const dest = findPlace(game);
   if (!cleared(game.code))
     return (
-      <Dialog close={close} label="아직 못 얻은 카드">
+      <Dialog closeLabel={t("close")} close={close} label={t("lockedCard")}>
         <div className="rm-locked" data-node-id="3188:13658">
           <CardArt card={card} locked />
-          <h2>아직 못 얻은 카드야</h2>
+          <h2>{t("lockedTitle")}</h2>
           <p>
-            {region(game)} · {game.place && "장소 카드 + "}물건 카드
+            {local(region(game))} · {t(game.place ? "pair" : "single")}
             <br />
-            {gameTitle(game)}에서 별 1개를 받으면 얻어요
+            {t("unlock", gameName)}
           </p>
           <Link className="v-btn" to={paths.exploration} state={{ code: game.code }}>
-            {canPlay(game.code) ? "게임하러 가기" : "잠금 해제 방법 보기"}
+            {canPlay(game.code) ? t("go") : t("how")}
           </Link>
-          <small>힌트 · {dest?.hint || game.tip}</small>
+          <small>{t("hint")} · {note(game.code, dest?.hint || game.tip, true)}</small>
         </div>
       </Dialog>
     );
   const hotteok = game.code === "2-1";
   return (
-    <Dialog close={close} label={title(card)}>
+    <Dialog closeLabel={t("close")} close={close} label={local(title(card))}>
       <div className="rm-item" data-node-id="3188:13333">
-        <h2>{title(card)}</h2>
-        <p>{region(game)} · {gameTitle(game)}에서 받았어요</p>
+        <h2>{local(title(card))}</h2>
+        <p>{local(region(game))} · {t("got", gameName)}</p>
         <div className="rm-story">
           <CardArt card={card} />
           <div>
             {hotteok
-              ? <>겨울 시장에서 줄 서서 먹는<br />꿀호떡을 닮은 쿠션이에요.</>
-              : `${region(game)}에서 받은 물건이에요. 포포의 기지에 놓아 보세요.`}
+              ? t("cushion")
+              : t("item", local(region(game)))}
             <div className="rm-card-tip">
               <b aria-hidden="true">!</b>
-              <span>팁 · {hotteok ? "시장 노점은 현금이 편해요" : (dest?.tip ?? game.tip)}</span>
+              <span>{t("tip")} · {hotteok ? t("cash") : note(game.code, dest?.tip ?? game.tip)}</span>
             </div>
           </div>
         </div>
         <div className="rm-buttons">
-          {dest && <Link to={href.place(dest.id)} className="v-btn soft">같이 받은 장소</Link>}
-          <Link to={paths.customize} state={{ tab: 1, item: game.item }} className="v-btn">방에 놓기</Link>
+          {dest && <Link to={href.place(dest.id)} className="v-btn soft">{t("placeLink")}</Link>}
+          <Link to={paths.customize} state={{ tab: 1, item: game.item }} className="v-btn">{t("room")}</Link>
         </div>
       </div>
     </Dialog>

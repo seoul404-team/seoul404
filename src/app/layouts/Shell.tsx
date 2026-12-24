@@ -1,3 +1,4 @@
+import { common, languageKey } from "../../shared/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -52,10 +53,10 @@ export function Shell() {
         <Outlet />
       </main>
       {activeTab && (
-        <nav className="v-tabs" lang={copy.lang} aria-label="주 메뉴">
+        <nav className="v-tabs" lang={copy.lang} aria-label={common[languageKey(state.language)].menu}>
           <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
-            <NavLink end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
+            <NavLink lang={copy.lang === "ko" ? "ko" : "en"} end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
               state={page === "guides" ? { area: guideArea } : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}.svg`]} alt="" />

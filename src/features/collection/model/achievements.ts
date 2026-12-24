@@ -1,3 +1,4 @@
+import { bookCopy } from "../data/copy";
 import { chapters, games } from "../../games";
 import type { State } from "../../progress";
 
@@ -8,7 +9,8 @@ type AchievementProgress = {
 };
 
 // 6-8 도감 · 업적. 기존 진행 기록만 조회하며 새 저장 키나 보상을 만들지 않는다.
-export function achievements({ best, stars, cleared }: AchievementProgress) {
+export function achievements({ best, stars, cleared }: AchievementProgress, language = "한국어") {
+  const { t } = bookCopy(language);
   const highStar = (code: string) => cleared(code) ? best[code] ?? 0 : 0;
   const three = games.find((game) => highStar(game.code) >= 3);
   const namsan = games.filter((game) => game.chapter === 1);
@@ -22,14 +24,14 @@ export function achievements({ best, stars, cleared }: AchievementProgress) {
     games.some((game) => game.chapter === i + 1 && cleared(game.code)),
   ).length;
   return [
-    { title: "첫 별 세 개", earned: !!three, detail: three ? `${three.number}에서 받음` : "한 게임에서 별 3개", art: "star-smile", lockedArt: "star-empty" },
-    { title: "별 열 개", earned: stars >= 10, detail: stars >= 10 ? "별 10개 달성" : `별 ${stars} / 10`, art: "star-gold", lockedArt: "star-empty" },
-    { title: "호떡 장인", earned: cleared("2-1"), detail: cleared("2-1") ? "2-1에서 받음" : "2-1 끝내기", art: "achievement-hotteok" },
-    { title: "라면 고수", earned: highStar("2-2") >= 3, detail: "2-2 별 3개", item: "한강 라면", lockedArt: "achievement-ramen-locked" },
-    { title: "드론쇼 관람", earned: cleared("2-3"), detail: "2-3 끝내기", item: "드론", lockedArt: "achievement-drone-locked" },
-    { title: "한강 산책", earned: !!benchCard && cleared(benchCard.code), detail: "벤치 카드 얻기", item: "벤치", lockedArt: "achievement-bench-locked" },
-    { title: "서울 구경", earned: districts === chapters.length, detail: `동네 ${districts} / ${chapters.length}`, item: "망원경", lockedArt: "achievement-view-locked" },
-    { title: "남산 완벽", earned: chapterStars >= namsan.length * 3, detail: `별 ${chapterStars} / ${namsan.length * 3}`, art: "star-gold", lockedArt: "star-empty" },
-    { title: "서울 완벽", earned: stars >= max, detail: `별 ${stars} / ${max}`, art: "star-gold", lockedArt: "star-empty" },
+    { title: t("first"), earned: !!three, detail: three ? t("inGame", three.number) : t("three"), art: "star-smile", lockedArt: "star-empty" },
+    { title: t("ten"), earned: stars >= 10, detail: stars >= 10 ? t("tenDone") : t("stars", `${stars} / 10`), art: "star-gold", lockedArt: "star-empty" },
+    { title: t("hotteok"), earned: cleared("2-1"), detail: cleared("2-1") ? t("inGame", "2-1") : t("finish", "2-1"), art: "achievement-hotteok" },
+    { title: t("ramen"), earned: highStar("2-2") >= 3, detail: t("ramenGoal"), item: "한강 라면", lockedArt: "achievement-ramen-locked" },
+    { title: t("drone"), earned: cleared("2-3"), detail: t("finish", "2-3"), item: "드론", lockedArt: "achievement-drone-locked" },
+    { title: t("walk"), earned: !!benchCard && cleared(benchCard.code), detail: t("bench"), item: "벤치", lockedArt: "achievement-bench-locked" },
+    { title: t("tour"), earned: districts === chapters.length, detail: t("areas", `${districts} / ${chapters.length}`), item: "망원경", lockedArt: "achievement-view-locked" },
+    { title: t("namsan"), earned: chapterStars >= namsan.length * 3, detail: t("stars", `${chapterStars} / ${namsan.length * 3}`), art: "star-gold", lockedArt: "star-empty" },
+    { title: t("seoul"), earned: stars >= max, detail: t("stars", `${stars} / ${max}`), art: "star-gold", lockedArt: "star-empty" },
   ];
 }

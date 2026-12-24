@@ -53,7 +53,7 @@ it("게임 성공 후 연결된 숨은 명소만 한 번씩 추가 개방한다"
   expect(opened("market")).toBe(true);
 });
 
-it("모든 본편의 장소별 별 조건을 채우면 전체 장소 149곳이 열린다", () => {
+it("모든 본편의 장소별 별 조건을 채우면 전체 장소 147곳이 열린다", () => {
   let state = initialState();
   for (const game of games) {
     state = recordRun(state, game, game.code, { stars: game.code === "1-1" ? 3 : 1, score: 1000, unit: "점" });
@@ -61,7 +61,7 @@ it("모든 본편의 장소별 별 조건을 채우면 전체 장소 149곳이 �
     if (pendingChapter !== undefined) state = viewChapter(state, pendingChapter);
   }
   const { cleared } = progress(state);
-  expect(countOpenPlaces(places, cleared)).toBe(149);
+  expect(countOpenPlaces(places, cleared)).toBe(147);
   expect(areas.map((area) => countOpenPlaces(places.filter((p) => p.area === area), cleared)))
-    .toEqual([29, 29, 25, 31, 35]);
+    .toEqual([29, 29, 25, 31, 33]);
 });

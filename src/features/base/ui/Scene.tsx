@@ -1,7 +1,8 @@
+import { baseCopy } from "../data/copy";
 import { tints } from "../../collection";
 import { useGameStore, type Room } from "../../progress";
 import { itemGroup } from "../model/decor";
-import { arrange, directions } from "../model/room";
+import { arrange } from "../model/room";
 import { Actions, RoomItem, type RoomEditor } from "./RoomItem";
 import { RoomPopo } from "./RoomPopo";
 import black from "./popo/black.svg";
@@ -22,6 +23,7 @@ type SceneProps = {
 
 export function Scene({ items, mode = "base", draft, editor }: SceneProps) {
   const { state } = useGameStore();
+  const { t, label, directions } = baseCopy(state.language);
   const { props, popoDirection } = draft ?? arrange(items, state.room);
   const active = (index: number) => items.find((item) => itemGroup(item) === index);
   const outfit = active(0);
@@ -46,13 +48,13 @@ export function Scene({ items, mode = "base", draft, editor }: SceneProps) {
           <button
             type="button"
             disabled={!editor}
-            aria-label={dress ? "포포 돌리기" : "포포"}
-            aria-description={[outfit, directions[popoDirection]].filter(Boolean).join(" · ")}
+            aria-label={t(dress ? "turn" : "popo")}
+            aria-description={[outfit && label(outfit), directions[popoDirection]].filter(Boolean).join(" · ")}
             onClick={() => (dress && catSelected ? editor?.turn("포포") : editor?.select("포포"))}
           >
             {mode === "base" && !outfit && popoDirection === 0
-              ? <img src={restingPopo[state.color] ?? black} alt="포포" />
-              : <RoomPopo direction={popoDirection} outfit={outfit} color={state.color} />}
+              ? <img src={restingPopo[state.color] ?? black} alt={t("popo")} />
+              : <RoomPopo popoLabel={t("popo")} outfitLabel={outfit && label(outfit)} direction={popoDirection} outfit={outfit} color={state.color} />}
           </button>
           {catSelected && editor && <Actions editor={editor} name={dress ? outfit : undefined} turn />}
         </div>
@@ -66,7 +68,7 @@ export function Scene({ items, mode = "base", draft, editor }: SceneProps) {
         )}
       </div>
       <span className="rm-count">
-        꾸민 물건 {items.filter((i) => itemGroup(i) >= 0).length}개
+        {t("count", items.filter((i) => itemGroup(i) >= 0).length)}
       </span>
     </div>
   );

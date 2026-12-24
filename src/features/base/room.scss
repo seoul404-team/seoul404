@@ -1,3 +1,4 @@
+@use "../../shared/i18n/typography";
 @use "../../shared/styles/tokens" as *;
 
 .rm-page {
@@ -404,3 +405,16 @@
     border-radius: 0;
   }
 }
+
+.rm-custom, .rm-recovery {
+  @include typography.readable;
+  &:is(:lang(ja), :lang(zh)) {
+    .rm-board, .rm-board a, .rm-board span, .rm-board b, .rm-tools h1 { font-family: inherit; font-weight: 500; }
+    .rm-chips button, .rm-options button, .v-btn { font-weight: 400; }
+  }
+}
+.rm-custom:not(:lang(ko)) .rm-chips {
+  gap: 5px;
+  button { padding-inline: 9px; font-size: 12px; }
+}
+.rm-recovery:lang(en) .rm-board span { font-size: 3cqw; }

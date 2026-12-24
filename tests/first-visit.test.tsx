@@ -290,10 +290,10 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   await screen.findByText("Discover Seoul");
   const map = screen.getByLabelText("서울 발견 지도");
   fireEvent.click(screen.getByText("SKIP"));
-  await screen.findByText("Discover");
+  await screen.findByText("Find");
   expect(screen.getByLabelText("서울 발견 지도")).toBe(map);
   expect(map.closest("main")?.hasAttribute("inert")).toBe(false);
-  expect(await screen.findByText("Discover")).toBeTruthy();
+  expect(await screen.findByText("Find")).toBeTruthy();
   resumed.dispose();
 });
 

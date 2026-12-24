@@ -163,3 +163,21 @@ it("포포의 여덟 방향과 착용 상태는 함께 저장되고, 잠긴 옷�
   expect(button("포포").getAttribute("aria-description")).toBe("갓 · 왼쪽 앞");
   router.dispose();
 });
+
+it.each([
+  ["한국어", "가구", "벤치", "저장"],
+  ["English", "Furniture", "Bench", "Save"],
+  ["日本語", "家具", "ベンチ", "保存"],
+  ["中文", "家具", "长椅", "保存"],
+])("%s 가구를 선택하고 저장해도 기존 배치 키를 유지한다", async (language, tab, bench, save) => {
+  const router = await openEditor();
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ language }));
+  click(tab);
+  click(bench);
+  click(save);
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.base));
+  expect(result.current.state.equipped).toContain("벤치");
+  expect(result.current.state.room?.props["벤치"]).toBeTruthy();
+  router.dispose();
+});

@@ -1,0 +1,13 @@
+// Use native CJK glyphs without synthetic bold on dense mobile screens.
+@mixin readable {
+  &:lang(ja), &:lang(zh) {
+    font-synthesis: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    :is(h1, h2, strong, b) { font-weight: 500; }
+    :is(a, button, p, input, label, small) { font-weight: 400; }
+  }
+  &:lang(ja) {
+    font-family: Paperlogy, sans-serif;
+  }
+}
