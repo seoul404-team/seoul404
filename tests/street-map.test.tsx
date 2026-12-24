@@ -80,6 +80,8 @@ it("축소 배율의 묶음은 확대 없이 목록을 열고 선택한 장소�
   const zoomLevel = () => new URL(map.querySelector<HTMLImageElement>(".osm-tile")!.src).pathname.split("/")[1];
   const before = zoomLevel();
   const marker = await within(map).findByRole("button", { name: "N서울타워" });
+  expect(marker.dataset.active).toBe("false");
+  expect(marker.dataset.saved).toBe("false");
   expect(marker.getAttribute("aria-description")).toContain("세운상가");
   fireEvent.click(marker);
   const list = within(await screen.findByRole("dialog", { name: "주변 장소" }));
@@ -193,34 +195,40 @@ function mockMapFrames() {
   };
 }
 
-it.each([false, true])("숨은 명소는 같은 배율로 가운데까지 이동한 뒤 목록을 열고, 이동 취소 시 열지 않는다(%s)", async interrupt => {
+it.each([
+  { path: paths.discover, label: "지도 영역", name: "숨은 명소 · 잠김", closeEarly: false },
+  { path: paths.discover, label: "지도 영역", name: "숨은 명소 · 잠김", closeEarly: true },
+  { path: paths.streetMap, label: "OpenStreetMap 지도 영역", name: "N서울타워", closeEarly: false },
+])("$label — 목록과 중앙 이동이 동시에 시작된다 (이동 중 닫기: $closeEarly)", async ({ path, label, name, closeEarly }) => {
   const draw = mockMapFrames();
+  const router = visit(path);
   try {
-    const router = visit(paths.discover);
-    const map = await screen.findByLabelText("지도 영역");
-    const pin = () => within(map).getAllByRole<HTMLButtonElement>("button", { name: "숨은 명소 · 잠김" })[0];
-    const start = { x: parseFloat(pin().style.left), y: parseFloat(pin().style.top) };
+    const map = await screen.findByLabelText(label);
+    const marker = (await within(map).findAllByRole("button", { name }))[0];
+    const x = () => parseFloat(marker.style.left);
+    const y = () => parseFloat(marker.style.top);
+    const start = { x: x(), y: y() };
     const zoom = () => new URL(map.querySelector<HTMLImageElement>(".osm-tile")!.src).pathname.split("/")[1];
     const level = zoom();
-    fireEvent.click(pin());
-    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(marker);
+    const list = screen.getByRole("dialog");
+    expect(x()).toBeCloseTo(start.x);
+    expect(y()).toBeCloseTo(start.y);
+
     draw(1260);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(parseFloat(pin().style.left)).toBeCloseTo((start.x + viewport.width / 2) / 2);
-    expect(parseFloat(pin().style.top)).toBeCloseTo((start.y + viewport.height / 2) / 2);
+    expect(screen.getByRole("dialog")).toBe(list);
+    expect(x()).toBeCloseTo((start.x + viewport.width / 2) / 2);
+    expect(y()).toBeCloseTo((start.y + viewport.height / 2) / 2);
     expect(zoom()).toBe(level);
-    if (interrupt) fireEvent.keyDown(map, { key: "ArrowRight" });
+
+    if (closeEarly) fireEvent.click(within(list).getByRole("button", { name: "닫기" }));
     draw(1520);
-    if (interrupt) {
-      expect(screen.queryByRole("dialog")).toBeNull();
-    } else {
-      expect(screen.getByRole("dialog")).toBeTruthy();
-      expect(parseFloat(pin().style.left)).toBeCloseTo(viewport.width / 2);
-      expect(parseFloat(pin().style.top)).toBeCloseTo(viewport.height / 2);
-      expect(zoom()).toBe(level);
-    }
-    router.dispose();
+    expect(screen.queryByRole("dialog")).toBe(closeEarly ? null : list);
+    expect(x()).toBeCloseTo(viewport.width / 2);
+    expect(y()).toBeCloseTo(viewport.height / 2);
+    expect(zoom()).toBe(level);
   } finally {
+    router.dispose();
     vi.restoreAllMocks();
   }
 });

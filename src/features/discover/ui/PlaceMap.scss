@@ -1,3 +1,5 @@
+@use "../../../shared/styles/tokens" as *;
+
 .pm-map {
   --line: 1.5px solid #d1d1d4;
   --pm-header-top: max(var(--safe-top), min(58px, 10%));
@@ -227,7 +229,7 @@
 
 .pm-question {
   width:40px; height:40px; display:grid; place-items:center;
-  color:white; background:#aeaeb2; border-radius:12px;
+  color:white; background:$ink; border-radius:12px;
   &[aria-current] { width:48px; height:48px; }
 }
 .pm-pin {
