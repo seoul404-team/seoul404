@@ -1,6 +1,7 @@
+import { languages, languageKey } from "../../../shared/i18n";
 import type { TourCopy } from "./tour";
 
-export const languages = ["한국어", "English", "日本語", "中文"] as const;
+export { languages };
 
 type Copy = {
   lang: string;
@@ -156,5 +157,5 @@ const copy: Record<(typeof languages)[number], Copy> = {
 };
 
 export function welcomeCopy(language: string) {
-  return copy[languages.find((key) => key === language) ?? "한국어"];
+  return copy[languageKey(language)];
 }

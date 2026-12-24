@@ -1,3 +1,4 @@
+import { common, languageKey } from "../../../shared/i18n";
 import { useState } from "react";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
@@ -22,7 +23,7 @@ export function Language({ next }: { next?: () => void }) {
           </header>
         </>
       ) : (
-        <Header title={copy.language} back={paths.my} />
+        <Header backLabel={common[languageKey(choice)].back} title={copy.language} back={paths.my} />
       )}
       <div className="pr-choices" role="group" aria-label={copy.language}>
         {languages.map((lang) => (

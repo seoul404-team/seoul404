@@ -1,3 +1,4 @@
+import { myCopy } from "../data/copy";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { Social } from "../../onboarding";
@@ -5,18 +6,19 @@ import { useGameStore } from "../../progress";
 
 export function Account() {
   const { state, update } = useGameStore();
+  const t = myCopy(state.language);
   return (
-    <div className="pr-settings pr-account">
-      <Header title="계정 연결" back={paths.my} />
+    <div lang={t.lang} className="pr-settings pr-account">
+      <Header backLabel={t.back} title={t.account} back={paths.my} />
       <div className="pr-status">
         <strong>
-          {state.linked ? state.linked + " 계정 연결 체험 중" : "지금은 게스트로 쓰고 있어요"}
+          {state.linked ? state.linked + " " + t.demo : t.guest}
         </strong>
-        <p>이 기기에만 기록이 남아 있어요</p>
+        <p>{t.device}</p>
       </div>
       {state.linked ? (
         <button className="v-btn light" onClick={() => update({ linked: "" })}>
-          연결 해제
+          {t.unlink}
         </button>
       ) : (
         <Social />

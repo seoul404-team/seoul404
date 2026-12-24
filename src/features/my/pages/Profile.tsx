@@ -1,3 +1,4 @@
+import { myCopy } from "../data/copy";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { popoColors } from "../../../shared/assets/popo";
@@ -8,12 +9,13 @@ import { Portrait } from "../ui/Portrait";
 
 export function Profile() {
   const { state, update } = useGameStore();
+  const t = myCopy(state.language);
   const navigate = useNavigate();
   const [nickname, rename] = useState(state.nickname);
   const [color, select] = useState(state.color);
   return (
-    <div className="pr-settings pr-edit">
-      <Header title="프로필 설정" back={paths.my} />
+    <div lang={t.lang} className="pr-settings pr-edit">
+      <Header backLabel={t.back} title={t.profile} back={paths.my} />
       <Portrait color={color} />
       <form
         onSubmit={(e) => {
@@ -24,7 +26,7 @@ export function Profile() {
           else navigate(paths.my, { replace: true });
         }}
       >
-        <label htmlFor="pr-name">이름</label>
+        <label htmlFor="pr-name">{t.name}</label>
         <div className="pr-name">
           <input
             id="pr-name"
@@ -35,22 +37,22 @@ export function Profile() {
           />
           <span>{nickname.length} / 12</span>
         </div>
-        <h2>포포 컬러</h2>
+        <h2>{t.color}</h2>
         <div className="pr-colors">
           {[0, 3, 4, 1, 2].map((i) => (
             <button
               key={i}
               type="button"
               aria-pressed={i === color}
-              aria-label={popoColors[i].name}
+              aria-label={t.colors[i]}
               style={{ backgroundColor: popoColors[i].chip }}
               onClick={() => select(i)}
             />
           ))}
         </div>
-        <p>고른 색은 기지, 탐사, 마이 사진에 모두 적용돼요</p>
+        <p>{t.hint}</p>
         <button className="v-btn" type="submit" disabled={!nickname.trim()}>
-          저장
+          {t.save}
         </button>
       </form>
     </div>

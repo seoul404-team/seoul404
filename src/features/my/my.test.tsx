@@ -55,3 +55,29 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   expect(container.querySelector(".pr-emergency")).toBeNull();
   router.dispose();
 });
+
+it.each([
+  ["한국어", "마이", "국적", "미국", "저장"],
+  ["English", "My page", "Nationality", "United States", "Save"],
+  ["日本語", "マイページ", "国籍", "アメリカ合衆国", "保存"],
+  ["中文", "我的", "国籍", "美国", "保存"],
+])("%s 표시와 국적 검색은 저장된 국가 키와 별개다", async (language, heading, country, name, save) => {
+  const { result } = renderHook(useGameStore);
+  const previous = result.current.state;
+  act(() => result.current.update({ language, country: "" }));
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  render(<RouterProvider router={router} />);
+  try {
+    expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
+    fireEvent.click(screen.getByText(country));
+    fireEvent.change(await screen.findByRole("searchbox"), { target: { value: name.toLowerCase() } });
+    fireEvent.click(screen.getByRole("button", { name }));
+    fireEvent.click(screen.getByText(save));
+    expect(await screen.findByText(name)).toBeTruthy();
+    expect(result.current.state.country).toBe("미국");
+    expect(result.current.state.nickname).toBe(previous.nickname);
+  } finally {
+    router.dispose();
+    act(() => result.current.update({ language: previous.language, country: previous.country }));
+  }
+});
