@@ -1,8 +1,8 @@
 @use "../../../shared/styles/tokens" as *;
 
-// 위치 오류 안내 뒤에는 현재 지도와 출처만 남기고, 닫으면 같은 지도 조작을 복원한다.
+// 위치 오류 안내 뒤에는 현재 지도를 남기고, 닫으면 같은 지도 조작을 복원한다.
 .sm-map:has(> .dm-location-consent[open][data-step]:not([data-step="ask"], [data-step="pending"])) {
-  > :not(.sm-live, .sm-attribution, .dm-location-consent),
+  > :not(.sm-live, .sm-location-status, .dm-location-consent),
   > .sm-live > :not(.sm-tiles) { visibility: hidden; }
 }
 
@@ -76,9 +76,16 @@
     outline: $border;
     outline-offset: -1.5px;
     img { position: absolute; filter: grayscale(1); opacity: .35; }
-    span, a { position: absolute; background: white; font-size: 12px; }
-    span { left: 10px; top: 10px; padding: 5px 10px; color: #007aff; border-radius: 999px; }
-    a { bottom: 0; right: 0; padding: 1px 8px; color: $gray; text-decoration: underline; }
+    span {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 5px 10px;
+      background: white;
+      color: #007aff;
+      font-size: 12px;
+      border-radius: 999px;
+    }
     &::after {
       content: "";
       box-sizing: border-box;

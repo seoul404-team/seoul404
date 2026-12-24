@@ -29,13 +29,6 @@
     }
     > span { margin-left: auto; font-size: 13px; color: #535359; }
   }
-  footer {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 16px;
-    font: 12px/26px system-ui, sans-serif;
-    a { text-decoration: underline; }
-  }
 }
 .osm-window {
   position: relative;
@@ -51,6 +44,12 @@
   position: absolute;
   pointer-events: none;
   max-width: none;
+}
+.osm-tile-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
 }
 .osm-map .osm-pin {
   position: absolute;

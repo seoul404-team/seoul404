@@ -345,11 +345,12 @@
   @media (prefers-reduced-motion:no-preference) { &:has(b) { animation:sm-walk .48s steps(6) both; } }
 }
 @keyframes sm-walk { from { transform:translate(-130px,295px); } }
-.sm-attribution {
-  position:absolute; bottom:calc(100% - var(--sheet-top) + 2px); right:65px;
-  padding:2px 4px; background:#fffe; border-radius:5px; font:9px/12px system-ui,sans-serif;
-  .sm-map[data-food="true"][data-selected="false"] & { right:auto; left:5px; }
-  .sm-map[data-expanded="true"][data-selected="false"] & { right:auto; left:5px; }
-  span { display:block; text-align:right; }
-  a { text-decoration:underline; }
+.sm-location-status {
+  position:absolute;
+  bottom:calc(100% - var(--sheet-top) + 21px);
+  right:65px;
+  padding:2px 4px;
+  background:#fffe;
+  border-radius:5px;
+  font:11px/15px system-ui,sans-serif;
 }

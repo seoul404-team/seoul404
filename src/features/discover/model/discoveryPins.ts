@@ -1,4 +1,4 @@
-import { byId, type Place } from "../../places";
+import { places, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
 import { screenPoint, viewport, type View } from "./streetMap";
@@ -13,6 +13,14 @@ type Options = {
 };
 const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
 
+export function mapPinDensity(zoom: number) {
+  if (zoom <= 12) return { spacing: 52, labels: 6 };
+  if (zoom < 14) return { spacing: 38, labels: 9 };
+  if (zoom < 15) return { spacing: 34, labels: 13 };
+  if (zoom < 17) return { spacing: 29, labels: 19 };
+  return { spacing: 27, labels: 28 };
+}
+
 function overlaps(a: Box, b: Box) {
   return a.left < b.left + b.width + 3 && b.left < a.left + a.width + 3 &&
     a.top < b.top + b.height + 3 && b.top < a.top + a.height + 3;
@@ -23,10 +31,12 @@ function overlaps(a: Box, b: Box) {
 export function discoveryPins(view: View, points: MapPoints, options: Options) {
   const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked } = options;
   const pins: Pin[] = [];
-  const candidates = [...points].flatMap(([id, point]) => {
+  const density = mapPinDensity(view.zoom);
+  const candidates = places.flatMap(place => {
+    const { id } = place;
     if (!eligible.has(id)) return [];
-    const place = byId(id);
-    if (!place || (place.visitOnHold && !place.game)) return [];
+    const point = points.get(id);
+    if (!point || (place.visitOnHold && !place.game)) return [];
     const { left, top } = screenPoint(view, point);
     if (left < 16 || left > viewport.width - 16 || top < 177 || top > bottom) return [];
     const current = id === selected?.id;
@@ -48,20 +58,21 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
       const dx = Math.abs(pin.left - left), dy = Math.abs(pin.top - top);
       // 36px 그림의 반경 12px 모서리는 비어 있다. 대각선의 두 그림은
       // 실제 외곽 사이가 2px 이상이면 각각 누를 수 있게 남겨 둔다.
-      if (icon.width === 36 && pin.icon.width === 36) {
+      if (density.spacing < 34 && icon.width === 36 && pin.icon.width === 36) {
         return Math.hypot(Math.max(0, dx - 12), Math.max(0, dy - 12)) < 26;
       }
-      return overlaps(pin.icon, icon) || (dx < 29 && dy < 29);
+      return overlaps(pin.icon, icon) || (dx < density.spacing && dy < density.spacing);
     });
     if (group) group.places.push(place);
     else pins.push({ left, top, icon, places: [place] });
   }
 
   const occupied = [...reserved, ...pins.map(pin => pin.icon)];
+  let labels = density.labels;
   for (const pin of pins) {
     const { left, top, icon, places: [place] } = pin;
     const current = place.id === selected?.id;
-    if (illustrated && selected && !current) continue;
+    if (!current && (!labels || (illustrated && selected))) continue;
     const caption = illustrated && current;
     const name = locked?.(place) ? hiddenPinLabel : place.name;
     const length = Array.from(name).reduce((n, letter) =>
@@ -85,7 +96,10 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     ].map(p => ({ ...p, width, height })).find(box =>
       box.left >= 5 && box.left + width <= viewport.width - 5 && box.top >= 160 &&
       box.top + height <= bottom + 20 && !occupied.some(other => other !== icon && overlaps(box, other)));
-    if (pin.label) occupied.push(pin.label);
+    if (pin.label) {
+      occupied.push(pin.label);
+      labels--;
+    }
   }
   return pins;
 }

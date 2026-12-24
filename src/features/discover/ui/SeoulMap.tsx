@@ -7,8 +7,9 @@ import { areas, byId, filterPlaces, filters, photoIntent, places, PlaceVisual, t
 import { useGameStore } from "../../progress";
 import { areaAtCenter, districtView, useDiscoveryPoints } from "../data/discoveryPoints";
 import { towerView } from "../data/publicPoints";
-import { project, seoul, type Fix } from "../model/streetMap";
+import { project, seoul, type Fix, type View } from "../model/streetMap";
 import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
+import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
 import { RecommendationSheet } from "./RecommendationSheet";
 import { MapCard } from "./MapCard";
@@ -27,12 +28,13 @@ export function SeoulMap({ filter }: { filter: string }) {
   const navigation = useNavigationType();
   const { saved, isOpen, groupFor, countOpen } = useTravel();
   const { state: progress } = useGameStore();
+  const { restored, remember } = useMapHistory();
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [asking, setAsking] = useState(false);
   const [allowFollow, setAllowFollow] = useState(false);
   const points = useDiscoveryPoints();
-  const [browsing, setBrowsing] = useState(false);
+  const [browsing, setBrowsing] = useState(restored?.browsing ?? false);
   const gps = useDiscoveryGPS();
   const { fix, following, issue } = gps;
   const expanded = !!state?.expanded;
@@ -61,16 +63,22 @@ export function SeoulMap({ filter }: { filter: string }) {
   const [defaultView] = useState(() => state?.mapArea === "seoul" ? seoul :
     district ? districtView(district, points, filter === "숨은 명소") : towerView);
   const manualMove = useRef(false);
-  const map = useStreetMap(point ? project(point, 17) : defaultView, () => {
+  const preserveFocusView = useRef(!!restored);
+  const map = useStreetMap(restored?.view ?? (point ? project(point, 17) : defaultView), () => {
     manualMove.current = true;
+    preserveFocusView.current = true;
     if (following) gps.stop();
     if (issue) gps.reset();
     setBrowsing(true);
   });
-  const { setView } = map;
+  const { focusOn, setView } = map;
   const area = district ?? areaAtCenter(map.view, points);
-  const previousView = useRef(defaultView);
-  const previousFocus = useRef(active?.id);
+  const previousView = useRef(restored?.overview ?? defaultView);
+  const previousFocus = useRef(restored ? active?.id : undefined);
+
+  useLayoutEffect(() => {
+    remember({ view: map.view, overview: previousView.current, browsing });
+  }, [remember, map.view, browsing]);
 
   function change(patch: object, push = false) {
     navigate(paths.discover, { replace: !push, state: { ...state, ...patch } });
@@ -80,7 +88,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     resetSearch();
     gps.reset();
     setBrowsing(false);
-    setView(area === "seoul" ? seoul : districtView(area, points));
+    focusOn(area === "seoul" ? seoul : districtView(area, points));
     change({ ...clearPanel, mapArea: area, area: area === "seoul" ? undefined : area, filter: "전체" });
   }
   function choose(p: Place) {
@@ -91,13 +99,13 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (!active) previousView.current = map.view;
     if (searching) setBrowsing(true);
     const destination = points.get(p.id);
-    const zoom = searching ? Math.max(map.view.zoom, 17) : map.view.zoom;
-    setView(destination ? project(destination, zoom) : districtView(p.area, points));
+    focusOn(destination ? (view) => project(destination, searching ? Math.max(view.zoom, 17) : view.zoom) :
+      districtView(p.area, points));
     change({ focus:p.id, area:p.area, detail:expanded && !searching && !!p.game, reveal:false,
       ...(searching && { filter:"전체", expanded:false, group:undefined }) }, !active);
   }
   function close() {
-    setView(previousView.current);
+    focusOn(previousView.current);
     if (expanded && active) return navigate(-1);
     change({ focus:undefined, detail:false, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
   }
@@ -116,8 +124,8 @@ export function SeoulMap({ filter }: { filter: string }) {
   function selectFilter(next: string) {
     resetSearch();
     const filterName = next === filter ? "전체" : next;
-    if (filterName === "숨은 명소" && area && !following) setView(districtView(area, points, true));
-    else if (active) setView(previousView.current);
+    if (filterName === "숨은 명소" && area && !following) focusOn(districtView(area, points, true));
+    else if (active) focusOn(previousView.current);
     change({ ...clearPanel, filter:filterName });
   }
   function stopLocation() {
@@ -128,18 +136,25 @@ export function SeoulMap({ filter }: { filter: string }) {
     change({ ...clearPanel, area:"namsan", mapArea:undefined, filter:"전체" });
   }
 
-  // 선택한 장소의 좌표가 바뀔 때 다시 맞춘다.
-  // 일반 카탈로그 갱신이나 시트 조작으로 사용자가 옮긴 지도를 되돌리지 않는다.
+  // 좌표가 갱신되면 선택한 핀을 따라가되, 사용자가 조작하거나 복원한 구도는 유지한다.
   useLayoutEffect(() => {
-    if (point) setView(prev => project(point, prev.zoom));
-    else if (previousFocus.current && !active && navigation === "POP") setView(previousView.current);
+    const changed = previousFocus.current !== active?.id;
+    if (changed) preserveFocusView.current = false;
+    if (point && !preserveFocusView.current) {
+      const center = (view: View) => project(point, view.zoom);
+      // 개방 효과는 지도가 열릴 때부터 명소의 위치에 맞춰 재생된다.
+      if (reveal) setView(center);
+      else focusOn(center);
+    }
+    if (changed && !active && navigation === "POP") focusOn(previousView.current);
     previousFocus.current = active?.id;
-  }, [active?.id, point?.lat, point?.lng, setView]);
+  }, [active?.id, point?.lat, point?.lng, reveal, focusOn, setView, navigation]);
   useLayoutEffect(() => {
     if (following && fix) setView(project(fix, 16));
     if (issue) setView(towerView);
   }, [following, fix, issue, setView]);
   useEffect(() => {
+    if (map.animating) return;
     // 검색으로 이동할 때는 choose가 장소와 동네를 한 번에 기록한다.
     const syncArea = manualMove.current || following;
     manualMove.current = false;
@@ -149,7 +164,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     } else if (syncArea && !active && area !== state?.area) {
       change({ area });
     }
-  }, [map.view, area, following, issue]);
+  }, [map.view, map.animating, area, following, issue]);
 
   return (
     <section className="sm-map" data-food={filter === "먹거리"} aria-label="서울 발견 지도" data-expanded={expanded} data-saved={savedOnly}

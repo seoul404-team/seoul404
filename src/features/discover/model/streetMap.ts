@@ -45,6 +45,27 @@ export function zoomAt(view: View, delta: number, anchor: Pixel = { x: 0, y: 0 }
   return move({ x: view.x * ratio, y: view.y * ratio, zoom }, anchor.x * (ratio - 1), anchor.y * (ratio - 1));
 }
 
+// 다른 타일 배율의 중심 좌표를 같은 세계 좌표계에서 보간한다.
+export function interpolateMapView(from: View, to: View, t: number, widen = false): View {
+  const destinationScale = 2 ** (from.zoom - to.zoom);
+  const width = world(from.zoom);
+  const offset = to.x * destinationScale - from.x;
+  const dx = offset - Math.round(offset / width) * width;
+  const dy = to.y * destinationScale - from.y;
+  let zoom = from.zoom + (to.zoom - from.zoom) * t;
+  if (widen) {
+    // 먼 장소로 이동할 때는 지나가는 동네를 볼 수 있도록 잠시 시야를 넓힌다.
+    const lowerZoom = Math.min(from.zoom, to.zoom);
+    const screenWidths = Math.hypot(dx, dy) * 2 ** (lowerZoom - from.zoom) / viewport.width;
+    const pullback = Math.max(0, Math.min(lowerZoom - minZoom, Math.log2(screenWidths)));
+    zoom -= pullback * Math.sin(Math.PI * t);
+  }
+  const scale = 2 ** (zoom - from.zoom);
+  const x = (from.x + dx * t) * scale;
+  const y = (from.y + dy * t) * scale;
+  return move({ x, y, zoom }, 0, 0);
+}
+
 export function screenPoint(view: View, point: Coordinates) {
   const { x, y } = project(point, view.zoom);
   const size = world(view.zoom);
@@ -59,14 +80,19 @@ export function accuracyRadius(fix: Fix, zoom: number) {
   return fix.accuracy * world(zoom) / (40075016.686 * Math.cos(fix.lat * radians));
 }
 
-export function visibleTiles(view: View) {
-  const left = Math.round(view.x - viewport.width / 2);
-  const top = Math.round(view.y - viewport.height / 2);
+export function atTileZoom(view: View, zoom = Math.round(view.zoom)): View {
+  const scale = 2 ** (zoom - view.zoom);
+  return { zoom, x: view.x * scale, y: view.y * scale };
+}
+
+export function visibleTiles(view: View, size = viewport) {
+  const left = view.x - size.width / 2;
+  const top = view.y - size.height / 2;
   const count = 2 ** view.zoom;
   const tiles = [];
-  for (let y = Math.floor(top / tileSize); y * tileSize < top + viewport.height; y++) {
+  for (let y = Math.floor(top / tileSize); y * tileSize < top + size.height; y++) {
     if (y < 0 || y >= count) continue;
-    for (let x = Math.floor(left / tileSize); x * tileSize < left + viewport.width; x++) {
+    for (let x = Math.floor(left / tileSize); x * tileSize < left + size.width; x++) {
       const column = (x + count) % count;
       tiles.push({
         src: `https://tile.openstreetmap.org/${view.zoom}/${column}/${y}.png`,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
 import { areas, byId, namsanGroups, places, title } from "../src/features/places";
 import { mapPoint } from "../src/features/discover/data/map";
@@ -13,13 +13,16 @@ HTMLElement.prototype.scrollTo = function (this: HTMLElement, left: number, top:
   this.scrollTop = top;
 } as typeof HTMLElement.prototype.scrollTo;
 
+beforeEach(() => vi.stubGlobal("matchMedia", () => ({ matches: true })));
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.unstubAllGlobals();
 });
 
+let mapEntry = 0;
 function open(pathname: string = paths.discover, state?: object) {
-  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [{ pathname, state }] });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [{ pathname, state, key: String(++mapEntry) }] });
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -276,7 +279,8 @@ it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 �
   const grid = screen.getByLabelText("지도 영역");
   fireEvent.keyDown(grid, { key: "+" });
   fireEvent.keyDown(grid, { key: "ArrowRight" });
-  const tiles = () => Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"), img => [img.src, img.style.left, img.style.top]);
+  const tiles = () => Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"),
+    img => [img.src, img.style.left, img.style.top, img.parentElement?.style.transform]);
   const moved = tiles();
   expect(moved[0][0]).toContain("/16/");
   const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
@@ -285,6 +289,27 @@ it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 �
     await screen.findByRole("button", { name: "이런 곳 어때요?", expanded });
     expect(tiles()).toEqual(moved);
   }
+  router.dispose();
+});
+
+it("동네 지도에서 장소 상세를 열었다가 돌아오면 기존 확대 배율과 중심을 복원한다", async () => {
+  const path = href.placeMap("tower");
+  const router = open(path);
+  const grid = screen.getByLabelText("지도 영역");
+  fireEvent.keyDown(grid, { key: "+" });
+  fireEvent.keyDown(grid, { key: "ArrowRight" });
+  const view = () => {
+    const style = screen.getByLabelText("서울 발견 지도").style;
+    return ["--zoom", "--offset-x", "--offset-y"].map(key => style.getPropertyValue(key));
+  };
+  const previous = view();
+  expect(previous).toEqual(["1.5", "-10%", "0%"]);
+  fireEvent.click(screen.getByRole("link", { name: "정보 보기" }));
+  fireEvent.click(await screen.findByRole("link", { name: "N서울타워 상세 보기" }));
+  fireEvent.click(await screen.findByRole("link", { name: "지도에서 보기" }));
+  await screen.findByRole("heading", { name: "N서울타워" });
+  expect(router.state.location.pathname).toBe(path);
+  expect(view()).toEqual(previous);
   router.dispose();
 });
 
