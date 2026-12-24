@@ -47,7 +47,9 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   expect(screen.getByRole("heading", { name: "긴급 연락처" })).toBeTruthy();
   expect(container.querySelectorAll(".pr-number")).toHaveLength(4);
   const art = container.querySelectorAll(".pr-my img");
-  expect(art).toHaveLength(14);
+  expect(art).toHaveLength(13);
+  expect(container.querySelector(".pr-my > header a")).toBeNull();
+  expect(container.querySelector(".pr-pass .pr-color-edit")?.closest("a")?.getAttribute("href")).toBe("/my/profile");
   for (const image of art) expect(image.getAttribute("src")).toMatch(/^data:image\//);
   fireEvent.click(screen.getByLabelText("긴급 연락처 닫기"));
   await screen.findByRole("link", { name: /긴급 연락처/ });

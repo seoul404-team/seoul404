@@ -19,13 +19,6 @@ $line: #d1d1d6;
       margin-left: 4px;
       font-weight: 700;
     }
-    a {
-      display: grid;
-      place-items: center;
-      margin-right: -6px;
-      width: 44px;
-      height: 44px;
-    }
   }
 }
 .pr-portrait {
@@ -42,6 +35,18 @@ $line: #d1d1d6;
     clip-path: inset(29.412% 31.25% 47.059% 18.75%);
   }
 }
+.pr-color-edit {
+  position: absolute;
+  bottom: -2px;
+  right: -3px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #d9ff50;
+  color: $ink;
+  border: 2px solid $ink;
+}
 .pr-pass {
   display: flex;
   align-items: center;
@@ -56,6 +61,7 @@ $line: #d1d1d6;
   line-height: 1.4;
   position: relative;
   > span {
+    position: relative;
     display: grid;
     place-items: center;
     width: 72px;
