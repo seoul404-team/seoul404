@@ -273,7 +273,7 @@ const copy: Record<string, [string, string, string]> = {
 const names: Record<string, string> = {
   "백범광장": "Baekbeom Square",
   "101번지 남산돈까스": "101 Namsan Tonkatsu",
-  "목멱산방": "Mokmyeoksanbang",
+  "목멱산방": "Mokmyeok Sanbang",
   "더백푸드트럭": "The 100 Food Truck",
   "해방식당": "Haebang Sikdang",
   "잠수교집 해방촌": "Jamsugyojip HBC",
