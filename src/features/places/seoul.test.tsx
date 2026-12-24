@@ -67,7 +67,7 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   const { discoverRoutes } = await import("../discover/routes");
   const { places } = await import("./data/catalog");
   const router = createMemoryRouter([...placesRoutes, ...discoverRoutes], {
-    initialEntries: [paths.discover],
+    initialEntries: [{ pathname: paths.discover, state: { mapArea: "namsan" } }],
   });
   render(<RouterProvider router={router} />);
   fireEvent.focus(screen.getByLabelText("장소 검색"));
