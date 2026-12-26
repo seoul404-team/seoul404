@@ -5,7 +5,7 @@
   overflow: hidden;
   flex: none;
   height: 150px;
-  margin-top: 12px;
+  margin-top: $space-side;
   border-radius: 20px;
   background: #f8f8f8;
   box-shadow: inset 0 0 0 1.5px #d1d1d4;
@@ -15,7 +15,7 @@
 
 .tv-course.scheduled-course {
   background: $paper;
-  .tv-metrics { margin-top: 16px; }
+  .tv-metrics { margin-top: $space-row; }
   .tv-row { background: white; min-width: 0; }
 }
 
@@ -23,8 +23,9 @@
   display: flex;
   flex-direction: column;
   background: #fefefe;
+  .v-header + h2 { margin-top: $space-side; }
   .tv-row + .tv-row {
-    margin-top: 10px;
+    margin-top: $space-row;
   }
   .v-btn {
     margin-top: auto;
@@ -49,7 +50,7 @@
     }
   }
   h2 {
-    margin: 20px 0 6px;
+    margin: $space-section 0 $space-row;
     line-height: 22px;
     font-weight: 600;
     color: #303032;

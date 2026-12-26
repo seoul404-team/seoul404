@@ -56,9 +56,9 @@
   section {
     background: $ink;
     color: white;
-    padding: 20px;
+    padding: $space-inner;
     border-radius: 20px;
-    margin: 8px 0 12px;
+    margin: $space-side 0 $space-section;
     min-height: 130px;
     small,
     p {
@@ -89,10 +89,10 @@
 }
 .rm-loot {
   display: block;
-  padding: 15px;
+  padding: $space-inner;
   border: $border;
   border-radius: 20px;
-  margin: 20px 0;
+  margin: $space-section 0;
   min-height: 170px;
   b {
     display: flex;
@@ -101,8 +101,8 @@
   > div {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
-    margin-top: 20px;
+    gap: $space-card;
+    margin-top: $space-row;
   }
   .rm-art {
     background: #e5e5e7;
@@ -115,7 +115,7 @@
   justify-content: space-between;
   padding: 0 14px;
   font-weight: 700;
-  margin-bottom: 56px;
+  margin-bottom: $space-section;
   img {
     width: 10cqw;
     height: 44px;

@@ -25,10 +25,10 @@ $line: #d1d1d4;
     background: white;
   }
   > button:first-of-type {
-    left: 20px;
+    left: $space-side;
   }
   > :last-child {
-    right: 20px;
+    right: $space-side;
   }
   > [aria-pressed="true"] {
     background: #d4fc4f;
@@ -37,7 +37,7 @@ $line: #d1d1d4;
 
 .tv-surface {
   position: relative;
-  padding: 26px 20px 0;
+  padding: 26px $space-side 0;
   background: white;
   border-radius: 20px 20px 0 0;
   > p {
@@ -80,7 +80,7 @@ $line: #d1d1d4;
 .tv-progress {
   height: 8px;
   background: #e5e5e7;
-  margin: 8px 0 20px;
+  margin: 8px 0 $space-side;
   span {
     display: block;
     height: 100%;
@@ -90,7 +90,7 @@ $line: #d1d1d4;
 .tv-thumb {
   width: 64px;
   height: 64px;
-  border-radius: 20px;
+  border-radius: 12px;
   object-fit: cover;
   image-rendering: pixelated;
   flex: none;
@@ -110,7 +110,7 @@ $line: #d1d1d4;
   align-items: center;
   min-height: 88px;
   gap: 14px;
-  padding: 11px;
+  padding: $space-inner;
   background: white;
   border: 1.5px solid $line;
   border-radius: 20px;
@@ -151,7 +151,7 @@ $line: #d1d1d4;
     justify-content: space-between;
     font-size: 18px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: $space-row;
   }
   small {
     color: $gray;
@@ -163,7 +163,7 @@ $line: #d1d1d4;
     gap: 13px;
     padding: 0;
     border: 0;
-    margin-top: 14px;
+    margin-top: $space-row;
   }
   .tv-row p {
     margin-top: 3px;
@@ -176,11 +176,11 @@ $line: #d1d1d4;
 }
 .tv-gallery {
   display: flex;
-  gap: 20px;
+  gap: $space-card;
   overflow: auto hidden;
   scrollbar-width: none;
-  margin: 0 -20px 24px;
-  padding: 0 20px;
+  margin: 0 (-$space-side) $space-section;
+  padding: 0 $space-side;
   a {
     width: 112px;
     flex: none;
@@ -191,6 +191,7 @@ $line: #d1d1d4;
     display: block;
     width: 112px;
     height: 112px;
+    border-radius: 16px;
     margin-bottom: 10px;
   }
 }
@@ -228,7 +229,7 @@ $line: #d1d1d4;
 }
 .tv-list {
   .tv-row + .tv-row {
-    margin-top: 10px;
+    margin-top: $space-row;
   }
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -263,19 +264,19 @@ $line: #d1d1d4;
 .tv-filters {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: $space-button;
   overflow: auto hidden;
   scrollbar-width: none;
-  margin: 10px -24px 0;
-  padding: 0 24px;
+  margin: $space-side (-$space-side) 0;
+  padding: 0 $space-side;
   > * {
     flex: none;
     display: grid;
     place-items: center;
-    min-height: 40px;
+    min-height: 36px;
     font-size: 14px;
     font-weight: 600;
-    border: 1px solid $line;
+    border: 1.5px solid #e5e5e7;
     background: white;
     padding: 0 14px;
     border-radius: 12px;
@@ -300,8 +301,8 @@ $line: #d1d1d4;
 .tv-actions {
   display: grid;
   grid-template-columns: 1fr 1.53fr;
-  gap: 10px;
-  padding: 24px 0 max(30px, env(safe-area-inset-bottom));
+  gap: $space-card;
+  padding: $space-side 0 max(#{$space-section}, env(safe-area-inset-bottom));
 }
 .tv-detail {
   background: white;
@@ -327,7 +328,6 @@ $line: #d1d1d4;
   .tv-actions {
     margin-top: auto;
     grid-template-columns: 150px 1fr;
-    padding-top: 20px;
   }
 }
 .tv-facts {
@@ -444,7 +444,9 @@ $line: #d1d1d4;
   }
   .tv-actions {
     grid-template-columns: 1fr 1fr;
-    row-gap: 12px;
+    row-gap: $space-row;
+    // .tv-sheet 아래 패딩 16px과 합쳐 버튼 아래가 40px이 된다.
+    padding-bottom: max(#{$space-section - $space-inner}, env(safe-area-inset-bottom));
   }
   .v-btn {
     font-size: 14px;
@@ -498,11 +500,12 @@ $line: #d1d1d4;
   margin-top: auto;
   text-align: center;
   padding: 44px 24px 78px;
-  border-radius: 24px 24px 0 0;
+  border-radius: 20px 20px 0 0;
   .tv-thumb {
     display: block;
     width: 96px;
     height: 96px;
+    border-radius: 20px;
     padding: 12.72px;
     margin: 0 auto 20px;
   }

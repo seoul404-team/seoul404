@@ -9,7 +9,7 @@
 .rm-sheet:has(.rm-locked, .rm-item) {
   article {
     padding: 0;
-    border-radius: 24px 24px 0 0;
+    border-radius: 20px 20px 0 0;
     @media (prefers-reduced-motion: no-preference) {
       animation: rm-card-up 240ms ease-out;
     }

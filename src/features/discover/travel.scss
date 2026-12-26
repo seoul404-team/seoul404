@@ -5,7 +5,7 @@ $line: #d1d1d4;
 .tv-course {
   h2 {
     font-size: 16px;
-    margin: 20px 0 12px;
+    margin: $space-section 0 $space-row;
   }
   > p {
     font-size: 14px;
@@ -35,7 +35,7 @@ $line: #d1d1d4;
   grid-template-columns: 50px 1fr;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: $space-row;
   > strong {
     position: relative;
     font-weight: 600;
@@ -84,7 +84,7 @@ $line: #d1d1d4;
     font-size: 24px;
   }
   > h1 {
-    padding: 2px 0 20px 4px;
+    padding: 2px 0 $space-side;
     line-height: 28px;
     font-weight: 700;
   }
@@ -114,8 +114,8 @@ $line: #d1d1d4;
     }
   }
   .tv-filters {
-    gap: 4px;
-    margin: 14px -24px;
+    gap: $space-button;
+    margin: $space-section (-$space-side) $space-card;
   }
   .tv-filters button {
     width: 56px;
@@ -204,7 +204,7 @@ $line: #d1d1d4;
   .tv-stop .tv-thumb {
     width: 48px;
     height: 48px;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 }
 
@@ -232,12 +232,12 @@ $line: #d1d1d4;
 }
 .tv-guides .tv-picks {
   display: flex;
-  gap: 12px;
+  gap: $space-card;
   margin-right: -24px;
   padding-right: 24px;
   a {
     position: relative;
-    padding: 15px 18px;
+    padding: $space-inner;
     border-radius: 20px;
     background: $ink;
     color: white;

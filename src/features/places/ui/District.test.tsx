@@ -38,11 +38,11 @@ it.each(areas)("%s 동네 표지는 실사 요청 없이 해당 동네의 원화
 
   const scroll = container.querySelector(".tv-district-scroll")!;
   const gallery = scroll.querySelectorAll<HTMLImageElement>(".tv-gallery img");
-  const visible = area === "mangwon" ? 3 : 4;
+  const visible = 4;
   expect(gallery.length).toBeGreaterThan(visible);
   gallery.forEach((image, index) => {
     expect(image.getAttribute("loading")).toBe(index < visible ? "eager" : "lazy");
-    expect([image.width, image.height]).toEqual(area === "mangwon" ? [142, 124] : [112, 112]);
+    expect([image.width, image.height]).toEqual([112, 112]);
   });
   const bar = screen.getByRole("progressbar", { name: title(area) + " 열린 곳" });
   const rows = places.filter((p) => p.area === area);

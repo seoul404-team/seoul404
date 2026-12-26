@@ -4,7 +4,7 @@
   display:grid; place-items:center; background:#f2f2f3;
 }
 .sm-card, .sm-found {
-  position:absolute; inset:auto 0 0; height:min(336px, 64%); background:white; border-radius:28px 28px 0 0;
+  position:absolute; inset:auto 0 0; height:min(336px, 64%); background:white; border-radius:20px 20px 0 0;
   padding:26px 24px max(var(--safe-bottom), min(50px, 6dvh)); transform:translateY(var(--sheet-drag,0)); box-shadow:0 -4px 16px #0000001f;
   display:flex; flex-direction:column; touch-action:pan-x;
   &[data-detail="true"] { height:min(848px, calc(100% - max(24px, var(--safe-top)))); }
@@ -92,7 +92,7 @@
 }
 .rm-sheet:has(.sm-groups,.sm-create) {
   background:rgb(0 0 0 / 55%);
-  article { padding:32px 24px 52px; border-radius:28px 28px 0 0; overflow:visible; }
+  article { padding:32px 24px 52px; border-radius:20px 20px 0 0; overflow:visible; }
   .rm-handle { height:24px; &::before { background:#d9d9dc; } }
   .sm-group-popo { position:absolute; left:39px; bottom:100%; width:62px; height:45px; image-rendering:pixelated; pointer-events:none; }
   &:has(.sm-create) .sm-group-popo { left:110px; }
@@ -100,13 +100,13 @@
   @media (prefers-reduced-motion:no-preference) { article { animation:sm-appear .25s ease-out; } }
 }
 .sm-groups > button, .sm-create > button[type="submit"] {
-  width:100%; height:52px; border-radius:20px; box-shadow:inset 0 0 0 1.5px #d9d9dc; font-size:16px; font-weight:700;
+  width:100%; height:52px; border-radius:20px; box-shadow:inset 0 0 0 1.5px #d1d1d4; font-size:16px; font-weight:700;
   + button { margin-top:8px; }
 }
 .sm-group-list {
   display:grid; gap:8px; margin:20px 0 24px; max-height:456px; overflow:auto; scrollbar-width:none;
   button { display:flex; align-items:center; gap:16px; width:100%; min-height:68px; text-align:left; overflow-wrap:anywhere; }
-  .sm-shape { padding:13px; width:52px; height:52px; flex:none; border-radius:16px; box-shadow:inset 0 0 0 1.5px #d9d9dc; }
+  .sm-shape { padding:13px; width:52px; height:52px; flex:none; border-radius:16px; box-shadow:inset 0 0 0 1.5px #d1d1d4; }
   small { display:block; color:#6e6e73; margin-top:3px; font-size:12px; }
   b { margin-left:auto; background:#f2f2f3; border-radius:50%; font-size:22px; font-weight:400; flex:0 0 44px; line-height:44px; text-align:center; }
 }
@@ -114,12 +114,12 @@
   padding-bottom:12px;
   .sm-close { top:24px; }
   > .sm-shape { display:block; width:72px; padding:17px; margin:18px auto 20px; border-radius:50%; box-shadow:inset 0 0 0 2.5px; }
-  label { display:flex; align-items:center; gap:16px; padding:0 18px; font-size:12px; color:#6e6e73; height:52px; border-radius:16px; margin-top:10px; box-shadow:inset 0 0 0 1.5px #d9d9dc; }
+  label { display:flex; align-items:center; gap:16px; padding:0 18px; font-size:12px; color:#6e6e73; height:52px; border-radius:16px; margin-top:10px; box-shadow:inset 0 0 0 1.5px #d1d1d4; }
   label:focus-within { box-shadow:inset 0 0 0 1.5px #1c1c1e; }
   input { flex:1; min-width:0; color:#1c1c1e; font-size:16px; outline:none; &::placeholder { color:#8e8e93; } }
   label button { border-radius:50%; background:#aeaeb2; width:18px; height:18px; color:white; }
   > div { display:flex; justify-content:space-between; margin:20px 0 24px; }
-  > div button { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; box-shadow:inset 0 0 0 1.5px #d9d9dc; img { width:26px; } }
+  > div button { display:grid; place-items:center; width:52px; height:52px; border-radius:50%; box-shadow:inset 0 0 0 1.5px #d1d1d4; img { width:26px; } }
   [aria-pressed="true"], > button[type="submit"] { color:white; background:#1c1c1e; box-shadow:none; img { filter:invert(1); } }
   button:disabled {opacity:.4;}
 }
