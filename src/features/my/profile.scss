@@ -1,22 +1,21 @@
 @use "../../shared/i18n/typography";
 @use "../../shared/styles/tokens" as *;
-$line: #d1d1d6;
+$line: #d1d1d4;
 
 .pr-my {
   background: #fefefe;
   min-height: 100%;
-  padding: 44px 0 115px;
+  padding: 68px 0 115px;
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
   > header {
-    height: 66px;
-    margin: 0 20px;
+    margin: 0 $space-side $space-side;
     h1 {
       font-size: 24px;
-      margin-left: 4px;
+      line-height: 28px;
       font-weight: 700;
     }
   }
@@ -50,11 +49,11 @@ $line: #d1d1d6;
 .pr-pass {
   display: flex;
   align-items: center;
-  padding: 20px;
+  padding: $space-inner;
   gap: 17px;
   background: $ink;
   border-radius: 20px;
-  margin: 0 20px;
+  margin: 0 $space-side;
   height: 140px;
   color: white;
   font-size: 12px;
@@ -92,7 +91,7 @@ $line: #d1d1d6;
   b {
     position: absolute;
     top: 26px;
-    right: 19px;
+    right: $space-inner;
     border-radius: 12px;
     border: 1px solid;
     padding: 2px 8px;
@@ -108,8 +107,7 @@ $line: #d1d1d6;
   }
 }
 .pr-stamps {
-  padding: 24px 20px 0;
-  height: 160px;
+  padding: $space-section $space-side $space-side;
   h2 {
     font-size: 18px;
   }
@@ -121,7 +119,7 @@ $line: #d1d1d6;
   > div {
     display: flex;
     justify-content: space-between;
-    padding: 20px 2px 0 10px;
+    padding: $space-row 2px 0 10px;
   }
   span {
     display: grid;
@@ -142,7 +140,7 @@ $line: #d1d1d6;
   }
 }
 .pr-options {
-  padding: 6px 20px 0;
+  padding: 6px $space-side 0;
   border-top: 8px solid #e5e5e7;
   > a,
   > div {
@@ -208,7 +206,7 @@ $line: #d1d1d6;
 .pr-settings {
   background: white;
   min-height: 100%;
-  padding: 0 24px 40px;
+  padding: 0 $space-side $space-section;
   display: flex;
   flex-direction: column;
   .v-header {
@@ -310,14 +308,14 @@ $line: #d1d1d6;
 .pr-location,
 .pr-status {
   border: 1.5px solid $line;
-  padding: 16px 18px;
+  padding: $space-inner;
   border-radius: 20px;
   display: grid;
   gap: 4px;
   align-content: center;
 }
 .pr-location {
-  margin-top: 72px;
+  margin-top: $space-side;
   min-height: 76px;
   .pr-switch {
     grid-area: 1 / 2 / 3 / 3;
@@ -325,7 +323,7 @@ $line: #d1d1d6;
   }
 }
 .pr-status {
-  margin: 16px 0 26px;
+  margin: $space-side 0 20px;
   min-height: 96px;
 }
 .pr-account {
@@ -399,7 +397,7 @@ $line: #d1d1d6;
     background: white url("/v8/profile/search.svg") 16px center no-repeat;
     border: 1.5px solid $line;
     padding: 0 16px 0 44px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .pr-countries {
     flex: 1;
@@ -441,7 +439,7 @@ $line: #d1d1d6;
   width: 100%;
   height: min(720px, 91%);
   overflow: auto;
-  padding: 10px 24px 40px;
+  padding: 10px $space-side $space-section;
   background: white;
   border-radius: 20px 20px 0 0;
   &::before {
@@ -484,7 +482,7 @@ $line: #d1d1d6;
   }
   h2 {
     font-size: 16px;
-    margin: 42px 0 9px;
+    margin: $space-section 0 $space-row;
   }
   .pr-embassy a,
   p {

@@ -1,4 +1,5 @@
 @use "../../../shared/i18n/typography";
+@use "../../../shared/styles/tokens" as *;
 .page {
   position: relative;
   overflow: hidden;
@@ -6,8 +7,8 @@
   display: flex;
   flex-direction: column;
   justify-content: end;
-  gap: 10px;
-  padding: 240px 18px calc(var(--nav-bottom) + 71px);
+  gap: $space-row;
+  padding: 240px $space-side calc(var(--nav-bottom) + 71px);
   background: #333340;
   color: #1c1c1e;
   :global(.rm-scene.rm-base) {
@@ -72,7 +73,7 @@
 }
 .edit {
   top: max(var(--safe-top), min(99px, 12%));
-  right: 18px;
+  right: $space-side;
   padding: 9px 16px 9px 12px;
   gap: 6px;
   box-shadow: 0 4px 12px #20222840;
@@ -101,8 +102,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 16px;
-  border-radius: 18px;
+  padding: $space-inner;
+  border-radius: 20px;
   background: white;
   box-shadow: 0 2px 10px #2022281f;
   font-size: 14px;
@@ -126,9 +127,9 @@
   min-height: 72px;
   background: #1c1c1e;
   color: white;
-  border-radius: 16px;
+  border-radius: 20px;
   box-shadow: 0 4px 12px #20222838;
-  padding: 0 18px;
+  padding: 0 $space-inner;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -138,7 +139,7 @@
 }
 
 @container (max-width: 23rem) {
-  .chapter { left: 18px; transform: none; }
+  .chapter { left: $space-side; transform: none; }
   .play strong { font-size: 17px; }
 }
 

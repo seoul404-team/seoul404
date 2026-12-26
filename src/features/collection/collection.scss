@@ -19,7 +19,7 @@
 .rm-collection {
   padding-block: 62px 115px;
   .rm-chips {
-    gap: 6px;
+    gap: $space-button;
     margin: 14px 0 18px;
     button {
       padding: 0 13px;
@@ -40,7 +40,7 @@
     font-size: 24px;
     font-weight: 700;
     line-height: 28px;
-    margin-bottom: 22px;
+    margin-bottom: $space-side;
     small {
       margin-left: auto;
       align-self: flex-end;
@@ -102,7 +102,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
+  height: 48px;
   padding-inline: 15px;
   background: white;
   border-radius: 12px;
@@ -111,10 +111,10 @@
   letter-spacing: -0.01em;
 }
 .rm-card-grid {
-  margin: 13px 0 26px;
+  margin: $space-row 0 $space-section;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 8px;
+  gap: $space-row $space-card;
   button {
     text-align: left;
     min-width: 0;
@@ -189,7 +189,7 @@
     font-weight: 500;
     padding: 0 18px;
     color: $ink;
-    height: 48px;
+    font-size: 14px;
     &:focus {
       border-color: $gray;
       outline: none;
@@ -197,7 +197,7 @@
   }
   .rm-chips {
     margin: 15px 0 26px;
-    gap: 8px;
+    gap: $space-button;
     button {
       padding: 0 15px;
       max-width: 100%;
@@ -271,9 +271,9 @@
   gap: 14px;
   width: 100%;
   margin-bottom: 18px;
-  padding: 14px 18px;
+  padding: $space-inner;
   border: $border;
-  border-radius: 18px;
+  border-radius: 20px;
   background: white;
   text-align: left;
   img {
