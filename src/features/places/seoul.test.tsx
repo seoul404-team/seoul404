@@ -179,14 +179,14 @@ it.each([["market", "지도"], ["night", "망원동"]])("%s 시트 손잡이는 
   router.dispose();
 });
 
-it("망원시장 카드는 세로 원화를 쓰고 태그를 눌러도 요약 화면을 유지한다", async () => {
+it("망원시장 카드는 다른 동네와 같은 도트 원화를 쓰고 태그를 눌러도 요약 화면을 유지한다", async () => {
   const { District } = await import("./ui/District");
   const { placesRoutes } = await import("./routes");
   const router = createMemoryRouter([{ path: "/", element: <District area="mangwon" /> }, ...placesRoutes]);
   render(<RouterProvider router={router} />);
   const card = screen.getByText("망원시장");
   const { placeArtSrc } = await import("./data/catalog");
-  expect(card.querySelector("img")?.getAttribute("src")).toBe(placeArtSrc("/v8/travel/market.webp"));
+  expect(card.querySelector("img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/market.webp"));
   fireEvent.click(card);
   const tag = await screen.findByText("유명한 곳");
   expect(tag.closest("a")).toBeNull();

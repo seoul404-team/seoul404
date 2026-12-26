@@ -31,7 +31,7 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
   const compact = fromPin && area === "namsan";
   const origin = { districtKey: key, fromPin };
   const count = <span>{tr("열린 곳")} {found} / {district.length}</span>;
-  const size = compact ? 102 : mangwon ? 142 : 112;
+  const size = compact ? 102 : 112;
   return (
     <article lang={lang} className={mangwon ? "tv-district seoul-mangwon" : "tv-district"} data-pin-district={compact || undefined}>
       {compact ? <header className="tv-pin-header">
@@ -72,10 +72,10 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
                   <PlaceVisual
                     className="tv-thumb"
                     width={size}
-                    height={mangwon ? 124 : size}
-                    loading={index < (mangwon ? 3 : 4) ? "eager" : "lazy"}
+                    height={size}
+                    loading={index < 4 ? "eager" : "lazy"}
                     decoding="async"
-                    src={mangwon && p.cover?.startsWith("/v8/travel/") ? p.cover : p.thumb}
+                    src={p.thumb}
                     place={p}
                     alt=""
                   />

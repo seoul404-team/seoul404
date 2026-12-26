@@ -94,7 +94,7 @@
   &:not([data-pin-district]) .tv-row:not(:lang(ko)) > div { padding-block: 9px; }
 
   // 사진 간격은 두고 글자 폭만 넓혀 긴 영문 이름이 단어 중간에 끊기지 않게 한다.
-  &:not(.seoul-mangwon, [data-pin-district]) .tv-gallery a:not(:lang(ko)) { width: 122px; font-size: 13px; letter-spacing: -0.03em; }
+  &:not([data-pin-district]) .tv-gallery a:not(:lang(ko)) { width: 122px; font-size: 13px; letter-spacing: -0.03em; }
 
   // 코스 버튼과 다음 제목이 붙지 않게 한다.
   .tv-surface > .v-btn { margin-bottom: $space-section; }
@@ -112,20 +112,6 @@
     }
     .tv-surface {
       padding-bottom: 24px;
-    }
-    .tv-gallery a {
-      padding-right: 10px;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      // 번역한 이름은 두 줄이 되어도 아래 여백을 한 줄일 때와 같게 둔다.
-      &:not(:lang(ko)) {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        padding: 14px 10px 14px 14px;
-        white-space: normal;
-        line-height: 1.2;
-      }
     }
   }
 }
