@@ -5,7 +5,8 @@ import { Star } from "../../../shared/ui/Star";
 import { chapters, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
 import { useRecovery } from "../hooks/useRecovery";
-import { availableDecor, starTiers } from "../model/decor";
+import { roomSetup } from "../model/starterRoom";
+import { starTiers } from "../model/decor";
 import { Scene } from "../ui/Scene";
 import styles from "./Base.module.scss";
 
@@ -29,13 +30,13 @@ export function Base() {
     });
     return () => { active = false; };
   }, [copy.lang]);
-  const { equipped } = availableDecor(state.equipped, stars, cleared, stamps);
+  const { equipped, starter } = roomSetup(state, stars, cleared, stamps);
   const chapter = pendingChapter ?? game.chapter;
   const chapterLabel = finished ? t("complete") : `Ch.${chapter} ${label(chapters[chapter - 1])}`;
   return (
     <div className={styles.viewport}>
     <div lang={copy.lang} className={styles.page} data-node-id="3710:23747">
-      <Scene items={equipped} />
+      <Scene items={equipped} draft={starter} />
       <h1 className={styles.chapter}>{chapterLabel}</h1>
       <Link className={styles.edit} data-tour="customize" to={paths.customize}>
         <img src="/v8/confirmed/sofa.webp" alt="" /> {t("decorate")}

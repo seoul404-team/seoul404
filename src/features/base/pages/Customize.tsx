@@ -9,7 +9,8 @@ import { art, shipArt } from "../data/studio";
 import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } from "../data/catalog";
 import { propGroups } from "../data/cozyProps";
 import { wallpaperArt } from "../data/catalogArt";
-import { availableDecor, chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
+import { roomSetup } from "../model/starterRoom";
+import { chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
 import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage } from "../model/room";
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
@@ -52,11 +53,11 @@ export function Customize() {
   const nav = useNavigate();
   const { state: incoming } = useLocation();
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
-  const { owned, equipped } = useMemo(() => availableDecor(state.equipped, stars, cleared, stamps), [state]);
+  const { owned, equipped, starter } = useMemo(() => roomSetup(state, stars, cleared, stamps), [state]);
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   const [draft, setDraft] = useState(() => {
     const saved = reward ? equip(equipped,reward) : equipped;
-    return {items:saved.filter(n=>itemGroup(n)>=0),room:arrange(saved,state.room)};
+    return {items:saved.filter(n=>itemGroup(n)>=0),room:arrange(saved,starter ?? state.room)};
   });
   type Draft = typeof draft;
   const [past,setPast] = useState<Draft[]>([]);

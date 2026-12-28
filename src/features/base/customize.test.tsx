@@ -15,9 +15,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
-async function openEditor() {
+async function openEditor(newRoom = false) {
   const { result } = renderHook(useGameStore);
-  act(() => result.current.update({ ...initialState(), room: undefined }));
+  const room = newRoom ? undefined : { props: {}, popoDirection: 0 };
+  act(() => result.current.update({ ...initialState(), room }));
   const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.customize] });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
@@ -26,6 +27,39 @@ async function openEditor() {
 
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
+
+it("처음 꾸밀 때 노을 방을 보여 주고 저장 전에는 기록을 바꾸지 않는다", async () => {
+  const router = await openEditor(true);
+  const position = (name: string) => {
+    const { left, top } = button(name).parentElement!.style;
+    return [left, top];
+  };
+  expect(position("포포")).toEqual(["278px", "399px"]);
+  expect(button("포포").getAttribute("aria-description")).toBe("체크 셔츠 · 딸기 리본 · 왼쪽 앞");
+  expect(position("배치한 포포의 캣타워")).toEqual(["68px", "357px"]);
+  expect(position("배치한 딸기 케이크")).toEqual(["175px", "329px"]);
+  expect(position("배치한 조개 진주 램프")).toEqual(["383px", "450px"]);
+  expect(load().equipped).toEqual([]);
+  expect(load().room).toBeUndefined();
+  click("저장");
+  await screen.findByRole("heading", { name: "Ch.1 남산" });
+  expect(button("포포").getAttribute("aria-description")).toBe("체크 셔츠 · 딸기 리본 · 왼쪽 앞");
+  expect(load().equipped).toEqual(expect.arrayContaining([
+    "살구 깅엄", "테라조", "월넛 우드", "한강", "저녁", "진열장 없음", "체크 셔츠", "딸기 리본",
+  ]));
+  expect(Object.keys(load().room!.props)).toHaveLength(10);
+  fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
+  await screen.findByText("가구");
+  expect(position("배치한 딸기 케이크")).toEqual(["175px", "329px"]);
+  click("포포 옷장");
+  click("액세서리");
+  click("벗기기");
+  click("저장");
+  await screen.findByRole("heading", { name: "Ch.1 남산" });
+  expect(button("포포").getAttribute("aria-description")).toBe("체크 셔츠 · 왼쪽 앞");
+  expect(load().equipped).not.toContain("딸기 리본");
+  router.dispose();
+});
 
 it("기지에서 현재 선택한 언어에 필요한 꾸미기 글꼴만 미리 준비한다", async () => {
   const { result } = renderHook(useGameStore);
