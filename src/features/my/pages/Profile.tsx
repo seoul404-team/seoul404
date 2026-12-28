@@ -39,7 +39,7 @@ export function Profile() {
         </div>
         <h2>{t.color}</h2>
         <div className="pr-colors" style={popoTheme(color)}>
-          {[0, 3, 4, 1, 2].map((i) => (
+          {[0, 3, 1, 2, 4].map((i) => (
             <button
               key={i}
               type="button"
