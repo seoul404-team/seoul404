@@ -1,4 +1,3 @@
-import { getSupabase } from "../../../shared/api/supabase";
 import { galleryPhoto, setGalleryPhotoSource } from "./photos";
 
 const cached = new Map<string, { until: number; paths: string[] }>();
@@ -14,9 +13,13 @@ function rememberPaths(id: string, request: Promise<string[]>) {
   return shared;
 }
 
+async function placeImages() {
+  const { getSupabase } = await import("../../../shared/api/supabase");
+  return getSupabase().client.from("place_images");
+}
+
 async function readStoragePaths(id: string) {
-  const { client } = getSupabase();
-  const { data } = await client.from("place_images").select("object_path")
+  const { data } = await (await placeImages()).select("object_path")
     .eq("place_id", id).gt("sort_order", 0).order("sort_order")
     .abortSignal(AbortSignal.timeout(10000)).throwOnError();
   return data.map(row => row.object_path as string);
@@ -59,8 +62,7 @@ export function prepareUnlockedGalleryPaths(ids: string[]) {
   const missing = ids.filter(id => !pending.has(id) && !priming.has(id) && (cached.get(id)?.until ?? 0) <= Date.now());
   if (!missing.length) return;
   const batch = (async () => {
-    const { client } = getSupabase();
-    const { data } = await client.from("place_images").select("place_id,object_path")
+    const { data } = await (await placeImages()).select("place_id,object_path")
       .in("place_id", missing).gt("sort_order", 0).order("sort_order")
       .abortSignal(AbortSignal.timeout(10000)).throwOnError();
     if (data.length >= 1000) throw Error("Incomplete gallery list");

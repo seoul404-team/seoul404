@@ -6,7 +6,7 @@ import { useBack } from "../../../shared/navigation/useBack";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { mapIcon } from "../ui/mapArt";
 import { Missing } from "../../../shared/ui/Missing";
-import { games, gameTitle } from "../../games";
+import { gameByCode, gameTitle } from "../../games";
 import { useGameStore } from "../../progress";
 import { guides } from "../data/guides";
 import { GuideList } from "./GuideList";
@@ -22,7 +22,7 @@ export function Guide() {
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => { dialog.current?.focus({ preventScroll: true }); }, [guideId]);
   if (!data) return <Missing />;
-  const practice = games.find((g) => g.code === data.practice);
+  const practice = gameByCode(data.practice);
   const moveIn = !!state?.guideList && (data.id === "metro" || data.id === "kiosk");
   return (
     <div lang={lang} className={styles.stage}>

@@ -1,9 +1,9 @@
-import { chapters, games, gameTitle, type Game, type GameCode } from "../../games";
-import { areas, places, type Place } from "../data/catalog";
+import { chapters, gameByCode, gameTitle, type Game, type GameCode } from "../../games";
+import { areas, byId, places, type Place } from "../data/catalog";
 
 export const title = (id: string) => chapters[areas.indexOf(id)];
 
-export const byId = (id: string) => places.find((p) => p.id === id);
+export { byId };
 
 export const kind = (place: Place) => (place.game ? "숨은 명소" : "유명한 곳");
 
@@ -58,7 +58,7 @@ export function filterPlaces(list: Place[], filter: string, saved: (id: string) 
 }
 
 export function unlock(place: Place) {
-  const game = games.find((g) => g.code === place.game);
+  const game = gameByCode(place.game);
   if (!game) return "";
   if (game.code === "1-1") return gameTitle(game) + "에서 별 " + requiredStars(place) + "개를 받으면 열려요";
   const name = game.name;

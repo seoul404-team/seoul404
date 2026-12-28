@@ -1,7 +1,7 @@
 import { baseCopy } from "../data/copy";
 import { useRef, type PointerEvent } from "react";
 import { asset } from "../../../shared/assets/room";
-import { useGameStore, type Placement, type Room } from "../../progress";
+import { useLanguage, type Placement, type Room } from "../../progress";
 import { artwork, itemGroup } from "../model/decor";
 import { displayItem, dragTarget, dimensions, directions, modelY, sprites, stage, toolbarCenter } from "../model/room";
 
@@ -70,7 +70,7 @@ export function Actions({
   turn?: boolean;
   offset?: number | string;
 }) {
-  const { t, label } = baseCopy(useGameStore().state.language);
+  const { t, label } = baseCopy(useLanguage());
   return (
     <div
       className="rm-actions"
@@ -110,7 +110,7 @@ export function RoomItem({
   position: Placement;
   editor?: RoomEditor;
 }) {
-  const copy = baseCopy(useGameStore().state.language);
+  const copy = baseCopy(useLanguage());
   const drag = useRef<Drag | null>(null);
   const selected = active ?? editor?.selected === name;
   const cat = name === "포포";

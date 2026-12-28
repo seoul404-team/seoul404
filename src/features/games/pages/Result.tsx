@@ -6,7 +6,7 @@ import { Missing } from "../../../shared/ui/Missing";
 import { Unlock } from "../../base";
 import { NearbyChoices, gameSecrets, requiredStars } from "../../places";
 import { useGameStore } from "../../progress";
-import { games } from "../data/games";
+import { gameByCode, games } from "../data/games";
 import { resultTips } from "../data/resultTips";
 import { validPreview } from "../engine/GameEngine";
 import popo from "../engine/media/pause-popo.webp";
@@ -57,7 +57,7 @@ export function Result() {
   const location = useLocation();
   const { state, nextAfter, cleared, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
-  const game = games.find((g) => g.code === run?.code);
+  const game = gameByCode(run?.code);
   if (!run || !game || (run.stars > 0 && !cleared(game.code))) return <Missing />;
   const { code } = game;
   const preview = validPreview(location.state?.preview) ? location.state.preview : undefined;
@@ -72,7 +72,7 @@ export function Result() {
       ? `${points(need)} 더 ${more} 별 ${run.stars + 1}개!`
       : `최고 ${points(Math.max(state.highs[code] ?? 0, run.score))}`;
   const next = nextAfter(code);
-  const nextGame = games.find((g) => g.code === next)!;
+  const nextGame = gameByCode(next)!;
   const secrets = gameSecrets(code);
   const requested = secrets.find(p => p.id === location.state?.secretPin);
   const target = requested && { secretPin: requested.id };

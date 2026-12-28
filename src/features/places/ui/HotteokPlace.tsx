@@ -2,7 +2,7 @@ import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { GalleryImages } from "../ui/GalleryImages";
 import { useLocation } from "react-router";
 import { useCard } from "../../collection";
-import { games } from "../../games";
+import { gameByCode } from "../../games";
 import type { Place } from "../data/catalog";
 import { Cover } from "./Cover";
 import { PlaceFacts } from "./PlaceFacts";
@@ -11,7 +11,7 @@ import "./HotteokPlace.scss";
 
 function ReceivedItem({ place }: { place: Place }) {
   const { tr } = useDiscoveryCopy();
-  const game = games.find((g) => g.code === (place.game ?? "2-1"));
+  const game = gameByCode(place.game ?? "2-1");
   const { open, modal } = useCard();
   if (!game) return null;
   return (

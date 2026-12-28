@@ -1,4 +1,4 @@
-import { places } from "./catalog";
+import { byId, places } from "./catalog";
 
 const placeImageBucket = "place-images";
 const ttl = 30 * 60_000;
@@ -146,7 +146,7 @@ export function galleryPhoto(path: string): Promise<Blob | undefined> {
 
 export async function getPlacePhoto(id: string): Promise<Blob | undefined> {
   const tag = version(id);
-  if (tag === null || !/^[a-z0-9-]+$/.test(id) || !places.some((p) => p.id === id)) return;
+  if (tag === null || !/^[a-z0-9-]+$/.test(id) || !byId(id)) return;
   const cached = cachedPhoto(id);
   if (cached) return cached;
   const key = id + ":" + (tag ?? "");
@@ -169,7 +169,7 @@ export function applyPhotoVersions(manifest: unknown) {
     if (tag !== null && (typeof tag !== "string" || !/^[a-f0-9]{32}(?:-[0-9]+)?$/.test(tag))) continue;
     const old = version(id);
     if (tag === old && !failed.has(id)) continue;
-    if (!places.some((p) => p.id === id)) continue;
+    if (!byId(id)) continue;
     versions.set(id, tag);
     failed.delete(id);
     forget(id);

@@ -15,7 +15,6 @@ export function Ending() {
   return <Farewell />;
 }
 
-// 영상 마지막 장면. 영상이 끝나면 같은 자리에 그대로 남는다.
 const lastScene = "/v8/story/ending-last.webp";
 
 function Farewell() {

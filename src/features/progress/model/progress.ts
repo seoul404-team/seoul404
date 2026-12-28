@@ -1,5 +1,5 @@
 import { guestName } from "./guestName";
-import { chapters, games, type Game } from "../../games";
+import { chapters, gameByCode, games, type Game } from "../../games";
 import { type Run, type Score, type State } from "./types";
 
 export const defaultPreferences = { language: "한국어", country: "" };
@@ -35,7 +35,7 @@ export const everythingOpen = (): Partial<State> => ({
 
 export function progress(state: State) {
   const cleared = (code: string, minimum = 1) =>
-    games.some((game) => game.code === code) && (state.best[code] ?? 0) >= minimum;
+    !!gameByCode(code) && (state.best[code] ?? 0) >= minimum;
   const stamps = chapters
     .map((_, i) => i + 1)
     .filter((chapter) => games.every((game) => game.chapter !== chapter || cleared(game.code)));
@@ -45,7 +45,7 @@ export function progress(state: State) {
   let openChapter = 1;
   while (openChapter < chapters.length && (stamps.includes(openChapter) || won.some((game) => game.chapter > openChapter)))
     openChapter++;
-  const canPlay = (code: string) => games.some((game) => game.code === code && game.chapter <= openChapter);
+  const canPlay = (code: string) => (gameByCode(code)?.chapter ?? Infinity) <= openChapter;
   const stars = won.reduce((n, game) => n + state.best[game.code], 0);
   const left = games.filter((game) => !cleared(game.code));
   const next = (left.find((game) => canPlay(game.code)) ?? left[0] ?? games[0]).code;
@@ -66,7 +66,7 @@ export function viewChapter(state: State, chapter: number): State {
 }
 
 export function recordRun(state: State, game: Game, id: string, result: Score): State {
-  if (!games.some((known) => known.code === game.code) || state.runs.some((r) => r.id === id)) return state;
+  if (!gameByCode(game.code) || state.runs.some((r) => r.id === id)) return state;
   if (
     !Number.isInteger(result.stars) ||
     result.stars < 0 ||

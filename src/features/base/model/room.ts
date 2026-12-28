@@ -1,5 +1,5 @@
 import type { Placement, Room } from "../../progress";
-import { decor, itemGroup, numberOf } from "./decor";
+import { decor, equippedIndex, itemGroup, numberOf, slot } from "./decor";
 
 export const sprites: Record<string, string> = {
   자물쇠: "lock",
@@ -37,7 +37,6 @@ function validDirection(direction?: number) {
   return direction !== undefined && Number.isInteger(direction) && directions[direction] ? direction : 0;
 }
 
-import { slot } from "./decor";
 import { furnitureSprite } from "../data/catalogArt";
 import { illustratedProp } from "../data/interiorArt";
 import { extraProps } from "../data/cozyProps";
@@ -125,7 +124,7 @@ function* positions(poses:number[][], floor:boolean, h:number) {
 export function arrange(items:string[],saved?:Room):Room {
  const props:Room["props"]={};
  const movable=items.filter(n=>[1,2,5].includes(itemGroup(n)));
- const shelf=Math.max(0,numberOf(items.find(k=>slot(k)===7)??""));
+ const shelf=equippedIndex(items, 7);
  for(const n of [...movable,"포포"].sort((a,b)=>Number(portable(a))-Number(portable(b)))){
  const p=saved?.props?.[n];
  if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){

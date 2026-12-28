@@ -1,7 +1,7 @@
 import { places, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
-import { screenPoint, seoul, viewport, type MapSize, type View } from "./streetMap";
+import { screenProjection, seoul, viewport, type MapSize, type View } from "./streetMap";
 
 type Box = { left: number; top: number; width: number; height: number };
 type Pin = {
@@ -38,12 +38,13 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
   const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size: screen = viewport, headerOffset = 0, translate } = options;
   const pins: Pin[] = [];
   const density = mapPinDensity(view.zoom);
+  const toScreen = screenProjection(view, screen);
   const candidates = places.flatMap(place => {
     const { id } = place;
     if (!eligible.has(id)) return [];
     const point = points.get(id);
     if (!point || (place.visitOnHold && !place.game)) return [];
-    const { left, top } = screenPoint(view, point, screen);
+    const { left, top } = toScreen(point);
     if (left < 16 || left > screen.width - 16 || top < 177 + headerOffset || top > bottom) return [];
     const current = id === selected?.id;
     const focus = current && !place.game && !illustrated;

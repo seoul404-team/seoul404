@@ -7,7 +7,7 @@ import { useGameStore } from "../../progress";
 import { useRecovery } from "../hooks/useRecovery";
 import { roomSetup } from "../model/starterRoom";
 import { starTiers } from "../model/decor";
-import { Scene } from "../ui/Scene";
+import { BaseScene } from "../ui/Scene";
 import styles from "./Base.module.scss";
 
 const editorFonts: Record<string, string[]> = {
@@ -38,7 +38,7 @@ export function Base() {
   return (
     <div className={styles.viewport}>
     <div lang={copy.lang} className={styles.page} data-node-id="3710:23747">
-      <Scene items={equipped} draft={starter} />
+      <BaseScene items={equipped} draft={starter} />
       <h1 className={styles.chapter}>{chapterLabel}</h1>
       <Link className={styles.edit} data-tour="customize" to={paths.customize}>
         <img src="/v8/confirmed/sofa.webp" alt="" /> {t("decorate")}

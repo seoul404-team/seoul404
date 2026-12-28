@@ -2,7 +2,7 @@ import {useLayoutEffect,useMemo,useRef,useState} from "react";
 import {baseCopy} from "../data/copy";
 import {art,shipArt} from "../data/studio";
 import {useGameStore,type Room} from "../../progress";
-import {itemGroup,slot,numberOf,periodOf} from "../model/decor";
+import {equippedIndex,itemGroup,slot,periodOf} from "../model/decor";
 import {arrange,dimensions,displayItem,stage} from "../model/room";
 import {RoomItem,type RoomEditor} from "./RoomItem";
 import {RoomPopo} from "./RoomPopo";
@@ -18,18 +18,22 @@ export function useSeoulClock(){
  },[]);
  return now;
 }
-type SceneProps={items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;editor?:RoomEditor;layout?:{scale:number;edge:number}};
-export function Scene({items,mode="base",draft,editor,layout}:SceneProps){
+export function BaseScene({ items, draft }: { items: string[]; draft?: Room }) {
+  const now = useSeoulClock();
+  return <Scene items={items} draft={draft} period={periodOf(items, now)} />;
+}
+
+type SceneProps={period:number;items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;editor?:RoomEditor;layout?:{scale:number;edge:number}};
+export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps){
  const {state}=useGameStore();
  const {t,label,directions}=baseCopy(state.language);
  const {props,popoDirection}=useMemo(()=>draft??arrange(items,state.room),[draft,items,state.room]);
  const active=(g:number)=>items.find(n=>slot(n)===g);
- const index=(g:number)=>Math.max(0,numberOf(active(g)??""));
+ const index=(group:number)=>equippedIndex(items, group);
  const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
  const measure=useRef<HTMLDivElement>(null);
  const [base,setBase]=useState({scale:1,edge:stage.height});
  const {scale,edge}=layout??base;
- const now=useSeoulClock();
  useLayoutEffect(()=>{
   const el=ref.current!;
   const guide=measure.current;
@@ -44,7 +48,7 @@ export function Scene({items,mode="base",draft,editor,layout}:SceneProps){
   const observer=new ResizeObserver(update);
   observer.observe(el);observer.observe(guide);return ()=>observer.disconnect();
  },[]);
- const frame=index(11),shelf=index(7),mat=index(8),floor=index(4),wall=index(3),view=index(6),period=periodOf(items,now);
+ const frame=index(11),shelf=index(7),mat=index(8),floor=index(4),wall=index(3),view=index(6);
  const depth=mode==="base"?Math.max(500,...Object.entries(props).map(([n,p])=>
    Math.ceil(displayItem(n,p,props,shelf,edge).y+dimensions(n)[1]/2)+12)):edge;
  const shown=(i:number)=>!shelf||shelf===i+1;

@@ -2,7 +2,7 @@ import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import type { ReactNode } from "react";
 import type { Place } from "../../places";
 import type { CourseMapStop } from "../model/courseMap";
-import { screenPoint, viewport, type View } from "../model/streetMap";
+import { screenProjection, viewport, type View } from "../model/streetMap";
 import styles from "./CourseMapOverlay.module.scss";
 
 type Pin = { place: Place; number: number; label: string; style: { left: number; top: number }; className: string };
@@ -25,7 +25,8 @@ const offsets = [
 // 4046:143656의 원형 번호와 점선은 겹침을 피한 번호 핀의 중심을 연결한다.
 export function CourseMapOverlay({ view, size = viewport, stops, separate = false, pinBounds, renderPin }: Props) {
   const { tr } = useDiscoveryCopy();
-  const pins = stops.map(stop => ({ ...stop, ...screenPoint(view, stop.point, size) }));
+  const toScreen = screenProjection(view, size);
+  const pins = stops.map(stop => ({ ...stop, ...toScreen(stop.point) }));
   const placed: { left: number; top: number }[] = [];
   for (const { left, top } of pins) {
     const minTop = pinBounds?.top ?? 22;

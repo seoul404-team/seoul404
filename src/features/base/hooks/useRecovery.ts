@@ -1,13 +1,13 @@
 import { baseCopy } from "../data/copy";
 import { href, paths } from "../../../shared/navigation/paths";
-import { chapters, games } from "../../games";
+import { chapters, gameByCode, games } from "../../games";
 import { useGameStore } from "../../progress";
 
 export function useRecovery() {
   const { state, next, completed, cleared, pendingChapter } = useGameStore();
   const copy = baseCopy(state.language);
   const { t, label } = copy;
-  const game = games.find((g) => g.code === next)!;
+  const game = gameByCode(next)!;
   const left = games.filter((g) => g.chapter === game.chapter && !cleared(g.code)).length;
   const percent = Math.round((completed / games.length) * 100);
   const finished = completed === games.length;

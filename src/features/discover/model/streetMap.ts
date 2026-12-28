@@ -91,11 +91,18 @@ export function interpolateMapView(from: View, to: View, t: number, widen = fals
   return move({ x, y, zoom }, 0, 0, screen);
 }
 
-export function screenPoint(view: View, point: Coordinates, size = viewport) {
-  const { x, y } = project(point, view.zoom);
+export function screenProjection(view: View, size = viewport) {
+  const camera = mapCamera(view.zoom, size);
   const worldSize = world(view.zoom);
-  const dx = x - view.x;
-  return mapCamera(view.zoom, size).screen(dx - Math.round(dx / worldSize) * worldSize, y - view.y);
+  return (point: Coordinates) => {
+    const { x, y } = project(point, view.zoom);
+    const dx = x - view.x;
+    return camera.screen(dx - Math.round(dx / worldSize) * worldSize, y - view.y);
+  };
+}
+
+export function screenPoint(view: View, point: Coordinates, size = viewport) {
+  return screenProjection(view, size)(point);
 }
 
 export function visibleMapPosition(view: View, fix: Fix | undefined, top: number, bottom: number, size = viewport) {

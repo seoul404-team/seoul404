@@ -5,7 +5,7 @@ import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
-import { DotTitle, games, gameTitle } from "../../games";
+import { DotTitle, gameByCode, games, gameTitle } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, usePlaces, gameSecrets, requiredStars } from "../../places";
 import { useGameStore } from "../../progress";
@@ -16,7 +16,7 @@ export function Rewards() {
   const { state: target } = useLocation();
   const { state, nextAfter, cleared, stamps, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
-  const game = games.find((g) => g.code === run?.code);
+  const game = gameByCode(run?.code);
   if (!run?.first || !run.stars || !game || !cleared(game.code)) return <Missing />;
   const place = findPlace(game);
   // 카드에 그려진 유명한 곳은 이미 열려 있을 수 있다. 배너는 이 게임으로 열린 장소를 안내한다.
@@ -29,7 +29,7 @@ export function Rewards() {
   const stamp = run.chapterClear && stamps.includes(game.chapter);
   const finished = completed === games.length;
   const next = nextAfter(game.code);
-  const nextGame = games.find((g) => g.code === next)!;
+  const nextGame = gameByCode(next)!;
   const primary: { to: string; label: string; next?: boolean } = stamp
     ? { to: href.chapterClear(String(game.chapter)), label: "스탬프 받기" }
     : finished

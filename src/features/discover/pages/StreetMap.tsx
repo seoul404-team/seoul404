@@ -14,7 +14,7 @@ import { Tiles } from "../ui/Tiles";
 import { gameIconSize, mapPinDensity } from "../model/discoveryPins";
 import { inSeoul } from "../model/districtGeometry";
 import {
-  accuracyRadius, maxZoom, minZoomFor, project, screenPoint, seoul,
+  accuracyRadius, maxZoom, minZoomFor, project, screenProjection, seoul,
   visibleMapPosition, type Coordinates, type Fix, type MapSize, type View,
 } from "../model/streetMap";
 import { LocationPrompt } from "../ui/LocationPrompt";
@@ -31,10 +31,11 @@ function mapPins(view: View, points: MapPoints, size: MapSize, selected?: Place)
   const ordered = [...points];
   const spacing = mapPinDensity(view.zoom).spacing;
   if (selected) ordered.sort(([a], [b]) => Number(b === selected.id) - Number(a === selected.id));
+  const toScreen = screenProjection(view, size);
   for (const [id, point] of ordered) {
     const place = byId(id);
     if (!place || place.visitOnHold) continue;
-    const { left, top } = screenPoint(view, point, size);
+    const { left, top } = toScreen(point);
     if (left < 0 || top < 0 || left > size.width || top > size.height) continue;
     const group = pins.find(pin => Math.abs(pin.left - left) < spacing + 18 && Math.abs(pin.top - top) < spacing + 12);
     if (group) group.places.push(place);

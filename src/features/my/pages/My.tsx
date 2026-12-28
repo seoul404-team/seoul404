@@ -6,7 +6,7 @@ import { paths } from "../../../shared/navigation/paths";
 import { countryName } from "../data/countryNames";
 import { landing } from "../model/landing";
 import { chapters } from "../../games";
-import { usePlaces, useTravel } from "../../places";
+import { useTravel } from "../../places";
 import { useGameStore } from "../../progress";
 import { Emergency } from "../ui/Emergency";
 import { Avatar } from "../ui/Avatar";
@@ -19,11 +19,10 @@ const myArt = import.meta.glob<string>([
 ], { eager: true, query: "?inline", import: "default" });
 
 export function My({ emergency = false }: { emergency?: boolean }) {
-  const places = usePlaces();
   const { state, update, stamps } = useGameStore();
   const t = myCopy(state.language);
   const { saved } = useTravel();
-  const savedCount = places.filter((place) => saved(place.id)).length;
+  const savedCount = new Set(state.saved.filter(saved)).size;
   const landed = landing(state.trip?.start);
   const rows = [
     ["CallPhone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"],
