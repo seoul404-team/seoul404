@@ -127,18 +127,44 @@ const retiredPlaceIds = new Set(["euljiro-31", "euljiro-35"]);
 // 해방촌 108계단은 을지로 챕터지만 여는 장소는 남산에 있다.
 const unlockArea = (game: Game) => (game.code === "5-1" ? "namsan" : areas[game.chapter - 1]);
 
+// 20261224170000_game_codes.sql 적용 전의 공개 목록은 이 7곳에서만 번호가 다르다.
+// 같은 번호라도 장소가 다르면 변환하지 않고, 일부만 바뀐 목록은 거부한다.
+const previousCodes = new Map([
+  ["cliff", "1-4"],
+  ["euljiro-28", "5-3"], ["euljiro-29", "5-3"], ["euljiro-30", "5-3"],
+  ["euljiro-32", "5-1"], ["euljiro-33", "5-1"], ["euljiro-34", "5-1"],
+]);
+
+const recoded = new Map(snapshot.filter(row => previousCodes.has(row.id)).map(row => [row.id, row]));
+
+function alignUnlockCodes(rows: PlaceRow[]): PlaceRow[] {
+  const targets = rows.filter(row => recoded.has(row.id));
+  if (targets.length !== previousCodes.size || targets.some(row => row.area_id !== recoded.get(row.id)?.area_id))
+    throw new Error("Invalid place catalogue");
+  if (targets.every(row => row.unlock_game_code === recoded.get(row.id)?.unlock_game_code)) return rows;
+  if (!targets.every(row => row.unlock_game_code === previousCodes.get(row.id)))
+    throw new Error("Invalid place catalogue");
+  return rows.map(row => {
+    const current = recoded.get(row.id);
+    if (!current) return row;
+    if (!row.unlock_game_code || !current.unlock_game_code) throw new Error("Invalid place catalogue");
+    return { ...row, unlock_game_code: current.unlock_game_code };
+  });
+}
+
 export async function fetchPlaceRows(): Promise<PlaceRow[]> {
-  const rows: PlaceRow[] = [];
+  const received: PlaceRow[] = [];
   let cursor: string | null = null;
   do {
     const page: Page = await graphql<Page>(query, { variables: { cursor } });
     const collection = page.placesCollection;
-    rows.push(...collection.edges.map(({ node }) => node).filter(row => !retiredPlaceIds.has(row.id)));
+    received.push(...collection.edges.map(({ node }) => node).filter(row => !retiredPlaceIds.has(row.id)));
     if (!collection.pageInfo.hasNextPage) break;
     if (!collection.pageInfo.endCursor || cursor === collection.pageInfo.endCursor)
       throw new Error("Invalid cursor");
     cursor = collection.pageInfo.endCursor;
   } while (cursor);
+  const rows = alignUnlockCodes(received);
   const ids = new Set(rows.map((row) => row.id));
   // 빈 DB·불완전 응답·잘못된 해금 코드로 기존 실제 데이터가 사라지는 것을 방지합니다.
   if (

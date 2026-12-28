@@ -8,12 +8,43 @@ vi.mock("../../../shared/api/graphql", () => ({
   }),
 }));
 
-it("지금 번호의 DB 응답만 쓰고, 번호를 바꾸기 전의 응답은 버린다", async () => {
+function previousRows() {
+  const before: Record<string, string> = { "5-1": "1-4", "5-2": "5-1", "5-3": "5-2", "5-4": "5-3" };
+  return snapshot.map((row) => ({ ...row, unlock_game_code: before[row.unlock_game_code ?? ""] ?? row.unlock_game_code }));
+}
+
+it("현재 번호와 전환 전의 7개 장소를 같은 해금 조건으로 읽는다", async () => {
   const { fetchPlaceRows } = await import("./catalog");
   rows = snapshot;
-  expect(await fetchPlaceRows()).toHaveLength(snapshot.length);
+  expect(await fetchPlaceRows()).toEqual(snapshot);
+  rows = previousRows();
+  expect(await fetchPlaceRows()).toEqual(snapshot);
+});
 
-  const before: Record<string, string> = { "5-1": "1-4", "5-2": "5-1", "5-3": "5-2", "5-4": "5-3" };
-  rows = snapshot.map((row) => ({ ...row, unlock_game_code: before[row.unlock_game_code ?? ""] ?? row.unlock_game_code }));
-  await expect(fetchPlaceRows()).rejects.toThrow("Invalid place catalogue");
+it("번호를 보정해도 서버에서 바뀐 설명과 원본 응답은 보존한다", async () => {
+  const { fetchPlaceRows } = await import("./catalog");
+  const previous = previousRows();
+  rows = previous;
+  const cliff = previous.find(row => row.id === "cliff")!;
+  cliff.summary = "갱신된 설명";
+  const result = await fetchPlaceRows();
+  expect(result.find(row => row.id === "cliff")).toMatchObject({ summary: cliff.summary, unlock_game_code: "5-1" });
+  expect(cliff.unlock_game_code).toBe("1-4");
+});
+
+it("번호가 섞이거나 다른 장소의 코드, 권역, 구성에 오류가 있으면 거부한다", async () => {
+  const { fetchPlaceRows } = await import("./catalog");
+  const previous = previousRows();
+  for (const invalid of [
+    snapshot.map(row => row.id === "cliff" ? { ...row, unlock_game_code: "1-4" } : row),
+    snapshot.map(row => row.id === "euljiro-32" ? { ...row, unlock_game_code: "5-1" } : row),
+    previous.map(row => row.id === "euljiro-28" ? { ...row, unlock_game_code: "5-4" } : row),
+    previous.map(row => row.id === "ilmi" ? { ...row, unlock_game_code: "1-4" } : row),
+    previous.map(row => row.id === "cliff" ? { ...row, area_id: "euljiro" } : row),
+    previous.filter(row => row.id !== "cliff"),
+    [...previous, previous[0]],
+  ]) {
+    rows = invalid;
+    await expect(fetchPlaceRows()).rejects.toThrow("Invalid place catalogue");
+  }
 });

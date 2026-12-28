@@ -27,6 +27,87 @@ const setFog = async (value: boolean) => {
   act(() => store.setFog(value));
 };
 
+it("기지의 게임하기에서 탐사 맵과 선택한 게임을 열고 뒤로 두 번이면 기지로 돌아온다", async () => {
+  const router = await visit(paths.base);
+  const pathsVisited = new Set<string>();
+  const errors: unknown[] = [];
+  router.subscribe(({ location, errors: failure }) => {
+    pathsVisited.add(location.pathname);
+    if (failure) errors.push(failure);
+  });
+  const play = screen.getByRole("link", { name: /게임하기/ });
+  expect(play.getAttribute("href")).toBe(paths.exploration);
+  fireEvent.click(play);
+  fireEvent.click(await screen.findByText("SKIP"));
+  expect(router.state.location).toMatchObject({ pathname: paths.exploration, state: { code: "1-1" } });
+  expect(getPoint(0).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(getPoint(0));
+  fireEvent.click(screen.getByRole("link", { name: "게임하러 가기" }));
+  await screen.findByRole("button", { name: "시작하기" });
+  expect(router.state.location.pathname).toBe(href.tutorial("1-1"));
+  await act(() => router.navigate(-1));
+  await screen.findByRole("link", { name: "기지로" });
+  expect(router.state.location.pathname).toBe(paths.exploration);
+  await act(() => router.navigate(-1));
+  await screen.findByRole("link", { name: /게임하기/ });
+  expect(router.state.location.pathname).toBe(paths.base);
+  expect(pathsVisited).toEqual(new Set([paths.base, paths.exploration, href.tutorial("1-1")]));
+  expect(errors).toEqual([]);
+  router.dispose();
+});
+
+it("탐사 맵에서 게임 목록을 불러오지 못하면 공통 양식으로 재시도를 안내하고 뒤로 갈 수 있다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { deferred } = await import("../src/shared/navigation/screen");
+  const routes = createSeoulRoutes();
+  routes[0].children = routes[0].children?.map(route =>
+    route.id === "gameList"
+      ? deferred("gameList", async () => { throw new TypeError("Module unavailable"); })
+      : route,
+  );
+  const router = createMemoryRouter(routes, { initialEntries: [paths.base] });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(screen.getByRole("link", { name: /게임하기/ }));
+  fireEvent.click(await screen.findByText("SKIP"));
+  fireEvent.click(screen.getByRole("link", { name: "목록" }));
+  await screen.findByRole("button", { name: "다시 시도" });
+  expect(router.state.location.pathname).toBe(paths.gameList);
+  expect(screen.getByRole("heading").textContent).toBe("화면을 불러오지 못했어요");
+  expect(screen.queryByText("404")).toBeNull();
+  expect(document.querySelector(".app-shell > .viewport .v-missing img")?.getAttribute("src")).toBe("/v8/popo-not-found.png");
+  await act(() => router.navigate(-1));
+  await screen.findByRole("link", { name: "기지로" });
+  await act(() => router.navigate(-1));
+  await screen.findByRole("link", { name: /게임하기/ });
+  router.dispose();
+});
+
+it.each([true, false])("게임 내 나가기로 선택한 지점에 복귀하고 탐사 맵을 중복으로 남기지 않는다 (기지 경유 %s)", async (fromBase) => {
+  const router = await visit(fromBase ? paths.base : href.tutorial("1-2"));
+  if (fromBase) {
+    fireEvent.click(screen.getByRole("link", { name: /게임하기/ }));
+    fireEvent.click(await screen.findByText("SKIP"));
+    fireEvent.click(getPoint(1));
+    fireEvent.click(screen.getByRole("link", { name: "게임하러 가기" }));
+  }
+  fireEvent.click(await screen.findByRole("button", { name: "시작하기" }));
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-2 미니게임");
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow, origin: "null", data: { type: "arcade:exit", code: "1-2" },
+    }));
+  });
+  await screen.findByRole("link", { name: "기지로" });
+  expect(router.state.location.pathname).toBe(paths.exploration);
+  expect(getPoint(1).getAttribute("aria-pressed")).toBe("true");
+  if (fromBase) {
+    await act(() => router.navigate(-1));
+    await screen.findByRole("link", { name: /게임하기/ });
+    expect(router.state.location.pathname).toBe(paths.base);
+  }
+  router.dispose();
+});
+
 it("안개를 켜면 남산만, 끄면 16개 게임이 모두 열린다", async () => {
   const router = await visit(paths.exploration);
   const locked = () => games.filter((_, i) => getPoint(i).getAttribute("aria-disabled") === "true");

@@ -55,7 +55,7 @@ export function Shell() {
   return (
     <div ref={shell} className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
       <main className="viewport" ref={ref} inert={!!tourPage}>
-        <Outlet />
+        <Outlet context={state.language} />
       </main>
       {activeTab && (
         <nav className="v-tabs" lang={copy.lang} aria-label={common[languageKey(state.language)].menu}>

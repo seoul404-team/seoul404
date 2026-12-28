@@ -58,8 +58,8 @@ describe("V8 라우터", () => {
     expect(registered.sort()).toEqual(Object.values(paths).sort());
   });
 
-  it("기지 탭은 이미 열린 앱에서 별도의 화면 파일을 요청하지 않는다", () => {
-    const route = matchRoutes(routes, paths.base)?.at(-1)?.route;
+  it.each([paths.base, paths.exploration])("%s 진입 시 별도의 화면 파일을 요청하지 않는다", (url) => {
+    const route = matchRoutes(routes, url)?.at(-1)?.route;
     expect(route?.element).toBeDefined();
     expect(route?.lazy).toBeUndefined();
   });

@@ -41,7 +41,7 @@ it.runIf(import.meta.env.MODE === "supabase")(
 );
 
 it.runIf(import.meta.env.MODE === "supabase")(
-  "실제 Supabase 장소 카탈로그의 147개 원본 행과 모든 필드를 읽는다",
+  "실제 Supabase 장소 147곳의 해금 번호를 현행 기준으로 맞춘 뒤 모든 필드를 비교한다",
   async () => {
     const { fetchPlaceRows } = await import("../src/features/places/data/catalog");
     const { default: snapshot } = await import("../src/features/places/data/places.snapshot.json");
