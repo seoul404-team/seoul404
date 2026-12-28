@@ -9,7 +9,8 @@ import { art, shipArt } from "../data/studio";
 import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } from "../data/catalog";
 import { propGroups } from "../data/cozyProps";
 import { wallpaperArt } from "../data/catalogArt";
-import { availableDecor, chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
+import { roomSetup } from "../model/starterRoom";
+import { chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
 import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage } from "../model/room";
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
@@ -51,11 +52,11 @@ export function Customize() {
   const { t, label } = copy;
   const nav = useNavigate();
   const { state: incoming } = useLocation();
-  const { owned, equipped } = availableDecor(state.equipped, stars, cleared, stamps);
+  const { owned, equipped, starter } = roomSetup(state, stars, cleared, stamps);
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   const [draft, setDraft] = useState(() => {
     const saved = reward ? equip(equipped,reward) : equipped;
-    return {items:saved.filter(n=>itemGroup(n)>=0),room:arrange(saved,state.room)};
+    return {items:saved.filter(n=>itemGroup(n)>=0),room:arrange(saved,starter ?? state.room)};
   });
   type Draft = typeof draft;
   const [past,setPast] = useState<Draft[]>([]);
