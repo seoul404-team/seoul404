@@ -1,8 +1,9 @@
+import { districtAt, districtZoom, regions } from "./districtGeometry";
 import { mapCamera, pitch, rotateGround } from "./mapCamera";
 import { atTileZoom, tileSize, visibleTiles, type MapSize, type View } from "./streetMap";
 
 // OpenFreeMap / OpenMapTiles / © OpenStreetMap 기여자. z14 건물 외곽선을 단순화한 데이터.
-const sourceZoom = 14;
+const sourceZoom = districtZoom;
 const extent = 4096;
 const unitsPerTile = extent / tileSize;
 const fileRoot = "/v8/discovery/buildings/";
@@ -24,7 +25,31 @@ export function buildingTiles(view: View, size: MapSize) {
   });
 }
 
-type Building = { x: number; y: number; span: number; height: number; corners: Int16Array };
+const neutral = { roof: "#e5e9ec", dark: "#a8b3be", light: "#c3ccd4" };
+
+function tint(base: string, color: string, weight: number) {
+  const channels = [1, 3, 5].map(index => {
+    const a = parseInt(base.slice(index, index + 2), 16);
+    const b = parseInt(color.slice(index, index + 2), 16);
+    return Math.round(a + (b - a) * weight);
+  });
+  return "rgb(" + channels.join(",") + ")";
+}
+
+const palettes = new Map(regions.map(({ id, color }) => [id, {
+  roof: tint(neutral.roof, color, 0.24),
+  dark: tint(neutral.dark, color, 0.36),
+  light: tint(neutral.light, color, 0.32),
+}]));
+
+type Building = {
+  x: number;
+  y: number;
+  span: number;
+  height: number;
+  corners: Int16Array;
+  palette: typeof neutral;
+};
 
 export function decodeBuildings(id: string, buffer: ArrayBuffer) {
   const [column, row] = id.split("-").map(Number);
@@ -40,7 +65,10 @@ export function decodeBuildings(id: string, buffer: ArrayBuffer) {
     if (count < 3 || offset + count * 4 > data.byteLength) throw new Error("Invalid building geometry");
     const corners = new Int16Array(buffer, offset, count * 2);
     offset += count * 4;
-    buildings.push({ x, y, span, height, corners });
+    // 타일을 읽을 때 한 번만 분류해 확대·이동 중 경계 계산을 반복하지 않는다.
+    const district = districtAt(x / unitsPerTile, y / unitsPerTile);
+    const palette = district ? palettes.get(district)! : neutral;
+    buildings.push({ x, y, span, height, corners, palette });
   }
   return buildings;
 }
@@ -103,7 +131,7 @@ export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSiz
         const dx = points[j] - points[i];
         if (dx >= 0) continue;
         const dy = points[j + 1] - points[i + 1];
-        ctx.fillStyle = Math.abs(dy) > -dx ? "#a8b3be" : "#c3ccd4";
+        ctx.fillStyle = Math.abs(dy) > -dx ? building.palette.dark : building.palette.light;
         ctx.beginPath();
         ctx.moveTo(points[i], points[i + 1]);
         ctx.lineTo(points[j], points[j + 1]);
@@ -112,7 +140,7 @@ export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSiz
         ctx.fill();
       }
     }
-    ctx.fillStyle = "#e5e9ec";
+    ctx.fillStyle = building.palette.roof;
     ctx.beginPath();
     ctx.moveTo(points[0], points[1] - lift);
     for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1] - lift);

@@ -77,9 +77,9 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
       }}>
       <div className="sm-tiles">
         <Tiles view={view} size={size} fade={fade} />
+        <DistrictOverlay view={view} size={size} fixed />
         <BuildingLayer view={view} size={size} />
       </div>
-      <DistrictOverlay view={view} size={size} />
       {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {!detail && position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
         aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
