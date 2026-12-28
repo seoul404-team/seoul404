@@ -2,7 +2,8 @@ import { paintTile, prepareGround, type TileRequest } from "./mapGeometry";
 
 // 일부 브라우저는 메인 스레드에서만 캔버스 경로를 지원한다.
 const canvas = new OffscreenCanvas(1, 1);
-if (typeof Path2D === "undefined" || !canvas.transferToImageBitmap || !canvas.getContext("2d", { alpha: false })) {
+// 타일을 GPU에서 그리면 화면 합성까지 멈추므로 워커의 CPU에서 그린다. 옵션은 첫 getContext 호출에서 정해진다.
+if (typeof Path2D === "undefined" || !canvas.transferToImageBitmap || !canvas.getContext("2d", { alpha: false, willReadFrequently: true })) {
   throw new Error("Worker canvas unavailable");
 }
 

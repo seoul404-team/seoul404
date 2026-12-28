@@ -33,7 +33,7 @@ const Tile = memo(function Tile({ id, x, y, zoom, left, top, onReady, onError }:
     style={{ left: left - tileBleed, top: top - tileBleed, width: tileSize + 2 * tileBleed, height: tileSize + 2 * tileBleed }} />;
 });
 
-export function Tiles({ view, size, preview = false, fade }: { view: View; size: MapSize; preview?: boolean; fade?: string }) {
+export function Tiles({ view, size, preview = false }: { view: View; size: MapSize; preview?: boolean }) {
   const { tr } = useDiscoveryCopy();
   const [failed, setFailed] = useState(new Set<string>());
   const ready = useRef(new Set<string>());
@@ -85,8 +85,7 @@ export function Tiles({ view, size, preview = false, fade }: { view: View; size:
 
   return (
     <>
-      {/* 마스크를 타일에만 적용해 오류 안내와 재시도 버튼을 핀보다 앞에 둔다. */}
-      <div style={{ position: "absolute", inset: 0, maskImage: fade, WebkitMaskImage: fade, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
         {layers.map(({ level, scale, tiles }) => {
           const origin = tiles[0];
           if (!origin) return null;

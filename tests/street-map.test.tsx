@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../src/shared/navigation/paths";
 import {
-  accuracyRadius, maxZoom, minZoom, move, project, screenPoint, seoul,
+  accuracyRadius, maxZoom, minZoomFor, move, project, screenPoint, seoul,
   validCoordinates, viewport, visibleTiles, zoomAt,
 } from "../src/features/discover/model/streetMap";
 import { mockLocation, position } from "./mockLocation";
@@ -83,7 +83,7 @@ it("공유한 서울 중심과 배율에서 화면에 닿는 타일 좌표만 �
   }
   expect(new Set(tiles.map(({ id }) => id)).size).toBe(tiles.length);
   expect(zoomAt(seoul, 200).zoom).toBe(maxZoom);
-  expect(zoomAt(seoul, -200).zoom).toBe(minZoom);
+  expect(zoomAt(seoul, -200).zoom).toBe(minZoomFor(viewport));
   expect(validCoordinates({ lat: 90, lng: 20 })).toBe(false);
   expect(validCoordinates({ lat: 37, lng: NaN })).toBe(false);
 });
@@ -103,9 +103,40 @@ it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표와
   expect(moved.top).toBeCloseTo(expected.top);
   const fix = { ...tower, accuracy: 20 };
   expect(accuracyRadius(fix, 16)).toBeCloseTo(accuracyRadius(fix, 15) * 2);
-  const edge = move(project({ lat: 0, lng: 179.9999 }, 12), 2, 0);
-  const across = screenPoint(edge, { lat: 0, lng: -179.9999 });
-  expect(Math.hypot(across.left - 215, across.top - 408)).toBeLessThan(2);
+});
+
+it.each([[430, 816], [375, 551], [390, 728]])("%i×%i 화면에서 어느 방향으로 끌어도 서울과 맞닿은 경기도를 벗어나지 않는다", (width, height) => {
+  const size = { width, height };
+  const northWest = project({ lat: 37.8, lng: 126.62 }, 0), southEast = project({ lat: 37.32, lng: 127.34 }, 0);
+  for (const zoom of [minZoomFor(size), 14, 17]) {
+    const start = zoomAt(seoul, zoom - seoul.zoom, undefined, size);
+    for (const [dx, dy] of [[-1e6, -1e6], [1e6, -1e6], [1e6, 1e6], [-1e6, 1e6]]) {
+      const view = move(start, dx, dy, size);
+      const camera = mapCamera(zoom, size);
+      for (const x of [-width / 2, width / 2]) for (const y of [-height / 2, height / 2]) {
+        const ground = camera.ground({ x, y });
+        const scale = 2 ** zoom;
+        expect((view.x + ground.x) / scale).toBeGreaterThanOrEqual(northWest.x - 1e-6);
+        expect((view.x + ground.x) / scale).toBeLessThanOrEqual(southEast.x + 1e-6);
+        expect((view.y + ground.y) / scale).toBeGreaterThanOrEqual(northWest.y - 1e-6);
+        expect((view.y + ground.y) / scale).toBeLessThanOrEqual(southEast.y + 1e-6);
+      }
+    }
+  }
+});
+
+it("실제 지도에서도 서울 밖 위치는 표시하지 않고 안내한 뒤 강남을 보여 준다", async () => {
+  mockLocation().mockImplementationOnce(success =>
+    success({ coords: { latitude: 35.1796, longitude: 129.0756, accuracy: 10 } } as GeolocationPosition));
+  const router = visit(paths.streetMap);
+  fireEvent.click(await screen.findByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText(/^(한 번 확인|이번만 확인|한 번만 확인|한 번 허용)$/));
+  expect(await screen.findByText("서울 외 지역입니다")).toBeTruthy();
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  const { districtView, publicPoints } = await import("../src/features/discover/data/discoveryPoints");
+  const tiles = Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas.osm-tile"), tile => tile.dataset.tile);
+  expect(tiles).toEqual(visibleTiles(districtView("gangnam", publicPoints)).map(tile => tile.id));
+  router.dispose();
 });
 
 it("축소 배율의 묶음은 확대 없이 목록을 열고 선택한 장소의 요약을 표시한다", async () => {

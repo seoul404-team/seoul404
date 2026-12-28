@@ -1,5 +1,8 @@
 import { VectorTile } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
+import { outsideTone, waterColor, type MapTone } from "../data/districtColors";
+import { districtPixels, regionsInTile } from "./districtGeometry";
+import { unrotateGround } from "./mapCamera";
 import { tileSize } from "./streetMap";
 
 const grass = new Set(["park", "grass", "garden", "grassland", "meadow", "recreation_ground", "golf_course", "allotments"]);
@@ -142,19 +145,7 @@ export async function paintTile(canvas: HTMLCanvasElement | OffscreenCanvas,
   if (canvas.width !== size + 2 || canvas.height !== size + 2) canvas.width = canvas.height = size + 2;
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Canvas unavailable");
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#eeefed";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
   const scale = size * divisions / extent;
-  ctx.setTransform(scale, 0, 0, scale, 1 - (x % divisions) * size, 1 - (y % divisions) * size);
-  ctx.lineCap = ctx.lineJoin = "round";
-  ctx.fillStyle = "#d9ebd3";
-  ctx.fill(paths.grass);
-  ctx.fillStyle = "#cce4cc";
-  ctx.fill(paths.trees);
-  ctx.fillStyle = "#bddfea";
-  ctx.fill(paths.water);
-
   const units = extent / (tileSize * divisions);
   const level = 2 ** (zoom - 15);
   const stroke = (path: Path2D, width: number, color: string) => {
@@ -162,9 +153,44 @@ export async function paintTile(canvas: HTMLCanvasElement | OffscreenCanvas,
     ctx.strokeStyle = color;
     ctx.stroke(path);
   };
-  stroke(paths.stream, Math.max(1, 3 * level), "#bddfea");
-  if (zoom >= 16) stroke(paths.path, Math.max(1, 0.75 * level), "#fafbf9");
-  stroke(paths.street, Math.max(0.65, 2.2 * level), zoom < 14 ? "#f8f9f7" : "#ffffff");
-  stroke(paths.main, Math.max(1.4, 4.6 * level), "#ffffff");
+  const paint = ({ ground, green, trees, road }: MapTone) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale, 0, 0, scale, 1 - (x % divisions) * size, 1 - (y % divisions) * size);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.fillStyle = green;
+    ctx.fill(paths.grass);
+    ctx.fillStyle = trees;
+    ctx.fill(paths.trees);
+    ctx.fillStyle = waterColor;
+    ctx.fill(paths.water);
+    stroke(paths.stream, Math.max(1, 3 * level), waterColor);
+    if (zoom >= 16) stroke(paths.path, Math.max(0.8, 0.75 * level), road);
+    stroke(paths.street, Math.max(0.6, 2 * level), road);
+    stroke(paths.main, Math.max(1.3, 4.6 * level), road);
+  };
+  paint(outsideTone);
+  // 이 타일에 닿는 권역만 픽셀 칸에 맞춰 오려 같은 도형을 권역색으로 한 번 더 그리고 외곽선을 두른다.
+  for (const { rings, tone, outline: color } of regionsInTile(x, y, zoom)) {
+    const { area, outline, covered } = districtPixels(rings, x, y, zoom);
+    if (!area.length) continue;
+    // 칸 사이에 틈이 비치지 않도록 조금씩 겹쳐 한 도형으로 합친다.
+    const shape = (runs: typeof area) => {
+      const path = new Path2D();
+      for (const [left, top, width, height] of runs) path.rect(left, top, width + 0.2, height + 0.2);
+      return path;
+    };
+    const pixel = size / tileSize, right = unrotateGround(pixel, 0), down = unrotateGround(0, pixel);
+    ctx.save();
+    ctx.setTransform(right.x, right.y, down.x, down.y, 1, 1);
+    // 타일 전체가 권역 안이면 오릴 필요가 없다.
+    if (!covered) ctx.clip(shape(area));
+    paint(tone);
+    ctx.restore();
+    ctx.setTransform(right.x, right.y, down.x, down.y, 1, 1);
+    ctx.fillStyle = color;
+    ctx.fill(shape(outline));
+  }
   onPaint?.();
 }

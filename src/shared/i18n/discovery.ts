@@ -162,6 +162,7 @@ const copy: Record<string, [string, string, string]> = {
   "지도 영역": ["Map", "地図", "地图"],
   "같이 걷자냥!": ["Walk with me!", "一緒に歩こう！", "一起走吧！"],
   "위치 정확도 약": ["Accuracy ≈", "位置精度 約", "定位精度约"],
+  "서울 외 지역입니다": ["You’re outside Seoul", "ソウル市外です", "当前位置不在首尔"],
   "위치 추적이 중단되어 N서울타워로 돌아왔어요": ["Tracking stopped. Back at N Seoul Tower.", "追跡が停止しNソウルタワーに戻りました。", "定位已停止，已返回N首尔塔。"],
   "여행 가이드": ["Travel guide", "旅行ガイド", "旅行指南"],
   "유명한 곳": ["Landmark", "名所", "热门地点"],

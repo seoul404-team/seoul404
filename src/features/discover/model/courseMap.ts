@@ -1,6 +1,6 @@
 import type { Place } from "../../places";
 import type { MapPoints } from "../data/mapPoints";
-import { minZoom, project, type Coordinates } from "./streetMap";
+import { minZoomFor, project, type Coordinates } from "./streetMap";
 import { mapCamera, rotateGround, unrotateGround } from "./mapCamera";
 
 export type CourseMapStop = { place: Place; point: Coordinates; number: number };
@@ -28,7 +28,7 @@ export function courseMapView(stops: CourseMapStop[], size: typeof coursePreview
   const far = camera.planeY(top - size.height / 2);
   const near = camera.planeY(bottom - size.height / 2);
   const fit = Math.min(1, Math.max(1, size.width - 56) * (1 - near * camera.depth) / (right - left), (near - far) / (last - first));
-  const zoom = Math.max(minZoom, baseZoom + Math.floor(Math.log2(fit)));
+  const zoom = Math.max(minZoomFor(size), baseZoom + Math.floor(Math.log2(fit)));
   const scale = 2 ** (zoom - baseZoom);
   const offset = mapCamera(zoom, size).ground({ x: 0, y: (top + bottom - size.height) / 2 });
   const center = unrotateGround((left + right) / 2 * scale, (first + last) / 2 * scale);

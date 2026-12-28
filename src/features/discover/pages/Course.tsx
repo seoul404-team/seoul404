@@ -10,7 +10,6 @@ import { useMapSize } from "../hooks/useMapSize";
 import { courseMapStops, courseMapView, coursePreview } from "../model/courseMap";
 import { project, tileSize } from "../model/streetMap";
 import { CourseMapOverlay } from "../ui/CourseMapOverlay";
-import { DistrictOverlay } from "../ui/DistrictOverlay";
 import { Tiles } from "../ui/Tiles";
 import "./course.scss";
 
@@ -34,7 +33,6 @@ function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: 
   return <div className="walking-map" ref={ref}>
     <Link className="walking-map-tiles" aria-label={fill("{} 코스 지도 열기", tr(title(mapState.area)))} to={paths.discover} state={mapState}>
       <Tiles view={view} size={size} preview />
-      <DistrictOverlay view={view} size={size} />
     </Link>
     <CourseMapOverlay view={view} size={size} stops={pins} separate renderPin={({ place, number, label, style, className }) =>
       <Link key={place.id} className={className} style={style} aria-label={label} to={paths.discover}

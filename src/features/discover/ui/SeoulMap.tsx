@@ -12,6 +12,7 @@ import { towerView } from "../data/publicPoints";
 import { discoveryLayout, mapFooter } from "../model/discoveryLayout";
 import { courseMapStops, courseMapView } from "../model/courseMap";
 import { project, viewport, type Fix, type MapSize, type View } from "../model/streetMap";
+import { inSeoul } from "../model/districtGeometry";
 import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
@@ -21,6 +22,7 @@ import { MapPlaceList } from "./MapPlaceList";
 import { DiscoveryMap, meters } from "./DiscoveryMap";
 import { UnlockEffect } from "./DiscoveryPins";
 import { LocationPrompt } from "./LocationPrompt";
+import { OutsideSeoul } from "./OutsideSeoul";
 import { SavedSheet } from "./SavedSheet";
 import { walkingPopo } from "./mapArt";
 
@@ -40,6 +42,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   const [asking, setAsking] = useState(false);
   const [nearby, setNearby] = useState<Place[]>([]);
   const [allowFollow, setAllowFollow] = useState(false);
+  const [outside, setOutside] = useState(false);
   const points = useDiscoveryPoints();
   const requestedCourse: unknown = state?.course;
   const courseId = filter === "전체" && isWalkingCourse(requestedCourse) ? requestedCourse : undefined;
@@ -174,6 +177,7 @@ export function SeoulMap({ filter }: { filter: string }) {
 
   function locate(position: Fix, follow: boolean) {
     setAsking(false);
+    if (!inSeoul(position)) return leaveSeoul();
     setAllowFollow(follow);
     setBrowsing(true);
     const view = project(position, 16);
@@ -181,6 +185,16 @@ export function SeoulMap({ filter }: { filter: string }) {
     setView(view);
     if (follow) gps.start(position);
     else gps.once(position);
+  }
+  // 서울 밖에서는 기기 위치를 버리고 처음 들어왔을 때와 같은 강남 지도를 보여 준다.
+  function leaveSeoul() {
+    setAllowFollow(false);
+    gps.reset();
+    setBrowsing(false);
+    previousView.current = districtView("gangnam", points, false, size);
+    setView(previousView.current);
+    change({ ...clearPanel, area:"gangnam", mapArea:undefined, filter:"전체" });
+    setOutside(true);
   }
   function selectFilter(next: string) {
     resetSearch();
@@ -210,8 +224,12 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (changed && !active && navigation === "POP") focusOn(previousView.current);
     previousFocus.current = active?.id;
   }, [active?.id, point?.lat, point?.lng, reveal, focusOn, setView, navigation]);
+  const leftSeoul = useEffectEvent(leaveSeoul);
   useLayoutEffect(() => {
-    if (following && fix) setView(project(fix, 16));
+    if (following && fix) {
+      if (inSeoul(fix)) setView(project(fix, 16));
+      else leftSeoul();
+    }
     if (issue) setView(towerView);
   }, [following, fix, issue, setView]);
   useEffect(() => {
@@ -268,6 +286,7 @@ export function SeoulMap({ filter }: { filter: string }) {
       {!reveal && !state?.detail && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={following}
         aria-haspopup={following ? undefined : "dialog"} onClick={() => {
           resetSearch();
+          setOutside(false);
           if (following) return stopLocation();
           dismissPanel();
           setAsking(true);
@@ -310,6 +329,7 @@ export function SeoulMap({ filter }: { filter: string }) {
         </button>)}
         {term && !matches.length && !districts.length && <p className="sm-empty">{tr("일치하는 장소가 없어요")}</p>}
       </div>}
+      {outside && <OutsideSeoul close={() => setOutside(false)} />}
       {asking && <LocationPrompt follow resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
         locate={position => locate(position, true)} locateOnce={position => locate(position, false)} />}
     </section>

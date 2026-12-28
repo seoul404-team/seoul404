@@ -9,11 +9,15 @@ export type MapSize = { width: number; height: number };
 // 브라우저에서 지도 영역을 측정하기 전 사용하는 V8 기준 크기.
 export const viewport: MapSize = { width: 430, height: 816 };
 export const tileSize = 256;
-export const minZoom = 10;
 export const maxZoom = 19;
 const limit = 85.05112878;
 const radians = Math.PI / 180;
 const world = (zoom: number) => tileSize * 2 ** zoom;
+
+// 다섯 권역이 한 화면에 들어오는 배율까지만 축소한다. 작은 화면에서는 같은 범위가 보이도록 더 낮춘다.
+export function minZoomFor({ width, height }: MapSize) {
+  return 11.7 + Math.log2(Math.min(1, width / viewport.width, height / viewport.height));
+}
 
 export function validCoordinates({ lat, lng }: Coordinates) {
   return Number.isFinite(lat) && Math.abs(lat) <= limit && Number.isFinite(lng) && Math.abs(lng) <= 180;
@@ -31,19 +35,30 @@ export function project({ lat, lng }: Coordinates, zoom: number): View {
 
 export const seoul = project({ lat: 37.5182, lng: 126.9817 }, 12);
 
+// 서울 전체와 맞닿은 경기도까지. 기울어진 화면의 네 모서리가 이 범위를 벗어나지 않게 한다.
+const bounds = { north: 37.8, south: 37.32, west: 126.62, east: 127.34 };
+function keepWithin(value: number, low: number, high: number) {
+  return low > high ? (low + high) / 2 : Math.min(high, Math.max(low, value));
+}
+
 export function move(view: View, dx: number, dy: number, screen = viewport): View {
-  const size = world(view.zoom);
-  const half = screen.height / 2;
+  const { zoom } = view;
+  const northWest = project({ lat: bounds.north, lng: bounds.west }, zoom);
+  const southEast = project({ lat: bounds.south, lng: bounds.east }, zoom);
+  const camera = mapCamera(zoom, screen);
+  const x = screen.width / 2, y = screen.height / 2;
+  const corners = [camera.ground({ x: -x, y: -y }), camera.ground({ x, y: -y }), camera.ground({ x, y }), camera.ground({ x: -x, y })];
+  const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
   return {
-    x: ((view.x + dx) % size + size) % size,
-    y: Math.min(size - half, Math.max(half, view.y + dy)),
-    zoom: view.zoom,
+    x: keepWithin(view.x + dx, northWest.x - Math.min(...xs), southEast.x - Math.max(...xs)),
+    y: keepWithin(view.y + dy, northWest.y - Math.min(...ys), southEast.y - Math.max(...ys)),
+    zoom,
   };
 }
 
 // 포인터가 가리키던 지점이 확대 후에도 같은 화면 위치에 있도록 한다.
 export function zoomAt(view: View, delta: number, anchor: Pixel = { x: 0, y: 0 }, screen = viewport) {
-  const zoom = Math.max(minZoom, Math.min(maxZoom, view.zoom + delta));
+  const zoom = Math.max(minZoomFor(screen), Math.min(maxZoom, view.zoom + delta));
   const ratio = 2 ** (zoom - view.zoom);
   const before = mapCamera(view.zoom, screen).ground(anchor);
   const after = mapCamera(zoom, screen).ground(anchor);
@@ -62,7 +77,7 @@ export function interpolateMapView(from: View, to: View, t: number, widen = fals
     // 먼 장소로 이동할 때는 지나가는 동네를 볼 수 있도록 잠시 시야를 넓힌다.
     const lowerZoom = Math.min(from.zoom, to.zoom);
     const screenWidths = Math.hypot(dx, dy) * 2 ** (lowerZoom - from.zoom) / screen.width;
-    const pullback = Math.max(0, Math.min(lowerZoom - minZoom, Math.log2(screenWidths)));
+    const pullback = Math.max(0, Math.min(lowerZoom - minZoomFor(screen), Math.log2(screenWidths)));
     zoom -= pullback * Math.sin(Math.PI * t);
   }
   const scale = 2 ** (zoom - from.zoom);

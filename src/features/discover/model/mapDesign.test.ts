@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { districtTones, outsideTone, waterColor } from "../data/districtColors";
+import { publicPoints } from "../data/publicPoints";
 import { drawMapTile } from "./mapDesign";
 import { prepareGround } from "./mapGeometry";
+import { project } from "./streetMap";
 
 vi.mock("@mapbox/vector-tile", () => {
   function layer(kind: string, x: number, type = 3) {
@@ -28,13 +31,14 @@ class TestPath {
   moveTo(x: number) { this.starts.push(x); }
   lineTo() {}
   closePath() {}
+  rect() {}
 }
 
 function target() {
   const canvas = document.createElement("canvas");
   const paint = new Map<number, string>();
   const context = {
-    fillStyle: "", strokeStyle: "", fillRect: vi.fn(), setTransform: vi.fn(),
+    fillStyle: "", strokeStyle: "", fillRect: vi.fn(), setTransform: vi.fn(), save: vi.fn(), restore: vi.fn(), clip: vi.fn(),
     fill(path: TestPath) { for (const x of path.starts) paint.set(x, this.fillStyle); },
     stroke(path: TestPath) { for (const x of path.starts) paint.set(x, this.strokeStyle); },
   };
@@ -55,8 +59,17 @@ afterEach(() => {
 
 it("표식과 건물 이름을 제외하고 녹지와 수면, 도로만 채색한다", async () => {
   const { canvas, paint } = target();
-  await drawMapTile(canvas, 27944, 12693, 15, new AbortController().signal);
-  expect(paint).toEqual(new Map([[10, "#d9ebd3"], [20, "#bddfea"], [30, "#ffffff"]]));
+  await drawMapTile(canvas, 27930, 12693, 15, new AbortController().signal);
+  expect(paint).toEqual(new Map([[10, outsideTone.green], [20, waterColor], [30, outsideTone.road]]));
+  expect(canvas.getContext("2d")!.clip).not.toHaveBeenCalled();
+});
+
+it("권역에 걸친 타일은 외곽선 안쪽만 권역색으로 다시 칠하고 물색은 유지한다", async () => {
+  const { canvas, paint } = target();
+  const { x, y } = project(publicPoints.get("coex")!, 15);
+  await drawMapTile(canvas, Math.floor(x / 256), Math.floor(y / 256), 15, new AbortController().signal);
+  expect(canvas.getContext("2d")!.clip).toHaveBeenCalledOnce();
+  expect(paint).toEqual(new Map([[10, districtTones.gangnam.green], [20, waterColor], [30, districtTones.gangnam.road]]));
 });
 
 it("이웃 타일이 원본 요청을 공유하고 취소된 캔버스에는 그리지 않는다", async () => {
