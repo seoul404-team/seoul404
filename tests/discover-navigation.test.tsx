@@ -272,8 +272,8 @@ it("선택한 구역 지도에서 다른 장소를 열고 복귀해도 구역을
 
 it("시트의 현금 팁은 해당 가이드를 열고 돌아가면 같은 장소가 남는다", async () => {
   const router = open(href.place("market"));
-  fireEvent.click(screen.getByRole("link", { name: "시장에서 현금 내는 법" }));
-  await screen.findByRole("heading", { name: "시장에서 현금 내는 법" });
+  fireEvent.click(screen.getByRole("link", { name: "시장에서 현금 내기" }));
+  await screen.findByRole("heading", { name: "시장에서 현금 내기" });
   expect(router.state.location.pathname).toBe(href.guide("cash"));
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   await screen.findByRole("button", { name: "장소 정보 닫기" });
@@ -326,7 +326,7 @@ it("확정 여행 가이드의 삽화, 닫기, 필터 복원과 연습 게임 �
   const router = open(paths.guides);
   fireEvent.click(screen.getByRole("button", { name: "결제" }));
   fireEvent.click(screen.getByRole("link", { name: "계산하기 4스텝" }));
-  const dialog = await screen.findByRole("dialog", { name: "시장에서 현금 내는 법" });
+  const dialog = await screen.findByRole("dialog", { name: "시장에서 현금 내기" });
   expect(dialog.querySelectorAll('img[src*="/guide-cash-"]').length).toBe(5);
   const practice = within(dialog).getByRole("link", { name: /시장 카드 뒤집기/ });
   expect(practice.getAttribute("href")).toBe(href.tutorial("2-1"));

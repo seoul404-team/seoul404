@@ -241,8 +241,8 @@ $line: #d1d1d4;
 .tv-guides .tv-picks {
   display: flex;
   gap: $space-card;
-  margin-right: -24px;
-  padding-right: 24px;
+  margin-inline: -24px;
+  padding-inline: 24px;
   a {
     position: relative;
     padding: $space-inner;
