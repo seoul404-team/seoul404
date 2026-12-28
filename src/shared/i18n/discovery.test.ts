@@ -19,3 +19,12 @@ it("영업시간의 월과 요일, 시각을 구분하고 한국어 원문은 �
   expect(discoveryCopy("한국어").hoursText(hours)).toBe(hours);
   expect(discoveryCopy("English").fill("{} 둘러보기", "Namsan")).toBe("Explore Namsan");
 });
+
+it("일본어와 중국어의 개수에는 얇은 공백을 넣고 소요 시간은 그대로 둔다", () => {
+  const ja = discoveryCopy("日本語");
+  const zh = discoveryCopy("中文");
+  expect(ja.fill("{}곳", 12)).toBe("12\u2009か所");
+  expect(zh.fill("{}곳", 12)).toBe("12\u2009处");
+  expect(ja.tr("총 6시간 30분")).toBe("計6時間30分");
+  expect(zh.tr("총 6시간 30분")).toBe("共6小时30分");
+});

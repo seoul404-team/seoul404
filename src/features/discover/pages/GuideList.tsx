@@ -9,6 +9,8 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { popoTheme } from "../../../shared/assets/popo";
 import { guides } from "../data/guides";
 
+const searchText = (value: string) => value.replaceAll("\u2009", "").toLowerCase();
+
 export function GuideList({ background = false }: { background?: boolean }) {
   const { language, color } = useGameStore().state;
   const { lang, tr } = guideCopy(language);
@@ -56,7 +58,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
   const list = guides.filter(
     (g) =>
       (type === "전체" || type === g.type) &&
-      [g.title, g.label, g.type, g.tip, ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+      searchText([g.title, g.label, g.type, g.tip, ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ")).includes(searchText(query.trim())),
   );
   return (
     <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>
