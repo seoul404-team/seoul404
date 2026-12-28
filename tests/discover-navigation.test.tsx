@@ -324,14 +324,14 @@ it("동네 지도에서 장소 상세를 열었다가 돌아오면 기존 확대
 
 it("확정 여행 가이드의 삽화, 닫기, 필터 복원과 연습 게임 링크가 연결된다", async () => {
   const router = open(paths.guides);
-  fireEvent.click(screen.getByRole("button", { name: "결제" }));
-  fireEvent.click(screen.getByRole("link", { name: "계산하기 4스텝" }));
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑·결제" }));
+  fireEvent.click(screen.getByRole("link", { name: /계산하기.*4스텝/ }));
   const dialog = await screen.findByRole("dialog", { name: "시장에서 현금 내기" });
   expect(dialog.querySelectorAll('img[src*="/guide-cash-"]').length).toBe(5);
   const practice = within(dialog).getByRole("link", { name: /시장 카드 뒤집기/ });
-  expect(practice.getAttribute("href")).toBe(href.tutorial("2-1"));
+  expect(practice.getAttribute("href")).toBe(paths.exploration);
   fireEvent.click(within(dialog).getByRole("button", { name: "뒤로" }));
-  await screen.findByRole("button", { name: "결제", pressed: true });
+  await screen.findByRole("button", { name: "쇼핑·결제", pressed: true });
   expect(router.state.location.pathname).toBe(paths.guides);
   router.dispose();
 });

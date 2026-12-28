@@ -14,7 +14,7 @@ const text = {
   done: ["완료", "Complete", "完了", "已完成"],
   todo: ["미완료", "Incomplete", "未完了", "未完成"],
   play: ["게임하기", "Play", "ゲーム開始", "开始游戏"],
-  record: ["내 서울 탐사 기록", "My Seoul journey", "ソウル探査記録", "我的首尔探索记录"],
+  map: ["탐사 맵", "Exploration map", "探査マップ", "探索地图"],
   restored: ["서울 데이터 복구 완료!", "Seoul data restored!", "ソウルデータ復旧完了！", "首尔数据已恢复！"],
   ending: ["엔딩 보기", "View ending", "エンディングを見る", "观看结局"],
   areaDone: ["# 탐사 완료", "# explored", "#の探査完了", "#探索完成"],

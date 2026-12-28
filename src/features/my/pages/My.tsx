@@ -1,3 +1,4 @@
+import { EditIcon } from "../ui/EditIcon";
 import { popoTheme } from "../../../shared/assets/popo";
 import { myCopy } from "../data/copy";
 import { Link } from "react-router";
@@ -42,9 +43,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         </header>
         <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
           <Avatar color={state.color} background={state.background}>
-            <svg className="pr-color-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-              <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
-            </svg>
+            <EditIcon />
           </Avatar>
           <div>
             <strong>{state.nickname}</strong>

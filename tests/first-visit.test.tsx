@@ -144,7 +144,8 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   expect(screen.queryByLabelText("주 메뉴")).toBeNull();
   expect(document.querySelector('[data-node-id="3188:16021"]')).not.toBeNull();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  expect(screen.getByAltText("서울에 도착한 포포").getAttribute("src")).toBe("/v8/onboarding/intro-night.webp");
+  const sources = screen.getByLabelText("서울에 도착한 포포").querySelectorAll("source");
+  expect(Array.from(sources, (source) => source.getAttribute("src"))).toEqual(["/v8/story/intro-hevc.mp4", "/v8/story/intro.mp4"]);
   fireEvent.click(screen.getByText("SKIP"));
   expect(document.querySelector('[data-node-id="3188:16231"]')).not.toBeNull();
   fireEvent.click(screen.getByText("게스트로 시작하기"));
@@ -199,7 +200,7 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   expect(screen.queryByLabelText("포포의 첫 안내")).toBeNull();
   fireEvent.click(screen.getByText("MY"));
   fireEvent.click(await screen.findByText("시작 이야기 다시 보기"));
-  expect(await screen.findByAltText("서울에 도착한 포포")).toBeTruthy();
+  expect(await screen.findByLabelText("서울에 도착한 포포")).toBeTruthy();
   expect(reopened.state.location.pathname).toBe(paths.intro);
   fireEvent.click(screen.getByText("SKIP"));
   await screen.findByText("마이");
@@ -345,16 +346,14 @@ it("V8 스플래시와 이야기의 자동 전환 시간을 지킨다", async ()
   expect(screen.queryByRole("complementary", { hidden: true })).toBeNull();
   expect(screen.getByAltText("SEOUL404").getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
   expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/profile/gaze.svg"]')).toBeTruthy();
-  expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/onboarding/intro-night.webp"]')).toBeTruthy();
   act(() => vi.advanceTimersByTime(5399));
   expect(screen.getByLabelText("서울404 시작")).toBeTruthy();
   act(() => vi.advanceTimersByTime(1));
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
   expect(screen.getByRole("main").firstElementChild?.getAttribute("data-node-id")).toBe("3188:16021");
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  act(() => vi.advanceTimersByTime(2499));
-  expect(screen.getByAltText("서울에 도착한 포포")).toBeTruthy();
-  act(() => vi.advanceTimersByTime(1));
+  act(() => vi.advanceTimersByTime(10000));
+  fireEvent.ended(screen.getByLabelText("서울에 도착한 포포"));
   expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/profile/dance.svg"]')).toBeTruthy();
   expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();

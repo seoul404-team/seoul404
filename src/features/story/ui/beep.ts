@@ -1,13 +1,10 @@
-let audio: AudioContext | undefined;
+import { wakeSound } from "../../../shared/audio/sound";
 
 // 원본 게임의 짧은 효과음. 브라우저가 소리를 막으면 조용히 넘어간다.
 export function beep(from: number, to: number, seconds: number, type: OscillatorType, volume: number) {
   try {
-    audio ??= new AudioContext();
-    if (audio.state !== "running") {
-      void audio.resume().catch(() => {});
-      return;
-    }
+    const audio = wakeSound();
+    if (audio?.state !== "running") return;
     const tone = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
     tone.type = type;
     tone.frequency.setValueAtTime(from, now);

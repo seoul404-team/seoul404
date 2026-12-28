@@ -19,7 +19,7 @@ export function achievements({ best, stars, cleared }: AchievementProgress, lang
   // 확정 시안은 벤치 카드 획득을 요구한다. 현행 보상 카탈로그에는 해당 카드가
   // 없으므로 다른 보상(망원정 등)을 임의로 획득 조건으로 바꾸지 않는다.
   const benchCard = games.find((game) => String(game.place) === "벤치" || String(game.item) === "벤치");
-  // 모든 동네가 처음부터 열려 있으므로, 게임을 하나라도 깬 동네를 센다.
+  // 예전에 뒤쪽 동네부터 한 기록도 있으므로, 게임을 하나라도 깬 동네를 센다.
   const districts = chapters.filter((_, i) =>
     games.some((game) => game.chapter === i + 1 && cleared(game.code)),
   ).length;

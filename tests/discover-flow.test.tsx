@@ -99,7 +99,7 @@ it("위치 추적은 동의 후에만 시작하며 잠긴 장소의 이름을 �
   fireEvent.click(screen.getByLabelText("내 위치"));
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText("다산성곽길")).toBeNull();
   fireEvent.click(search("전자상가 꼭대기").getByRole("button", { name: /전자상가 꼭대기/ }));
-  await screen.findByText("게임으로 열기");
+  await screen.findByText("잠금 해제 방법 보기");
   expect(screen.queryByText("세운옥상")).toBeNull();
   expect(router.state.location).toMatchObject({ pathname: "/places/euljiro-28", search: "" });
   router.dispose();
@@ -476,7 +476,7 @@ it("접힌 시트를 열고 코스로 이동한 뒤 돌아와 지도를 누르�
   const area = screen.getByLabelText("지도 영역");
   const route = within(area).getByRole("group", { name: "코스 방문 순서" });
   const pins = courseMapStops(courseStops("mangwon"), publicPoints);
-  const view = courseMapView(pins, viewport, 198, 698)!;
+  const view = courseMapView(pins, viewport, 198, 691)!;
   expect(tiles(area)).toEqual(visibleTiles(view).map(t => t.id));
   expect(route.querySelectorAll("line")).toHaveLength(pins.length - 1);
   for (const { place, point, number } of pins) {
@@ -517,9 +517,7 @@ it("도감에서 승차권을 열어도 게임 카드 수와 기존 저장 데�
   router.dispose();
 });
 
-it("안개를 켜면 회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {
-  const { setFog } = await import("../src/features/progress");
-  setFog(true);
+it("회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {
   const router = await visit(paths.recovery);
   expect(screen.getByText("0%")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("성수 게임 0 / 3"));
@@ -567,8 +565,8 @@ it("서울 전체 보기에서 다섯 권역의 대표 핀을 가운데에 맞�
   const pins = positions();
   const xs = pins.map(pin => pin.x), ys = pins.map(pin => pin.y);
   expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(viewport.width);
-  expect(Math.min(...ys) + Math.max(...ys)).toBeCloseTo(185 + 700, 1);
-  expect(pins.every(pin => pin.x >= 39 && pin.x <= 391 && pin.y >= 185 && pin.y <= 700)).toBe(true);
+  expect(Math.min(...ys) + Math.max(...ys)).toBeCloseTo(185 + 693, 1);
+  expect(pins.every(pin => pin.x >= 39 && pin.x <= 391 && pin.y >= 185 && pin.y <= 693)).toBe(true);
   expect(pins[0].x).toBeGreaterThanOrEqual(39);
   const state = router.state.location.state;
   router.dispose();
@@ -604,6 +602,8 @@ it("보류된 훈훈호떡은 기본 추천과 핀에서 빼고 원본과 획득
 });
 
 it("강변의 잠긴 벤치는 게임으로, 망원시장은 장소 요약과 동네 지도로 이어진다", async () => {
+  // 남산을 모두 깨서 망원동이 열린 상태
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1 } }));
   const router = await visit(paths.discover);
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/옛사람들이 강을 바라보던/)).toBeNull();
   fireEvent.focus(screen.getByLabelText("장소 검색"));

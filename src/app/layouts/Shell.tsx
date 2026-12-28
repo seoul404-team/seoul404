@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useScreenFonts } from "../../shared/ui/useScreenFonts";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { useGameStore } from "../../features/progress";
+import { UnlockToggle, useGameStore } from "../../features/progress";
 import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { popoTheme } from "../../shared/assets/popo";
 import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
@@ -73,6 +73,7 @@ export function Shell() {
         </nav>
       )}
       {tourPage && <WelcomeTour page={tourPage} />}
+      {!ownScene && !tourPage && <UnlockToggle />}
     </div>
   );
 }

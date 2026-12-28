@@ -47,7 +47,7 @@ export function Guide() {
             <section className={styles.step} key={title}>
               {data.illustrated && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
               <div><b>{i + 1}</b><div><h2>{tr(title)}</h2><p>{tr(caption)}</p>
-                {lang !== "ko" && ["주소 보여주기", "계산하기", "봉투 요청하기", "도움 요청하기", "병원 찾기", "직원에게 묻기", "위치 묻기", "이용 방법 묻기"].includes(title) && <p lang="ko">{caption}</p>}</div></div>
+                {lang !== "ko" && ["이렇게 말해요", "주소 보여주기", "계산하기", "봉투 요청하기", "도움 요청하기", "병원 찾기", "직원에게 묻기", "위치 묻기", "이용 방법 묻기"].includes(title) && <p lang="ko">{caption}</p>}</div></div>
             </section>
           ))}
           <aside>{tr(data.tip)}</aside>
@@ -61,7 +61,7 @@ export function Guide() {
             <b aria-hidden="true"><LineIcon name="chevron-right" size={18} /></b>
           </Link>
         )}
-        {data.id === "emergency" && <Link className="v-btn" to={paths.emergency}>{tr("긴급 연락처")}</Link>}
+        {data.type === "긴급" && <Link className="v-btn" to={paths.emergency}>{tr("긴급 연락처")}</Link>}
       </div>
     </div>
   );

@@ -51,8 +51,12 @@ it("배경과 서울 착륙일을 저장하면 MY 카드에 반영하고 저장 
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
   const { container } = render(<RouterProvider router={router} />);
   const date = await screen.findByLabelText("서울 착륙일");
-  expect((date as HTMLInputElement).value).toBe("2020-01-01");
-  fireEvent.change(date, { target: { value: "2020-02-03" } });
+  expect(date.textContent).toContain("2020.01.01");
+  fireEvent.click(date);
+  fireEvent.click(screen.getByLabelText("다음 달"));
+  fireEvent.click(screen.getByLabelText("2020-02-03"));
+  fireEvent.click(screen.getByText("완료"));
+  expect(date.textContent).toContain("2020.02.03");
   fireEvent.click(screen.getByLabelText("배경 바꾸기"));
   expect(container.querySelectorAll(".pr-backgrounds button")).toHaveLength(10);
   fireEvent.click(screen.getByLabelText("라임 배경"));

@@ -58,7 +58,7 @@ $default-pin-label: #58585d;
   display: block;
   width: 100%;
   text-align: left;
-  padding: 29px 24px 12px;
+  padding: 36px 24px 12px;
   font-weight: 600;
   font-size: 20px;
   line-height: 24px;
@@ -87,11 +87,11 @@ $default-pin-label: #58585d;
   white-space: nowrap;
 }
 .sm-area-count {
-  position:absolute; top:21px; right:16px; padding:8px;
+  position:absolute; top:28px; right:16px; padding:8px;
   color:#6e6e73; font-size:14px; line-height:var(--body-leading, 20px); font-weight:400; letter-spacing:-.02em;
 }
 .sm-content {
-  height: calc(100% - 65px);
+  height: calc(100% - 72px);
   overflow: auto;
   padding: 8px 24px 116px;
   scrollbar-width: none;
