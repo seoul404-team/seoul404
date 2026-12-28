@@ -400,7 +400,10 @@ it("맵에서 인트로를 다시 보고 돌아오며, 엔딩은 모두 깬 뒤�
   expect(isNew(/엔딩/)).toBe(true);
   fireEvent.click(await screen.findByRole("button", { name: /엔딩/ }));
   fireEvent.ended(await screen.findByLabelText("우주선에 돌아온 포포"));
-  expect(screen.getByRole("link", { name: "이어하기" }).getAttribute("href")).toBe(paths.exploration);
+  expect(screen.getByRole("link", { name: "맵으로" }).getAttribute("href")).toBe(paths.exploration);
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  await screen.findByRole("button", { name: /엔딩/ });
+  expect(router.state.location.pathname).toBe(paths.exploration);
   await setOpenAll(false);
   router.dispose();
 });
