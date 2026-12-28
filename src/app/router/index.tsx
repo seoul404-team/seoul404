@@ -54,9 +54,8 @@ function BrowserEntry({ mode }: { mode: EntryMode }) {
   const beforeStart = !state.gift && !state.onboarded && state.welcomeStep !== "gift";
   const target = location.pathname !== "/" && !onboarding;
   if (mode === "hard" || (onboarding && (mode === "navigate" || beforeStart))) {
-    const welcomeReturn = mode === "navigate" ? undefined
-      : onboarding || location.state?.welcomeTour ? location.state?.welcomeReturn
-      : target ? location.pathname + location.hash : undefined;
+    // 일반 새로고침만 첫 방문 링크를 이어간다. 강력 새로고침은 이전 안내의 복귀 주소도 버린다.
+    const welcomeReturn = mode === "reload" ? location.state?.welcomeReturn : undefined;
     return <Navigate to={paths.onboarding} replace state={{
       startAtSplash: true, repeatWelcome: state.onboarded || state.gift, welcomeReturn,
     }} />;

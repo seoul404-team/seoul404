@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
+import { useScreenFonts } from "../../../shared/ui/useScreenFonts";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
 import { useGameStore } from "../../progress";
 import { welcomeCopy } from "../model/copy";
@@ -28,10 +29,15 @@ function preloadWelcome(step?: string) {
 function TimedScene({ story, next }: { story: boolean; next: () => void }) {
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
+  const [playing, setPlaying] = useState(!story);
+  const play = useCallback(() => setPlaying(true), []);
+  const film = useScreenFonts(story ? "story" : undefined, copy.lang, play);
   useLayoutEffect(() => {
+    // SKIP 글꼴을 기다리는 시간을 야경 재생 시간에서 빼지 않는다.
+    if (!playing) return;
     const timer = window.setTimeout(next, story ? 2500 : 5400);
     return () => window.clearTimeout(timer);
-  }, [story, next]);
+  }, [story, next, playing]);
 
   useEffect(() => {
     if (story) return;
@@ -56,7 +62,7 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
       </div>
     );
   return (
-    <div className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
+    <div ref={film} className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
       <img src={night} fetchPriority="high" alt={copy.arrival} />
       <button className="pr-skip" onClick={next}>
         SKIP
@@ -71,6 +77,9 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const copy = welcomeCopy(state.language);
   const { state: entry } = useLocation();
   const [step, setStep] = useState(entry?.startAtSplash ? undefined : state.welcomeStep);
+  const panel = useScreenFonts(step, copy.lang);
+  const [languageReady, setLanguageReady] = useState(false);
+  const markReady = useCallback(() => setLanguageReady(true), []);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
@@ -112,13 +121,11 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   if (!step || step === "language") preload(night, { as: "image", fetchPriority: "low" });
   if (step && step !== "gift") preloadWelcome(step);
   switch (step) {
-    case "language":
-      return <Language next={() => advance("story")} />;
     case "story":
       return <TimedScene story next={endStory} />;
     case "guest":
       return (
-        <div className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
+        <div ref={panel} className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
           <header>
             <h1>{copy.welcome}</h1>
             <p>{copy.transfer}</p>
@@ -133,7 +140,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       );
     case "gift":
       return (
-        <div className="pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
+        <div ref={panel} className="pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
           <h1>{copy.gift}</h1>
           <p>{copy.from}</p>
           <section>
@@ -148,7 +155,15 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
           <Confetti />
         </div>
       );
-    default:
-      return <TimedScene story={false} next={showLanguage} />;
+    default: {
+      // 실제 언어 화면을 로고 아래에서 준비한다. 로고를 바로 눌러도 빈 화면을 거치지 않는다.
+      const loading = !step || !languageReady;
+      return (
+        <>
+          {loading && <TimedScene story={false} next={showLanguage} />}
+          <Language covered={loading} onReady={markReady} next={() => advance("story")} />
+        </>
+      );
+    }
   }
 }

@@ -364,7 +364,7 @@ it("기존 이용자도 시작 링크로 돌아오면 첫 안내를 다시 강�
   router.dispose();
 });
 
-it.each([paths.discover, paths.base, paths.my, href.placeDetail("tower")])(
+it.each([paths.discover, paths.base, paths.my, href.placeDetail("tower") + "#photo"])(
   "첫 방문 %s → 언어·선물 → 안내 건너뛰기 후 원래 화면으로 복귀한다",
   async (path) => {
     const router = await throughSplash(() => openBrowser(path, "navigate"));
@@ -375,7 +375,11 @@ it.each([paths.discover, paths.base, paths.my, href.placeDetail("tower")])(
     fireEvent.click(screen.getByText("선물 받기"));
     await screen.findByText("여기는 발견이야!");
     fireEvent.click(screen.getByText("SKIP"));
-    await waitFor(() => expect(router.state.location).toMatchObject({ pathname: path, state: null }));
+    await waitFor(() => {
+      const { pathname, hash, state } = router.state.location;
+      expect(pathname + hash).toBe(path);
+      expect(state).toBeNull();
+    });
     expect(router.state.historyAction).toBe("REPLACE");
     expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, onboarded: true });
     router.dispose();
@@ -488,33 +492,40 @@ it.each(["story", "guest"])("시작 버튼을 누르기 전 %s 에서 새로고�
 });
 
 it.each([
-  [paths.onboarding, "navigate", paths.discover],
-  [paths.base, "reload", paths.base],
-  [href.placeDetail("tower") + "#photo", "reload", href.placeDetail("tower") + "#photo"],
-] as const)("완료 후 %s 직접 진입 또는 강력 새로고침은 기록을 보존하고 새로 시작한다", async (path, type, target) => {
+  [paths.onboarding, "navigate", null],
+  [paths.my, "reload", null],
+  [paths.base, "reload", null],
+  [href.placeDetail("tower") + "#photo", "reload", null],
+  [paths.guides, "reload", { idx: 0, usr: { welcomeTour: true, repeatTour: true, welcomeReturn: paths.my } }],
+] as const)("완료 후 %s 직접 진입 또는 강력 새로고침으로 다시 시작하면 발견에서 끝난다", async (path, type, history) => {
   const existing = { gift: true, onboarded: true, best: { "1-1": 3 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(existing));
-  const router = await throughSplash(() => openBrowser(path, type, null, type === "reload"));
+  const router = await throughSplash(() => openBrowser(path, type, history, type === "reload"));
+  expect(router.state.location).toMatchObject({ pathname: paths.onboarding, hash: "" });
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   await tour("여기는 발견이야!");
   await screen.findByText("지도 아이콘을 눌러봐!");
   fireEvent.click(screen.getByText("SKIP"));
-  await waitFor(() => {
-    const { pathname, hash, state } = router.state.location;
-    expect(pathname + hash).toBe(target);
-    expect(state).toBeNull();
-  });
+  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: paths.discover, hash: "", state: null }));
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
   router.dispose();
 });
 
-it("선물 수령 직전 강력 새로고침도 로딩부터 시작한다", async () => {
+it("선물 수령 직전 강력 새로고침하면 로딩부터 시작하고 이전 복귀 주소를 버린다", async () => {
   localStorage.setItem(key, JSON.stringify({ welcomeStep: "gift" }));
-  const router = await openBrowser(paths.onboarding, "reload", { idx: 0, usr: { welcomeReturn: paths.my } }, true);
-  await screen.findByLabelText("서울404 시작");
-  expect(router.state.location.state.welcomeReturn).toBe(paths.my);
+  const router = await throughSplash(() => openBrowser(paths.onboarding, "reload", {
+    idx: 0, usr: { welcomeReturn: paths.my },
+  }, true));
+  expect(router.state.location.state.welcomeReturn).toBeUndefined();
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  fireEvent.click(screen.getByText("SKIP"));
+  fireEvent.click(screen.getByText("게스트로 시작하기"));
+  fireEvent.click(await screen.findByText("선물 받기"));
+  await screen.findByText("여기는 발견이야!");
+  fireEvent.click(screen.getByText("SKIP"));
+  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: paths.discover, state: null }));
   router.dispose();
 });
 
