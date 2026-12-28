@@ -22,7 +22,7 @@ function Thumb({name,period,view,material,frame}: {material:number;frame:number;
   if(g===0||g===10)return <RoomPopo popoLabel="" direction={0} outfit={g===0?name:undefined} coat={g===10?name:undefined} color={0}/>;
   if ([1,2,5].includes(g)) {
     const [w,h]=dimensions(name);
-    return <span className={styles.sample} style={{width:g===1?Math.min(w*2/3,70):Math.round(w*Math.min(72/w,68/h, g===5?1.4:1)),aspectRatio:w+"/"+h}}><RoomSprite name={name}/></span>;
+    return <span className={styles.sample} style={{width:g===1?Math.min(w*2/3,70):Math.round(w*Math.min(72/w,68/h, g===5?1.4:1)),aspectRatio:w+"/"+h}}><RoomSprite name={name} preview/></span>;
   }
   if(g===9 && i===0)return (
     <span className={styles.scenic} data-han={view===0} data-live="true" aria-hidden="true"

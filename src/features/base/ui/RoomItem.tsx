@@ -5,8 +5,11 @@ import { useGameStore, type Placement, type Room } from "../../progress";
 import { artwork, itemGroup } from "../model/decor";
 import { displayItem, dragTarget, dimensions, directions, modelY, sprites, stage, toolbarCenter } from "../model/room";
 
-export function RoomSprite({ name, direction = 0 }: { name: string; direction?: number }) {
-  if (sprites[name] === "studio" || itemGroup(name) === 5) return <img alt="" draggable={false} src={artwork(name)} style={{width:"100%",height:"100%",objectFit:"contain",imageRendering:"pixelated",transform: direction >= 4 ? "scaleX(-1)" : undefined}} />;
+export function RoomSprite({ name, direction = 0, preview = false }: { name: string; direction?: number; preview?: boolean }) {
+  if (sprites[name] === "studio" || itemGroup(name) === 5) return (
+    <img alt="" draggable={false} loading={preview ? "lazy" : "eager"} src={artwork(name)}
+      style={{width:"100%",height:"100%",objectFit:"contain",imageRendering:"pixelated",transform: direction >= 4 ? "scaleX(-1)" : undefined}} />
+  );
   return (
     <span
       className="rm-object"

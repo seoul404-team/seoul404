@@ -522,14 +522,16 @@ $line: #d1d1d4;
   width: 100%;
   height: min(720px, 91%);
   overflow: auto;
-  padding: 34px $space-side $space-section;
+  padding: 44px $space-side $space-section;
   background: white;
   border-radius: 20px 20px 0 0;
   .rm-handle {
-    display: block;
-    height: 34px;
-    padding-top: 10px;
+    z-index: 1;
+    display: grid;
+    height: 44px;
+    padding-bottom: 20px;
     cursor: pointer;
+    touch-action: manipulation;
   }
   h1 {
     font-size: 20px;
