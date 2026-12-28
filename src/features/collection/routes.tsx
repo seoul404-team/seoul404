@@ -5,8 +5,4 @@ export const collectionRoutes = [
     const { Collection } = await import("./pages/Collection");
     return <Collection />;
   }),
-  deferred("search", async () => {
-    const { Search } = await import("./pages/Search");
-    return <Search />;
-  }),
 ];

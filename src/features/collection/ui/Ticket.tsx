@@ -6,7 +6,7 @@ import { Dialog } from "../../../shared/ui/Dialog";
 import { welcomeCopy } from "../../onboarding";
 import { useGameStore } from "../../progress";
 
-export function Ticket({ onOpen }: { onOpen?: () => void }) {
+export function Ticket() {
   const { state } = useGameStore();
   const { t } = bookCopy(state.language);
   const [open, setOpen] = useState(false);
@@ -16,10 +16,7 @@ export function Ticket({ onOpen }: { onOpen?: () => void }) {
     <>
       <button
         className="rm-ticket"
-        onClick={() => {
-          onOpen?.();
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         <img src="/v8/room/ticket.webp" alt="" />
         <span>

@@ -1,8 +1,7 @@
 @use "../../shared/i18n/typography";
 @use "../../shared/styles/tokens" as *;
 
-.rm-collection,
-.rm-search {
+.rm-collection {
   padding-inline: 24px;
   font-size: 13px;
   .rm-chips {
@@ -98,18 +97,6 @@
     }
   }
 }
-.rm-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding-inline: 15px;
-  background: white;
-  border-radius: 12px;
-  border: $border;
-  color: #aeaeb2;
-  &:not(:lang(ko)) { letter-spacing: -0.01em; }
-}
 .rm-card-grid {
   margin: $space-row 0 $space-section;
   display: grid;
@@ -165,106 +152,6 @@
   max-width: none;
   max-height: none;
 }
-.rm-search {
-  display: flex;
-  position: relative;
-  padding-block: 58px 40px;
-  flex-direction: column;
-  &:not(:lang(ko)) { letter-spacing: -0.01em; }
-  form {
-    display: flex;
-    margin: 0 0 24px -6px;
-    align-items: center;
-    button {
-      display: grid;
-      flex: 0 0 42px;
-      height: 44px;
-      place-items: center;
-      transform: rotate(180deg);
-    }
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-    font-weight: 500;
-    padding: 0 18px;
-    color: $ink;
-    font-size: 14px;
-    &:focus {
-      border-color: $gray;
-      outline: none;
-    }
-  }
-  .rm-chips {
-    margin: 15px 0 26px;
-    gap: $space-button;
-    button {
-      padding: 0 15px;
-      max-width: 100%;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-  }
-  > .v-btn {
-    margin-top: auto;
-    font-size: 14px;
-  }
-}
-.rm-recent {
-  display: flex;
-  justify-content: space-between;
-  line-height: 15px;
-  color: $gray;
-}
-.rm-result {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  padding: 10px 12px;
-  gap: 14px;
-  small {
-    display: block;
-    margin-top: 7px;
-    color: $gray;
-    font-size: 11px;
-  }
-  & + & { box-shadow: 0 -1.5px #d1d1d4; }
-  .rm-art {
-    flex: 0 0 48px;
-    height: 48px;
-    border-radius: 12px;
-    img.rm-street {
-      width: 430px;
-      height: 932px;
-      left: -326px;
-      top: -666px;
-    }
-  }
-}
-.rm-empty {
-  position: absolute;
-  inset: 334px 24px auto;
-  text-align: center;
-  img {
-    display: block;
-    margin: auto;
-    image-rendering: pixelated;
-    filter: contrast(1.12);
-  }
-  h2 {
-    color: #303032;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 21px;
-    margin: 22px 0 13px;
-  }
-  p {
-    color: #8e8e93;
-    font-size: 14px;
-    line-height: 16px;
-  }
-}
 .rm-ticket {
   display: flex;
   align-items: center;
@@ -312,7 +199,7 @@
   transform: rotate(180deg);
 }
 
-.rm-collection, .rm-search {
+.rm-collection {
   @include typography.readable;
   &:not(:lang(ko)) .rm-card-grid {
     button { height: auto; min-height: 140px; }

@@ -474,27 +474,14 @@ it("각 동네의 장소 좌표가 서로 겹치지 않는다", () => {
   }
 });
 
-it("승차권 검색과 기록 삭제는 게임 카드 수 및 기존 저장 데이터를 변경하지 않는다", async () => {
+it("도감에서 승차권을 열어도 게임 카드 수와 기존 저장 데이터를 변경하지 않는다", async () => {
   localStorage.setItem(key, JSON.stringify({ gift: true, onboarded: true, saved: ["tower"] }));
   const router = await visit(paths.collection);
-  expect(screen.getByText("0 / 31")).toBeTruthy();
-  await act(() => router.navigate(paths.search));
-  const input = await screen.findByRole("searchbox");
-  fireEvent.change(input, { target: { value: "승차권" } });
-  fireEvent.click(screen.getByText("서울행 승차권"));
+  fireEvent.click(await screen.findByText("서울행 승차권"));
   expect(screen.getByRole("dialog", { name: "서울행 승차권" })).toBeTruthy();
-  expect(JSON.parse(localStorage.getItem(key)!).recentSearches).toEqual(["승차권"]);
-  cleanup();
+  expect(screen.getByText("0 / 31")).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, saved: ["tower"] });
   router.dispose();
-  vi.resetModules();
-  const reopened = await visit(paths.search);
-  fireEvent.click(screen.getByText("기록 지우기"));
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
-    recentSearches: [],
-    gift: true,
-    saved: ["tower"],
-  });
-  reopened.dispose();
 });
 
 it("안개를 켜면 회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {

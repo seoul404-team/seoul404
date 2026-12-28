@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { findPlace } from "../places";
 import { cardCount, cards } from "./model/cards";
 import { Collection } from "./pages/Collection";
-import { Search } from "./pages/Search";
 import { paths } from "../../shared/navigation/paths";
 import { finish } from "../progress";
 
@@ -53,7 +52,7 @@ it("획득 전 전달된 보상 상태로는 물건을 열 수 없다", () => {
   expect(screen.getByText("0 / 31")).toBeTruthy();
 });
 
-it("보상 카드로 진입하면 그 지역과 획득 카드를 찾고, 검색에서 돌아와도 물건 시트는 다시 열리지 않는다", async () => {
+it("보상 카드로 진입하면 그 지역과 획득 카드를 찾는다", async () => {
   const { game } = cards[0];
   finish(game, "collection-1", { stars: 1, score: 240, unit: "점" });
   const entry = (place: boolean) => ({ pathname: paths.collection, state: { code: game.code, place } });
@@ -67,24 +66,6 @@ it("보상 카드로 진입하면 그 지역과 획득 카드를 찾고, 검색�
   const dialog = screen.getByRole("dialog", { name: game.item });
   expect(within(dialog).getByText("같이 받은 장소").getAttribute("href")).toBe("/places/jamdubong");
   fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
-  expect(screen.queryByText("무엇을 찾고 있냥?")).toBeNull();
-  item.unmount();
-
-  render(<MemoryRouter initialEntries={[paths.collection, paths.search]}>
-    <Routes>
-      <Route path={paths.collection} element={<Collection />} />
-      <Route path={paths.search} element={<Search />} />
-    </Routes>
-  </MemoryRouter>);
-  const search = await screen.findByRole("searchbox");
-  fireEvent.change(search, { target: { value: "자물쇠" } });
-  fireEvent.submit(search.closest("form")!);
-  fireEvent.change(search, { target: { value: "김밥" } });
-  expect(screen.getByText("최근 찾은 것")).toBeTruthy();
-  expect(screen.getByText("찾는 카드가 없어요")).toBeTruthy();
-  fireEvent.click(screen.getByText("자물쇠"));
-  expect(screen.queryByText("찾는 카드가 없어요")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
-  expect(await screen.findByText("카드 2 / 6")).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
+  item.unmount();
 });

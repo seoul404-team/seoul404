@@ -47,6 +47,5 @@ export type State = {
   onboarded: boolean;
   gift: boolean;
   welcomeStep?: "language" | "story" | "guest" | "gift" | "discover" | "guides" | "base" | "my" | "collection";
-  recentSearches?: string[];
   runs: Run[];
 };

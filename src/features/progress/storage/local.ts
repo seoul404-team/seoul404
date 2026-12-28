@@ -31,7 +31,6 @@ function restore(raw: Partial<State>): State {
   }));
   state.equipped = strings(raw.equipped);
   if (!isPopoBackground(raw.background)) delete state.background;
-  if (raw.recentSearches) state.recentSearches = strings(raw.recentSearches);
 
   const viewable = (chapter: unknown) =>
     Number.isInteger(chapter) && Number(chapter) >= 1 && Number(chapter) < chapters.length;
