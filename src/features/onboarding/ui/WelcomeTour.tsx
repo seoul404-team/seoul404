@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
+import { destination, Entry } from "../pages/Entry";
 import { welcomeCopy } from "../model/copy";
 import { tourSteps, type TourPage } from "../model/tour";
 
@@ -27,6 +28,13 @@ function measure(dialog: HTMLElement, targets: string[], pad = 0): Hole[] {
 }
 
 export function WelcomeTour({ page }: { page: TourPage }) {
+  const { state } = useGameStore();
+  // 이 탭이나 다른 탭에서 이미 완료했다면 이전 방문 기록의 안내를 다시 열지 않는다.
+  const repeat = useLocation().state?.repeatTour;
+  return state.onboarded && !repeat ? <Entry /> : <ActiveTour page={page} />;
+}
+
+function ActiveTour({ page }: { page: TourPage }) {
   const { state, update } = useGameStore();
   const { state: view } = useLocation();
   const navigate = useNavigate();
@@ -74,15 +82,21 @@ export function WelcomeTour({ page }: { page: TourPage }) {
   const bubbleTop = Math.min(Math.max(60, height - 210), holes.length ? bottom + 24 : 194);
 
   function finish() {
-    if (!state.onboarded) update({ onboarded: true, welcomeStep: undefined });
-    navigate(paths.discover, { replace: true });
+    if (view?.repeatTour) {
+      navigate(destination(view.welcomeReturn), { replace: true });
+      return;
+    }
+    update({ onboarded: true, welcomeStep: undefined });
   }
   function advance() {
     const next = tourSteps[index + 1];
     if (!next) return finish();
     // 가이드는 저장 단계에 없으므로, 여기서 멈추면 다음에 발견부터 다시 안내한다.
     if (!state.onboarded && next.page !== page && next.page !== "guides") update({ welcomeStep: next.page });
-    navigate(paths[next.page], { replace: true, state: { welcomeTour: true, tourStep: next.id, ...next.view } });
+    navigate(paths[next.page], {
+      replace: true,
+      state: { welcomeTour: true, repeatTour: view?.repeatTour, welcomeReturn: view?.welcomeReturn, tourStep: next.id, ...next.view },
+    });
   }
   return (
     <dialog

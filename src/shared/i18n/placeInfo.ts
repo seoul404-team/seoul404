@@ -29,9 +29,9 @@ const stations: Record<string, Text> = {
   "한양대": ["Hanyang Univ.", "漢陽大", "汉阳大学"],
   "응봉": ["Eungbong", "鷹峰", "鹰峰"],
   "어린이대공원": ["Children’s Grand Park", "子ども大公園", "儿童大公园"],
-  "종로3가": ["Jongno 3-ga", "鍾路3街", "钟路3街"],
-  "을지로3가": ["Euljiro 3-ga", "乙支路3街", "乙支路3街"],
-  "을지로4가": ["Euljiro 4-ga", "乙支路4街", "乙支路4街"],
+  "종로3가": ["Jongno 3-ga", "鍾路 3 街", "钟路 3 街"],
+  "을지로3가": ["Euljiro 3-ga", "乙支路 3 街", "乙支路 3 街"],
+  "을지로4가": ["Euljiro 4-ga", "乙支路 4 街", "乙支路 4 街"],
   "을지로입구": ["Euljiro 1-ga", "乙支路入口", "乙支路入口"],
   "혜화": ["Hyehwa", "恵化", "惠化"],
 };
@@ -40,7 +40,7 @@ const stops: Record<string, Text> = {
   "남산서울타워": ["Namsan Seoul Tower", "南山ソウルタワー", "南山首尔塔"],
   "남산도서관": ["Namsan Library", "南山図書館", "南山图书馆"],
   "해방촌오거리": ["Haebangchon Five-way Intersection", "解放村五差路", "解放村五岔路口"],
-  "월드컵파크3단지정문": ["World Cup Park Complex 3 Main Gate", "ワールドカップパーク3団地正門", "世界杯公园3小区正门"],
+  "월드컵파크3단지정문": ["World Cup Park Complex 3 Main Gate", "ワールドカップパーク 3 団地正門", "世界杯公园 3 小区正门"],
   "월드컵공원입구": ["World Cup Park Entrance", "ワールドカップ公園入口", "世界杯公园入口"],
   "한강공원입구": ["Hangang Park Entrance", "漢江公園入口", "汉江公园入口"],
   "뚝도아리수정수센터 수도박물관": ["Waterworks Museum", "水道博物館", "自来水博物馆"],
@@ -52,7 +52,7 @@ const words: Record<string, Text> = {
   "스튜디오 청담점": ["Studio Cheongdam", "スタジオ清潭店", "Studio清潭店"],
   "국가유산청 안내": ["per Korea Heritage Service", "国家遺産庁の案内", "国家遗产厅信息"],
   "공원 대표 핀": ["main park point", "公園の代表地点", "公园代表地点"],
-  "LCDC SEOUL 2층": ["LCDC SEOUL 2F", "LCDC SEOUL 2階", "LCDC SEOUL 2楼"],
+  "LCDC SEOUL 2층": ["LCDC SEOUL 2F", "LCDC SEOUL 2 階", "LCDC SEOUL 2 楼"],
   "무료": ["Free", "無料", "免费"],
   "메뉴별 상이": ["Varies by menu item", "メニューにより異なる", "因菜品而异"],
   "도서별 상이": ["Varies by book", "本により異なる", "因图书而异"],
@@ -78,9 +78,9 @@ const products: Record<string, Text> = {
   "대인 왕복": ["Adult round trip", "大人 往復", "成人往返"],
   "남산왕돈까스": ["Namsan king pork cutlet", "南山ワンとんかつ", "南山王炸猪排"],
   "한우 육회 비빔밥": ["Hanwoo beef tartare bibimbap", "韓牛ユッケビビンバ", "韩牛生拌牛肉拌饭"],
-  "더백버거": ["The 100 Burger", "ザ・ベクバーガー", "The 100汉堡"],
+  "더백버거": ["The 100 Burger", "ザ・ベクバーガー", "The 100 汉堡"],
   "우동샐러드": ["Udon salad", "うどんサラダ", "乌冬沙拉"],
-  "차돌박이 150g": ["Beef brisket 150g", "チャドルバギ（牛バラ）150g", "牛胸肉150g"],
+  "차돌박이 150g": ["Beef brisket 150g", "チャドルバギ（牛バラ）150g", "牛胸肉 150g"],
   "잔치국수": ["Janchi-guksu (warm noodle soup)", "チャンチグクス", "宴会面"],
   "아메리카노": ["Americano", "アメリカーノ", "美式咖啡"],
   "아메리카노 R": ["Americano (R)", "アメリカーノ R", "美式咖啡 R"],
@@ -97,13 +97,13 @@ const products: Record<string, Text> = {
   "잠봉뵈르": ["Jambon-beurre", "ジャンボンブール", "火腿黄油三明治"],
   "씨앗호떡": ["Seed hotteok", "シアッホットク", "果仁糖饼"],
   "얼그레이 크림빵": ["Earl Grey cream bread", "アールグレイクリームパン", "伯爵茶奶油面包"],
-  "두 가지 맛": ["Two flavors", "2種類の味", "两种口味"],
+  "두 가지 맛": ["Two flavors", "2 種類の味", "两种口味"],
   "밤모스": ["Bam-moss (chestnut) bagel", "バムモス（栗）", "栗子Bam-moss"],
   "플랫캬라멜": ["Flat caramel", "フラットキャラメル", "焦糖馥芮白"],
   "카페오레": ["Café au lait", "カフェオレ", "欧蕾咖啡"],
   "즉석우동": ["Instant-cooked udon", "即席うどん", "现煮乌冬"],
   "성인": ["Adult", "大人", "成人"],
-  "1인": ["Per person", "1人", "每人"],
+  "1인": ["Per person", "1 人", "每人"],
   "매운 소곱창 쌀국수": ["Spicy beef intestine rice noodles", "辛い牛ホルモンの米麺", "辣牛小肠米粉"],
   "등심돈카츠": ["Pork loin cutlet", "ロースとんかつ", "大里脊炸猪排"],
   "아보카도 버거 세트": ["Avocado burger set", "アボカドバーガーセット", "牛油果汉堡套餐"],
@@ -125,16 +125,16 @@ const products: Record<string, Text> = {
   "브륄레 휘낭시에": ["Brûlée financier", "ブリュレフィナンシェ", "焦糖费南雪"],
   "평양냉면": ["Pyongyang cold noodles", "平壌冷麺", "平壤冷面"],
   "냉면": ["Cold noodles", "冷麺", "冷面"],
-  "양념소갈비 250g": ["Marinated beef galbi 250g", "味付け牛カルビ 250g", "调味牛排骨250g"],
+  "양념소갈비 250g": ["Marinated beef galbi 250g", "味付け牛カルビ 250g", "调味牛排骨 250g"],
   "순대국밥 보통": ["Sundae rice soup (regular)", "スンデクッパ 並", "米肠汤饭（普通）"],
   "점심 김치찌개": ["Lunch kimchi stew", "ランチのキムチチゲ", "午餐泡菜汤"],
   "칼국수": ["Kalguksu (knife-cut noodles)", "カルグクス", "刀切面"],
   "평일 점심": ["Weekday lunch", "平日ランチ", "平日午餐"],
   "짜장면": ["Jajangmyeon", "ジャージャー麺", "炸酱面"],
-  "꿀꺽 330ml": ["Kkulkkeok beer 330ml", "クルコク 330ml", "Kkulkkeok啤酒330ml"],
+  "꿀꺽 330ml": ["Kkulkkeok beer 330ml", "クルコク 330ml", "Kkulkkeok啤酒 330ml"],
   "돼지곰탕 중": ["Pork gomtang (M)", "テジコムタン 中", "猪肉汤饭（中）"],
   "호랑이싱글라떼": ["Horangi single latte", "ホランイシングルラテ", "Horangi单份拿铁"],
-  "챔프커피 8oz": ["Champ Coffee 8oz", "チャンプコーヒー 8oz", "Champ咖啡8oz"],
+  "챔프커피 8oz": ["Champ Coffee 8oz", "チャンプコーヒー 8oz", "Champ咖啡 8oz"],
   "수정과인가베": ["Sujeonggwa coffee", "水正果コーヒー", "水正果咖啡"],
   "무스 오미자": ["Omija mousse", "五味子ムース", "五味子慕斯"],
   "호두단팥": ["Walnut red bean bun", "クルミあんパン", "核桃红豆包"],
@@ -151,13 +151,14 @@ function direction(value: string, index: Index): string {
   if (walk) return [`${walk[1] ? "About " : ""}${walk[2]} min walk`, `徒歩${walk[1] ? "約" : ""}${walk[2]}分`, `步行${walk[1] ? "约" : ""}${walk[2]}分钟`][index];
   const exit = value.match(/^(.+)역 (\d+(?:-\d+)?)번출구$/);
   const station = exit && stations[exit[1]];
-  if (station) return [`${station[0]} Station Exit ${exit[2]}`, `${station[1]}駅 ${exit[2]}番出口`, `${station[2]}站${exit[2]}号出口`][index];
+  if (station) return [`${station[0]} Station Exit ${exit[2]}`, `${station[1]}駅 ${exit[2]} 番出口`, `${station[2]}站 ${exit[2]} 号出口`][index];
   const stop = stops[value.replace(/ 정류장$/, "")];
   if (stop) return [`${stop[0]} stop`, `${stop[1]} 停留所`, `${stop[2]}公交站`][index];
   // 버스 번호 사이의 가운뎃점과 마을버스 이름을 읽기 쉽게 바꾼다.
   if (/^[\d가-힣A-Z·]+$/.test(value) && /\d/.test(value)) {
     const buses = value.replace(/용산|마포/g, name => lineBuses[name]).replaceAll("·", ", ");
-    return [`Bus ${buses}`, `バス ${buses}`, `公交${buses}`][index];
+    const gap = /^\d/.test(buses) ? "\u2009" : " ";
+    return [`Bus ${buses}`, `バス${gap}${buses}`, `公交${gap}${buses}`][index];
   }
   return word(value, index);
 }
@@ -176,6 +177,6 @@ export function translatePrice(text: string, index: Index): string {
     const product = price && products[price[1]];
     if (!product) return word(part, index);
     const [, , won, from] = price;
-    return [`${product[0]} ${from ? "from " : ""}₩${won}`, `${product[1]} ${won}ウォン${from ? "から" : ""}`, `${product[2]} ${won}韩元${from ? "起" : ""}`][index];
+    return [`${product[0]} ${from ? "from " : ""}₩${won}`, `${product[1]} ${won} ウォン${from ? "から" : ""}`, `${product[2]} ${won} 韩元${from ? "起" : ""}`][index];
   }).join(" · ");
 }

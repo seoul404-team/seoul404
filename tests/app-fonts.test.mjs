@@ -15,6 +15,13 @@ it("장소 목록과 앱 화면은 작은 WOFF2를 사용하고 새 글자는 �
     expect(font.source.length).toBeLessThan(100_000);
     expect(css).toContain(font.fileName);
   }
+  const body = output.find((file) => /^assets\/PretendardVariable-.*\.woff2$/.test(file.fileName) && file.source.length < 250_000);
+  expect(body).toBeDefined();
+  expect(css).toContain(body.fileName);
+  const faces = css.match(/@font-face\s*\{[^}]*Pretendard[^}]*\}/g);
+  expect(faces).toHaveLength(2);
+  expect(faces.filter(face => face.includes("unicode-range"))).toHaveLength(1);
+  expect(css).not.toMatch(/font-display:\s*swap/);
   const fallback = css.match(/@font-face\s*\{[^}]*\.ttf[^}]*\}/g);
   expect(fallback).toHaveLength(7);
   const ranges = fallback.map((face) => face.match(/unicode-range:\s*([^;}]+)/i)?.[1]);

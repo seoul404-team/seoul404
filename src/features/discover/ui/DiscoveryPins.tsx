@@ -29,9 +29,9 @@ export function UnlockEffect({ place }: { place: Place }) {
   </>;
 }
 
-export function DiscoveryPin({ place, filter, top, left, label, illustrated, selected, reveal, locked, groupHint, count = 1, inactive, choose }: {
+export function DiscoveryPin({ place, filter, top, left, label, illustrated, compact, selected, reveal, locked, groupHint, count = 1, inactive, choose }: {
   place: Place; filter: string; top: number; left: number; selected: boolean; reveal: boolean; inactive?: boolean; choose: () => void;
-  illustrated: boolean; locked: boolean; groupHint?: string; count?: number;
+  illustrated: boolean; compact?: boolean; locked: boolean; groupHint?: string; count?: number;
   label?: { left: number; top: number; width: number };
 }) {
   const { tr } = useDiscoveryCopy();
@@ -49,7 +49,7 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, sel
       data-active={activeCategory}
       data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · " + tr("잠김") : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id, { gallery: count === 1 })}>
-      {squarePin ? <span className={place.game ? "sm-secret" : "sm-pixel"}>
+      {squarePin ? <span className={place.game ? "sm-secret" : "sm-pixel"} data-compact={compact}>
         <PlaceVisual place={place} src={locked ? place.lockedThumb : undefined} alt="" draggable={false} />
         {reveal && <UnlockEffect place={place} />}
       </span> : selected ? <span className="sm-focus" style={{ backgroundImage: `url("${mapIcon("bubble")}")` }}>

@@ -51,7 +51,7 @@ $line: #d1d1d4;
   gap: 8px;
   h1 {
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 36px;
     margin-right: auto;
   }
@@ -121,6 +121,7 @@ $line: #d1d1d4;
     padding: 8.48px;
   }
   strong {
+    &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
     display: block;
     font-size: 16px;
     font-weight: 600;
@@ -130,6 +131,7 @@ $line: #d1d1d4;
     font-size: 12px;
     color: $gray;
     margin-top: 7px;
+    line-height: 1.4;
   }
   > span {
     margin-left: auto;
@@ -331,6 +333,7 @@ $line: #d1d1d4;
   }
 }
 .tv-facts {
+  p { font: var(--text-body); }
   margin-top: 16px;
   padding-top: 19px;
   border-top: 1px solid #e5e5e7;
@@ -352,7 +355,7 @@ $line: #d1d1d4;
   p,
   h2 {
     font-size: 14px;
-    line-height: 20px;
+    line-height: var(--body-leading, 20px);
   }
   p {
     color: $gray;
@@ -417,12 +420,12 @@ $line: #d1d1d4;
   }
   h2 {
     font-size: 14px;
-    line-height: 20px;
+    line-height: var(--body-leading, 20px);
     margin: 16px 0 4px;
   }
   p {
     font-size: 14px;
-    line-height: 20px;
+    line-height: var(--body-leading, 20px);
     color: $gray;
   }
   .tv-title {

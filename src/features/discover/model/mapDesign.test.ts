@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { drawMapTile } from "./mapDesign";
+
+vi.mock("@mapbox/vector-tile", () => {
+  function layer(kind: string, x: number, type = 3) {
+    return {
+      extent: 4096, length: 1,
+      feature: () => ({
+        type, properties: { kind, name: "동호대교", ref: "41" },
+        loadGeometry: () => [[{ x, y: 0 }, { x: x + 5, y: 5 }, { x, y: 10 }]],
+      }),
+    };
+  }
+  return {
+    VectorTile: class {
+      layers = {
+        land: layer("park", 10), water_polygons: layer("river", 20), streets: layer("primary", 30, 2),
+        street_labels: layer("primary", 40, 2), pois: layer("cafe", 50, 1), buildings: layer("building", 60),
+      };
+    },
+  };
+});
+
+class TestPath {
+  starts: number[] = [];
+  moveTo(x: number) { this.starts.push(x); }
+  lineTo() {}
+  closePath() {}
+}
+
+function target() {
+  const canvas = document.createElement("canvas");
+  const paint = new Map<number, string>();
+  const context = {
+    fillStyle: "", strokeStyle: "", fillRect: vi.fn(), setTransform: vi.fn(),
+    fill(path: TestPath) { for (const x of path.starts) paint.set(x, this.fillStyle); },
+    stroke(path: TestPath) { for (const x of path.starts) paint.set(x, this.strokeStyle); },
+  };
+  vi.spyOn(canvas, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
+  return { canvas, paint };
+}
+
+const request = vi.fn(async () => new Response(new ArrayBuffer(0)));
+beforeEach(() => {
+  vi.stubGlobal("Worker", undefined);
+  vi.stubGlobal("Path2D", TestPath);
+  vi.stubGlobal("fetch", request.mockClear());
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("표식과 건물 이름을 제외하고 녹지와 수면, 도로만 채색한다", async () => {
+  const { canvas, paint } = target();
+  await drawMapTile(canvas, 27944, 12693, 15, new AbortController().signal);
+  expect(paint).toEqual(new Map([[10, "#d9ebd3"], [20, "#bddfea"], [30, "#ffffff"]]));
+});
+
+it("이웃 타일이 원본 요청을 공유하고 취소된 캔버스에는 그리지 않는다", async () => {
+  const old = target(), next = target();
+  const controller = new AbortController();
+  const signal = new AbortController().signal;
+  const first = drawMapTile(old.canvas, 27960, 12693, 15, controller.signal);
+  const second = drawMapTile(next.canvas, 27961, 12693, 15, signal);
+  controller.abort();
+  await Promise.all([first, second]);
+  expect(old.canvas.getContext).not.toHaveBeenCalled();
+  expect(next.paint.size).toBe(3);
+  await drawMapTile(target().canvas, 27960, 12693, 15, signal);
+  expect(request).toHaveBeenCalledOnce();
+});
+
+it("원본 응답 오류가 나면 같은 위치를 다시 요청할 수 있다", async () => {
+  request.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  const { canvas, paint } = target();
+  const draw = () => drawMapTile(canvas, 27984, 12693, 15, new AbortController().signal);
+  await expect(draw()).rejects.toThrow();
+  expect(paint.size).toBe(0);
+  await draw();
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(paint.size).toBe(3);
+});

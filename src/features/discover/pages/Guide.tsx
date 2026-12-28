@@ -3,6 +3,8 @@ import { Link, useLocation, useParams } from "react-router";
 import { useEffect, useRef } from "react";
 import { href, paths } from "../../../shared/navigation/paths";
 import { useBack } from "../../../shared/navigation/useBack";
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { mapIcon } from "../ui/mapArt";
 import { Missing } from "../../../shared/ui/Missing";
 import { games, gameTitle } from "../../games";
 import { useGameStore } from "../../progress";
@@ -38,7 +40,7 @@ export function Guide() {
       >
         <header>
           <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)} · {data.steps.length}{tr("스텝")}</p></div>
-          <button type="button" aria-label={backLabel} onClick={back}>×</button>
+          <button type="button" aria-label={backLabel} onClick={back}><img src={mapIcon("close")} width="16" height="16" alt="" /></button>
         </header>
         <div className={styles.steps}>
           {data.steps.map(([title, caption], i) => (
@@ -54,9 +56,9 @@ export function Guide() {
           <Link className={styles.practice}
             to={canPlay(practice.code) ? href.tutorial(practice.code) : paths.exploration}
             state={canPlay(practice.code) ? undefined : { code: practice.code }}>
-            <img src={`/v8/confirmed/guide-${data.id === "metro" ? "subway" : data.id}-2.webp`} alt="" />
+            <img src={`/v8/confirmed/guide-${data.id === "metro" ? "subway" : data.id}-2.webp`} width="72" height="72" alt="" />
             <span><small>{tr("게임으로 연습해 봐요")}</small><strong>{gameTitle(practice).replace(practice.name, tr(practice.name))}</strong></span>
-            <b aria-hidden="true" />
+            <b aria-hidden="true"><LineIcon name="chevron-right" size={18} /></b>
           </Link>
         )}
         {data.id === "emergency" && <Link className="v-btn" to={paths.emergency}>{tr("긴급 연락처")}</Link>}

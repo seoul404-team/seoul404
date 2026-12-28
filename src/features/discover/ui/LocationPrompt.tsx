@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
 import { requestLocation, type LocationIssue } from "../model/location";
 import { useMapSize } from "../hooks/useMapSize";
-import { atTileZoom, tileSize, visibleTiles, type Fix, type View } from "../model/streetMap";
+import { type Fix, type View } from "../model/streetMap";
+import { Tiles } from "./Tiles";
 import { locationPopo, mapIcon } from "./mapArt";
 import "./locationPrompt.scss";
 
@@ -40,10 +41,7 @@ function LocationPreview({ view }: { view: View }) {
   const { tr } = useDiscoveryCopy();
   const { ref, size } = useMapSize(locationPreviewSize);
   return <div ref={ref} className="dm-location-preview">
-    {visibleTiles(atTileZoom(view), size).map(({ src, top, left }) =>
-      <img key={src} src={src} crossOrigin="anonymous" alt="" width={tileSize} height={tileSize}
-        style={{ left, top }} draggable={false} onError={e => { e.currentTarget.hidden = true; }} />
-    )}
+    <Tiles view={view} size={size} preview />
     <span>{tr("위치 표시 예시")}</span>
   </div>;
 }

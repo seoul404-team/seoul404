@@ -12,6 +12,24 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it.each([
+  { stars: 2, score: 420, opened: "잠두봉 포토아일랜드" },
+  { stars: 3, score: 720, opened: "일미집" },
+])("일미집을 목표로 시작한 첫 판에서 별 $stars개를 받으면 $opened 핀이 열린다", async ({ stars, score, opened }) => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish } = await import("../src/features/progress");
+  finish(games[0], "from-ilmi", { stars, score, unit: "m" });
+  const router = createMemoryRouter(createSeoulRoutes(), {
+    initialEntries: [{ pathname: href.result("from-ilmi"), state: { secretPin: "ilmi" } }],
+  });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(await screen.findByText("카드 받기"));
+  fireEvent.click(await screen.findByText("숨은 명소가 열렸어요!"));
+  expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain(opened);
+  if (stars < 3) expect(screen.queryByText("일미집")).toBeNull();
+  router.dispose();
+});
+
 it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으로 이어진다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish } = await import("../src/features/progress");

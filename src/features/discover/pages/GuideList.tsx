@@ -6,23 +6,29 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { areas, title } from "../../places";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { popoTheme } from "../../../shared/assets/popo";
 import { guides } from "../data/guides";
 
+const nearbyTips: Record<string, [string, string]> = {
+  namsan: ["해방촌 신흥시장 8분", "명동역 10분"],
+  mangwon: ["망원시장 3분", "망원역 5분"],
+};
+
+const searchText = (value: string) => value.replaceAll("\u2009", "").toLowerCase();
+
 export function GuideList({ background = false }: { background?: boolean }) {
-  const { lang, tr } = guideCopy(useGameStore().state.language);
+  const { language, color } = useGameStore().state;
+  const { lang, tr } = guideCopy(language);
   const { state } = useLocation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
   const listState = state?.guideList ?? state;
-  const area = areas.includes(listState?.area) ? listState.area as string : undefined;
-  const namsan = !area || area === "namsan";
-  const picks = [
-    ["cash", "시장에서 현금 내기", "guide-cash-3", area === "mangwon" ? "망원시장 3분" : namsan ? "해방촌 신흥시장 8분" : "시장 3분"],
-    ["subway", "지하철 타기", "guide-subway-1", area === "mangwon" ? "망원역 5분" : namsan ? "명동역 10분" : "지하철역 5분"],
-    ["kiosk", "키오스크로 주문하기", "guide-kiosk-1", "근처 식당 2분"],
-  ];
-  const first = area === "gangnam" || area === "seongsu" ? "kiosk" : area === "namsan" ? "subway" : "cash";
-  picks.sort(([a], [b]) => Number(b === first) - Number(a === first));
+  const area = areas.includes(listState?.area) ? listState.area as string : "namsan";
+  const [market, station] = nearbyTips[area] ?? ["시장", "지하철역"];
+  const cash = ["cash", "시장에서 현금 내기", "guide-cash-3", market];
+  const subway = ["subway", "지하철 타기", "guide-subway-1", station];
+  const kiosk = ["kiosk", "키오스크로 주문하기", "guide-kiosk-1", "근처 식당 2분"];
+  const picks = area === "gangnam" || area === "seongsu" ? [kiosk, cash, subway] : [cash, subway, kiosk];
   const type = listState?.type ?? "전체";
   const query: string = listState?.query ?? "";
   const guideList = { area, type, query };
@@ -54,7 +60,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
   const list = guides.filter(
     (g) =>
       (type === "전체" || type === g.type) &&
-      [g.title, g.label, g.type, g.tip, ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+      searchText([g.title, g.label, g.type, g.tip, ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ")).includes(searchText(query.trim())),
   );
   return (
     <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>
@@ -70,14 +76,17 @@ export function GuideList({ background = false }: { background?: boolean }) {
         />
       </label>
       <p className="tv-guide-pick-label">
-        <strong><LineIcon name="map-pin" size={16} />{tr(title(area ?? "namsan"))} {tr("추천 가이드")}</strong>
+        <strong style={popoTheme(color)}>
+          <span aria-hidden="true" className="tv-guide-pin" />
+          {tr(title(area))} {tr("추천 가이드")}
+        </strong>
         {tr("여기서 필요한 가이드예요")}
       </p>
       <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks" role="navigation" aria-label={tr("동네 추천 가이드")}>
         {picks.map(([id, label, image, caption]) => (
           <Link key={id} to={href.guide(id)} state={{ guideList }} onClick={event => openGuide(event, id)}>
             <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />
-            <strong>{tr(label)}</strong><small>{tr(caption)}</small>
+            <strong>{tr(label)}</strong>{" "}<small>{tr(caption)}</small>
           </Link>
         ))}
       </HorizontalScroll>

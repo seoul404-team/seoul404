@@ -11,7 +11,7 @@ export async function shareImage(count: string, stats: string) {
   const [room, cat, logo] = await Promise.all(["room", "seated", "logo"].map(loadImage));
   await Promise.all([
     document.fonts.load("700 16px Paperlogy"),
-    document.fonts.load("400 13px Paperlogy"),
+    document.fonts.load("400 13px Pretendard"),
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = 600;
@@ -25,10 +25,12 @@ export async function shareImage(count: string, stats: string) {
   ctx.drawImage(cat, 102, 159, 96, 106);
   ctx.drawImage(logo, 20, 440);
   ctx.fillStyle = "#1c1c1e";
+  ctx.letterSpacing = "-0.4px";
   ctx.font = "700 16px Paperlogy";
   ctx.fillText(count, 20, 357);
   ctx.fillStyle = "#636366";
-  ctx.font = "400 13px Paperlogy";
+  ctx.letterSpacing = "-0.26px";
+  ctx.font = "400 13px Pretendard";
   ctx.fillText(stats, 20, 388);
   return canvas.toDataURL("image/png");
 }

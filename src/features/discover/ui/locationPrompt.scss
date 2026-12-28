@@ -79,7 +79,6 @@
     background: white;
     outline: $border;
     outline-offset: -1.5px;
-    img { position: absolute; filter: grayscale(1); opacity: .35; }
     span {
       position: absolute;
       left: 10px;
@@ -134,7 +133,7 @@
   }
   &[data-step="denied"] section {
     padding-top: 36px;
-    letter-spacing: -.01em;
+    &:not(:lang(ko)) { letter-spacing: -.01em; }
     .dm-location-popo { margin-bottom: 18px; }
     .dm-location-popo img { height: 68px; }
     .dm-location-popo::before, .dm-location-popo::after {

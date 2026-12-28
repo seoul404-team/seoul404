@@ -1,3 +1,4 @@
+import { popoTheme } from "../../../shared/assets/popo";
 import { myCopy } from "../data/copy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
@@ -11,7 +12,7 @@ import { Switch } from "../ui/Switch";
 
 // 첫 진입과 긴급 연락처 직행 모두 같은 원화를 추가 요청 없이 표시한다.
 const myArt = import.meta.glob<string>([
-  "/public/v8/profile/{Phone,Mark,Flag,Globe,Sound,Pin,Star,Link}.svg",
+  "/public/v8/profile/{CallPhone,Mark,Flag,Globe,Sound,Pin,Star,Link}.svg",
   "/public/v8/{stamp,empty}-*.webp",
 ], { eager: true, query: "?inline", import: "default" });
 
@@ -28,7 +29,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
     .map((x) => String(x).padStart(2, "0"))
     .join(".");
   const rows = [
-    ["Phone", t.emergency, paths.emergency, "112 · 119 · 1345 · " + t.embassy],
+    ["CallPhone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"],
     ["Mark", t.saved, paths.saved, t.count(savedCount)],
     ["Flag", t.country, paths.nationality, countryName(state.country, t.lang) || t.none],
     ["Globe", t.language, paths.language, state.language],
@@ -43,7 +44,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <header>
           <h1>{t.my}</h1>
         </header>
-        <Link className="pr-pass" to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
+        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
           <span>
             <Portrait color={state.color} />
             <svg className="pr-color-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
@@ -87,7 +88,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
               </>
             );
             return to ? (
-              <Link key={title} to={to}>
+              <Link key={title} to={to} className={to === paths.emergency ? "pr-emergency-link" : undefined}>
                 {label}
                 {to === paths.location ? (
                   <span className="pr-switch" data-enabled={state.location} aria-hidden="true" />

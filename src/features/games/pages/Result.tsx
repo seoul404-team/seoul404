@@ -73,9 +73,13 @@ export function Result() {
       : `최고 ${points(Math.max(state.highs[code] ?? 0, run.score))}`;
   const next = nextAfter(code);
   const nextGame = games.find((g) => g.code === next)!;
-  const extra = !run.first && gameSecrets(code).find(p =>
+  const secrets = gameSecrets(code);
+  const requested = secrets.find(p => p.id === location.state?.secretPin);
+  const target = requested && { secretPin: requested.id };
+  const earned = secrets.filter(p =>
     requiredStars(p) > run.stars - run.delta && requiredStars(p) <= run.stars
   );
+  const extra = !run.first && (earned.find(p => p === requested) ?? earned[0]);
   const primary: { to: string; label: string; sub?: string; next?: boolean } = extra ? { to: paths.discover, label: "지도에서 보기", sub: extra.name + " 열림" } : run.first
     ? { to: href.cards(run.id), label: "카드 받기" }
     : pendingChapter
@@ -117,14 +121,14 @@ export function Result() {
       <footer className={styles.actions}>
         {win ? (
           <>
-            <Link to={href.play(code)} replace>다시 플레이</Link>
-            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : undefined} replace className={styles.primary} aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
+            <Link to={href.play(code)} state={target} replace>다시 플레이</Link>
+            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : run.first ? target : undefined} replace className={styles.primary} aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
               {run.first && <NewBadge className={styles.badge} />}
               {primary.sub && <small>{primary.sub}</small>}
               {primary.next ? <span className={styles.next}>{primary.label}</span> : primary.label}
             </Link>
           </>
-        ) : <Link className={styles.primary} to={href.play(code)} replace>다시 하기</Link>}
+        ) : <Link className={styles.primary} to={href.play(code)} state={target} replace>다시 하기</Link>}
       </footer>
     </section>
   );

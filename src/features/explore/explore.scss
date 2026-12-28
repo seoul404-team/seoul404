@@ -237,7 +237,7 @@
   color: white;
   text-shadow: 0 2px 2px #0007;
   text-align: center;
-  font: 600 20px/24px Paperlogy, sans-serif;
+  font: 600 20px/24px var(--font-body);
 
   // 도감과 바닥 그림자는 Figma 3783:29842, 3783:29841의 같은 주기로 움직인다.
   &::before {
@@ -311,8 +311,8 @@
   grid-template-rows: 80px minmax(0, 1fr) auto;
   background: white;
   color: $ink;
-  font: 400 15px/1.2 "Seoul404 Noto KR", "Noto Sans KR", system-ui, sans-serif;
-  letter-spacing: normal;
+  font: var(--text-body);
+  &:not(:lang(ko)) { letter-spacing: normal; }
 
   header {
     display: flex;

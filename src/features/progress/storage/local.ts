@@ -19,6 +19,8 @@ function restore(raw: Partial<State>): State {
   const nickname = hasName ? raw.nickname : undefined;
   const defaults = initialState(nickname && !raw.nicknameEdited ? migrateGuestName(nickname) : nickname);
   const state = { ...defaults, ...raw, nickname: defaults.nickname };
+  // 이전 안내에서 가이드까지 본 사용자는 다음 단계인 기지부터 이어간다.
+  if ((raw.welcomeStep as string | undefined) === "guides") state.welcomeStep = "base";
   state.saved = strings(raw.saved);
   state.saveGroups = Array.isArray(raw.saveGroups) ? raw.saveGroups.filter(g =>
     g && typeof g.id === "string" && typeof g.name === "string" && g.name.trim() &&
@@ -81,6 +83,29 @@ function restore(raw: Partial<State>): State {
 function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<State> {
   const { best, plays, highs, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
   return profile;
+}
+
+// 탭 간 확인에서는 초기화나 마이그레이션을 실행하지 않는다.
+export function completedVisit(): State | undefined {
+  try {
+    const raw = localStorage.getItem(key);
+    const stored = raw && JSON.parse(raw);
+    if (stored?.onboarded === true) return restore(stored);
+  } catch {
+    // 저장소를 사용할 수 없으면 현재 탭의 상태를 유지한다.
+  }
+}
+
+export function watchCompletedVisit(sync: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key === key) sync();
+  }
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("pageshow", sync);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("pageshow", sync);
+  };
 }
 
 export function load(): State {

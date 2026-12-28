@@ -1,16 +1,17 @@
 @use "./fonts/ranges";
+@use "./fonts/body-ranges";
 
 @mixin app-font($family, $weight, $name) {
   @font-face {
     font-family: $family;
     font-weight: $weight;
-    font-display: swap;
+    font-display: fallback;
     src: url("./fonts/#{$name}.woff2") format("woff2");
   }
   @font-face {
     font-family: $family;
     font-weight: $weight;
-    font-display: swap;
+    font-display: fallback;
     src: url("/v8/fonts/#{$name}.ttf") format("truetype");
     unicode-range: #{ranges.$extra};
   }
@@ -26,16 +27,28 @@
   font-family: Galmuri9;
   font-style: normal;
   font-weight: 400;
-  font-display: optional;
+  font-display: fallback;
   src: url("/v8/fonts/Galmuri9.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Seoul404 Noto KR";
-  font-weight: 400 700;
-  font-display: optional;
-  src: url("../../features/games/engine/media/NotoSansKR.woff2") format("woff2");
+  font-family: Pretendard;
+  font-weight: 100 900;
+  font-display: fallback;
+  src: url("./fonts/PretendardVariable.woff2") format("woff2");
+}
+@font-face {
+  font-family: Pretendard;
+  font-weight: 100 900;
+  font-display: fallback;
+  unicode-range: #{body-ranges.$extra};
+  src: url("../../features/games/engine/media/PretendardVariable.woff2") format("woff2");
 }
 :root {
+  --tracking-title: -0.025em;
+  --tracking-body: -0.02em;
+  --font-title: Paperlogy, system-ui, sans-serif;
+  --font-body: Pretendard, system-ui, sans-serif;
+  --text-body: 400 14px/20px var(--font-body);
   color-scheme: only light;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -44,6 +57,8 @@
   --app-width: min(100vw - var(--safe-left) - var(--safe-right), 26.875rem);
   --app-height: min(100vh, 58.25rem);
   --app-radius: 1.75rem;
+  --nav-height: 70px;
+  --interaction-lime: #d9ff50;
   --nav-bottom: max(29px, var(--safe-bottom));
   @supports (height: 100dvh) and (width: 100dvw) {
     --app-width: min(100dvw - var(--safe-left) - var(--safe-right), 26.875rem);
@@ -74,12 +89,13 @@ h4,
 p {
   margin: 0;
 }
+h1, h2, h3, .v-tabs {
+  line-height: 1.4;
+  font-family: var(--font-title);
+}
 body {
-  font:
-    400 16px/1.4 Paperlogy,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.02em;
+  font: var(--text-body);
+  letter-spacing: var(--tracking-body);
   background: #dddeda;
   color: #1c1c1e;
   word-break: keep-all;
@@ -98,6 +114,17 @@ select {
   padding: 0;
   text-decoration: none;
 }
+// 상속된 px 값 대신 각 요소의 글자 크기로 자간을 계산한다.
+:lang(ko) {
+  letter-spacing: var(--tracking-body);
+}
+:is(h1, h2, h3):lang(ko) {
+  letter-spacing: var(--tracking-title);
+  small {
+    font-family: var(--font-body);
+    letter-spacing: var(--tracking-body);
+  }
+}
 button,
 a {
   cursor: pointer;
@@ -114,14 +141,34 @@ button:active:not(:disabled),
 a:active {
   filter: brightness(0.92);
 }
+// 드래그한 글자는 내가 고른 포포에 맞춘 색으로 칠한다. 색은 Shell이 내려 준다.
+::selection {
+  background-color: var(--popo-mark, var(--interaction-lime));
+  color: var(--popo-marked, #000);
+}
+// 테두리가 놓이는 주변 배경에 맞춰 포커스 색상을 상속한다.
+.pr-splash, .pr-film, .st-talk, .st-comic, .ga-intro,
+.rm-farewell, .rm-ending, .ga-explore header, .ga-explore:has(.ga-fog[data-night]) {
+  --focus-ring: var(--interaction-lime);
+}
+.v-tabs, .st-box, .ga-list, .rm-dialog, .pr-bubble {
+  --focus-ring: #000;
+}
 :focus-visible {
-  outline: 3px solid #407932;
+  outline: 3px solid var(--focus-ring, #000);
   outline-offset: 2px;
 }
-// Paperlogy에는 간체 일부가 없어 글꼴이 섞인다. 중국어는 기기의 중국어 글꼴 하나로 표시한다.
-[lang|="zh"][lang] {
-  font-family: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
-  letter-spacing: 0.04em;
+// Keep one typeface across titles, controls and body copy, including component font shorthands.
+:lang(ja) { --locale-font: Paperlogy, sans-serif; }
+:lang(zh) { --locale-font: "Noto Sans SC Variable", "Noto Sans SC", sans-serif; }
+:is(:lang(ja), :lang(zh)) {
+  font-family: var(--locale-font) !important;
+  letter-spacing: 0 !important;
+  --text-body: 400 14px/22px var(--locale-font);
+  --body-leading: 22px;
+}
+[lang]:is(:lang(ja), :lang(zh)) {
+  line-height: 1.57142857;
 }
 #root {
   height: 100vh;
@@ -130,6 +177,16 @@ a:active {
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+[data-fonts-fallback],
+[data-fonts-fallback] * {
+  font-family: system-ui, sans-serif !important;
+}
+[data-fonts-pending],
+[data-fonts-pending] dialog[open] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .app-shell {
   position: relative;
@@ -143,7 +200,7 @@ a:active {
 }
 .viewport {
   height: 100%;
-  scroll-padding-bottom: calc(var(--nav-bottom) + 66px);
+  scroll-padding-bottom: calc(var(--nav-bottom) + var(--nav-height) + 4px);
   overflow: auto;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -164,7 +221,7 @@ a:active {
   border-radius: 20px;
   background: #1c1c1e;
   color: white;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.4;
   text-align: center;
@@ -194,7 +251,7 @@ a:active {
   flex: none;
   h1 {
     font-weight: 700;
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1.4;
     position: absolute;
     left: 50%;
@@ -234,11 +291,15 @@ a:active {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  height: 62px;
-  border: 1.5px solid #e5e5e7;
-  box-shadow: 0 6px 20px #00000014;
-  border-radius: 999px;
-  padding: 0 6.5px;
+  height: var(--nav-height);
+  --tab-gap: 8px;
+  --nav-radius: calc(var(--nav-height) / 2);
+  --tab-radius: calc(var(--nav-radius) - var(--tab-gap));
+  --tab-height: calc(var(--tab-radius) * 2);
+  --tab-width: calc((100% - 2 * var(--tab-gap)) / 4);
+  box-shadow: inset 0 0 0 1.5px #e5e5e7, 0 6px 20px #00000014;
+  border-radius: var(--nav-radius);
+  padding: 0 var(--tab-gap);
   background: #ffffffdb;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -248,22 +309,22 @@ a:active {
     flex-direction: column;
     gap: 2px;
     align-items: center;
-    height: 54px;
-    padding-top: 7px;
+    height: var(--tab-height);
+    justify-content: center;
     color: #1c1c1e;
     font-size: 12px;
     line-height: 1.4;
     font-weight: 500;
-    border-radius: 27px;
+    border-radius: var(--tab-radius);
   }
   .v-tab-indicator {
     position: absolute;
     pointer-events: none;
-    top: calc(50% - 27px);
+    top: var(--tab-gap);
     --tab: 0;
-    left: calc(2.5px + (100% - 13px) / 4 * var(--tab));
-    width: calc((100% - 13px) / 4 + 8px);
-    height: 54px;
+    left: calc(var(--tab-gap) + var(--tab-width) * var(--tab));
+    width: var(--tab-width);
+    height: var(--tab-height);
     &[data-page="guides"] { --tab: 1; }
     &[data-page="base"] { --tab: 2; }
     &[data-page="my"] { --tab: 3; }
@@ -273,7 +334,7 @@ a:active {
       inset: 0;
       background-color: #ececee;
       border: 1px solid transparent;
-      border-radius: 27px;
+      border-radius: var(--tab-radius);
     }
     @media (prefers-reduced-motion: no-preference) {
       transition: left $slide;
@@ -281,7 +342,7 @@ a:active {
       &[data-moving="true"]::before {
         inset: -2px;
         background-color: #ffffff1f;
-        border-radius: 29px;
+        border-radius: calc(var(--tab-radius) + 2px);
         border-color: #ffffffe6;
         box-shadow: 0 2px 8px #0000001f;
         transition: all $slide;

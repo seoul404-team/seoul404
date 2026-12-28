@@ -40,11 +40,12 @@ $line: #d1d1d4;
   right: -3px;
   width: 26px;
   height: 26px;
-  padding: 4px;
+  padding: 6px;
   border-radius: 50%;
-  background: #d9ff50;
-  color: $ink;
-  border: 2px solid $ink;
+  background: var(--popo-accent);
+  color: var(--popo-pencil);
+  // 카드나 사진 배경이 어떤 색이어도 아이콘이 묻히지 않게 한다.
+  box-shadow: 0 0 0 2px white;
 }
 .pr-pass {
   display: flex;
@@ -80,6 +81,7 @@ $line: #d1d1d4;
   }
   strong {
     display: block;
+    font-family: var(--font-title);
     font-size: 20px;
     font-weight: 600;
     margin-bottom: 7px;
@@ -148,18 +150,11 @@ $line: #d1d1d4;
     height: 53px;
     align-items: center;
     font-size: 16px;
-    font-weight: 600;
   }
   img {
     width: 22px;
     height: 22px;
     margin-right: 13px;
-  }
-  > :nth-child(n + 4) {
-    font-weight: 500;
-  }
-  > :nth-child(6) {
-    font-weight: 700;
   }
   span:not(.pr-switch),
   i {
@@ -234,7 +229,7 @@ $line: #d1d1d4;
     padding: 58px 24px 0 18px;
     h1 {
       font-size: 24px;
-      letter-spacing: normal;
+      &:not(:lang(ko)) { letter-spacing: normal; }
     }
     > button span {
       width: 24px;
@@ -275,7 +270,7 @@ $line: #d1d1d4;
     span {
       font-size: 12px;
       color: #aeaeb2;
-      letter-spacing: normal;
+      &:not(:lang(ko)) { letter-spacing: normal; }
     }
   }
   .pr-colors {
@@ -289,8 +284,9 @@ $line: #d1d1d4;
       background-clip: padding-box;
       border-radius: 50%;
       &[aria-pressed="true"] {
-        outline: 1px solid $ink;
-        outline-offset: -1px;
+        outline: 2px solid var(--popo-ink);
+        outline-offset: -2px;
+        box-shadow: inset 0 0 0 2px var(--popo-accent);
       }
     }
   }
@@ -456,6 +452,7 @@ $line: #d1d1d4;
     margin-bottom: 14px;
   }
   .pr-number {
+    span { padding-right: 8px; }
     display: flex;
     align-items: center;
     min-height: 56px;
@@ -469,12 +466,12 @@ $line: #d1d1d4;
       font-size: 20px;
       flex: none;
     }
-    &::after {
-      content: "";
-      margin-left: auto;
+    > a {
+      margin: 0 -6px 0 auto;
       flex: none;
-      width: 32px;
-      height: 32px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       background:
         url("../../../public/v8/profile/CallPhone.svg?inline") center no-repeat,
         url("../../../public/v8/profile/Call.svg?inline") center no-repeat;
@@ -482,8 +479,9 @@ $line: #d1d1d4;
   }
   h2 {
     font-size: 16px;
-    margin: $space-section 0 $space-row;
+    margin: 20px 0 4px;
   }
+  .pr-embassy h2 { margin-bottom: 12px; }
   .pr-embassy a,
   p {
     display: flex;
@@ -494,6 +492,19 @@ $line: #d1d1d4;
   .pr-embassy a {
     font-size: 14px;
     min-height: 44px;
+  }
+  [role="status"] {
+    overflow-wrap: anywhere;
+    button {
+      align-self: flex-start;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: $ink;
+      color: white;
+      font-size: 14px;
+    }
+    p + p { margin-top: -12px; }
   }
   p {
     margin: 8px 0 20px;
@@ -506,15 +517,22 @@ $line: #d1d1d4;
       font-size: 14px;
     }
   }
-  small {
-    font-size: 12px;
-    color: $gray;
-  }
 }
 
 .pr-my, .pr-settings, .pr-emergency, .tv-list[lang] {
   @include typography.readable;
 }
-.pr-my:is(:lang(ja), :lang(zh)) .pr-options > :is(a, div) {
-  font-weight: 400;
+.pr-my .pr-options {
+  > :is(a, div) { font-weight: 500; }
+  > a.pr-emergency-link {
+    font-weight: 700;
+    img {
+      width: 30px;
+      height: 30px;
+      margin: 0 9px 0 -4px;
+      padding: 4px;
+      border-radius: 50%;
+      background: #000;
+    }
+  }
 }

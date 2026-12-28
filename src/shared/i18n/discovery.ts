@@ -126,7 +126,7 @@ const copy: Record<string, [string, string, string]> = {
   "잠금 해제 방법 보기": ["How to unlock", "解放条件を見る", "如何解锁"],
   "이름과 장소 정보는 게임을 깨면 보여요": ["Clear the game to see the name and details.", "クリアすると名前と詳細が表示されます。", "通关后显示名称和详情。"],
   "정확한 위치와 이름은 게임을 깨면 보여요": ["Clear the game to see the location and name.", "クリアすると位置と名前が表示されます。", "通关后显示位置和名称。"],
-  "서울404가 내 위치를 사용해도 될까요?": ["Allow Seoul404 to use your location?", "ソウル404に位置情報を許可しますか？", "允许首尔404使用你的位置吗？"],
+  "서울404가 내 위치를 사용해도 될까요?": ["Allow Seoul404 to use your location?", "ソウル 404 に位置情報を許可しますか？", "允许首尔 404 使用你的位置吗？"],
   "지도를 옮기거나 발견 탭을 떠나면 위치 추적을 멈춰요. 좌표는 저장하지 않아요.": ["Tracking stops when you move the map or leave Find. Coordinates aren’t saved.", "地図を動かすかFindを離れると追跡を停止します。座標は保存しません。", "移动地图或离开 Find 即停止跟踪，不保存坐标。"],
   "허용하지 않아도 지도를 볼 수 있어요.": ["You can use the map without access.", "許可しなくても地図は使えます。", "不授权也能使用地图。"],
   "한 번 허용": ["Allow once", "今回のみ許可", "仅允许一次"],
@@ -134,7 +134,7 @@ const copy: Record<string, [string, string, string]> = {
   "허용 안 함": ["Don’t allow", "許可しない", "不允许"],
   "위치가 꺼져 있어요": ["Location is off", "位置情報がオフです", "定位已关闭"],
   "기기의 위치 서비스를 켜고 브라우저의 사이트 설정에서": ["Turn on location services and allow", "端末の位置情報をオンにし、", "开启设备定位，并在浏览器中"],
-  "서울404의 위치 접근을 허용해 주세요.": ["Seoul404 in browser site settings.", "ブラウザでソウル404に許可してください。", "允许首尔404访问位置。"],
+  "서울404의 위치 접근을 허용해 주세요.": ["Seoul404 in browser site settings.", "ブラウザでソウル 404 に許可してください。", "允许首尔 404 访问位置。"],
   "설정에서 켜면 지도에서 내 위치가 보여요": ["Enable location in settings to see your position.", "設定でオンにすると現在地が表示されます。", "在设置中开启定位即可查看当前位置。"],
   "권한 다시 선택하기": ["Choose permissions again", "権限を選び直す", "重新选择权限"],
   "설정 안내 열기": ["Show instructions", "設定方法を見る", "查看设置说明"],
@@ -196,7 +196,7 @@ const copy: Record<string, [string, string, string]> = {
   "자동차가 다니는 길 위로 사람이 걷는 길이 있어요.": ["Walk above traffic", "車道の上の遊歩道", "空中步道"],
   "망치 소리와 금속 간판이 길을 알려줘요.": ["Follow the hammering", "金づちの音を追って", "跟随锤打声"],
   "큰 상가 뒤로 작은 공구점이 이어져요.": ["Tool shops behind the mall", "商店街裏の工具店", "商场后的小五金店"],
-  "공구 상점 사이 3층에 작품이 기다려요.": ["Art on the third floor", "3階のアート", "三楼艺术品"],
+  "공구 상점 사이 3층에 작품이 기다려요.": ["Art on the third floor", "3 階のアート", "三楼艺术品"],
   "대학로 쪽으로 옮겨 간 작은 전시장이에요.": ["A gallery near Daehak-ro", "大学路の小さな展示場", "大学路的小展馆"],
   "한옥 안에서 달콤한 대추 향을 찾아보세요.": ["Sweet dates in a hanok", "韓屋でナツメの香り", "韩屋里的红枣香"],
   "작은 만두피 안에 부추 향이 가득해요.": ["Chive dumplings", "ニラが香る餃子", "韭菜饺子"],
@@ -205,12 +205,12 @@ const copy: Record<string, [string, string, string]> = {
   "발견 지도에서 보기": ["View on map", "地図で見る", "在地图上查看"],
   "네이버지도 길찾기": ["Naver Map", "NAVERマップ", "Naver 地图导航"],
   "{}까지 걸어서 가는 길": ["Walk to {}", "{}までの徒歩ルート", "步行前往{}"],
-  "{}곳을 걸어서 돌아봐요": ["Walk through {} stops", "{}か所を歩いて巡ろう", "步行游览{}处"],
+  "{}곳을 걸어서 돌아봐요": ["Walk through {} stops", "{} か所を歩いて巡ろう", "步行游览 {} 处"],
   "코스 근처 숨은 명소": ["Hidden gem nearby", "コース近くの穴場", "路线附近的隐藏景点"],
   "도보 {}분": ["{} min walk", "徒歩{}分", "步行{}分钟"],
   "장소 목록": ["Places", "場所一覧", "地点列表"],
-  "장소 {}곳": ["{} places", "{}か所", "{}处"],
-  "{}곳": ["{} places", "{}か所", "{}处"],
+  "장소 {}곳": ["{} places", "{} か所", "{} 处"],
+  "{}곳": ["{} places", "{} か所", "{} 处"],
   "{} 사진": ["{} photo", "{}の写真", "{}照片"],
   "{} 목록": ["List: {}", "{}の一覧", "{}列表"],
   "하루 일정": ["Day plan", "一日の予定", "一日行程"],
@@ -218,7 +218,7 @@ const copy: Record<string, [string, string, string]> = {
   "총 6시간 30분": ["6 h 30 min", "計6時間30分", "共6小时30分"],
   "걷기 약 45분": ["About 45 min on foot", "徒歩約45分", "步行约45分钟"],
   "반나절": ["Half a day", "半日", "半天"],
-  "회현역 4번 출구까지 걸어서 8분": ["8 min walk to Hoehyeon Stn. Exit 4", "会賢駅4番出口まで徒歩8分", "步行8分钟到会贤站4号出口"],
+  "회현역 4번 출구까지 걸어서 8분": ["8 min walk to Hoehyeon Stn. Exit 4", "会賢駅 4 番出口まで徒歩8分", "步行8分钟到会贤站 4 号出口"],
   "코스 방문 순서": ["Route stops in order", "コースの訪問順", "路线游览顺序"],
   "지도 일부를 불러오지 못했어요": ["Part of the map didn’t load", "地図の一部を読み込めませんでした", "部分地图加载失败"],
   "다시 시도": ["Try again", "再試行", "重试"],
@@ -235,7 +235,7 @@ const copy: Record<string, [string, string, string]> = {
   "포포 · 내 위치": ["Popo · My location", "ポポ・現在地", "Popo · 我的位置"],
   "기기 위치 추적 중": ["Following your location", "位置を追跡中", "正在跟踪位置"],
   "마지막으로 확인한 기기 위치": ["Last known location", "最後に確認した位置", "上次确认的位置"],
-  "두 손가락, 두 번 누르기, 휠 또는 더하기와 빼기 키로 지도를 확대하거나 축소할 수 있어요.": ["Zoom with two fingers, a double tap, the wheel, or the plus and minus keys.", "2本指、ダブルタップ、ホイール、＋・−キーで拡大・縮小できます。", "可用双指、双击、滚轮或加减键缩放地图。"],
+  "두 손가락, 두 번 누르기, 휠 또는 더하기와 빼기 키로 지도를 확대하거나 축소할 수 있어요.": ["Zoom with two fingers, a double tap, the wheel, or the plus and minus keys.", "2 本指、ダブルタップ、ホイール、＋・−キーで拡大・縮小できます。", "可用双指、双击、滚轮或加减键缩放地图。"],
   "위치 표시 예시": ["Example", "表示例", "位置示例"],
   "동네 위치": ["Area", "エリア", "街区位置"],
   "남산 지도 보기": ["View Namsan map", "南山の地図を見る", "查看南山地图"],
@@ -433,7 +433,7 @@ export function discoveryCopy(language: string) {
   }
   function unlockText(original: string, code?: string, stars = 1) {
     if (!index || !code) return original;
-    return [`Clear ${code} · ★ × ${stars}`, `${code}で星${stars}個を獲得`, `${code} 获得${stars}颗星`][index - 1];
+    return [`Clear ${code} · ★ × ${stars}`, `${code} で星 ${stars} 個を獲得`, `${code} 获得 ${stars} 颗星`][index - 1];
   }
   // 언어마다 어순이 다른 문구는 {} 자리에 값을 넣는다.
   const fill = (template: string, value: string | number) => tr(template).replace("{}", String(value));

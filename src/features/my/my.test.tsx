@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import { afterEach, expect, it } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { useGameStore } from "../progress";
+import { popoColors, popoTheme } from "../../shared/assets/popo";
 import { myRoutes } from "./routes";
 
 afterEach(cleanup);
@@ -30,7 +31,10 @@ it("프로필과 국적을 저장하고 내 여권에 반영한다", async () =>
   fireEvent.change(name, { target: { value: "포포" } });
   fireEvent.click(screen.getByLabelText("보라"));
   fireEvent.click(screen.getByText("저장"));
-  expect(await screen.findByText("포포")).toBeTruthy();
+  const pass = (await screen.findByText("포포")).closest("a");
+  expect(pass?.querySelector(".pr-color-edit")).toBeTruthy();
+  expect(pass?.style.getPropertyValue("--popo-accent")).toBe(popoColors[4].chip);
+  expect(pass?.style.getPropertyValue("--popo-pencil")).toBe("#ffffff");
   fireEvent.click(screen.getByText("국적"));
   fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "미국" } });
   fireEvent.click(screen.getByText("미국"));
@@ -45,7 +49,14 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/emergency"] });
   const { container } = render(<RouterProvider router={router} />);
   expect(screen.getByRole("heading", { name: "긴급 연락처" })).toBeTruthy();
-  expect(container.querySelectorAll(".pr-number")).toHaveLength(4);
+  expect(screen.getByRole("region", { name: "긴급 신고" }).textContent).toBe("긴급 신고112경찰 신고 · 통역 지원119화재 · 구조 · 구급 · 통역 지원");
+  expect(screen.getByRole("region", { name: "생활·관광 상담" }).textContent).toBe("생활·관광 상담1330관광 안내 · 여행 통역1345외국인 상담 · 체류 · 비자");
+  for (const number of ["112", "119", "1330", "1345"]) {
+    const link = screen.getByRole("link", { name: new RegExp("전화 앱 열기 · " + number + " ·") });
+    expect(link.getAttribute("href")).toBe("tel:" + number);
+    expect(link.closest(".pr-number")?.querySelector("strong")?.textContent).toBe(number);
+  }
+  expect(screen.queryByText(/시안용 예시/)).toBeNull();
   const art = container.querySelectorAll(".pr-my img");
   expect(art).toHaveLength(13);
   expect(container.querySelector(".pr-my > header a")).toBeNull();
@@ -82,4 +93,10 @@ it.each([
     router.dispose();
     act(() => result.current.update({ language: previous.language, country: previous.country }));
   }
+});
+
+it("포포 연필은 라임에서만 검정이고 나머지는 흰색이다", () => {
+  popoColors.forEach(({ name }, index) => {
+    expect(popoTheme(index)["--popo-pencil"]).toBe(name === "라임" ? "#000000" : "#ffffff");
+  });
 });

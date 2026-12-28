@@ -1,7 +1,7 @@
 import { myCopy } from "../data/copy";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { popoColors } from "../../../shared/assets/popo";
+import { popoColors, popoTheme } from "../../../shared/assets/popo";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { useGameStore } from "../../progress";
@@ -38,8 +38,8 @@ export function Profile() {
           <span>{nickname.length} / 12</span>
         </div>
         <h2>{t.color}</h2>
-        <div className="pr-colors">
-          {[0, 3, 4, 1, 2].map((i) => (
+        <div className="pr-colors" style={popoTheme(color)}>
+          {[0, 3, 1, 2, 4].map((i) => (
             <button
               key={i}
               type="button"

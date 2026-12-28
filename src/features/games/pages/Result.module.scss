@@ -1,4 +1,5 @@
 .page {
+  --focus-ring: var(--interaction-lime);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -138,11 +139,10 @@
   gap: 8px;
   width: 100%;
   text-align: left;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  word-break: keep-all;
+  font: var(--text-body);
+  word-break: normal;
   text-wrap: pretty;
+  &:lang(ko) { word-break: keep-all; }
   &::before {
     content: "!";
     flex: none;
@@ -206,9 +206,7 @@
     border-radius: 20px;
     box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
     color: #1c1c1e;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.2;
+    font: 700 16px/1.2 var(--font-body);
   }
   .primary { flex: 1; background: #ffe05c; box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d; color: #14152f; }
   small { font-size: 12px; font-weight: 500; color: #1c1c1e99; }

@@ -5,7 +5,7 @@ type Interpolate = (from: View, to: View, progress: number) => View;
 type Update = SetStateAction<View>;
 type Animation = { duration: number; easing: (t: number) => number; interpolate?: Interpolate };
 
-const inputMotion = { duration: 230, easing: (t: number) => t * (2 - t) };
+export const inputMotion = { duration: 230, easing: (t: number) => t * (2 - t) };
 
 const interpolateLinearly: Interpolate = (from, to, t) => ({
   x: from.x + (to.x - from.x) * t,

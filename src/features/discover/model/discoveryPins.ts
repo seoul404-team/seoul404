@@ -18,7 +18,7 @@ export function mapPinDensity(zoom: number) {
   if (zoom <= 12) return { spacing: 52, labels: 6 };
   if (zoom < 14) return { spacing: 38, labels: 9 };
   if (zoom < 15) return { spacing: 34, labels: 13 };
-  if (zoom < 17) return { spacing: 29, labels: 19 };
+  if (zoom < 17) return { spacing: 24, labels: 19 };
   return { spacing: 27, labels: 28 };
 }
 
@@ -43,7 +43,7 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     const current = id === selected?.id;
     const focus = current && !place.game && !illustrated;
     const highlighted = filter !== "전체" && place.tags.includes(filter);
-    const size = current && (focus || illustrated) ? 48 : place.game ? 40 : illustrated ? 36 :
+    const size = current && (focus || illustrated) ? 48 : place.game ? 40 : illustrated ? (view.zoom <= 15 ? 28 : 36) :
       saved(id) ? 20 : highlighted ? 22 : 18;
     const icon = { left: left - size / 2, top: focus ? top - 68 : top - size / 2,
       width: size, height: focus ? 68 : size };
@@ -59,8 +59,9 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
       const dx = Math.abs(pin.left - left), dy = Math.abs(pin.top - top);
       // 36px 그림의 반경 12px 모서리는 비어 있다. 대각선의 두 그림은
       // 실제 외곽 사이가 2px 이상이면 각각 누를 수 있게 남겨 둔다.
-      if (density.spacing < 34 && icon.width === 36 && pin.icon.width === 36) {
-        return Math.hypot(Math.max(0, dx - 12), Math.max(0, dy - 12)) < 26;
+      if (density.spacing < 34 && icon.width === pin.icon.width && (icon.width === 28 || icon.width === 36)) {
+        const corner = icon.width / 3;
+        return Math.hypot(Math.max(0, dx - corner), Math.max(0, dy - corner)) < 2 * corner + 2;
       }
       // 전체 지도에서도 서로 다른 권역의 대표 핀은 실제 아이콘이 겹칠 때만 묶는다.
       if (landmarks.has(place.id) && landmarks.has(pin.places[0].id)) return overlaps(pin.icon, icon);
@@ -100,8 +101,8 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     const above = icon.top - height - gap;
     pin.label = [
       { left: x, top: below },
-      { left: x, top: above },
       { left: icon.left + icon.width + gap, top: top - height / 2 },
+      { left: x, top: above },
       { left: icon.left - width - gap, top: top - height / 2 },
       ...[below, above].flatMap(y => [
         { left: clamp(left - width + 10), top: y },

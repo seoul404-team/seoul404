@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createSeoulRouter } from "../src/app/router";
 import { href, paths } from "../src/shared/navigation/paths";
+
+// 이 테스트는 첫 안내를 마친 사용자의 지도 내 방문 기록을 검증한다.
+vi.hoisted(() => localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ onboarded: true, gift: true })));
 
 HTMLElement.prototype.scrollTo = function (this: HTMLElement, left: number, top: number) {
   this.scrollLeft = left;

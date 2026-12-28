@@ -1,5 +1,4 @@
-import { gameSecrets, requiredStars, usePlaces, useTravel } from "../../places";
-import { Thumb } from "../../places/ui/PlaceRow";
+import { gameSecrets, requiredStars, Thumb, usePlaces, useTravel } from "../../places";
 import type { Game } from "../data/games";
 import { Star } from "../../../shared/ui/Star";
 import { gameTitle } from "../model/game";

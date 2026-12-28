@@ -1,3 +1,5 @@
+import { mapCamera } from "./mapCamera";
+
 export type Coordinates = { lat: number; lng: number };
 export type Fix = Coordinates & { accuracy: number };
 export type Pixel = { x: number; y: number };
@@ -43,7 +45,9 @@ export function move(view: View, dx: number, dy: number, screen = viewport): Vie
 export function zoomAt(view: View, delta: number, anchor: Pixel = { x: 0, y: 0 }, screen = viewport) {
   const zoom = Math.max(minZoom, Math.min(maxZoom, view.zoom + delta));
   const ratio = 2 ** (zoom - view.zoom);
-  return move({ x: view.x * ratio, y: view.y * ratio, zoom }, anchor.x * (ratio - 1), anchor.y * (ratio - 1), screen);
+  const before = mapCamera(view.zoom, screen).ground(anchor);
+  const after = mapCamera(zoom, screen).ground(anchor);
+  return move({ x: view.x * ratio, y: view.y * ratio, zoom }, before.x * ratio - after.x, before.y * ratio - after.y, screen);
 }
 
 // 다른 타일 배율의 중심 좌표를 같은 세계 좌표계에서 보간한다.
@@ -76,10 +80,7 @@ export function screenPoint(view: View, point: Coordinates, size = viewport) {
   const { x, y } = project(point, view.zoom);
   const worldSize = world(view.zoom);
   const dx = x - view.x;
-  return {
-    left: size.width / 2 + dx - Math.round(dx / worldSize) * worldSize,
-    top: size.height / 2 + y - view.y,
-  };
+  return mapCamera(view.zoom, size).screen(dx - Math.round(dx / worldSize) * worldSize, y - view.y);
 }
 
 export function visibleMapPosition(view: View, fix: Fix | undefined, top: number, bottom: number, size = viewport) {
@@ -100,17 +101,42 @@ export function atTileZoom(view: View, zoom = Math.round(view.zoom)): View {
   return { zoom, x: view.x * scale, y: view.y * scale };
 }
 
-export function visibleTiles(view: View, size = viewport) {
+export function visibleTiles(view: View, size = viewport, cameraZoom = view.zoom) {
   const left = view.x - size.width / 2;
   const top = view.y - size.height / 2;
+  const camera = mapCamera(cameraZoom, size);
+  // 기울어진 화면의 네 모서리를 지면에 역투영하고 각 타일 행에 닿는 구간만 요청한다.
+  const halfWidth = size.width / 2, halfHeight = size.height / 2;
+  const corners = [
+    camera.ground({ x: -halfWidth, y: -halfHeight }), camera.ground({ x: halfWidth, y: -halfHeight }),
+    camera.ground({ x: halfWidth, y: halfHeight }), camera.ground({ x: -halfWidth, y: halfHeight }),
+  ];
+  const first = Math.floor((view.y + Math.min(...corners.map(p => p.y))) / tileSize);
+  const last = Math.ceil((view.y + Math.max(...corners.map(p => p.y))) / tileSize);
   const count = 2 ** view.zoom;
   const tiles = [];
-  for (let y = Math.floor(top / tileSize); y * tileSize < top + size.height; y++) {
+  for (let y = first; y < last; y++) {
     if (y < 0 || y >= count) continue;
-    for (let x = Math.floor(left / tileSize); x * tileSize < left + size.width; x++) {
+    const start = y * tileSize - view.y;
+    const end = start + tileSize;
+    let min = Infinity, max = -Infinity;
+    for (let i = 0; i < corners.length; i++) {
+      const a = corners[i], b = corners[(i + 1) % corners.length];
+      if (a.y >= start && a.y <= end) {
+        min = Math.min(min, a.x);
+        max = Math.max(max, a.x);
+      }
+      for (const edge of [start, end]) {
+        if ((edge - a.y) * (edge - b.y) >= 0) continue;
+        const x = a.x + (edge - a.y) * (b.x - a.x) / (b.y - a.y);
+        min = Math.min(min, x);
+        max = Math.max(max, x);
+      }
+    }
+    for (let x = Math.floor((view.x + min) / tileSize); x * tileSize < view.x + max; x++) {
       const column = (x + count) % count;
       tiles.push({
-        src: `https://tile.openstreetmap.org/${view.zoom}/${column}/${y}.png`,
+        id: `${view.zoom}/${column}/${y}`, x: column, y,
         left: x * tileSize - left,
         top: y * tileSize - top,
       });

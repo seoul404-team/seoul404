@@ -9,8 +9,10 @@ import { mapFade } from "../model/mapDesign";
 import { discoveryPins } from "../model/discoveryPins";
 import type { CourseMapStop } from "../model/courseMap";
 import { accuracyRadius, screenPoint, seoul, tileSize, visibleMapPosition, type Coordinates } from "../model/streetMap";
-import { Tiles } from "../pages/StreetMap";
+import { Tiles } from "./Tiles";
+import { BuildingLayer } from "./BuildingLayer";
 import { DiscoveryPin } from "./DiscoveryPins";
+import { DistrictOverlay } from "./DistrictOverlay";
 import { CourseMapOverlay } from "./CourseMapOverlay";
 import { MapLocationContext } from "./MapLocationContext";
 import { mapIcon, walkingPopo } from "./mapArt";
@@ -65,7 +67,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
   }
   const pins = detail || coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size, headerOffset, translate: tr });
   const name = (p: Place) => tr(locked(p) ? hiddenPinLabel : p.name);
-  const fade = mapFade({ ...view, y: Math.round(view.y / tileSize) * tileSize });
+  const fade = mapFade({ ...view, y: Math.round(view.y / tileSize) * tileSize }, Math.hypot(size.width, size.height) / 2);
 
   return <>
     <div className="osm-window sm-live" role="group" tabIndex={0} aria-label={tr("지도 영역")} inert={blocked}
@@ -73,8 +75,10 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
       {...controls} onClick={event => {
         if (event.target === event.currentTarget && !panned.current) dismiss();
       }}>
-      <div className="sm-tiles" style={{ maskImage: fade, WebkitMaskImage: fade }}>
-        <Tiles view={view} size={size} quiet />
+      <div className="sm-tiles">
+        <Tiles view={view} size={size} fade={fade} />
+        <DistrictOverlay view={view} size={size} fixed />
+        <BuildingLayer view={view} size={size} />
       </div>
       {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {!detail && position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
@@ -88,12 +92,12 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
           style.left >= 10 && style.left <= size.width - 10 && <button key={place.id} type="button"
           className={className} style={style} aria-label={label} aria-pressed={selected?.id === place.id}
           onClick={() => choose(place)}><span>{number}</span></button>} />}
-      {pins.map(({ places, left, top, label }) => {
+      {pins.map(({ places, left, top, label, icon }) => {
         const place = places[0];
         const current = selected?.id === place.id;
         const needsList = !reveal && (places.length > 1 || !!place.game);
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
-          label={label} illustrated={illustrated} selected={current} reveal={reveal && current} locked={locked(place)}
+          label={label} illustrated={illustrated} compact={icon.width === 28} selected={current} reveal={reveal && current} locked={locked(place)}
           count={places.length}
           groupHint={needsList ? fill("{} 목록", places.map(name).join(", ")) : undefined}
           inactive={reveal && !current} choose={() => {

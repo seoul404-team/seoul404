@@ -80,3 +80,47 @@ it("게스트 시작부터 첫 선물을 받고 발견 투어로 진입한다", 
   expect(router.state.location.state).toEqual({ welcomeTour: true });
   router.dispose();
 });
+
+it("로고를 바로 눌러도 언어 선택의 글꼴이 준비될 때까지 로고를 유지한다", async () => {
+  let loaded!: () => void;
+  const fonts = { ready: new Promise<void>(resolve => { loaded = resolve; }), status: "loading" };
+  Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+  try {
+    const router = await enter();
+    const choices = screen.getByText("한국어").closest(".pr-lang")!;
+    expect(choices.hasAttribute("inert")).toBe(true);
+    expect(screen.queryByRole("button")).toBeNull();
+    fireEvent.click(screen.getByAltText("SEOUL404"));
+    act(() => vi.advanceTimersByTime(500));
+    expect(screen.getByRole("status")).toBeTruthy();
+    expect(choices.hasAttribute("data-fonts-pending")).toBe(true);
+    await act(async () => { loaded(); await fonts.ready; });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(choices.hasAttribute("inert")).toBe(false);
+    expect(choices.hasAttribute("data-fonts-pending")).toBe(false);
+    expect(screen.getByRole("button", { name: "日本語" })).toBeTruthy();
+    router.dispose();
+  } finally {
+    Reflect.deleteProperty(document, "fonts");
+  }
+});
+
+it("글꼴을 기다린 뒤 야경의 2.5초가 시작된다", async () => {
+  const router = await enter();
+  act(() => vi.advanceTimersByTime(5400));
+  let loaded!: () => void;
+  const fonts = { ready: new Promise<void>(resolve => { loaded = resolve; }), status: "loading" };
+  Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+  try {
+    fireEvent.click(screen.getByText("SKIP"));
+    act(() => vi.advanceTimersByTime(1500));
+    await act(async () => { loaded(); await fonts.ready; });
+    act(() => vi.advanceTimersByTime(2499));
+    expect(screen.getByAltText("서울에 도착한 포포")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
+    router.dispose();
+  } finally {
+    Reflect.deleteProperty(document, "fonts");
+  }
+});
