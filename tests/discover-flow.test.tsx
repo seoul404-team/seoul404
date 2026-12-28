@@ -7,13 +7,19 @@ import { mockLocation } from "./mockLocation";
 import { areas, placeArtSrc, places, title } from "../src/features/places";
 import { hasMapPoint, mapPoint } from "../src/features/discover/data/map";
 
-import { mapFade } from "../src/features/discover/model/mapDesign";
+import { drawMapTile, mapFade } from "../src/features/discover/model/mapDesign";
+import { mapCamera } from "../src/features/discover/model/mapCamera";
 import { courseStops } from "../src/features/discover/data/courses";
 import { courseMapStops, courseMapView } from "../src/features/discover/model/courseMap";
 import { districtView, publicPoints } from "../src/features/discover/data/discoveryPoints";
 import { hiddenPreviewPoints } from "../src/features/discover/data/hiddenPoints";
 import { fetchMapPoints } from "../src/features/discover/data/mapPoints";
 import { accuracyRadius, project, screenPoint, viewport, visibleTiles } from "../src/features/discover/model/streetMap";
+
+vi.mock(import("../src/features/discover/model/mapDesign"), async original => ({
+  ...await original(),
+  drawMapTile: vi.fn(() => new Promise<void>(() => {})),
+}));
 
 // 실제 서버의 비공개 데이터 없이 승인된 응답과 잠금 조건을 함께 검증한다.
 vi.mock("../src/features/discover/data/mapPoints", () => ({
@@ -30,13 +36,14 @@ function search(text: string) {
   return within(screen.getByLabelText("검색 결과"));
 }
 function tiles(grid: HTMLElement) {
-  return Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"), image => image.src);
+  return Array.from(grid.querySelectorAll<HTMLCanvasElement>("canvas.osm-tile"), tile => tile.dataset.tile!);
 }
 
 const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.mocked(drawMapTile).mockClear();
   vi.resetModules();
   mockLocation();
 });
@@ -106,7 +113,7 @@ it("한 번만 허용하면 기기 위치로 한 번 이동하고 추적하거�
   fireEvent.click(screen.getByLabelText("내 위치"));
   fireEvent.click(await screen.findByText("한 번 허용"));
   await screen.findByLabelText("포포 · 내 위치");
-  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(project(fix, 16)).map(t => t.src));
+  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(project(fix, 16)).map(t => t.id));
   expect(screen.getByText(/강남 · 열린 곳/)).toBeTruthy();
   expect(screen.queryByText("같이 걷자냥!")).toBeNull();
   expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
@@ -135,7 +142,7 @@ it("검색의 다섯 동네와 장소를 선택하면 같은 발견 지도에서
       title(area) + " · 열린 곳 " + local.filter(p => !p.game).length + "/" + local.length);
     expect(screen.queryByLabelText("검색 결과")).toBeNull();
     const view = districtView(area, publicPoints);
-    expect(tiles(grid)).toEqual(visibleTiles(view).map(tile => tile.src));
+    expect(tiles(grid)).toEqual(visibleTiles(view).map(tile => tile.id));
     const id = landmarks[i];
     const pin = within(grid).getByLabelText(places.find(p => p.id === id)!.name);
     const expected = screenPoint(view, publicPoints.get(id)!);
@@ -155,12 +162,13 @@ it("발견은 원형 아이콘을 강조하고 동네 필터는 2-13의 픽셀 �
   const router = await visit(paths.discover);
   fireEvent.click(search("남산").getByRole("button", { name: "남산 동네 보기" }));
   await waitFor(() => expect(router.state.location.state.mapArea).toBe("namsan"));
-  fireEvent.keyDown(screen.getByLabelText("지도 영역"), { key: "ArrowRight" });
+  fireEvent.keyDown(screen.getByLabelText("지도 영역"), { key: "ArrowDown" });
   const grid = screen.getByLabelText("지도 영역");
   const map = within(grid);
   const food = within(screen.getByLabelText("장소 필터")).getByRole("button", { name: "먹거리" });
   const target = () => map.getByLabelText("101번지 남산돈까스");
-  expect(grid.querySelectorAll("canvas")).toHaveLength(tiles(grid).length);
+  expect(grid.querySelectorAll(".osm-tile-layer canvas")).toHaveLength(tiles(grid).length);
+  expect(grid.querySelector(".osm-tile-layer img")).toBeNull();
   expect(map.queryByText(/^\+\d+$/)).toBeNull();
   expect(screen.queryByRole("button", { name: /^(확대|축소)$/ })).toBeNull();
   fireEvent.click(food);
@@ -187,7 +195,7 @@ it("발견은 원형 아이콘을 강조하고 동네 필터는 2-13의 픽셀 �
 it("발견에서 겹친 핀은 배율을 유지해 가운데로 온 뒤 장소 목록을 연다", async () => {
   const router = await visit(paths.discover, { mapArea: "namsan" });
   const grid = screen.getByLabelText("지도 영역");
-  const zoom = () => new URL(tiles(grid)[0]).pathname.split("/")[1];
+  const zoom = () => tiles(grid)[0].split("/")[0];
   const before = zoom();
   const market = within(grid).getByLabelText("해방촌 신흥시장");
   expect(market.getAttribute("aria-description")).toContain("오잇");
@@ -262,27 +270,66 @@ it("네 카테고리의 저장 핀은 선택하면 원화 하나를 표시하고
   router.dispose();
 });
 
-it("배경은 타일을 받았을 때만 처리하고 캔버스 접근 실패 시 일반 이미지로 복구한다", async () => {
+it("여러 단계를 연속 확대할 때 완성된 지도만 유지하고 늦게 끝난 중간 배율을 버린다", async () => {
+  const draw = vi.mocked(drawMapTile);
+  const pending = new Map<number, (() => void)[]>();
+  draw.mockImplementation((_canvas, _x, _y, zoom) => new Promise<void>(resolve => {
+    if (!pending.has(zoom)) pending.set(zoom, []);
+    pending.get(zoom)!.push(resolve);
+  }));
+  const complete = async (zoom: number) => {
+    await act(async () => { pending.get(zoom)!.forEach(resolve => resolve()); });
+    await act(async () => { await new Promise(requestAnimationFrame); });
+  };
+  try {
+    const router = await visit(paths.discover);
+    const grid = screen.getByLabelText("지도 영역");
+    const levels = () => Array.from(grid.querySelectorAll<HTMLElement>("[data-tile-level]"), el => Number(el.dataset.tileLevel));
+    const start = levels()[0];
+    await complete(start);
+    const first = grid.querySelector("canvas.osm-tile");
+    fireEvent.keyDown(grid, { key: "+" });
+    fireEvent.keyDown(grid, { key: "+" });
+    expect(levels()).toEqual([start, start + 2]);
+    expect(first?.isConnected).toBe(true);
+    await complete(start + 2);
+    await complete(start + 1);
+    expect(levels()).toEqual([start + 2]);
+    expect(first?.isConnected).toBe(false);
+    router.dispose();
+  } finally {
+    draw.mockReset();
+  }
+});
+
+it("지도를 이동해도 화면에 남은 타일의 캔버스는 다시 그리지 않는다", async () => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
-  const tile = grid.querySelector<HTMLImageElement>(".osm-tile")!;
-  const canvas = tile.nextElementSibling as HTMLCanvasElement;
-  const data = new Uint8ClampedArray([217,208,201,255]);
-  const ctx = { drawImage: vi.fn(), getImageData: () => ({ data }), putImageData: vi.fn() };
-  const context = vi.spyOn(canvas, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
-  fireEvent.load(tile);
-  expect(ctx.putImageData).toHaveBeenCalledOnce();
-  expect([...data]).toEqual([221,221,221,255]);
+  const initial = Array.from(grid.querySelectorAll<HTMLCanvasElement>("canvas.osm-tile"));
   fireEvent.keyDown(grid, { key: "ArrowLeft" });
-  expect(canvas.isConnected).toBe(true);
-  expect(ctx.drawImage).toHaveBeenCalledOnce();
-  context.mockRestore();
-  const other = grid.querySelector<HTMLImageElement>(".osm-tile[crossorigin]")!;
-  fireEvent.error(other);
-  const retry = grid.querySelector<HTMLImageElement>(".osm-tile:not([crossorigin])")!;
-  expect(retry.src).toBe(other.src);
-  fireEvent.error(retry);
-  expect(within(grid).getByRole("button", { name: "다시 시도" })).toBeTruthy();
+  const reused = initial.filter(canvas => canvas.isConnected);
+  expect(reused.length).toBeGreaterThan(0);
+  for (const canvas of reused) {
+    expect(vi.mocked(drawMapTile).mock.calls.filter(([target]) => target === canvas)).toHaveLength(1);
+  }
+  router.dispose();
+});
+
+it("발견 지도에서 타일이 실패하면 지명 이미지 없이 같은 좌표로 재시도한다", async () => {
+  const draw = vi.mocked(drawMapTile);
+  draw.mockRejectedValueOnce(new Error("offline"));
+  const router = await visit(paths.discover);
+  const grid = screen.getByLabelText("지도 영역");
+  const retry = await within(grid).findByRole("button", { name: "다시 시도" });
+  const [failed, x, y, zoom] = draw.mock.calls[0];
+  expect(grid.querySelector(".osm-tile-layer img")).toBeNull();
+  draw.mockClear().mockResolvedValueOnce(undefined);
+  await act(async () => { fireEvent.click(retry); });
+  const [restored] = draw.mock.calls[0];
+  expect(restored.dataset.tile).toBe(failed.dataset.tile);
+  expect(draw).toHaveBeenCalledWith(restored, x, y, zoom, expect.any(AbortSignal));
+  expect(grid.querySelector(".osm-tile-layer img")).toBeNull();
+  expect(within(grid).queryByRole("button", { name: "다시 시도" })).toBeNull();
   router.dispose();
 });
 
@@ -290,22 +337,22 @@ it("서울 지도에서 이동과 확대, 내 위치 복귀, 필터와 목록 �
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
   const initial = districtView("gangnam", publicPoints);
-  expect(tiles(grid)).toEqual(visibleTiles(initial).map(tile => tile.src));
+  expect(tiles(grid)).toEqual(visibleTiles(initial).map(tile => tile.id));
   expect(within(grid).getByLabelText("코엑스")).toBeTruthy();
   expect(screen.getByLabelText("추천 장소").textContent).toContain("강남 · 열린 곳");
   fireEvent.doubleClick(grid);
   fireEvent.keyDown(grid, { key: "ArrowRight" });
-  expect(tiles(grid)[0]).toContain("/" + (initial.zoom + 1) + "/");
+  expect(Number(tiles(grid)[0].split("/")[0])).toBe(initial.zoom + 1);
   fireEvent.click(screen.getByLabelText("내 위치"));
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
   await screen.findByLabelText("포포 · 내 위치");
   const move = vi.mocked(navigator.geolocation.watchPosition).mock.calls[0][0];
   const gangnam = { lat: 37.4979, lng: 127.0276 };
   act(() => move({ coords: { latitude: gangnam.lat, longitude: gangnam.lng, accuracy: 9 } } as GeolocationPosition));
-  expect(tiles(grid)).toEqual(visibleTiles(project(gangnam, 16)).map(tile => tile.src));
+  expect(tiles(grid)).toEqual(visibleTiles(project(gangnam, 16)).map(tile => tile.id));
   expect(screen.getByLabelText("포포 · 내 위치").style.left).toBe("215px");
   fireEvent.click(screen.getByLabelText("내 위치"));
-  expect(tiles(grid)).toEqual(visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.src));
+  expect(tiles(grid)).toEqual(visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.id));
   expect(within(grid).getByLabelText("N서울타워").style.left).toBe("215px");
   expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
   const filters = within(screen.getByLabelText("장소 필터"));
@@ -397,7 +444,7 @@ it("접힌 시트를 열고 코스로 이동한 뒤 돌아와 지도를 누르�
   const route = within(area).getByRole("group", { name: "코스 방문 순서" });
   const pins = courseMapStops(courseStops("mangwon"), publicPoints);
   const view = courseMapView(pins, viewport, 198, 698)!;
-  expect(tiles(area)).toEqual(visibleTiles(view).map(t => t.src));
+  expect(tiles(area)).toEqual(visibleTiles(view).map(t => t.id));
   expect(route.querySelectorAll("line")).toHaveLength(2);
   for (const { place, point, number } of pins) {
     const marker = within(route).getByRole("button", { name: `${number}. ${place.name}` });
@@ -498,8 +545,10 @@ it("서울 전체 보기에서 다섯 권역의 대표 핀을 가운데에 맞�
     });
   };
   const pins = positions();
-  expect(pins[0].x + pins[2].x).toBeCloseTo(viewport.width);
-  expect(pins[4].y + pins[2].y).toBeCloseTo(185 + 700);
+  const xs = pins.map(pin => pin.x), ys = pins.map(pin => pin.y);
+  expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(viewport.width);
+  expect(Math.min(...ys) + Math.max(...ys)).toBeCloseTo(185 + 700, 1);
+  expect(pins.every(pin => pin.x >= 39 && pin.x <= 391 && pin.y >= 185 && pin.y <= 700)).toBe(true);
   expect(pins[0].x).toBeGreaterThanOrEqual(39);
   const state = router.state.location.state;
   router.dispose();
@@ -860,7 +909,7 @@ it("강남에서 위치 확인을 거절하면 남산타워를 표시하고 계�
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
   await screen.findByText("위치가 꺼져 있어요");
   fireEvent.click(screen.getByRole("button", { name: "지도에서 직접 보기" }));
-  expect(tiles(grid)).toEqual(visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.src));
+  expect(tiles(grid)).toEqual(visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.id));
   expect(within(grid).getByLabelText("N서울타워").style.left).toBe("215px");
   const context = within(screen.getByRole("group", { name: "지도 위치 정보" }));
   expect(context.getByText("남산")).toBeTruthy();
@@ -872,7 +921,7 @@ it("강남에서 위치 확인을 거절하면 남산타워를 표시하고 계�
 it("위치 추적 종료와 동네 선택 후에는 늦은 GPS 응답이 지도를 되돌리지 않는다", async () => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
-  const initial = visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.src);
+  const initial = visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.id);
   const watch = vi.mocked(navigator.geolocation.watchPosition);
   const context = () => within(screen.getByRole("group", { name: "지도 위치 정보" }));
   async function start() {
@@ -912,17 +961,21 @@ it.each([[375, 551], [390, 728], [430, 816]])("%ipx 화면에서 터치 이동�
   const before = { left: parseFloat(pin().style.left), top: parseFloat(pin().style.top) };
   const down = { pointerId: 1, pointerType:"touch", button: 0, clientX:width/2, clientY:height/2 };
   const moved = { ...down, clientX:down.clientX + width/10, clientY:down.clientY - height/10 };
+  const camera = mapCamera(Number(tiles(grid)[0].split("/")[0]), { width, height });
+  const point = camera.ground({ x: before.left - width / 2, y: before.top - height / 2 });
+  const drag = camera.ground({ x: width / 10, y: -height / 10 });
+  const expected = camera.screen(point.x + drag.x, point.y + drag.y);
   fireEvent.pointerDown(grid, down);
   fireEvent.pointerMove(grid, moved);
   fireEvent.pointerUp(grid, moved);
-  expect(parseFloat(pin().style.left)).toBeCloseTo(before.left + width / 10);
-  expect(parseFloat(pin().style.top)).toBeCloseTo(before.top - height / 10);
+  expect(parseFloat(pin().style.left)).toBeCloseTo(expected.left);
+  expect(parseFloat(pin().style.top)).toBeCloseTo(expected.top);
   fireEvent.click(pin());
   await screen.findByLabelText("장소 요약");
   expect(pin().style.left).toBe(`${width / 2}px`);
   await act(() => router.navigate(-1));
-  expect(parseFloat(pin().style.left)).toBeCloseTo(before.left + width / 10);
-  expect(parseFloat(pin().style.top)).toBeCloseTo(before.top - height / 10);
+  expect(parseFloat(pin().style.left)).toBeCloseTo(expected.left);
+  expect(parseFloat(pin().style.top)).toBeCloseTo(expected.top);
   router.dispose();
 });
 

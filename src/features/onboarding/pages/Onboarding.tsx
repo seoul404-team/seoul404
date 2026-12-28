@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { preload } from "react-dom";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
@@ -69,7 +69,8 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const { state, update } = useGameStore();
   const navigate = useNavigate();
   const copy = welcomeCopy(state.language);
-  const [step, setStep] = useState(state.welcomeStep);
+  const { state: entry } = useLocation();
+  const [step, setStep] = useState(entry?.startAtSplash ? undefined : state.welcomeStep);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
@@ -80,7 +81,18 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     [state.gift, state.onboarded, update],
   );
   // 3188:16231의 네 버튼은 같은 선물 화면으로 이동하며 인증 상태를 변경하지 않습니다.
-  const showGift = () => advance("gift");
+  function showGift() {
+    const welcomeReturn = entry?.welcomeReturn;
+    if (state.gift || state.onboarded) {
+      // 명시적으로 다시 시작한 경우 이미 받은 승차권은 건너뛴다.
+      navigate(paths.discover, {
+        replace: true, state: { welcomeTour: true, repeatTour: state.onboarded, welcomeReturn },
+      });
+      return;
+    }
+    advance("gift");
+    if (entry?.startAtSplash) navigate(paths.onboarding, { replace: true, state: { welcomeReturn } });
+  }
   function receiveGift() {
     if (!state.onboarded) update({ gift: true, welcomeStep: "discover" });
     else if (!state.gift) update({ gift: true });
@@ -91,7 +103,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   }, [navigate, replay, advance]);
 
   if (replay) return <TimedScene story next={endStory} />;
-  if (state.onboarded || state.gift) return <Entry />;
+  if (!entry?.repeatWelcome && (state.onboarded || state.gift)) return <Entry />;
   if (step === "guest" || step === "gift") {
     preload("/v8/discovery/map.webp", { as: "image", fetchPriority: "high" });
   }

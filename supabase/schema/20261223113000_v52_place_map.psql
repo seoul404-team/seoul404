@@ -1,0 +1,149 @@
+-- V8 장소의 원본 ID를 유지하며 v5.2 공통 정보와 검증된 위치를 채운다.
+-- 과거 이관 재현 전용. 비공개 place-coordinates.csv (2026-12-23) 폴더에서 psql로 실행한다.
+\set ON_ERROR_STOP on
+-- 세션 내 대조표만 사용한다. 기존 카탈로그, 저장소 및 사용자 기록은 수정하지 않는다.
+begin;
+
+create temporary table verified_input (
+  id text primary key,
+  area_id text not null,
+  name text not null,
+  lat numeric,
+  lng numeric,
+  address text,
+  evidence text,
+  source_url text,
+  cross_check text,
+  check ((lat is null and lng is null and address is null)
+      or (lat is not null and lng is not null and lat between 37.4 and 37.7
+        and lng between 126.8 and 127.2 and address is not null and btrim(address) <> ''))
+) on commit drop;
+
+\copy verified_input (area_id, id, name, lat, lng, address, evidence, source_url, cross_check) from 'place-coordinates.csv' with (format csv, header true, force_null (lat, lng, address))
+
+do $$
+begin
+  if (select count(*) from verified_input) <> 149
+     or (select count(lat) from verified_input) <> 145
+     or (select count(*) from public.places) <> 149
+     or (select count(*) from verified_input join public.places using (id, area_id, name)) <> 149
+     or (select count(*) from verified_input v join public.place_images i on i.place_id = v.id) <> 149 then
+    raise exception 'Unexpected V8 catalogue or coordinates. Reconcile the source before import.';
+  end if;
+end $$;
+
+insert into seoul404_v52.areas (id, name_i18n, chapter_seq)
+select id, jsonb_build_object('ko', name), sort_order from public.areas
+on conflict (id) do nothing;
+
+insert into seoul404_v52.terms (scope, code, label_i18n, sort_order)
+select 'place', category, jsonb_build_object('ko', category), ord
+from (values ('먹거리', 1), ('카페/바', 2), ('볼거리', 3), ('산책', 4)) t(category, ord)
+on conflict (scope, code) do nothing;
+
+-- 잠금 조건의 FK에 필요한 15개 본편만 등록한다. 보상이나 게임 발행은 하지 않는다.
+-- games.ts, stages/<code>.js 및 runtime.js의 정수 점수 별 판정과 동일한 경계.
+insert into seoul404_v52.games
+  (id, area_id, seq, title_i18n, instructions_i18n, unit, star_1, star_2, star_3, rule_version)
+select g.code, a.id, g.seq, jsonb_build_object('ko', g.title), jsonb_build_object('ko', g.tip),
+       g.unit, g.goal, ceil(g.goal * 1.4), ceil(g.goal * 2.2), 1
+from (values
+  ('1-1', 1, 1, '끝없는 남산', '발판을 밟으며 남산 위로 올라가요', 'm', 300),
+  ('1-2', 1, 2, '남산 돈까스', '튀김이 노릇하게 익었을 때 꺼내요', '점', 3000),
+  ('1-3', 1, 3, '케이블카 내려가기', '장애물을 피해 케이블카를 내려요', 'm', 350),
+  ('1-4', 1, 4, '해방촌 108계단', '비둘기 떼를 피해 계단을 올라요', '칸', 108),
+  ('2-1', 2, 1, '시장 카드 뒤집기', '같은 그림 두 장을 찾아요', '점', 2500),
+  ('2-2', 2, 2, '한강 라면', '주문대로 라면 재료를 넣어요', '점', 2000),
+  ('2-3', 2, 3, '한강 드론쇼', '톡톡 눌러서 드론을 띄워요', '점', 180),
+  ('3-1', 3, 1, '코엑스 길 건너기', '차를 피해 앞으로 가요', '칸', 45),
+  ('3-2', 3, 2, '별마당 책 쌓기', '책을 맞춰 높이 쌓아요', '권', 15),
+  ('4-1', 4, 1, '서울숲 따릉이', '사람을 피해 자전거를 타요', 'm', 450),
+  ('4-2', 4, 2, '지구 예절 시험', '맞으면 O, 틀리면 X를 골라요', '점', 800),
+  ('4-3', 4, 3, '팝업 줄 서기', '새치기를 막고 입장해요', '점', 1500),
+  ('5-1', 5, 1, '달고나 뽑기', '선을 따라 모양을 오려요', '점', 1200),
+  ('5-2', 5, 2, '명동 먹방', '음식은 받고 쓰레기는 피해요', '점', 2400),
+  ('5-3', 5, 3, '청계천 소원 동전', '소원 과녁에 동전을 던져요', '점', 1200)
+) g(code, chapter, seq, title, tip, unit, goal)
+join seoul404_v52.areas a on a.chapter_seq = g.chapter
+on conflict (id) do nothing;
+
+-- V8 문자열 키 -> 동일한 UUID. 원본 ID는 URL과 사진/가격 등 V8 전용 속성의 조인 키로 유지.
+insert into seoul404_v52.contents
+  (id, kind, category_code, title_i18n, summary_i18n, tip_i18n, image_path,
+   card_path, silhouette_path, source_url, checked_on, published_at)
+select md5('seoul404:v52:place:' || p.id)::uuid, 'place', split_part(p.kind, ' · ', 1),
+       jsonb_build_object('ko', p.name), jsonb_build_object('ko', p.summary), jsonb_build_object('ko', p.tip),
+       i.object_path, '/v8/pixels/' || icon.filename, '/v8/pixels/' || silhouette.filename, p.map_url,
+       case when v.lat is not null then date '2026-12-23' end,
+       case when v.lat is not null and p.id <> 'euljiro-35' then now() end
+from public.places p join verified_input v on v.id = p.id
+join public.place_images i on i.place_id = p.id
+left join public.place_pixel_icons icon on icon.place_id = p.id and not icon.locked
+left join public.place_pixel_icons silhouette on silhouette.place_id = p.id and silhouette.locked
+on conflict (id) do nothing;
+
+insert into seoul404_v52.places
+  (content_id, area_id, visibility, unlock_game_id, caption_i18n, hint_i18n, area_hint_i18n,
+   lat, lng, address_i18n, hours, reason_i18n, directions_i18n)
+select md5('seoul404:v52:place:' || p.id)::uuid, p.area_id,
+       case when p.unlock_game_code is null then 'famous' else 'hidden' end, p.unlock_game_code,
+       jsonb_build_object('ko', split_part(p.kind, ' · ', 2)),
+       case when p.lock_hint is not null then jsonb_build_object('ko', p.lock_hint) end,
+       case when p.lock_hint is not null then jsonb_build_object('ko', a.name) end,
+       v.lat, v.lng, jsonb_build_object('ko', v.address), jsonb_build_object('ko', p.opening_hours),
+       jsonb_build_object('ko', p.reason), jsonb_build_object('ko', p.directions)
+from public.places p join verified_input v on v.id = p.id
+join public.areas a on a.id = p.area_id
+where v.lat is not null
+on conflict (content_id) do nothing;
+
+-- 읽기 전용 지도 투영. 클라이언트가 전달한 완료 목록이나 사용자 ID는 받지 않는다.
+create function public.seoul404_map_points()
+returns table(id text, lat numeric, lng numeric)
+language sql stable security definer set search_path = ''
+as $map$
+  select p.id, v.lat, v.lng
+  from public.places p
+  join seoul404_v52.places v on v.content_id = md5('seoul404:v52:place:' || p.id)::uuid
+  join seoul404_v52.contents c on c.id = v.content_id
+  where c.published_at <= now() and p.area_id = v.area_id
+    and p.unlock_game_code is not distinct from v.unlock_game_id
+    and (v.visibility = 'famous' or exists (
+      select 1 from seoul404_v52.game_runs r
+      where r.user_id = (select auth.uid()) and r.game_id = v.unlock_game_id and r.stars >= 1
+    ))
+  order by p.area_id, p.sort_order
+$map$;
+revoke all on function public.seoul404_map_points() from public, anon, authenticated;
+grant execute on function public.seoul404_map_points() to anon, authenticated;
+
+do $$
+begin
+  if exists (
+    select 1 from verified_input v
+    join public.places p on p.id = v.id
+    left join seoul404_v52.contents c on c.id = md5('seoul404:v52:place:' || v.id)::uuid
+    left join seoul404_v52.places d on d.content_id = c.id
+    where c.id is null or c.kind <> 'place' or c.title_i18n->>'ko' is distinct from v.name
+       or d.lat is distinct from v.lat or d.lng is distinct from v.lng
+       or d.address_i18n->>'ko' is distinct from v.address
+       or (v.lat is null and c.published_at is not null)
+       or (v.lat is not null and (v.area_id is distinct from d.area_id
+           or d.unlock_game_id is distinct from p.unlock_game_code))
+  ) or (select count(*) from public.seoul404_map_points()) <> 115
+    or exists (select 1 from public.seoul404_map_points() m join public.places p on m.id = p.id
+               where p.unlock_game_code is not null)
+    or has_schema_privilege('anon', 'seoul404_v52', 'usage')
+    or has_schema_privilege('authenticated', 'seoul404_v52', 'usage') then
+    raise exception 'v5.2 place import or anonymous access mismatch';
+  end if;
+end $$;
+
+select count(*) as contents, count(d.content_id) as located,
+       count(*) filter (where d.visibility = 'famous') as famous,
+       count(*) filter (where d.visibility = 'hidden') as hidden,
+       (select count(*) from public.seoul404_map_points()) as guest_pins,
+       array_agg(v.id order by v.id) filter (where d.content_id is null) as pending
+from verified_input v join seoul404_v52.contents c on c.id = md5('seoul404:v52:place:' || v.id)::uuid
+left join seoul404_v52.places d on d.content_id = c.id;
+commit;

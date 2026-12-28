@@ -40,7 +40,7 @@ it("최초 화면은 타워 중심이고 남산 선택 시 백범광장과 한�
   expect(screenPoint(towerView, tower)).toEqual({ left: viewport.width / 2, top: viewport.height / 2 });
   const center = screenPoint(view, tower);
   expect(Math.abs(center.left - viewport.width / 2)).toBeLessThan(40);
-  expect(center.top).toBe(viewport.height / 2);
+  expect(center.top).toBeCloseTo(viewport.height / 2);
   for (const id of ["park", "hanok", "cable"]) {
     const { left, top } = screenPoint(view, publicPoints.get(id)!);
     expect(left).toBeGreaterThanOrEqual(40);

@@ -1,7 +1,18 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Connect } from "vite";
 import react from "@vitejs/plugin-react";
 import { startGallery } from "./src/features/places/data/firstPhoto.ts";
 import snapshot from "./src/features/places/data/places.snapshot.json" with { type: "json" };
+
+// Netlify의 문서 요청 처리와 같은 신호를 개발 서버와 로컬 미리보기에서도 전달한다.
+const markHardReload: Connect.NextHandleFunction = (request, response, next) => {
+  const { headers } = request as Connect.IncomingMessage & { headers: Record<string, string | undefined> };
+  if (headers.accept?.includes("text/html")) {
+    // 304 응답에도 값을 명시해 이전 강력 새로고침의 헤더를 재사용하지 않는다.
+    const hard = headers["cache-control"]?.includes("no-cache");
+    response.setHeader("Server-Timing", hard ? "seoul404-hard-reload" : "seoul404-normal");
+  }
+  next();
+};
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", ["VITE_", "NETLIFY"]);
@@ -23,6 +34,11 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      {
+        name: "onboarding-reload",
+        configureServer(server) { server.middlewares.use(markHardReload); },
+        configurePreviewServer(server) { server.middlewares.use(markHardReload); },
+      },
       {
         name: "guest-photo-start",
         apply: "build",

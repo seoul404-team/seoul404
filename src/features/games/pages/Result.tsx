@@ -55,10 +55,14 @@ export function Result() {
     : `최고 ${points(Math.max(state.highs[code] ?? 0, run.score))}`;
   const next = nextAfter(code);
   const nextGame = games.find((g) => g.code === next)!;
-  const extra = !run.first && gameSecrets(code).find(p =>
+  const secrets = gameSecrets(code);
+  const requested = secrets.find(p => p.id === location.state?.secretPin);
+  const target = requested && { secretPin: requested.id };
+  const earned = secrets.filter(p =>
     requiredStars(p) > run.stars - run.delta && requiredStars(p) <= run.stars
   );
-  const opened = gameSecrets(code).some((p) => requiredStars(p) <= run.stars);
+  const extra = !run.first && (earned.find(p => p === requested) ?? earned[0]);
+  const opened = secrets.some((p) => requiredStars(p) <= run.stars);
   const primary = extra ? { to: paths.discover, label: "지도에서 보기", sub: extra.name + " 열림" } : run.first
     ? { to: href.cards(run.id), label: "카드 받기", sub: opened ? "숨은 명소가 열렸어요" : `카드 ${game.place ? 2 : 1}장 획득` }
     : pendingChapter
@@ -104,8 +108,8 @@ export function Result() {
             </details>
           ) : <p className={styles.tip}>{resultTips[code]}</p>}
           <footer className={styles.actions}>
-            <Link to={href.play(code)} replace>다시 플레이</Link>
-            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : undefined} replace className={styles.primary}>
+            <Link to={href.play(code)} state={target} replace>다시 플레이</Link>
+            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : run.first ? target : undefined} replace className={styles.primary}>
               {primary.sub && <small>{primary.sub}</small>}{primary.label}
             </Link>
           </footer>
@@ -124,7 +128,7 @@ export function Result() {
             <p>{recordHint}</p>
           </div>
           <footer className={styles.actions}>
-            <Link className={styles.primary} to={href.play(code)} replace>다시 하기</Link>
+            <Link className={styles.primary} to={href.play(code)} state={target} replace>다시 하기</Link>
           </footer>
         </>
       )}

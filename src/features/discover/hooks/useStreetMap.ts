@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent, type MouseEvent, type SetStateAction } from "react";
 import { interpolateMapView, move, project, zoomAt, type Coordinates, type Pixel, type View } from "../model/streetMap";
 import { useMapSize } from "./useMapSize";
-import { useMapMotion } from "./useMapMotion";
+import { inputMotion, useMapMotion } from "./useMapMotion";
+import { mapCamera } from "../model/mapCamera";
 
 const panMotion = { duration: 520, easing: (t: number) => t * t * (3 - 2 * t) };
 
@@ -39,7 +40,11 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
   }, [animateTo, view.zoom]);
   function zoom(delta: number, anchor?: Pixel) {
     onManualMove?.();
-    animateTo(prev => zoomAt(prev, delta, anchor, size));
+    animateTo(prev => zoomAt(prev, delta, anchor, size), {
+      ...inputMotion,
+      // 기울기가 바뀌는 중간 프레임에서도 포인터 아래의 지점을 고정한다.
+      interpolate: (from, to, t) => zoomAt(from, (to.zoom - from.zoom) * t, anchor, size),
+    });
   }
   const zoomFromGesture = useEffectEvent(zoom);
 
@@ -135,7 +140,10 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     const delta = ratio > 1.6 ? 1 : ratio < 0.625 ? -1 : 0;
     if (delta) span.current = next.span;
     moveDirectly((view) => {
-      const moved = move(view, prev.x - next.x, prev.y - next.y, size);
+      const camera = mapCamera(view.zoom, size);
+      const before = camera.ground(prev);
+      const after = camera.ground(next);
+      const moved = move(view, before.x - after.x, before.y - after.y, size);
       return delta ? zoomAt(moved, delta, next, size) : moved;
     });
   }
@@ -152,10 +160,14 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) onManualMove?.();
     if (key === "+" || key === "=") zoom(1);
     else if (key === "-") zoom(-1);
-    else if (key === "ArrowLeft") animateTo((prev) => move(prev, -80, 0, size));
-    else if (key === "ArrowRight") animateTo((prev) => move(prev, 80, 0, size));
-    else if (key === "ArrowUp") animateTo((prev) => move(prev, 0, -80, size));
-    else if (key === "ArrowDown") animateTo((prev) => move(prev, 0, 80, size));
+    else if (key.startsWith("Arrow")) {
+      const x = key === "ArrowLeft" ? -80 : key === "ArrowRight" ? 80 : 0;
+      const y = key === "ArrowUp" ? -80 : key === "ArrowDown" ? 80 : 0;
+      animateTo(prev => {
+        const ground = mapCamera(prev.zoom, size).ground({ x, y });
+        return move(prev, ground.x, ground.y, size);
+      });
+    }
     else return;
     event.preventDefault();
   }

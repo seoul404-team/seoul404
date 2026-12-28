@@ -3,12 +3,14 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { move, project, screenPoint, viewport } from "../model/streetMap";
 import { useStreetMap } from "./useStreetMap";
+import { mapCamera } from "../model/mapCamera";
 
 const landmark = { lat: 37.5, lng: 127 };
 const anchor = { x: 180, y: 160 };
 
 function MapProbe() {
-  const initial = move(project(landmark, 15), -anchor.x, -anchor.y);
+  const ground = mapCamera(15, viewport).ground(anchor);
+  const initial = move(project(landmark, 15), -ground.x, -ground.y);
   const { controls, view, size } = useStreetMap(initial);
   const point = screenPoint(view, landmark, size);
   return <div {...controls} data-testid="map" data-zoom={view.zoom}>

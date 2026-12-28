@@ -6,7 +6,7 @@ import { hiddenPreviewPoints } from "../data/hiddenPoints";
 import { towerView } from "../data/publicPoints";
 import { discoveryPins } from "./discoveryPins";
 import { move, project, screenPoint } from "./streetMap";
-import { styleMapTile } from "./mapDesign";
+import { buildingVisibility, decodeBuildings } from "./buildings";
 
 const defaults = {
   eligible: new Set(publicPoints.keys()), filter: "전체", saved: () => false,
@@ -110,16 +110,13 @@ it("을지로에서 잠긴 핀과 열린 핀이 겹치면 열린 핀의 원화�
   expect(pins[0]).toMatchObject(screenPoint(view, hiddenPreviewPoints.get("euljiro-32")!));
 });
 
-it("배경 글자는 주변 면에 섞고 길과 건물, 녹지, 물의 밝기 차이를 유지한다", () => {
-  const pixels = new Uint8ClampedArray(9 * 9 * 4);
-  for (let i = 0; i < 81; i++) pixels.set([173,209,158,255], i * 4);
-  pixels.set([55,55,55,255], 40 * 4);
-  pixels.set([255,255,255,255, 217,208,201,255, 170,211,223,255], 0);
-  styleMapTile(pixels, 9);
-  const [road, building, water, park] = [0, 4, 8, 12].map(i => pixels[i]);
-  expect(pixels[40 * 4]).toBe(park);
-  expect(road).toBeGreaterThan(park);
-  expect(park).toBeGreaterThan(building);
-  expect(water).toBeLessThan(park);
-  expect(Math.min(...pixels)).toBeGreaterThanOrEqual(210);
+it("같은 건물 윤곽을 사용하고 화면에 보이는 면적에 따라 점진적으로 표시한다", () => {
+  const tile = new Int16Array([120, 160, 60, 4 * 256 + 12, 90, 130, 150, 130, 150, 190, 90, 190]);
+  const [building] = decodeBuildings("13973-6347", tile.buffer);
+  expect(building.height).toBe(12);
+  expect(building.corners).toHaveLength(8);
+  const values = [13, 14, 14.5, 15, 15.5, 16.5].map(zoom => buildingVisibility(zoom, 60 * 2 ** (zoom - 14) / 16));
+  expect(values[0]).toBe(0);
+  expect(values.at(-1)).toBe(1);
+  expect(values.every((value, i) => i === 0 || value > values[i - 1])).toBe(true);
 });

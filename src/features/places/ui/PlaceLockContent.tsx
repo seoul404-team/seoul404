@@ -20,7 +20,7 @@ export function PlaceLockContent({ place, headingId, locationShown }: {
     <h1 id={headingId}>{tr(place.hint)}</h1>
     <p>{tr(place.clue ?? title(place.area) + " · " + place.category)}<br />{unlockText(unlock(place), place.game, place.minStars)}</p>
     {available ? (
-      <Link className="v-btn" to={href.tutorial(place.game)}>{tr("게임으로 열기")}</Link>
+      <Link className="v-btn" to={href.tutorial(place.game)} state={{ secretPin: place.id }}>{tr("게임으로 열기")}</Link>
     ) : (
       <Link className="v-btn" to={paths.exploration} state={{ code: place.game, placeId: place.id }}>
         {tr("잠금 해제 방법 보기")}

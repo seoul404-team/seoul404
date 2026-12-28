@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { type Game } from "../games";
 import { progress, recordRun, viewChapter } from "./model/progress";
 import { type Score, type State } from "./model/types";
-import { load, save } from "./storage/local";
+import { completedVisit, load, save, watchCompletedVisit } from "./storage/local";
 
 let current = load();
 // 게임 원본처럼 안개는 저장하지 않고, 새로 열면 꺼진 상태로 시작한다.
@@ -10,15 +10,43 @@ let fog = false;
 
 const listeners = new Set<() => void>();
 
+let stopWatching: (() => void) | undefined;
+
+function syncVisit() {
+  if (current.onboarded) return;
+  const completed = completedVisit();
+  if (!completed) return;
+  current = completed;
+  listeners.forEach((fn) => fn());
+}
+
 function subscribe(fn: () => void) {
+  if (!listeners.size) {
+    stopWatching = watchCompletedVisit(syncVisit);
+    syncVisit();
+  }
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
+    if (!listeners.size) stopWatching?.();
   };
 }
 
 function update(patch: Partial<State>) {
-  current = { ...current, ...patch };
+  // storage 이벤트가 도착하기 전에 예전 탭이 먼저 저장할 수도 있다.
+  const completed = !current.onboarded && completedVisit();
+  if (completed) {
+    current = {
+      ...completed,
+      ...patch,
+      onboarded: true,
+      gift: completed.gift,
+      language: completed.language,
+      welcomeStep: undefined,
+    };
+  } else {
+    current = { ...current, ...patch };
+  }
   save(current);
   listeners.forEach((fn) => fn());
 }

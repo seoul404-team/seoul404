@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import "../loading.scss";
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
+import { gameSecrets } from "../../places";
 import { finish, useGameStore } from "../../progress";
 import { games } from "../data/games";
 import { GameIntro } from "./GameIntro";
@@ -14,6 +15,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const game = games.find((g) => g.code === gameId);
   const { state, canPlay } = useGameStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [ready, setReady] = useState<string>();
   if (!game) return <Missing />;
   const code = game.code;
@@ -32,7 +34,8 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
       onFinish={({ preview, ...score }) => {
         const id = Date.now().toString(36);
         if (!finish(game, id, score)) return;
-        navigate(href.result(id), { replace: true, state: preview ? { preview } : undefined });
+        const secretPin = gameSecrets(code).find(p => p.id === location.state?.secretPin)?.id;
+        navigate(href.result(id), { replace: true, state: preview || secretPin ? { preview, secretPin } : undefined });
       }}
     />
   );

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, act, within } from "@testing-librar
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
-import { href } from "../src/shared/navigation/paths";
+import { href, paths } from "../src/shared/navigation/paths";
 
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
@@ -33,6 +33,7 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
     );
   });
   expect(await screen.findByText("420m")).toBeTruthy();
+  expect(router.state.location.state?.secretPin).toBe("jamdubong");
   expect(screen.getByText("별 3개까지 240m 더")).toBeTruthy();
   fireEvent.click(screen.getByLabelText(/근처 여행지/, { selector: "summary" }));
   const nearby = within(await screen.findByRole("navigation", { name: "근처 여행지" }));
@@ -72,5 +73,39 @@ it("1-1 재도전으로 별 3개를 처음 얻으면 감자탕집만 추가 개�
   expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("일미집");
   await act(() => router.navigate(href.districtMap("namsan")));
   expect(screen.getByText("열린 곳 25 / 29")).toBeTruthy();
+  router.dispose();
+});
+
+it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방 핀과 상세를 볼 수 있다", async () => {
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.discover] });
+  render(<RouterProvider router={router} />);
+  const map = () => within(screen.getByLabelText("지도 영역"));
+  await screen.findByLabelText("지도 영역");
+  expect(map().queryByLabelText(/모양이 다른 옛 돌|다산성곽길/)).toBeNull();
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "모양이 다른 옛 돌" } });
+  const results = within(await screen.findByLabelText("검색 결과"));
+  fireEvent.click(results.getByRole("button", { name: /모양이 다른 옛 돌/ }));
+  fireEvent.click(await screen.findByText("게임으로 열기"));
+  expect(await screen.findByText("1-2 남산 돈까스", { selector: "h1" })).toBeTruthy();
+  expect(screen.getByText(/별 1개만 받아도/)).toBeTruthy();
+  expect(screen.getByText(/모양이 다른 옛 돌/)).toBeTruthy();
+  expect(screen.queryByText("다산성곽길")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "시작하기" }));
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-2 미니게임");
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow, origin: "null",
+      data: { type: "arcade:finish", code: "1-2", score: 3000, unit: "점", stars: 1 },
+    }));
+  });
+  fireEvent.click(await screen.findByText("카드 받기"));
+  const reveal = await screen.findByText("지도에서 보기");
+  expect(router.state.location.state?.secretPin).toBe("dasan");
+  fireEvent.click(reveal);
+  const found = within(await screen.findByLabelText("새로 열린 명소"));
+  expect((await map().findByLabelText("다산성곽길")).getAttribute("data-reveal")).toBe("true");
+  fireEvent.click(found.getByRole("button", { name: "다산성곽길" }));
+  expect(await screen.findByText("가는 법")).toBeTruthy();
+  expect(screen.getByText("여기서 쓰는 팁")).toBeTruthy();
   router.dispose();
 });

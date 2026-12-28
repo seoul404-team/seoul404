@@ -1,5 +1,5 @@
 import "../rewards.scss";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -13,6 +13,7 @@ import { useGameStore } from "../../progress";
 export function Rewards() {
   usePlaces();
   const { runId } = useParams();
+  const { state: target } = useLocation();
   const { state, next, cleared, stamps, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = games.find((g) => g.code === run?.code);
@@ -20,7 +21,8 @@ export function Rewards() {
   const place = findPlace(game);
   // 카드에 그려진 유명한 곳은 이미 열려 있을 수 있다. 배너는 이 게임으로 열린 장소를 안내한다.
   const rewards = gameSecrets(game.code);
-  const unlocked = rewards.find(p => requiredStars(p) <= run.stars);
+  const earned = rewards.filter(p => requiredStars(p) <= run.stars);
+  const unlocked = earned.find(p => p.id === target?.secretPin && hasHiddenMapPoint(p.id)) ?? earned[0];
   const showOnMap = !!unlocked && hasHiddenMapPoint(unlocked.id);
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;
