@@ -18,7 +18,7 @@ $line: #d1d1d4;
 .pr-splash,
 .pr-welcome,
 .pr-film {
-  font-family: "Paperlogy Welcome", system-ui, sans-serif;
+  h1, h2, h3 { font-family: "Paperlogy Welcome", var(--font-title); }
 }
 
 // 프로토타입의 등장·선물 동작을 복원하고 야경은 3732:85100의 자동 전환에 맞춘다.
@@ -75,10 +75,10 @@ $line: #d1d1d4;
   right: 4px;
   width: 80px;
   height: 36px;
-  font-family: "Paperlogy Welcome", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: normal;
+  &:not(:lang(ko)) { letter-spacing: normal; }
   z-index: 2;
 }
 // 첫 방문과 MY 설정에서 같은 언어 선택 버튼을 사용한다.
@@ -93,7 +93,7 @@ $line: #d1d1d4;
     height: 52px;
     padding: 0 23.5px 0 28.5px;
     // 고른 언어의 글꼴과 자간이 다른 언어 이름에 옮지 않게 한다.
-    &:not(:lang(zh)) { font-family: "Paperlogy Welcome", system-ui, sans-serif; letter-spacing: normal; }
+    &:not(:lang(zh)) { font-family: var(--font-body); &:not(:lang(ko)) { letter-spacing: normal; } }
     font-size: 18px;
     font-weight: 600;
     color: #3e3d3d;
@@ -133,7 +133,7 @@ $line: #d1d1d4;
   h1 {
     white-space: pre-line;
     font-size: 32px;
-    letter-spacing: -0.01em;
+    &:not(:lang(ko)) { letter-spacing: -0.01em; }
     line-height: 38px;
     color: black;
     font-weight: 700;
@@ -187,7 +187,7 @@ $line: #d1d1d4;
       gap: 8px;
     }
     .pr-skip { right: 20px; }
-    h1 { letter-spacing: 0; }
+    h1:not(:lang(ko)) { letter-spacing: 0; }
     header {
       padding-right: 88px;
       img { right: -8px; }
@@ -292,6 +292,7 @@ $line: #d1d1d4;
       position: absolute;
       left: 21.5px;
       top: 19px;
+      letter-spacing: -0.28px;
       font: 700 12px/22px "Galmuri Welcome", monospace;
       padding-inline: 6px;
       border-radius: 4px;

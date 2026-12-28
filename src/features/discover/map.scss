@@ -53,6 +53,7 @@ $default-pin-label: #58585d;
   }
 }
 .sm-handle {
+  font-family: var(--font-title);
   position: relative;
   display: block;
   width: 100%;
@@ -62,7 +63,7 @@ $default-pin-label: #58585d;
   font-size: 20px;
   line-height: 24px;
   color: #1c1c1e;
-  letter-spacing: -.02em;
+  &:lang(ko), &:lang(ko) > span { letter-spacing: var(--tracking-title); }
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -87,7 +88,7 @@ $default-pin-label: #58585d;
 }
 .sm-area-count {
   position:absolute; top:21px; right:16px; padding:8px;
-  color:#6e6e73; font-size:14px; line-height:20px; font-weight:400; letter-spacing:-.02em;
+  color:#6e6e73; font-size:14px; line-height:var(--body-leading, 20px); font-weight:400; letter-spacing:-.02em;
 }
 .sm-content {
   height: calc(100% - 65px);
@@ -98,6 +99,9 @@ $default-pin-label: #58585d;
   .v-btn {
     margin-top: 16px;
   }
+}
+.sm-courses, .sm-recommendation, .sm-saved > div button {
+  strong:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
 }
 .sm-courses {
   display: flex;
@@ -120,7 +124,7 @@ $default-pin-label: #58585d;
     strong {
       display: block;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 22px;
       white-space: nowrap;
     }
@@ -368,7 +372,7 @@ $default-pin-label: #58585d;
   padding:2px 4px;
   background:#fffe;
   border-radius:5px;
-  font:11px/15px system-ui,sans-serif;
+  font:11px/15px var(--font-body);
 }
 
 .sm-pin-count {

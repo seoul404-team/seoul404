@@ -3,7 +3,6 @@
 
 .ga-celebrate {
   --confetti-top: 0px;
-  font-family: "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -137,14 +136,14 @@
   h2 { font-size: 16px; line-height: 22px; color: #ffe05c; }
   span { display: flex; align-items: center; gap: 6px; flex: none; font-size: 14px; }
   span > :last-child { filter: invert(1); }
-  p { font-size: 14px; line-height: 20px; color: #fffc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  p { font-size: 14px; line-height: var(--body-leading, 20px); color: #fffc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .ga-clear {
   background-position: center -1500px;
   .ga-celebration-heading { width: 253px; }
   .ga-stamp { margin-top: 15px; width: 192px; height: 192px; }
   > h2 { margin-top: 8px; font-size: 22px; line-height: 30px; }
-  > small { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: #fffc; }
+  > small { display: block; margin-top: 4px; font-size: 14px; line-height: var(--body-leading, 20px); color: #fffc; }
   .ga-celebration-popo { top: 618px; }
 }
 .ga-meter {

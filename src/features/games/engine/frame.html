@@ -14,12 +14,12 @@
    IDEA   the team's handheld arcade mock-ups, made playable
    PICTURE each game running on the team's pixel Seoul; the stamp list as menu
    COLOUR the mock-ups' own sign and body colour per game; ink #0c0820, yellow #ffe05c
-   TYPE   Paperlogy, 피그마 디자인 시스템 글자 스타일만 사용 (:root의 --t-*)
+   TYPE   Paperlogy / Pretendard, 피그마 디자인 시스템 글자 스타일만 사용 (:root의 --t-*)
    LAYOUT one phone-shaped column: sign, screen, big buttons */
       @font-face {
-        font-family: "Noto Sans KR";
-        font-weight: 400 700;
-        src: url(@media/NotoSansKR.woff2@) format("woff2");
+        font-family: Pretendard;
+        font-weight: 100 900;
+        src: url(@media/PretendardVariable.woff2@) format("woff2");
       }
       @font-face {
         font-family: "Paperlogy";
@@ -54,6 +54,7 @@
       /* 피그마 글자 스타일 이름 그대로: 자간은 24 이상 -2.5%, 그 아래 -2% */
       :root {
         color-scheme: only light;
+        --body-font: Pretendard, sans-serif;
         --pf: "Paperlogy", sans-serif;
         --t-display-semibold: 600 44px/1.2 var(--pf);
         --t-title-bold: 700 32px/normal var(--pf);
@@ -63,15 +64,15 @@
         --t-head-bold: 700 22px/normal var(--pf);
         --t-head-semibold: 600 20px/normal var(--pf);
         --t-subtitle-semibold: 600 18px/normal var(--pf);
-        --t-caption: 400 12px/1.4 var(--pf);
-        --t-body1-bold: 700 16px/1.4 var(--pf);
-        --t-body1-semibold: 600 16px/1.4 var(--pf);
-        --t-body1-medium: 500 16px/1.4 var(--pf);
-        --t-body1-regular: 400 16px/1.4 var(--pf);
-        --t-body2-bold: 700 14px/1.4 var(--pf);
-        --t-body2-semibold: 600 14px/1.4 var(--pf);
-        --t-body2-medium: 500 14px/1.4 var(--pf);
-        --t-body2-regular: 400 14px/1.4 var(--pf);
+        --t-caption: 400 12px/1.4 var(--body-font);
+        --t-body1-bold: 700 16px/1.4 var(--body-font);
+        --t-body1-semibold: 600 16px/1.4 var(--body-font);
+        --t-body1-medium: 500 16px/1.4 var(--body-font);
+        --t-body1-regular: 400 16px/1.4 var(--body-font);
+        --t-body2-bold: 700 14px/1.4 var(--body-font);
+        --t-body2-semibold: 600 14px/1.4 var(--body-font);
+        --t-body2-medium: 500 14px/1.4 var(--body-font);
+        --t-body2-regular: 400 14px/20px var(--body-font);
       }
       * {
         box-sizing: border-box;
@@ -309,7 +310,7 @@
         top: 48.5%;
         left: 20px;
         right: 20px;
-        font: 700 clamp(15px, 2.36cqh, 22px)/1.18 "Noto Sans KR", var(--pf);
+        font: 700 clamp(15px, 2.36cqh, 22px)/1.18 var(--pf);
       }
       #over.paused #op {
         position: absolute;
@@ -317,7 +318,7 @@
         left: 20px;
         right: 20px;
         color: #ffffffcc;
-        font: 400 14px/1.21 "Noto Sans KR", var(--pf);
+        font: var(--t-body2-regular);
       }
       #over.paused #btns {
         position: absolute;
@@ -330,7 +331,7 @@
       #over.paused #btns button {
         min-height: min(58px, 9cqh);
         border-radius: 29px;
-        font: 700 16px/1.2 "Noto Sans KR", var(--pf);
+        font: 700 16px/1.2 var(--body-font);
       }
       #over.paused #btns.four button:nth-child(2) {
         grid-column: 1 / -1;
@@ -982,6 +983,8 @@
         background: #d4fc4f;
         box-shadow: 0 0 0 2px #1c1c1e;
       }
+      #over h3,
+      #tline,
       #ot,
       .dh.y,
       #pad button,

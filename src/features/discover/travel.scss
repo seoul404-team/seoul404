@@ -180,6 +180,7 @@ $line: #d1d1d4;
     gap: 8px;
   }
   .tv-row strong {
+    &:lang(ko) { font-family: var(--font-body); letter-spacing: var(--tracking-body); }
     font-size: 14px;
   }
   .tv-badge {
@@ -221,13 +222,20 @@ $line: #d1d1d4;
     display: flex;
     align-items: center;
     gap: 4px;
-    background: #e6f0ff;
-    color: #155dfc;
+    background: color-mix(in srgb, var(--popo-accent) 10%, white);
+    color: var(--popo-ink);
+    &:lang(ko) { font-family: var(--font-title); }
     font-size: 14px;
-    line-height: 20px;
+    line-height: var(--body-leading, 20px);
     padding: 3px 12px 3px 8px;
     border-radius: 16px;
-    .line-icon { opacity: 1; }
+  }
+  .tv-guide-pin {
+    background-color: currentColor;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    mask: url("../../shared/ui/icons/map-pin.svg?inline") center / 12px 15px no-repeat;
   }
 }
 .tv-guides .tv-picks {
@@ -250,6 +258,7 @@ $line: #d1d1d4;
     > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
     &::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 20%, #000b); z-index: -1; }
     strong { font-size: 18px; font-weight: 600; }
+    strong:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
   }
 }
 
@@ -257,7 +266,7 @@ $line: #d1d1d4;
   @include typography.readable;
   &:not(:lang(ko)) .tv-guide-pick-label { height: auto; flex-wrap: wrap; }
   &:is(:lang(ja), :lang(zh)) {
-    .tv-picks strong, .tv-guide-item strong, .tv-guide-pick-label strong { font-weight: 500; }
+    .tv-picks strong, .tv-guide-item strong, .tv-guide-pick-label strong { font-weight: 600; }
     .tv-filters button, .tv-picks small { font-weight: 400; }
   }
 }

@@ -1,3 +1,4 @@
+import { popoTheme } from "../../../shared/assets/popo";
 import { myCopy } from "../data/copy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
@@ -43,7 +44,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <header>
           <h1>{t.my}</h1>
         </header>
-        <Link className="pr-pass" to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
+        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
           <span>
             <Portrait color={state.color} />
             <svg className="pr-color-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">

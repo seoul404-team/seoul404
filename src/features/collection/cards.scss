@@ -30,7 +30,7 @@
   .rm-sheet & p {
     margin: 16px 0 23px;
     line-height: 15px;
-    letter-spacing: -0.01em;
+    &:not(:lang(ko)) { letter-spacing: -0.01em; }
   }
 }
 .rm-story {
@@ -46,7 +46,7 @@
   }
   > div {
     font-size: 13px;
-    letter-spacing: -0.01em;
+    &:not(:lang(ko)) { letter-spacing: -0.01em; }
     line-height: 20px;
     padding-top: 10px;
   }

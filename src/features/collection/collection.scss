@@ -36,7 +36,7 @@
     align-items: center;
     justify-content: flex-start;
     height: 28px;
-    letter-spacing: normal;
+    &:not(:lang(ko)) { letter-spacing: normal; }
     font-size: 24px;
     font-weight: 700;
     line-height: 28px;
@@ -47,7 +47,7 @@
       line-height: 18px;
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: -0.01em;
+      &:not(:lang(ko)) { letter-spacing: -0.01em; }
     }
   }
   &[data-node-id="3188:13524"] h1 small { font-weight: 700; }
@@ -108,7 +108,7 @@
   border-radius: 12px;
   border: $border;
   color: #aeaeb2;
-  letter-spacing: -0.01em;
+  &:not(:lang(ko)) { letter-spacing: -0.01em; }
 }
 .rm-card-grid {
   margin: $space-row 0 $space-section;
@@ -146,7 +146,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      letter-spacing: -0.01em;
+      &:not(:lang(ko)) { letter-spacing: -0.01em; }
     }
     small {
       background: $paper;
@@ -170,7 +170,7 @@
   position: relative;
   padding-block: 58px 40px;
   flex-direction: column;
-  letter-spacing: -0.01em;
+  &:not(:lang(ko)) { letter-spacing: -0.01em; }
   form {
     display: flex;
     margin: 0 0 24px -6px;

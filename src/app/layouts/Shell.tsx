@@ -48,7 +48,7 @@ export function Shell() {
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
-    <div className="app-shell" data-catalog-source={catalogSource}>
+    <div className="app-shell" lang={copy.lang} data-catalog-source={catalogSource}>
       <main className="viewport" ref={ref} inert={!!tourPage}>
         <Outlet />
       </main>

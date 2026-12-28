@@ -6,10 +6,12 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { areas, title } from "../../places";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { popoTheme } from "../../../shared/assets/popo";
 import { guides } from "../data/guides";
 
 export function GuideList({ background = false }: { background?: boolean }) {
-  const { lang, tr } = guideCopy(useGameStore().state.language);
+  const { language, color } = useGameStore().state;
+  const { lang, tr } = guideCopy(language);
   const { state } = useLocation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
@@ -70,7 +72,10 @@ export function GuideList({ background = false }: { background?: boolean }) {
         />
       </label>
       <p className="tv-guide-pick-label">
-        <strong><LineIcon name="map-pin" size={16} />{tr(title(area ?? "namsan"))} {tr("추천 가이드")}</strong>
+        <strong style={popoTheme(color)}>
+          <span aria-hidden="true" className="tv-guide-pin" />
+          {tr(title(area ?? "namsan"))} {tr("추천 가이드")}
+        </strong>
         {tr("여기서 필요한 가이드예요")}
       </p>
       <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks" role="navigation" aria-label={tr("동네 추천 가이드")}>

@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
+import { popoColors } from "../../../shared/assets/popo";
+import { useGameStore } from "../../progress";
 import { Guide } from "./Guide";
 import { GuideList } from "./GuideList";
 
@@ -29,4 +31,23 @@ it("상세 배경에 가이드 목록의 가로·세로 스크롤과 필터를 �
   fireEvent.click(within(detail).getByRole("button", { name: "뒤로" }));
   await screen.findByRole("button", { name: "결제", pressed: true });
   router.dispose();
+});
+
+it("추천 가이드는 포포 기본색과 진한 동색을 함께 사용한다", () => {
+  const router = createMemoryRouter([{ path: paths.guides, element: <GuideList /> }], { initialEntries: [paths.guides] });
+  const { result } = renderHook(useGameStore);
+  const original = result.current.state.color;
+  render(<RouterProvider router={router} />);
+  const label = screen.getByText("남산 추천 가이드");
+  expect(label.querySelector(".tv-guide-pin")).toBeTruthy();
+  try {
+    popoColors.forEach(({ chip, ink }, color) => {
+      act(() => result.current.update({ color }));
+      expect(label.style.getPropertyValue("--popo-ink")).toBe(ink);
+      expect(label.style.getPropertyValue("--popo-accent")).toBe(chip);
+    });
+  } finally {
+    act(() => result.current.update({ color: original }));
+    router.dispose();
+  }
 });

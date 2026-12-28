@@ -58,7 +58,7 @@
   display: grid;
   gap: 2px;
   font-family: Galmuri9, Galmuri11, monospace;
-  letter-spacing: normal;
+  &, strong, small { letter-spacing: normal; }
   strong { font-size: 44px; font-weight: 400; line-height: 57px; }
   small { font-size: 13px; line-height: 17px; color: #ffffffd9; }
 }
@@ -70,7 +70,7 @@
   padding: 14px 18px;
   display: grid;
   gap: 10px;
-  font: 500 13px/1.2 "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
+  font: 500 13px/1.2 var(--font-body);
   color: #ffffffcc;
   > div { display: flex; justify-content: space-between; align-items: center; }
   b { color: #ffe05c; font-size: 20px; }
@@ -92,7 +92,7 @@
   width: 100%;
   padding: 0 6px;
   text-align: left;
-  font: 500 13px/1.25 "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
+  font: var(--text-body);
   word-break: normal;
   &::before {
     content: "!";
@@ -151,7 +151,7 @@
     border: 1px solid #d1d1d4;
     border-radius: 20px;
     color: #1c1c1e;
-    font: 700 16px/1.2 "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
+    font: 700 16px/1.2 var(--font-body);
   }
   .primary { flex: 1; border: none; background: #ffe05c; }
   small { font-size: 12px; font-weight: 500; color: #1c1c1e99; }
@@ -165,8 +165,8 @@
   img { width: 84px; height: 84px; }
 }
 .failureText {
-  font: 700 16px/1.4 "Seoul404 Noto KR", "Noto Sans KR", Paperlogy, sans-serif;
-  h2 { font: inherit; }
+  font: 700 16px/1.4 var(--font-body);
+  h2 { font: inherit; font-family: var(--font-title); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .tier[data-unlocked="true"] .lock { animation: unlock 540ms 360ms ease-out; }

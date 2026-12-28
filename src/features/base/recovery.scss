@@ -17,7 +17,7 @@
   color: white;
   .v-header {
     padding: 58px 24px 0 18px;
-    h1 { font-size: 24px; letter-spacing: normal; }
+    h1 { font-size: 24px; }
     > button span {
       width: 24px;
       height: 24px;
@@ -31,7 +31,6 @@
     margin: $space-side 0 6px;
     font-size: 42px;
     line-height: 50px;
-    letter-spacing: normal;
   }
   p {
     font-size: 14px;
@@ -60,6 +59,7 @@
   }
 }
 .rm-board {
+  &, a, b { letter-spacing: -0.28px; }
   position: relative;
   container-type: inline-size;
   font:
@@ -104,7 +104,7 @@
     top: -44%;
     width: 100%;
     color: #d1d1d4;
-    font: 500 12px/17px Paperlogy, sans-serif;
+    font: 500 12px/17px var(--font-body);
     text-align: center;
   }
 }
