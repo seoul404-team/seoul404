@@ -9,22 +9,26 @@ import { useGameStore } from "../../progress";
 export function Emergency() {
   const { state } = useGameStore();
   const t = myCopy(state.language);
-  const numbers = [
-    ["112", t.police],
-    ["119", t.fire],
-    ["1330", t.travel],
-    ["1345", t.visa],
+  const groups = [
+    { title: t.emergencyServices, numbers: [["112", t.police], ["119", t.fire]] },
+    { title: t.advice, numbers: [["1330", t.travel], ["1345", t.visa]] },
   ];
   return (
     <div className="pr-emergency" lang={t.lang}>
       <Link className="pr-shade" to={paths.my} replace aria-label={t.close} />
       <section className="pr-emergency-sheet">
         <h1>{t.emergency}</h1>
-        {numbers.map(([number, label]) => (
-          <div className="pr-number" key={number}>
-            <strong>{number}</strong>
-            {label}
-          </div>
+        {groups.map(({ title, numbers }) => (
+          <section key={title} aria-label={title}>
+            <h2>{title}</h2>
+            {numbers.map(([number, label]) => (
+              <div className="pr-number" key={number}>
+                <strong>{number}</strong>
+                <span>{label}</span>
+                <a href={`tel:${number}`} aria-label={`${t.openPhone} · ${number} · ${label}`} />
+              </div>
+            ))}
+          </section>
         ))}
         <div className="pr-embassy">
           <h2>{t.myEmbassy}</h2>
@@ -35,7 +39,6 @@ export function Emergency() {
         {state.country
           ? <Embassy key={state.country} country={state.country} copy={t} />
           : <p>{t.choose}</p>}
-        <small>{t.notice}</small>
       </section>
     </div>
   );
