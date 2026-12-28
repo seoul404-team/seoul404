@@ -1,3 +1,4 @@
+import { LandingSheet } from "../ui/LandingSheet";
 import { myCopy } from "../data/copy";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -8,7 +9,7 @@ import { useGameStore } from "../../progress";
 import { landing } from "../model/landing";
 import { Avatar } from "../ui/Avatar";
 import { BackgroundSheet } from "../ui/BackgroundSheet";
-import { PhotoIcon } from "../ui/PhotoIcon";
+import { EditIcon } from "../ui/EditIcon";
 
 export function Profile() {
   const { state, update } = useGameStore();
@@ -18,14 +19,15 @@ export function Profile() {
   const [color, select] = useState(state.color);
   const [background, setBackground] = useState(state.background ?? "white");
   const [start, land] = useState(state.trip?.start ?? "");
+  const [calendar, showCalendar] = useState(false);
   const [choosing, choose] = useState(false);
   return (
     <div lang={t.lang} className="pr-settings pr-edit">
       <Header backLabel={t.back} title={t.profile} back={paths.my} />
-      <div className="pr-face">
+      <div className="pr-face" style={popoTheme(color)}>
         <Avatar color={color} background={background} />
         <button type="button" aria-label={t.changeBackground} onClick={() => choose(true)}>
-          <PhotoIcon />
+          <EditIcon />
         </button>
       </div>
       <form
@@ -57,10 +59,13 @@ export function Profile() {
           <span>{nickname.length} / 12</span>
         </div>
         <label htmlFor="pr-landing">{t.landingDate}</label>
-        <div className="pr-name">
-          <input id="pr-landing" type="date" max="9999-12-31" value={start} onChange={(e) => land(e.target.value)} />
+        <button type="button" id="pr-landing" className="pr-name pr-date" aria-haspopup="dialog" onClick={() => showCalendar(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18" />
+          </svg>
+          {landing(start)?.date ?? t.setLanding}
           <b>{landing(start)?.dday}</b>
-        </div>
+        </button>
         <h2>{t.color}</h2>
         <div className="pr-colors" style={popoTheme(color)}>
           {[0, 3, 1, 2, 4].map((i) => (
@@ -79,6 +84,7 @@ export function Profile() {
           {t.save}
         </button>
       </form>
+      {calendar && <LandingSheet copy={t} start={start} color={color} select={land} close={() => showCalendar(false)} />}
       {choosing && (
         <BackgroundSheet color={color} background={background} select={setBackground} close={() => choose(false)} copy={t} />
       )}
