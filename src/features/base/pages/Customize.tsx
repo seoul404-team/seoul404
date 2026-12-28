@@ -1,147 +1,322 @@
-import { baseCopy } from "../data/copy";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
-import { Art } from "../../collection";
-import { games, starsPerItem } from "../../games";
+import { chapters, games, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
-import { availableDecor, categories, decor, itemGroup } from "../model/decor";
-import { arrange, equip, nextDirection, sprites } from "../model/room";
+import { baseCopy } from "../data/copy";
+import { art, shipArt } from "../data/studio";
+import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } from "../data/catalog";
+import { propGroups } from "../data/cozyProps";
+import { wallpaperArt } from "../data/catalogArt";
+import { availableDecor, chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
+import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage } from "../model/room";
+import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
-import { Scene } from "../ui/Scene";
+import { RoomPopo } from "../ui/RoomPopo";
+import { Scene, useSeoulClock } from "../ui/Scene";
+import styles from "../ui/Studio.module.scss";
+
+function Thumb({name,period,view,material,frame}: {material:number;frame:number;name:string;period:number;view:number}) {
+  const g=slot(name), i=numberOf(name);
+  if(g===0||g===10)return <RoomPopo popoLabel="" direction={0} outfit={g===0?name:undefined} coat={g===10?name:undefined} color={0}/>;
+  if ([1,2,5].includes(g)) {
+    const [w,h]=dimensions(name);
+    return <span className={styles.sample} style={{width:g===1?Math.min(w*2/3,70):Math.round(w*Math.min(72/w,68/h, g===5?1.4:1)),aspectRatio:w+"/"+h}}><RoomSprite name={name}/></span>;
+  }
+  if(g===9 && i===0)return (
+    <span className={styles.scenic} data-han={view===0} data-live="true" aria-hidden="true"
+      style={{backgroundImage:"url("+art(6,view*5+2)+")"}}>
+      <span className={styles.liveNight} style={{backgroundImage:"url("+art(6,view*5+4)+")"}}/>
+    </span>
+  );
+  if(g===9)return <span className={styles.scenic} data-han={view===0} style={{backgroundImage:"url("+art(6,view*5+i-1)+")"}}/>;
+  if(g===4)return <img alt="" src={art(14,i)}/>;
+  if(g===3&&i>=18)return <span className={styles.wallSample} style={{backgroundImage:"url("+wallpaperArt(i-18,true)+")"}}/>;
+  if(g===11)return <span className={styles.frameSample} style={{backgroundImage:"url("+art(13,i)+"),url("+art(6,view*5+period)+")"}}/>;
+  if(g===6)return <span className={styles.scenic} data-han={i===0} style={{backgroundImage:"url("+art(6,i*5+period)+")"}}/>;
+  if(g===7)return <span className={styles.roomPreview} aria-hidden="true">
+    <span className={styles.previewGlass} style={{backgroundImage:"url("+art(6,view*5+period)+")"}}/>
+    <img className={styles.previewFrame} alt="" src={art(13,frame)}/>
+    {[0,1].map(side=>(i===0||i===side+1)&&<img key={side} data-side={side} className={styles.previewShelf} alt="" src={art(8,material+4*side)}/>)}
+  </span>;
+  if(g===8)return <span className={styles.materialPreview} aria-hidden="true"><img alt="" src={art(8,i)}/></span>;
+  if(g===3&&i===0)return <span className={styles.panelSample} style={{backgroundImage:"url("+shipArt+")"}}/>;
+  return <img alt="" src={art(g,i)} />;
+}
 
 export function Customize() {
-  const { state, update, cleared, stars, completed } = useGameStore();
+  const { state, update, cleared, stars, stamps } = useGameStore();
   const copy = baseCopy(state.language);
   const { t, label } = copy;
   const nav = useNavigate();
   const { state: incoming } = useLocation();
-  const { owned, equipped } = availableDecor(state.equipped, stars, cleared);
-  const reward = [...decor[0], ...decor[1]].find((name) => incoming?.item === name && owned.has(name));
+  const { owned, equipped } = availableDecor(state.equipped, stars, cleared, stamps);
+  const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   const [draft, setDraft] = useState(() => {
-    const saved = reward ? equip(equipped, reward) : equipped;
-    return { items: saved.filter((name) => itemGroup(name) >= 0), room: arrange(saved, state.room) };
+    const saved = reward ? equip(equipped,reward) : equipped;
+    return {items:saved.filter(n=>itemGroup(n)>=0),room:arrange(saved,state.room)};
   });
-  const { items, room } = draft;
-  const [tab, setTab] = useState<number>(incoming?.tab ?? (completed ? 1 : 0));
-  const [selected, setSelected] = useState(reward ?? "");
-  const [info, setInfo] = useState("");
-  const dress = tab === 0;
-
-  function description(name: string) {
-    const game = games.find((g) => g.item === name);
-    if (game) return t(owned.has(name) ? "reward" : "earn", game.code + " " + label(game.name));
-    if (itemGroup(name) === 0) {
-      const count = decor[0].indexOf(name) * starsPerItem;
-      return count === 0 ? t("first") : t(owned.has(name) ? "worn" : "need", count);
+  type Draft = typeof draft;
+  const [past,setPast] = useState<Draft[]>([]);
+  const [future,setFuture] = useState<Draft[]>([]);
+  const [tab,setTab] = useState<number>(() => {
+    if (reward) return slot(reward);
+    return incoming?.tab === 0 || tabs.includes(incoming?.tab) ? incoming.tab : 2;
+  });
+  const [sub,setSub] = useState("");
+  const closet=tab===0||tab===10;
+  const now=useSeoulClock();
+  const [selected,setSelected] = useState(reward ?? "");
+  const [info,setInfo] = useState("");
+  const drawer=useRef<HTMLElement>(null);
+  const [sheet,setSheet]=useState<SheetStep>(1);
+  const [dragHeight,setDragHeight]=useState<number|null>(null);
+  const [viewport,setViewport]=useState({width:430,height:932,safe:0});
+  useLayoutEffect(()=>{
+    const pane=drawer.current!;
+    const root=pane.parentElement!;
+    function measure(){
+      const width=root.clientWidth, height=root.clientHeight;
+      if(!width||!height)return;
+      const safe=parseFloat(getComputedStyle(pane).paddingBottom)||0;
+      setViewport({width,height,safe});
+      handle.current=null;
+      setDragHeight(null);
     }
-    return t(itemGroup(name) === 2 ? "furniture" : "free");
+    measure();
+    if(typeof ResizeObserver==="undefined")return;
+    const observer=new ResizeObserver(measure);
+    observer.observe(root);
+    return ()=>observer.disconnect();
+  },[]);
+  const stops=sheetStops(viewport.width,viewport.height,viewport.safe);
+  const scale=Math.min(viewport.width/stage.width,(viewport.height-stops[1]+8)/430);
+  const edge=Math.max(510,Math.floor((viewport.height-stops[0]-8)/scale));
+  const fold=sheet===0;
+  const [dragging,setDragging] = useState(false);
+  const [only,setOnly] = useState(false);
+  const handle = useRef<{pointer:number;y:number;start:number;prior:SheetStep}|null>(null);
+  const pan=useRef<{id:number;start:number;offset:number;drag:boolean}|null>(null);
+  const moved=useRef(false);
+  const beforeDrag = useRef<Draft|null>(null);
+  const {items,room}=draft;
+  const shelf=Math.max(0,numberOf(items.find(n=>slot(n)===7)??""));
+  function release(pointer:number, y?:number){
+    const grip=handle.current;
+    if(!grip||grip.pointer!==pointer)return;
+    if(y!==undefined)setSheet(snapSheet(stops,grip.prior,grip.y-y));
+    handle.current=null;
+    setDragHeight(null);
+  }
+  function reveal(name:string, nextRoom:typeof room){
+    const p=nextRoom.props[name];
+    if(!p)return;
+    const feet=displayItem(name,p,nextRoom.props,shelf,edge).y+dimensions(name)[1]/2;
+    if(feet*scale>viewport.height-stops[1]-3)setSheet(0);
+    else if(sheet===2)setSheet(1);
   }
 
-  function changeItems(next: string[]) {
-    setDraft({ items: next, room: arrange(next, room) });
+  function record(old: Draft) {
+    setPast(p=>[...p.slice(-39),old]);
+    setFuture([]);
   }
-  function choose(name: string) {
-    if (!owned.has(name)) return setInfo(name);
-    if (items.includes(name)) return editor.remove(name);
-    setSelected(name);
-    changeItems(equip(items, name));
+  function history(undo: boolean) {
+    const next=(undo?past:future).at(-1);
+    if (!next) return;
+    (undo?setPast:setFuture)(p=>p.slice(0,-1));
+    (undo?setFuture:setPast)(p=>[...p,draft]);
+    setSelected("");
+    setDraft(next);
   }
-
-  const editor: RoomEditor = {
+  function description(name:string) {
+    const game=games.find(g=>g.item===name);
+    if(game) return t(owned.has(name)?"reward":"earn",game.code+" "+label(game.name));
+    const chapter=chapterFor(name);
+    if(chapter && !owned.has(name)) return chapter===6?t("finale"):t("kit",label(chapters[chapter-1]));
+    if(itemGroup(name)===0 && numberOf(name)<=starTiers){
+      const cost=numberOf(name)*starsPerItem;
+      return cost===0?t("first"):t(owned.has(name)?"worn":"need",cost);
+    }
+    return t(itemGroup(name)===2?"furniture":"free");
+  }
+  function change(next:string[]) {
+    record(draft);
+    const nextRoom=arrange(next,room);
+    const added=next.find(n=>!items.includes(n));
+    if(added)reveal(added,nextRoom);
+    setDraft({items:next,room:nextRoom});
+  }
+  function choose(name:string) {
+    if(!owned.has(name)) return setInfo(name);
+    if([6,9].includes(slot(name))&&items.includes(name))return;
+    if(items.includes(name)) return editor.remove(name);
+    setSelected([1,2,5].includes(itemGroup(name))?name:"");
+    change(equip(items,name));
+  }
+  const editor:RoomEditor={
     selected,
     select(name) {
       setSelected(name);
-      if (!dress && room.props[name]) setTab(itemGroup(name));
+      if(!name) return;
+      if(name!=="포포" && room.props[name]&&!beforeDrag.current) {setTab(itemGroup(name));setSub("")}
     },
-    move(name, position) {
-      setDraft((current) => ({
-        ...current,
-        room: { ...current.room, props: { ...current.room.props, [name]: position } },
-      }));
+    drag(active){
+      beforeDrag.current=active?draft:null;
+      setDragging(active);
     },
-    turn(name) {
-      const prop = room.props[name];
-      if (prop) editor.move(name, { ...prop, direction: nextDirection(prop.direction) });
-      else setDraft({ items, room: { ...room, popoDirection: nextDirection(room.popoDirection) } });
+    drop(name){
+      setDraft(d=>{
+        const pos=d.room.props[name];
+        if(!pos) return d;
+        return {...d,room:{...d.room,props:{...d.room.props,[name]:snap(d.room,name,pos,shelf)}}};
+      });
     },
-    remove(name) {
-      changeItems(items.filter((i) => i !== name));
-      setSelected("");
+    move(name,position){
+      if(!beforeDrag.current) record(draft);
+      else if(beforeDrag.current===draft) record(beforeDrag.current);
+      reveal(name,{...room,props:{...room.props,[name]:position}});
+      setDraft(d=>({...d,room:moveInRoom(d.room,name,position,shelf)}));
     },
-    info: setInfo,
+    turn(name){
+      const p=room.props[name];
+      if(p && name!=="포포"){
+        const half=sprites[name]==="studio" || itemGroup(name)===5;
+        editor.move(name,{...p,direction:half?(p.direction+4)%8:nextDirection(p.direction)});
+      }else{
+        record(draft);
+        setDraft({items,room:{...room,popoDirection:name==="포포-왼쪽"?(room.popoDirection+7)%8:nextDirection(room.popoDirection)}});
+      }
+    },
+    remove(name){change(items.filter(i=>i!==name));setSelected("")},
+    info:setInfo,
   };
-
+  const collapsed=fold;
+  const period=periodOf(items,now),live=!items.some(n=>slot(n)===9&&numberOf(n)>0);
+  const material=Math.max(0,numberOf(items.find(n=>slot(n)===8)??""));
+  const frame=Math.max(0,numberOf(items.find(n=>slot(n)===11)??""));
+  const view=Math.max(0,numberOf(items.find(n=>slot(n)===6)??""));
+  const groups:readonly string[]=tab===2?furnitureGroups:tab===3?wallGroups:tab===4?floorGroups:tab===5?propGroups:[];
+  const languageIndex=({ko:0,en:1,ja:2,"zh-Hans":3} as Record<string,number>)[copy.lang]??0;
+  const allOptions=(tab===10?["한복",...decor[10]]:tab===0?decor[0].filter(n=>n!=="한복"):tab===7?[...decor[7],...decor[8]]:decor[tab]);
+  const options=allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
+    .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
+  function go(g:number){setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
+  const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
   return (
-    <div lang={copy.lang} className="rm-custom">
+    <div lang={copy.lang} className={"rm-custom "+styles.editor} data-closet={closet} data-folded={fold} data-dragging={dragging}>
       <div className="rm-hero">
-        <Scene items={items} draft={room} mode={dress ? "dress" : "furnish"} editor={editor} />
+        <Scene items={items} draft={room} mode={closet?"dress":"furnish"} editor={editor} layout={{edge,scale}}/>
         <div className="rm-tools">
-          <Link to={paths.base} replace aria-label={t("cancel")}>
-            <span>{t("cancel")}</span>
-          </Link>
-          <h1>{t("decorate")}</h1>
-          <button
-            aria-label={copy.save}
-            onClick={() => {
-              update({ equipped: items, room });
-              nav(paths.base, { replace: true });
-            }}
-          >
-            <span>{copy.save}</span>
-          </button>
+          <Link to={paths.base} replace aria-label={t("cancel")}><span>{t("cancel")}</span></Link>
+          <div className={styles.modes}>
+          <button aria-pressed={!closet} onClick={()=>{if(closet)go(2)}}>{t("roomMode")}</button>
+          <button aria-pressed={closet} onClick={()=>{if(!closet)go(10)}}>{t("closet")}</button>
+          </div>
+          <button aria-label={copy.save} onClick={()=>{update({equipped:items,room});nav(paths.base,{replace:true})}}><span>{copy.save}</span></button>
         </div>
+
       </div>
-      <section className="rm-drawer">
-        <div className="rm-chips">
-          {categories.map((label, i) => (
-            <button
-              key={label}
-              aria-pressed={tab === i}
-              onClick={() => {
-                setTab(i);
-                setSelected("");
-              }}
-            >
-              {copy.tabs[i]}
-            </button>
-          ))}
+      <section ref={drawer} className={styles.drawer} data-sliding={dragHeight!==null} style={{height:dragHeight??stops[sheet]}}>
+        <div className={styles.history} data-empty={!past.length&&!future.length}>
+          {[true,false].map(undo=><button key={String(undo)} disabled={!(undo?past:future).length} aria-label={t(undo?"undo":"redo")} onClick={()=>history(undo)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{transform:undo?"":"scaleX(-1)"}}><path d="M9 4L3 10L9 16M4 10H14Q21 10 21 17V19"/></svg>
+          </button>)}
         </div>
-        <div className="rm-options" key={tab}>
-          {decor[tab].map((item, i) => (
-            <button
-              key={item}
-              aria-pressed={items.includes(item)}
-              aria-label={label(item)}
-              onClick={() => choose(item)}
-            >
-              {!owned.has(item) ? (
-                <span className="rm-art rm-option-lock" aria-hidden="true" />
-              ) : sprites[item] ? (
-                <span className="rm-art">
-                  <RoomSprite name={item} />
+        <button className={styles.handle} aria-label={t(collapsed?"expand":"collapse")} aria-expanded={!collapsed}
+          onPointerDown={e=>{
+            if(e.button!==0||handle.current)return;
+            setSelected("");
+            const pane=e.currentTarget.parentElement!;
+            handle.current={pointer:e.pointerId,y:e.clientY,start:pane.getBoundingClientRect().height,prior:sheet};
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={e=>{
+            const grip=handle.current;
+            if(grip?.pointer===e.pointerId)setDragHeight(Math.min(stops[2],Math.max(stops[0],grip.start+grip.y-e.clientY)));
+          }}
+          onPointerUp={e=>release(e.pointerId,e.clientY)}
+          onPointerCancel={e=>release(e.pointerId)}
+          onLostPointerCapture={e=>release(e.pointerId)}
+          onKeyDown={e=>{
+            if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+              e.preventDefault();
+              setSheet(e.key==="ArrowDown"?(sheet===2?1:0):(sheet===0?1:2));
+            }
+          }}
+          onClick={e=>{if(e.detail===0)setSheet(fold?1:0)}}><i/></button>
+        {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}>↻ {t("rotate")}</button>}
+        {!closet&&room.props.포포&&<button className={styles.recenter} onClick={()=>{record(draft);const props={...room.props};delete props.포포;setDraft({items,room:{...room,props}});setSelected("")}}>{t("central")}</button>}
+        <div className={styles.chips} key={String(closet)}
+          onPointerDown={e=>{
+            moved.current=false;
+            if(e.button!==0||e.isPrimary===false||e.currentTarget.scrollWidth<=e.currentTarget.clientWidth)return;
+            const el=e.currentTarget;
+            el.scrollTo({left:el.scrollLeft,behavior:"instant"});
+            pan.current={id:e.pointerId,start:e.clientX,offset:el.scrollLeft,drag:false};
+            (e.target as HTMLElement).setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={e=>{
+            const p=pan.current;
+            if(!p||p.id!==e.pointerId)return;
+            const dx=e.clientX-p.start;
+            if(!p.drag&&Math.abs(dx)<5)return;
+            p.drag=moved.current=true;
+            e.currentTarget.dataset.panning="true";
+            e.currentTarget.scrollLeft=p.offset-dx;
+          }}
+          onLostPointerCapture={e=>{
+            if(pan.current?.id!==e.pointerId)return;
+            pan.current=null;
+            delete e.currentTarget.dataset.panning;
+          }}
+          onClickCapture={e=>{
+            if(moved.current&&e.detail!==0){e.preventDefault();e.stopPropagation()}
+            moved.current=false;
+          }}
+          onWheel={e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)) e.currentTarget.scrollLeft+=e.deltaY; }}>
+          {(closet?[10,0]:tabs).map(i=><button key={i} aria-pressed={tab===i} onClick={e=>{
+            go(i);
+            e.currentTarget.scrollIntoView?.({behavior:"smooth",inline:"center",block:"nearest"});
+          }}>{title(i)}</button>)}
+        </div>
+
+        {(!collapsed||dragHeight!==null)&&<>
+          {!!groups.length&&<div className={styles.subchips} key={tab} onWheel={e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))e.currentTarget.scrollLeft+=e.deltaY}} aria-label={title(tab)+" 분류"}>
+            {["전체",...groups].map(g=><button key={g} aria-pressed={(sub||"전체")===g}
+              onClick={e=>{setSub(g==="전체"?"":g);e.currentTarget.scrollIntoView?.({inline:"nearest",block:"nearest"})}}>{groupLabel(g,languageIndex)}</button>)}
+          </div>}
+          <div className={styles.meta}>
+            <strong>{title(tab)} · {options.length}</strong>
+            {tab===9&&<small>{live?t("seoulTime")+" "+clock(now).text+" · ":""}{label(decor[9][period+1])}</small>}
+            {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
+            {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}
+          </div>
+          <div className={styles.options} data-pairs={[6,7,9,10,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}>
+            {options.map(name=>{
+              const group=itemGroup(name),i=numberOf(name);
+              const locked=!owned.has(name);
+              const checked=items.includes(name) || ([3,4,6,7,8,9,11].includes(group)&&i===0&&!items.some(n=>itemGroup(n)===group));
+              return <button key={name} aria-label={label(name)} aria-pressed={checked} onClick={()=>choose(name)} data-group={group} data-locked={locked}>
+                <span className={styles.thumb}>
+                  <Thumb material={material} frame={frame} name={name} period={period} view={view}/>
+                  {locked && <i/>}
+                  {checked && <b/>}
                 </span>
-              ) : (
-                <Art name={item} />
-              )}
-              {!owned.has(item) ? (dress ? "★ " + i * starsPerItem : "???") : label(item)}
-            </button>
-          ))}
-        </div>
-        <p>
-          {copy.tips[tab]}
-        </p>
+                <span>{label(name)}</span>
+                {locked && group===0 && i<=starTiers && <small>★ {i*starsPerItem}</small>}
+                {locked && chapterFor(name)>0 && <small>{chapterFor(name)===6?"100%":"Ch."+chapterFor(name)}</small>}
+              </button>
+            })}
+            {!options.length && <p>{copy.tips[tab]}</p>}
+          </div>
+
+        </>}
       </section>
-      {info && (
-        <Dialog label={label(info)} close={() => setInfo("")}>
-          <h2>{label(info)}</h2>
-          <p>{description(info)}</p>
-          <button className="v-btn" onClick={() => setInfo("")}>
-            {t("ok")}
-          </button>
-        </Dialog>
-      )}
+      {info && <Dialog label={label(info)} close={()=>setInfo("")}>
+        <h2>{label(info)}</h2><p>{description(info)}</p>
+        <button className="v-btn" onClick={()=>setInfo("")}>{t("ok")}</button>
+      </Dialog>}
     </div>
   );
 }

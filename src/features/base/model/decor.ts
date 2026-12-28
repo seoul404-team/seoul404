@@ -1,28 +1,31 @@
 import { games, starsPerItem } from "../../games";
-
-export const categories = ["착용", "서울템", "가구", "벽지", "바닥"];
-
-export const decor = [
-  ["갓", "노리개", "선글라스", "한복"],
-  games.map((g) => g.item),
-  ["벤치", "망원경"],
-  ["은색", "하늘색", "보라색"],
-  ["은색 바닥", "연두 바닥", "분홍 바닥"],
-];
-
-export const itemGroup = (name: string) => decor.findIndex((group) => group.includes(name));
-
-// 저장된 배치가 남아 있어도 현재 획득한 아이템만 기지와 꾸미기에 표시한다.
-export function availableDecor(saved: string[], stars: number, cleared: (code: string) => boolean) {
-  const owned = new Set([
-    ...decor[0].filter((_, i) => stars >= i * starsPerItem),
-    ...games.filter((game) => cleared(game.code)).map((game) => game.item),
-    ...decor.slice(2).flat(),
-  ]);
-  const placed = new Set(saved.filter((name) => owned.has(name)));
-  const equipped = [...placed];
-  for (const name of placed) {
-    if (saved.includes("flip:" + name)) equipped.push("flip:" + name);
-  }
-  return { owned, equipped };
+import { sets, art } from "../data/studio";
+export const categories = ["액세서리","기념품","가구","벽지","바닥","소품","창밖","진열장","소재","시간","의상","창틀"];
+export const decor = sets.map((group,i)=>i===1?games.map(g=>g.item):group);
+export const tabs = [2,5,3,4,11,6,9,7,1];
+export const itemGroup = (name:string)=>decor.findIndex(g=>g.includes(name));
+export const slot = (n:string)=>n==="한복"?10:itemGroup(n);
+export const numberOf = (name:string)=>decor[itemGroup(name)]?.indexOf(name)??-1;
+export const artwork = (name:string)=>art(itemGroup(name),numberOf(name));
+export const starTiers=12;
+export function chapterFor(name:string){
+ const g=itemGroup(name),i=numberOf(name);
+ if(g===6)return i;
+ if(g===0&&i>=15)return i-14;
+ return 0;
 }
+export function availableDecor(saved:string[],stars:number,cleared:(code:string)=>boolean,stamps:number[]=[]){
+ const unlocked=(name:string)=>{const chapter=chapterFor(name);return chapter===6?stamps.length===5:!chapter||stamps.includes(chapter)};
+ const owned=new Set([...decor[0].filter((n,i)=>i>starTiers?unlocked(n):stars>=i*starsPerItem),...games.filter(g=>cleared(g.code)).map(g=>g.item),...decor.slice(2).flat().filter(unlocked)]);
+ const equipped=[...new Set(saved.filter(n=>owned.has(n)))];
+ for(const n of [...equipped])if(saved.includes("flip:"+n))equipped.push("flip:"+n);
+ return {owned,equipped};
+}
+export function clock(date=new Date()){
+ const h=(date.getUTCHours()+9)%24;
+ return {period:h<4?4:h<6?0:h<10?1:h<17?2:h<20?3:4,text:String(h).padStart(2,"0")+":"+String(date.getUTCMinutes()).padStart(2,"0")};
+}
+export const periodOf=(items:string[],date=new Date())=>{
+ const selected=numberOf(items.find(n=>itemGroup(n)===9)??"");
+ return selected>0?selected-1:clock(date).period;
+};

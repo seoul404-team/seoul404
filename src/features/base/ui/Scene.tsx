@@ -1,75 +1,82 @@
-import { baseCopy } from "../data/copy";
-import { tints } from "../../collection";
-import { useGameStore, type Room } from "../../progress";
-import { itemGroup } from "../model/decor";
-import { arrange } from "../model/room";
-import { Actions, RoomItem, type RoomEditor } from "./RoomItem";
-import { RoomPopo } from "./RoomPopo";
-import black from "./popo/black.svg";
-import orange from "./popo/orange.svg";
-import pink from "./popo/pink.svg";
-import lime from "./popo/lime.svg";
-import purple from "./popo/purple.svg";
+import {useLayoutEffect,useRef,useState} from "react";
+import {baseCopy} from "../data/copy";
+import {art,shipArt} from "../data/studio";
+import {useGameStore,type Room} from "../../progress";
+import {itemGroup,slot,numberOf,periodOf} from "../model/decor";
+import {arrange,dimensions,displayItem,stage} from "../model/room";
+import {RoomItem,type RoomEditor} from "./RoomItem";
+import {RoomPopo} from "./RoomPopo";
+import styles from "./Studio.module.scss";
 
-// 저장된 포포 색 번호 순서. 기본 자세는 모든 색에서 같은 114×126 원화를 사용한다.
-const restingPopo = [black, orange, pink, lime, purple];
+export function useSeoulClock(){
+ const [now,setNow]=useState(()=>new Date());
+ useLayoutEffect(()=>{
+  const tick=()=>setNow(new Date());
+  const interval=window.setInterval(tick,15000);
+  document.addEventListener("visibilitychange",tick);
+  return ()=>{window.clearInterval(interval);document.removeEventListener("visibilitychange",tick)};
+ },[]);
+ return now;
+}
+type SceneProps={items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;editor?:RoomEditor;layout?:{scale:number;edge:number}};
+export function Scene({items,mode="base",draft,editor,layout}:SceneProps){
+ const {state}=useGameStore();
+ const {t,label,directions}=baseCopy(state.language);
+ const {props,popoDirection}=draft??arrange(items,state.room);
+ const active=(g:number)=>items.find(n=>slot(n)===g);
+ const index=(g:number)=>Math.max(0,numberOf(active(g)??""));
+ const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
+ const measure=useRef<HTMLDivElement>(null);
+ const [base,setBase]=useState({scale:1,edge:stage.height});
+ const {scale,edge}=layout??base;
+ const now=useSeoulClock();
+ useLayoutEffect(()=>{
+  const el=ref.current!;
+  const guide=measure.current;
+  if(!guide)return;
+  const update=()=>{
+   const factor=el.clientWidth/stage.width||1;
+   setBase({scale:factor,edge:Math.max(510,Math.floor(guide.clientHeight/factor))});
+  };
+  update();
+  if(typeof ResizeObserver==="undefined")return;
+  const observer=new ResizeObserver(update);
+  observer.observe(el);observer.observe(guide);return ()=>observer.disconnect();
+ },[]);
+ const frame=index(11),shelf=index(7),mat=index(8),floor=index(4),wall=index(3),view=index(6),period=periodOf(items,now);
+ const depth=mode==="base"?Math.max(500,...Object.entries(props).map(([n,p])=>
+   Math.ceil(displayItem(n,p,props,shelf,edge).y+dimensions(n)[1]/2)+12)):edge;
+ const shown=(i:number)=>!shelf||shelf===i+1;
+ const catPosition=props.포포??{x:215,y:363,direction:0};
+ const catScreen=displayItem("포포",catPosition,props,shelf,edge);
+ const bubbleLeft=catPosition.x>285;
+ const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
+ return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
+ style={mode==="base"&&depth>500?{minHeight:Math.ceil(depth*scale)}:undefined}
+ onClick={e=>{if(e.target===e.currentTarget&&!dress)editor?.select("")}}>
+ <span className={styles.roomCount} role="status">{t("count",items.filter(i=>itemGroup(i)>=0).length)}</span>
+ {mode==="base"&&<div className={styles.floorMeasure} ref={measure} aria-hidden="true"/>}
+ <div className={styles.surface} style={{height:depth,transform:"translateX(-50%) scale("+scale+")"}}>
+  <div className={styles.hull}>
+   <div className={styles.ship} style={{backgroundImage:"url("+shipArt+")"}}/>
+   {!wall&&active(4)&&<div className={styles.seam} style={{backgroundImage:"url("+shipArt+")"}}/>}
+   {[0,1].map(i=>!shown(i)&&<div className={styles.empty} key={i} data-side={i} style={{backgroundImage:"url("+shipArt+")",height:active(4)?300:348}}/>)}
+   {!!wall&&<div className={styles.wall} style={{backgroundImage:"url("+art(3,wall)+")"}}/>}
+   <div key={view+"-"+period} className={styles.window} data-view={view} style={{backgroundImage:"url("+art(6,5*view+period)+")"}}>
+    <i aria-hidden="true" className={styles.night} style={{backgroundImage:"url("+ (period===4?art(12,view):art(15,view*4+period)) +")"}}/>
+   </div>
+   <img className={styles.frame} alt="" src={art(13,frame)}/>
+   <div className={styles.floor} style={{backgroundImage:"url("+art(4,floor)+")"}}/>
+   {[0,1].map(i=>shown(i)&&<img alt="" key={i} className={styles.shelf} data-side={i} src={art(8,mat+i*4)}/>)}
 
-type SceneProps = {
-  items: string[];
-  mode?: "base" | "dress" | "furnish";
-  draft?: Room;
-  editor?: RoomEditor;
-};
-
-export function Scene({ items, mode = "base", draft, editor }: SceneProps) {
-  const { state } = useGameStore();
-  const { t, label, directions } = baseCopy(state.language);
-  const { props, popoDirection } = draft ?? arrange(items, state.room);
-  const active = (index: number) => items.find((item) => itemGroup(item) === index);
-  const outfit = active(0);
-  const dress = mode === "dress";
-  const selected = editor?.selected ?? "";
-  const catSelected = (dress && !props[selected]) || selected === "포포";
-  const surface = editor?.selected && itemGroup(editor.selected) >= 3;
-
-  return (
-    <div
-      className={"rm-scene rm-" + mode}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) editor?.select("");
-      }}
-    >
-      <div className="rm-bg">
-        <div style={{ backgroundColor: tints[active(3) ?? ""] }} />
-        <div style={{ backgroundColor: tints[active(4) ?? ""] }} />
-      </div>
-      <div className="rm-stage">
-        <div className="rm-cat" data-direction={popoDirection} data-selected={catSelected}>
-          <button
-            type="button"
-            disabled={!editor}
-            aria-label={t(dress ? "turn" : "popo")}
-            aria-description={[outfit && label(outfit), directions[popoDirection]].filter(Boolean).join(" · ")}
-            onClick={() => (dress && catSelected ? editor?.turn("포포") : editor?.select("포포"))}
-          >
-            {mode === "base" && !outfit && popoDirection === 0
-              ? <img src={restingPopo[state.color] ?? black} alt={t("popo")} />
-              : <RoomPopo popoLabel={t("popo")} outfitLabel={outfit && label(outfit)} direction={popoDirection} outfit={outfit} color={state.color} />}
-          </button>
-          {catSelected && editor && <Actions editor={editor} name={dress ? outfit : undefined} turn />}
-        </div>
-        {Object.entries(props).map(([name, position]) => (
-          <RoomItem key={name} name={name} position={position} editor={editor} />
-        ))}
-        {surface && editor && (
-          <div className="rm-surface" data-floor={itemGroup(editor.selected) === 4}>
-            <Actions editor={editor} name={editor.selected} />
-          </div>
-        )}
-      </div>
-      <span className="rm-count">
-        {t("count", items.filter((i) => itemGroup(i) >= 0).length)}
-      </span>
-    </div>
-  );
+  </div>
+  <div className="rm-stage" style={{top:0,width:stage.width,height:depth}}>
+   <RoomItem props={props} shelf={shelf} edge={edge} name="포포" position={{x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection}} dress={dress} active={dress || editor?.selected==="포포"} editor={editor} description={[coat,outfit].filter(Boolean).map(n=>label(n!)).concat(directions[popoDirection]).join(" · ")}>
+    {cat}
+   </RoomItem>
+   {mode==="base"&&<span className={styles.speech} data-left={bubbleLeft} style={{left:bubbleLeft?catPosition.x-126:catPosition.x+35,top:catScreen.y-65}}>{t("chat")}<img src="/v8/confirmed/bubble-tail.webp" alt=""/></span>}
+   {Object.entries(props).filter(([n])=>n!=="포포").map(([n,p])=><RoomItem props={props} shelf={shelf} edge={edge} name={n} position={p} key={n} editor={dress?undefined:editor}/>)}
+  </div>
+ </div>
+ </div>
 }
