@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
+import { fetchEmbassyContacts, type EmbassyContact } from "../api/embassyContacts";
 import { myCopy } from "../data/copy";
-import { countryName } from "../data/countryNames";
+import { countryCode, countryName } from "../data/countryNames";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
@@ -30,21 +32,75 @@ export function Emergency() {
             {t.country}: {countryName(state.country, t.lang) || t.none} ▾
           </Link>
         </div>
-        {!state.country ? (
-          <p>{t.choose}</p>
-        ) : state.country === "미국" ? (
-          <p>
-            <strong>{t.usa}</strong>02-397-4114 · {t.hours}
-          </p>
-        ) : (
-          <p>
-            {state.country === "대한민국"
-              ? t.domestic
-              : t.unknown}
-          </p>
-        )}
+        {state.country
+          ? <Embassy key={state.country} country={state.country} copy={t} />
+          : <p>{t.choose}</p>}
         <small>{t.notice}</small>
       </section>
+    </div>
+  );
+}
+
+function translated(values: Record<string, string> | null, lang: string) {
+  if (!values) return "";
+  const choices = [values[lang], values[lang.split("-")[0]], values.ko, values.en, ...Object.values(values)];
+  return choices.find(value => value?.trim()) ?? "";
+}
+
+function contactLabel(contact: EmbassyContact, copy: ReturnType<typeof myCopy>) {
+  if (contact.channel === "WhatsApp") return "WhatsApp";
+  if (contact.purpose === "main") return copy.main;
+  if (contact.contact_type === "대표번호 겸용") return copy.sharedNumber;
+  if (contact.contact_type === "본국 긴급센터") return copy.homeCenter;
+  if (contact.contact_type === "영사부 당직 연결") return copy.duty;
+  return copy.urgent;
+}
+
+function Embassy({ country, copy }: { country: string; copy: ReturnType<typeof myCopy> }) {
+  const code = countryCode(country);
+  const [contacts, setContacts] = useState<EmbassyContact[] | "failed">();
+  const [attempt, retry] = useState(0);
+
+  useEffect(() => {
+    if (!code) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetchEmbassyContacts(code, signal).then(
+      rows => { if (!signal.aborted) setContacts(rows); },
+      () => { if (!signal.aborted) setContacts("failed"); },
+    );
+    return () => controller.abort();
+  }, [code, attempt]);
+
+  if (!code) return <p>{copy.choose}</p>;
+  if (contacts === "failed") {
+    return (
+      <p role="status">
+        {copy.embassyError}
+        <button type="button" onClick={() => {
+          setContacts(undefined);
+          retry(value => value + 1);
+        }}>{copy.retry}</button>
+      </p>
+    );
+  }
+  if (!contacts) return <p role="status">{copy.loadingEmbassy}</p>;
+  if (!contacts.length) return <p role="status">{code === "KR" ? copy.domestic : copy.unknown}</p>;
+  return (
+    <div role="status">
+      {contacts.map((contact, index) => {
+        if (contact.purpose === "main" && contacts.some(other =>
+          other.contact_type === "대표번호 겸용" && other.phone === contact.phone
+        )) return null;
+        const hours = translated(contact.hours_i18n, copy.lang);
+        return (
+          <p key={index}>
+            <strong>{translated(contact.label_i18n, copy.lang) || countryName(country, copy.lang)}</strong>
+            <span>{contactLabel(contact, copy)} · {contact.phone}</span>
+            {hours && <span>{hours}</span>}
+          </p>
+        );
+      })}
     </div>
   );
 }

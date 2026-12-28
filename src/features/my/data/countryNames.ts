@@ -102,6 +102,10 @@ const codes: Record<string, string> = {
 };
 const formats = new Map<string, Intl.DisplayNames>();
 
+export function countryCode(name: string) {
+  return Object.hasOwn(codes, name) ? codes[name] : undefined;
+}
+
 export function countryName(name: string, lang: string) {
   if (lang === "ko" || !codes[name] || !Intl.DisplayNames) return name;
   if (!formats.has(lang)) formats.set(lang, new Intl.DisplayNames(lang, { type: "region" }));
