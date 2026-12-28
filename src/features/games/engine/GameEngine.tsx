@@ -1,3 +1,4 @@
+import { KeyboardGuide, validControls, type Controls } from "./KeyboardGuide";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 type Result = { stars: number; score: number; unit: string; preview?: string };
@@ -11,6 +12,10 @@ type GameEngineProps = {
   code: string;
   onFinish: (result: Result) => void;
   onExit: () => void;
+  // 켜 두면 배경만 그리고 기다린다. 끄는 순간 게임을 연다.
+  hold?: boolean;
+  // 실패 안내를 보여 줄 때 부른다.
+  onFail?: () => void;
   colorIndex?: number;
   sound?: boolean;
   bestScore?: number;
@@ -34,6 +39,10 @@ function sizeStage(frame: HTMLIFrameElement) {
   if (width && height) frame.contentWindow?.postMessage({ type: "arcade:viewport", width, height }, "*");
 }
 
+// 틀 안에서는 휴대폰 상태 표시줄 높이를 읽을 수 없어 바깥에서 재서 넘긴다.
+const safeTop = () =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-top")) || 0;
+
 // A new route owns a fresh canvas and input listeners, even for a replay.
 export function GameEngine(props: GameEngineProps) {
   const [attempt, setAttempt] = useState(0);
@@ -44,6 +53,8 @@ function Stage({
   code,
   onFinish,
   onExit,
+  hold = false,
+  onFail,
   onRetry,
   colorIndex = 0,
   bestScore = 0,
@@ -53,13 +64,20 @@ function Stage({
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState("");
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [controls, setControls] = useState<Controls>();
   const exit = useEffectEvent(onExit);
   const finish = useEffectEvent(onFinish);
+  const failing = useEffectEvent(() => onFail?.());
+  const [held] = useState(hold);
 
   useEffect(() => {
     let closed = false;
     const fail = () => {
-      if (!closed) setFailed(true);
+      if (!closed) {
+        setFailed(true);
+        failing();
+      }
       closed = true;
     };
     const receive = (event: MessageEvent) => {
@@ -81,6 +99,9 @@ function Stage({
         const { stars, score, unit } = message;
         closed = true;
         finish({ stars, score, unit, ...(validPreview(message.preview) ? { preview: message.preview } : {}) });
+      } else if (message.type === "arcade:controls") {
+        setReady(true);
+        if (validControls(message)) setControls(message);
       } else if (message.type === "arcade:error") {
         fail();
       }
@@ -92,6 +113,8 @@ function Stage({
           code,
           parentOrigin: window.location.origin,
           showTutorial,
+          hold: held,
+          safeTop: safeTop(),
           colorIndex:
             Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex <= 4 ? colorIndex : 0,
           sound,
@@ -105,7 +128,14 @@ function Stage({
       closed = true;
       window.removeEventListener("message", receive);
     };
-  }, [code, colorIndex, sound, showTutorial, bestScore]);
+  }, [code, colorIndex, sound, showTutorial, bestScore, held]);
+
+  useEffect(() => {
+    const el = frame.current;
+    if (!held || hold || !ready || !el) return;
+    el.contentWindow?.postMessage({ type: "arcade:begin" }, "*");
+    el.focus();
+  }, [held, hold, ready]);
 
   useEffect(() => {
     const el = frame.current;
@@ -133,22 +163,28 @@ function Stage({
         </button>
       </section>
     );
-  if (!html)
-    return (
-      <div role="status" className="ga-loading" data-node-id="3188:14254">
-        <img src="/v8/confirmed/loading-popo.webp" alt="" />
-        <strong>알고 있었냥?</strong>
-        <p>편의점에서 교통카드를 충전할 수 있어</p>
-      </div>
-    );
   return (
-    <iframe
-      ref={frame}
-      onLoad={(e) => sizeStage(e.currentTarget)}
-      title={code + " 미니게임"}
-      sandbox="allow-scripts"
-      srcDoc={html}
-      style={{ display: "block", border: 0, width: "100%", height: "100%", flex: 1 }}
-    />
+    <div className="ga-stage">
+      {html && <iframe
+        ref={frame}
+        onLoad={(e) => sizeStage(e.currentTarget)}
+        inert={hold}
+        title={code + " 미니게임"}
+        sandbox="allow-scripts"
+        srcDoc={html}
+        style={{ display: "block", border: 0, width: "100%", height: "100%" }}
+      />}
+      {/* 게임이 다 그려질 때까지 빈 틀을 가린다. 흰 로딩 화면은 오래 걸릴 때만 나온다. */}
+      <div className="ga-wait" data-done={ready || undefined}>
+        {!ready && !hold && (
+          <div role="status" className="ga-loading" data-node-id="3188:14254">
+            <img src="/v8/confirmed/loading-popo.webp" alt="" />
+            <strong>알고 있었냥?</strong>
+            <p>편의점에서 교통카드를 충전할 수 있어</p>
+          </div>
+        )}
+      </div>
+      {controls && !hold && <KeyboardGuide {...controls} />}
+    </div>
   );
 }

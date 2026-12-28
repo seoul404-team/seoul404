@@ -51,6 +51,31 @@
         font-weight: 700;
         src: url(@media/Galmuri11-700.woff@) format("woff");
       }
+      /* 위 글꼴에 없는 글자: 밝칠뛸또읽 */
+      @font-face {
+        font-family: "Paperlogy";
+        font-weight: 400;
+        src: url(@media/Paperlogy-400-more.woff@) format("woff");
+        unicode-range: U+B610, U+B6F8, U+BC1D, U+C77D, U+CE60;
+      }
+      @font-face {
+        font-family: "Paperlogy";
+        font-weight: 500;
+        src: url(@media/Paperlogy-500-more.woff@) format("woff");
+        unicode-range: U+B610, U+B6F8, U+BC1D, U+C77D, U+CE60;
+      }
+      @font-face {
+        font-family: "Paperlogy";
+        font-weight: 600;
+        src: url(@media/Paperlogy-600-more.woff@) format("woff");
+        unicode-range: U+B610, U+B6F8, U+BC1D, U+C77D, U+CE60;
+      }
+      @font-face {
+        font-family: "Paperlogy";
+        font-weight: 700;
+        src: url(@media/Paperlogy-700-more.woff@) format("woff");
+        unicode-range: U+B610, U+B6F8, U+BC1D, U+C77D, U+CE60;
+      }
       /* 피그마 글자 스타일 이름 그대로: 자간은 24 이상 -2.5%, 그 아래 -2% */
       :root {
         color-scheme: only light;
@@ -157,7 +182,9 @@
         overflow: hidden;
         touch-action: none;
         background: var(--bg);
-        padding-top: env(safe-area-inset-top);
+        /* 제목 줄의 가운데가 탐사 맵 머리말(위에서 39px)과 같게. 시간과 배터리 자리가 더 크면 그만큼 비운다 */
+        --top: max(var(--safe-top, 0px), 15px);
+        padding-top: var(--top);
       }
       #game button {
         touch-action: none;
@@ -174,6 +201,16 @@
         width: 100%;
         height: 100%;
         display: block;
+      }
+      #game.hold #gback,
+      #game.hold #pz,
+      #game.hold #pad {
+        visibility: hidden !important;
+      }
+      #game > #sky {
+        inset: 0 auto auto 50%;
+        height: var(--top);
+        transform: translateX(-50%);
       }
       #stage > #c {
         inset: auto;
@@ -199,19 +236,19 @@
         right: auto;
         left: 0;
       }
+      /* 밝은 배경에서도 보이게 제목 글자처럼 진한 테두리 */
+      #gback svg,
+      #pz i {
+        filter: drop-shadow(0 1px 2px #0c0820cc);
+      }
+      /* 뒤로 가기는 탐사 맵과 같은 화살표, 일시정지도 같은 굵기와 크기의 흰 선 */
       #gback svg {
-        width: 62%;
+        width: 26px;
       }
       #pz i {
-        width: 70%;
-        height: 73%;
-        border-radius: 8px;
-        background: rgb(255 255 255/0.14);
-        border: 2px solid rgb(255 255 255/0.55);
-        display: grid;
-        place-items: center;
-        color: #fff;
-        font: var(--t-body2-bold);
+        width: 26px;
+        height: 26px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M8.5 5v16M17.5 5v16'/%3E%3C/svg%3E") center / contain no-repeat;
       }
       /* 난이도 선택과 일시정지 */
       #over {
@@ -264,7 +301,7 @@
       #over.card {
         background: rgb(8 8 34/0.62);
         justify-content: center;
-        padding: 20px;
+        padding: 24px;
       }
       #ocard {
         display: contents;
@@ -274,11 +311,28 @@
         flex-direction: column;
         align-items: center;
         gap: 12px;
-        background: #fff;
-        color: #1c1c1e;
+        border: 2px solid #14152f;
+        /* 앱 바깥 화면과 같은 규칙: 카드와 큰 버튼 20, 작은 버튼 12, 화면 양옆 24 */
         border-radius: 20px;
-        padding: 26px 22px 18px;
+        background: #ffffff;
+        box-shadow: inset 0 -3px #dcdce2, 0 4px #0000004d;
+        color: #1c1c1e;
+        padding: 24px 20px 20px;
         width: min(100%, 330px);
+      }
+      /* 중요한 버튼은 노랑, 나머지는 흰색 */
+      #over.card #btns button {
+        min-height: 56px;
+        border: 2px solid #14152f;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: inset 0 -3px #dcdce2;
+        color: #1c1c1e;
+      }
+      #over.card #btns .pri {
+        background: #ffe05c;
+        box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d;
+        color: #14152f;
       }
       /* V8 확정 5-3 (3188:12732): 실제 게임 프레임 위 도트 일시정지 화면 */
       #over.paused {
@@ -304,46 +358,58 @@
         width: min(27.91%, 120px, 12cqh * 120 / 104);
         aspect-ratio: 120 / 104;
       }
+      /* 하는 법: 멈춤 버튼이 있던 자리의 물음표 */
+      #phelp {
+        position: absolute;
+        top: var(--top);
+        right: 0;
+        width: 54px;
+        height: 50px;
+        padding: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13' cy='13' r='11' stroke-width='2.5'/%3E%3Cpath d='M9.8 10.3a3.2 3.2 0 1 1 4.9 2.8c-1.1.7-1.7 1.2-1.7 2.2' stroke-width='2.6'/%3E%3Cpath d='M13 19h.01' stroke-width='3.2'/%3E%3C/svg%3E") center / 28px no-repeat;
+      }
+      #game:has(#over.paused:not([hidden])) #pz {
+        visibility: hidden;
+      }
       #over.paused #ot {
         position: absolute;
         top: 48.5%;
-        left: 20px;
-        right: 20px;
-        font: 700 clamp(15px, 2.36cqh, 22px)/1.18 "Noto Sans KR", var(--pf);
+        left: 24px;
+        right: 24px;
+        font: 700 clamp(15px, 2.36cqh, 22px)/1.18 var(--pf);
       }
       #over.paused #op {
         position: absolute;
         top: 52.36%;
-        left: 20px;
-        right: 20px;
+        left: 24px;
+        right: 24px;
         color: #ffffffcc;
-        font: 400 14px/1.21 "Noto Sans KR", var(--pf);
+        font: 400 14px/1.21 var(--pf);
       }
       #over.paused #btns {
         position: absolute;
         bottom: 3.65%;
-        left: 20px;
-        right: 20px;
+        left: 24px;
+        right: 24px;
         width: auto;
         gap: 10px;
       }
       #over.paused #btns button {
-        min-height: min(58px, 9cqh);
-        border-radius: 29px;
-        font: 700 16px/1.2 "Noto Sans KR", var(--pf);
-      }
-      #over.paused #btns.four button:nth-child(2) {
-        grid-column: 1 / -1;
+        min-height: min(56px, 9cqh);
+        border-radius: 20px;
+        border: 2px solid #14152f;
+        font: 700 16px/1.2 var(--pf);
       }
       #over.paused #btns .pri {
         background: #ffe05c;
-        color: #1c1c1e;
+        box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d;
+        color: #14152f;
       }
       #over.paused #btns .sec {
         grid-column: auto;
-        background: #121024c7;
-        border: 2px solid #ffffff38;
-        color: white;
+        background: #ffffff;
+        box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
+        color: #1c1c1e;
       }
       @media (prefers-reduced-motion: no-preference) {
         #over.paused #pause-title { animation: pause-in 200ms ease-out; }
@@ -363,23 +429,23 @@
         bottom: calc(14px + env(safe-area-inset-bottom));
         z-index: 3;
         pointer-events: none;
-        padding: 0 14px;
+        padding: 0 24px;
       }
       #pad button {
         pointer-events: auto;
         font: var(--t-title-semibold28);
-        color: #fff;
-        background: rgb(255 255 255/0.16);
-        border: 3px solid rgb(255 255 255/0.55);
+        color: #1c1c1e;
+        background: #ffffff;
+        border: 2px solid #14152f;
+        box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
         border-radius: 50%;
         width: 64px;
         height: 64px;
         display: grid;
         place-items: center;
-        backdrop-filter: blur(2px);
       }
       #pad button.on {
-        background: rgb(255 255 255/0.45);
+        filter: brightness(0.9);
         transform: scale(0.94);
       }
       #pad.lr {
@@ -389,6 +455,7 @@
       #pad.lr button {
         width: 72px;
         height: 72px;
+        border-radius: 20px;
       }
       #pad.dpad {
         display: flex;
@@ -402,7 +469,7 @@
       #pad.dpad button {
         width: 60px;
         height: 60px;
-        border-radius: 18px;
+        border-radius: 20px;
       }
       #pad .k-l {
         order: 1;
@@ -424,9 +491,6 @@
         width: 80px;
         height: 80px;
         border-radius: 50%;
-        background: var(--c);
-        border-color: #0c0820;
-        color: #14213d;
         font: var(--t-head-bold);
       }
       #pad.one {
@@ -436,9 +500,15 @@
       #pad.one button {
         width: min(60%, 240px);
         height: 56px;
-        background: rgb(255 255 255/0.12);
         border-radius: 31px;
         font: var(--t-head-bold);
+      }
+      /* 점프, 벨처럼 하나뿐인 버튼은 노랑 */
+      #pad.one button,
+      #pad.dpad .k-act {
+        background: #ffe05c;
+        box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d;
+        color: #14152f;
       }
       #pad.pick {
         display: flex;
@@ -495,8 +565,8 @@
         border: 0;
         border-radius: 0;
         background: none;
+        box-shadow: none;
         isolation: isolate;
-        backdrop-filter: none;
         padding: 0;
       }
       #pad.pick.dot button::before {
@@ -567,6 +637,8 @@
       body.pc #pad.pick.dot button::after {
         border: 0;
         border-radius: 0;
+        background: #14152f;
+        color: #fff;
         top: -8px;
         right: -4px;
         box-shadow:
@@ -904,60 +976,6 @@
         font: var(--t-body1-bold);
         animation: kp 1.8s infinite;
       }
-      /* 컴퓨터 옆 안내판 */
-      #side {
-        display: none;
-      }
-      body.pc.wide #side:not([hidden]) {
-        display: block;
-        position: fixed;
-        top: 50%;
-        left: calc(50% + 215px + 32px);
-        transform: translateY(-50%);
-        width: 230px;
-        background: #18123a;
-        border: 2px solid #3a2f73;
-        border-radius: 18px;
-        padding: 16px;
-      }
-      #side h4 {
-        margin: 0 0 4px;
-        font: var(--t-body2-semibold);
-        color: #8bf0e0;
-      }
-      #side b {
-        display: block;
-        font: var(--t-head-bold);
-        color: #ffe05c;
-      }
-      #side p {
-        margin: 8px 0 12px;
-        font: var(--t-body2-medium);
-      }
-      #side ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 8px;
-      }
-      #side li {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font: var(--t-body2-medium);
-      }
-      #side kbd {
-        min-width: 38px;
-        text-align: center;
-        padding: 5px 7px;
-        border: 2px solid #fff;
-        border-bottom-width: 4px;
-        border-radius: 8px;
-        font: var(--t-body2-bold);
-        line-height: 1;
-        white-space: nowrap;
-      }
       #pad.n0 {
         min-height: 16px;
         padding: 8px;
@@ -973,14 +991,16 @@
         gap: 8px;
       }
       #lv button {
-        background: #f2f2f3;
+        border: 2px solid #14152f;
         border-radius: 12px;
+        background: #ffffff;
+        box-shadow: inset 0 -3px #dcdce2;
         padding: 10px 14px;
         min-height: 44px;
       }
       #lv button.sel {
-        background: #d4fc4f;
-        box-shadow: 0 0 0 2px #1c1c1e;
+        background: #ffe05c;
+        box-shadow: inset 0 -3px #e8b93a;
       }
       #ot,
       .dh.y,
@@ -1054,7 +1074,7 @@
       #game #cskip {
         position: absolute;
         z-index: 1;
-        top: max(8px, env(safe-area-inset-top));
+        top: calc(var(--top) + 6px);
         right: 16px;
         width: 84px;
         height: 36px;
@@ -1070,30 +1090,33 @@
         right: 24px;
         max-width: 382px;
         margin: 0 auto;
-        padding: 24px 20px 20px 24px;
+        padding: 24px 20px 20px;
+        /* 스토리 대사창(story.scss의 .st-box)과 같은 상자 */
+        border: 2px solid #14152f;
         border-radius: 20px;
-        background: #fff;
+        background: #ffffff;
+        color: #1c1c1e;
+        box-shadow: inset 0 -3px #dcdce2, 0 4px #0000004d;
+        font-family: Galmuri11, monospace;
         text-align: left;
         word-break: keep-all;
       }
       #cbub > span {
         position: absolute;
-        top: -11px;
-        left: 24px;
-        padding: 0 9px;
-        border-radius: 4px;
-        background: #1c1c1e;
-        color: #fff;
-        font: var(--t-body2-bold);
-        line-height: 22px;
+        top: -14px;
+        left: 20px;
+        padding: 5px 11px 4px;
+        border-radius: 8px;
+        background: #14152f;
+        color: #c6f36b;
+        font: 400 14px/1 Galmuri11, monospace;
       }
       #cnum {
         position: absolute;
         top: 20px;
         right: 20px;
-        color: #6e6e73;
-        font: var(--t-caption);
-        font-weight: 700;
+        color: #8f86a8;
+        font: 400 12px/1.2 Galmuri11, monospace;
       }
       #ctitle {
         margin: 0;
@@ -1104,20 +1127,21 @@
       }
       #csub {
         margin: 6px 0 0;
-        color: #6e6e73;
+        color: #746b8e;
         font: var(--t-body2-regular);
       }
       #cbub.miss #csub {
         color: #d0312d;
-        font-weight: 700;
       }
       #game #cnext {
         width: 100%;
-        min-height: 48px;
-        margin-top: 14px;
-        border-radius: 16px;
-        background: #1c1c1e;
-        color: #fff;
+        min-height: 56px;
+        margin-top: 16px;
+        border: 2px solid #14152f;
+        border-radius: 20px;
+        background: #ffe05c;
+        box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d;
+        color: #14152f;
         font: var(--t-body1-bold);
       }
       .chand {
@@ -1178,19 +1202,21 @@
     <div id="phone">
       <div id="scr">
         <div id="game" hidden>
+          <canvas id="sky" aria-hidden="true"></canvas>
           <div id="stage">
             <canvas id="c" aria-label="게임 화면"></canvas>
             <button id="gback" aria-label="탐사 맵으로">
               <svg viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16.5 4.5 8 13l8.5 8.5" stroke="#fff" stroke-width="3" />
+                <path d="M16.5 4.5 8 13l8.5 8.5" stroke="#fff" stroke-width="3.5" />
               </svg>
             </button>
-            <button id="pz" aria-label="일시정지"><i>II</i></button>
+            <button id="pz" aria-label="일시정지"><i></i></button>
           </div>
           <div id="pad"></div>
           <div id="over" role="dialog" aria-labelledby="ot" aria-describedby="op" aria-modal="true" hidden>
             <div id="ocard">
               <img id="pause-title" hidden src="@media/pause-title.webp@" alt="PAUSE" />
+              <button id="phelp" hidden aria-label="하는 법"></button>
               <img id="pause-popo" hidden src="@media/pause-popo.webp@" alt="" />
               <h3 id="ot"></h3>
               <p id="op"></p>
@@ -1230,12 +1256,6 @@
         </div>
       </div>
     </div>
-    <aside id="side" hidden>
-      <h4>키보드로 해요</h4>
-      <b id="sname"></b>
-      <p id="sdesc"></p>
-      <ul id="skeys"></ul>
-    </aside>
     <script>
       /* ENGINE */
     </script>

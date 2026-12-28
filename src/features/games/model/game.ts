@@ -26,7 +26,11 @@ const goals: Record<GameCode, number> = {
   "5-4": 1200,
 };
 
+export function starGoals(code: GameCode) {
+  return [10, 14, 22].map((n) => Math.ceil((goals[code] * n) / 10));
+}
+
 export function pointsToNextStar(code: GameCode, stars: number, score: number) {
   if (stars === 3) return 0;
-  return Math.ceil((goals[code] * [10, 14, 22][stars]) / 10) - score;
+  return starGoals(code)[stars] - score;
 }

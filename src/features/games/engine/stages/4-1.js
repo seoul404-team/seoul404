@@ -202,12 +202,12 @@ Object.assign(IM, {
     },
     press(k) {
       if (k === 1) {
-        if (bell > 0) return pop("잠깐!", 80, y - 80, "#cfd3ea", 20);
+        if (bell > 0) return pop("잠깐!", 80, y - 80, "#fff", SMALL);
         bell = 2.6;
         ring = 0.5;
         beep(1500, 1500, 0.12, "triangle", 0.1);
         setTimeout(() => beep(1500, 1500, 0.2, "triangle", 0.1), 130);
-        pop("따릉따릉!", 110, y - 90, "#8fe3ff", 26);
+        pop("따릉따릉!", 110, y - 90, "#fff", MID);
         const o = ob.filter((v) => v.k === "man" && v.l === ln && !v.mv && v.x > 60 && v.x < W + 10);
         o.forEach((v) => {
           v.mv = 1;
@@ -247,7 +247,7 @@ Object.assign(IM, {
           const n = Math.floor(rnd(4, 7));
           for (let i = 0; i < n; i++)
             wk.push({ t, k: i % 3, x: W + 30 + i * 24 + rnd(0, 10), ph: rnd(0, 2) });
-          pop("러닝크루 우르르!", W / 2, RY() - 110, "#8fe39a", 20);
+          pop("러닝크루 우르르!", W / 2, RY() - 110, "#fff", SMALL);
         } else wk.push({ t, k: Math.floor(rnd(0, 4)), x: W + 60, ph: 0 });
       }
       for (const o of wk) o.x -= dt * (o.t === "crew" ? sp + 120 : o.t === "ride" ? sp * 0.45 : sp + 30);
@@ -269,7 +269,7 @@ Object.assign(IM, {
       if ((d + ex) / 42 > stn) {
         stn += 220;
         ob.push({ k: "stn", l: Math.floor(rnd(0, 3)), x: W + 160 });
-        pop("따릉이 대여소가 와요!", W / 2, TOP + 60, "#8fe39a", 22);
+        pop("따릉이 대여소가 와요!", W / 2, TOP + 60, "#fff", SMALL);
       }
       for (const o of ob) {
         /* 사람은 우리 쪽으로 천천히 걸어옴 */ o.x -=
@@ -281,7 +281,7 @@ Object.assign(IM, {
           life = Math.min(3, life + 1);
           good();
           [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, f, 0.12, "triangle", 0.08), i * 80));
-          pop("반납 완료! +30m", W / 2, y - 80, "#8fe39a", 28);
+          pop("반납 완료! +30m", W / 2, y - 80, YEL, MID);
           burst(o.x, o.yy - 20, PARTY, 18);
         }
         if (
@@ -300,13 +300,13 @@ Object.assign(IM, {
           } else if (FEV()) {
             o.got = true;
             burst(o.x, o.yy - 20, PARTY, 12);
-            pop("휙!", o.x, o.yy - 40, YEL, 22);
+            pop("휙!", o.x, o.yy - 40, YEL, SMALL);
           } else if (inv <= 0) {
             life--;
             inv = HITT;
             shake = 1;
             bad();
-            pop("미안해요!", 100, y - 70, "#ff8a80", 28);
+            pop("미안해요!", 100, y - 70, BAD, MID);
             if (life <= 0) return end();
           }
         }
@@ -396,8 +396,8 @@ Object.assign(IM, {
           dt2(a + 3, b + 2, q - 2, 1, "#e0f8ff");
         }
       }
-      if (bell <= 0 && isPC() && Math.sin(T * 5) > -0.4)
-        txt("Space 따릉따릉!", W - 51, VH - 112, 13, "#8fe3ff", { st: INK, lw: 4 });
+      if (!holding && bell <= 0 && isPC() && Math.sin(T * 5) > -0.4)
+        txt("Space 따릉따릉!", W - 14, VH - 112, 13, "#fff", { al: "right", st: INK });
     },
     top() {
       hearts(life);

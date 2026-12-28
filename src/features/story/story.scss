@@ -6,19 +6,22 @@
 .st-skip, .st-auto {
   position: absolute;
   z-index: 1;
-  top: max(20px, env(safe-area-inset-top));
+  top: max(21px, env(safe-area-inset-top));
   height: 36px;
   border-radius: 18px;
   background: #fff;
   color: #1c1c1e;
-  box-shadow: 0 2px #0002;
-  font-size: 14px;
+  // 흰 컷씬 위에서도 버튼이 보이게 옅은 테두리와 그림자를 둔다.
+  box-shadow: 0 0 0 1px #0000001a, 0 2px #0002;
+  // 게임 가이드, 첫 안내의 SKIP과 같은 모양
+  font-family: Paperlogy, system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 700;
   &::after { content: ""; position: absolute; inset: -6px -8px; }
 }
-.st-skip { right: 14px; width: 62px; padding: 0; }
+.st-skip { right: 16px; width: 84px; padding: 0; }
 .st-auto {
-  left: 14px;
+  left: 16px;
   padding: 0 15px;
   &[aria-pressed="true"] { background: #893fff; color: #fff; }
 }
@@ -30,7 +33,7 @@
 }
 .st-cast {
   position: absolute;
-  inset: auto 18px calc(224px + env(safe-area-inset-bottom));
+  inset: auto 24px calc(224px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -64,24 +67,24 @@
 }
 .st-box {
   position: absolute;
-  inset: auto 14px calc(16px + env(safe-area-inset-bottom));
+  inset: auto 24px calc(16px + env(safe-area-inset-bottom));
   height: 196px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 22px 20px 14px;
+  padding: 24px 20px 16px;
   border: 2px solid #14152f;
-  border-radius: 14px;
-  background: #fff7e3;
-  color: #2a2440;
-  box-shadow: inset 0 -3px #ecdcb8, 0 4px #0000004d;
+  border-radius: 20px;
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: inset 0 -3px #dcdce2, 0 4px #0000004d;
   font-family: inherit;
   text-align: left;
   &:focus-visible { outline-offset: -5px; }
   > b {
     position: absolute;
     top: -14px;
-    left: 14px;
+    left: 20px;
     padding: 5px 11px 4px;
     border-radius: 8px;
     background: #14152f;

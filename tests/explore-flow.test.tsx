@@ -67,14 +67,14 @@ it("낮밤 버튼은 자동, 낮, 밤 순서로 돌고 화면을 옮겨도 유�
   const night = () => document.querySelector(".ga-fog")!.hasAttribute("data-night");
   const button = screen.getByRole("button", { name: "맵 시간: 자동" });
   fireEvent.click(button);
-  expect(button.textContent).toBe("☀ 낮");
+  expect(button.textContent).toBe("낮");
   expect(night()).toBe(false);
   fireEvent.click(button);
-  expect(button.textContent).toBe("☾ 밤");
+  expect(button.textContent).toBe("밤");
   expect(night()).toBe(true);
   await act(() => router.navigate(paths.gameList));
   await act(() => router.navigate(paths.exploration));
-  fireEvent.click(await screen.findByRole("button", { name: "맵 시간: ☾ 밤" }));
+  fireEvent.click(await screen.findByRole("button", { name: "맵 시간: 밤" }));
   expect(screen.getByRole("button", { name: "맵 시간: 자동" })).toBeTruthy();
   router.dispose();
 });

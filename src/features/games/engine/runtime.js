@@ -3,6 +3,8 @@
 {
   const options = /* OPTIONS */ {};
   let posted = false;
+  // 바깥 소개 글이 위에 떠 있는 동안은 배경만 그리고 기다린다.
+  let holding = !!options.hold;
   function report(type, result = {}) {
     if (posted) return;
     posted = true;
@@ -39,6 +41,7 @@
     TOP = 72,
     INK = "#0c0820",
     YEL = "#ffe05c";
+  document.body.style.setProperty("--safe-top", (options.safeTop || 0) + "px");
   /* H: 게임이 쓰는 높이(고정). VH: 화면 맨 아래까지의 높이. 배경은 VH까지 그린다 */
   const H0 = 632;
   let H = 632,
@@ -157,22 +160,53 @@
     z >= 13 && z < 14 ? DS[1] : DS.reduce((a, b) => (Math.abs(b[0] - z) < Math.abs(a[0] - z) ? b : a));
   /* o.k 커졌다 작아지는 배율, o.raw 그림에 박힌 글씨(크기 그대로) */
   const setF = (size, o = {}) => {
+    if (o.dot) {
+      /* 스토리 대사창과 같은 도트 글씨 */
+      x.font = `400 ${size}px "Galmuri11",monospace`;
+      x.letterSpacing = "0px";
+      return;
+    }
     const [z, w] = o.raw ? [size, 700] : dsOf(size);
-    x.font = `${o.w === 500 && z < 17 ? 500 : w} ${z * (o.k || 1)}px "Paperlogy",sans-serif`;
+    x.font = `${o.w === 500 && z < 17 ? 500 : w} ${z * (o.k || 1)}px "Paperlogy","Galmuri11",sans-serif`;
     x.letterSpacing = -(z < 24 ? 0.02 : 0.025) * z * (o.k || 1) + "px";
   };
   const txt = (t, a, b, size, c = "#fff", o = {}) => {
     setF(size, o);
     x.textAlign = o.al || "center";
     x.textBaseline = "alphabetic";
+    /* o.st 글자 뒤 그림자 색. 테두리 없이 배경과 구분되게 한다. 그림자는 화면 배율을 안 따라가서 직접 곱한다 */
     if (o.st) {
-      x.lineWidth = o.lw || 6;
-      x.lineJoin = "round";
-      x.strokeStyle = o.st;
-      x.strokeText(t, a, b);
+      const s = cv.width / W;
+      x.shadowColor = o.st;
+      x.shadowBlur = 4 * s;
+      x.shadowOffsetY = s;
     }
     x.fillStyle = c;
     x.fillText(t, a, b);
+    /* 한 번 더 그려 그림자를 진하게 */
+    if (o.st) x.fillText(t, a, b);
+    x.shadowColor = "transparent";
+    x.shadowBlur = x.shadowOffsetY = 0;
+  };
+  /* 스토리 대사창(story.scss의 .st-box)과 같은 상자와 색 */
+  const EDGE = "#14152f",
+    PAPER = "#ffffff",
+    SHADE = "#dcdce2",
+    TEXT = "#1c1c1e";
+  const talkBox = (a, b, w, h, r = 20, f = PAPER, shade = SHADE) => {
+    rr(a, b + 4, w, h, r, "rgb(0 0 0/.3)");
+    rr(a, b, w, h, r, EDGE);
+    rr(a + 2, b + 2, w - 4, h - 4, r - 2, shade);
+    rr(a + 2, b + 2, w - 4, h - 7, r - 2, f);
+  };
+  /* 점수 말고 게임마다 세는 숫자: 오른쪽 별 아래. 막대나 판이 있으면 그 아래 */
+  const stat = (t, b = 90, c = "#fff") => holding || txt(t, W - 14, b, 16, c, { al: "right", st: INK });
+  const pill = (t, a, b, size) => {
+    setF(size);
+    const w = x.measureText(t).width + size * 1.8,
+      h = size * 2.2;
+    talkBox(a - w / 2, b - h / 2, w, h, h / 2, YEL, "#e8b93a");
+    txt(t, a, b + size * 0.32, size, EDGE);
   };
   const dim = (a) => {
     x.fillStyle = `rgb(8 8 34/${a})`;
@@ -616,18 +650,8 @@
     ],
   };
   PXM.heart0 = PXM.heart.map((r) => r.replace(/[RDLW]/g, (v) => ({ R: "g", D: "d", L: "l", W: "l" })[v]));
-  PXM.star0 = PXM.star.map((r, b, m) =>
-    r.replace(/[YOW]/g, (v, a) =>
-      [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ].some(([p, q]) => (m[b + q] || "")[a + p] === "#")
-        ? "y"
-        : "k",
-    ),
-  ); /* 빈 별: 노란 테두리만 */
+  /* 빈 별은 빈 하트와 같은 회색 */
+  PXM.star0 = PXM.star.map((r) => r.replace(/[YOW]/g, (v) => ({ Y: "g", O: "d", W: "l" })[v]));
   const PXV = {},
     pix = (n, a = 0, b = 0) => {
       const t = x.getTransform(),
@@ -682,7 +706,13 @@
         c: Array.isArray(c) ? c[i % c.length] : c,
       });
   };
-  const pop = (t, a, b, c = YEL, size = 24) => {
+  /* 튀어나오는 글씨. 크기는 셋: 큰일, 보통, 덧붙이는 말. 좋은 일은 노랑, 안내는 흰색, 나쁜 일은 BAD, 피버는 MINT */
+  const TALL = 44,
+    MID = 28,
+    SMALL = 20,
+    BAD = "#ff8a80",
+    MINT = "#8bf0e0";
+  const pop = (t, a, b, c = YEL, size = MID) => {
     pops.push({ t, x: clamp(a, 60, W - 60), y: b, c, l: 1, size });
   };
   const PARTY = ["#ff5c5c", "#ffe05c", "#8cdb3c", "#6db3ff"];
@@ -718,8 +748,8 @@
     if (fev >= 1) {
       fevT = G.fevDur || 5;
       fev = 1;
-      pop(G.fever, W / 2, G.fevY || H * 0.3, YEL, 40);
-      pop(G.fevSub || "점수 2배!", W / 2, (G.fevY || H * 0.3) + 40, "#fff", 22);
+      pop(G.fever, W / 2, G.fevY || H * 0.3, YEL, TALL);
+      pop(G.fevSub || "점수 2배!", W / 2, (G.fevY || H * 0.3) + 40, "#fff", SMALL);
       burst(W / 2, H * 0.35, PARTY, 50);
       BGM.fast = 1.25;
       [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => beep(f, f, 0.12, "square", 0.06), i * 70));
@@ -760,7 +790,7 @@
         `hsl(${(Math.round((T * 300 + i * 3) / 20) * 20) % 360} 90% 62%)`,
       );
     if (q > 2) dt2(11, b + 2, q - 2, 1, "rgb(255 255 255/.5)");
-    txt(t, W / 2, (b + 5.5) * DOT + 5, 13, "#fff", { st: INK, lw: 4 });
+    txt(t, W / 2, (b + 5.5) * DOT + 5, 13, "#fff", { st: INK });
   }
   const slotN = () => Math.min(3, Math.round(fev / 0.34));
   function fevHud() {
@@ -771,7 +801,7 @@
       if (G.slot && !G.slotIn) slots(slotN(), G.slot);
     }
     if (end && bl)
-      txt(G.fevEnd || "피버 곧 끝나요!", W / 2, G.fevTxtY || TOP + 44, 20, "#fff", { st: INK, lw: 5 });
+      txt(G.fevEnd || "피버 곧 끝나요!", W / 2, G.fevTxtY || TOP + 44, 20, "#fff", { st: INK });
     if (fevT > 0 && bl) {
       const a = end ? 0.95 : 0.55 + 0.35 * Math.sin(T * 14);
       x.save();
@@ -801,30 +831,74 @@
     goalT = 0,
     armed = false;
   const themeOf = (g) => CH.find((c) => c[1].some((v) => v[1] === g.id))?.[0];
+  /* 게임 위쪽 빈자리(시간과 배터리 자리). 바로 아래 배경을 뒤집어 이어 그려서 그림이 맨 위까지 찬다 */
+  const sky = $("sky"),
+    sx = sky.getContext("2d");
+  let unit = 1; /* 게임 1칸의 화면 픽셀 */
+  /* 탐사 맵 머리말과 같은 그늘: 화면 위 32px 밖에서 시작해 100.5px에서 사라진다 */
+  function shade(c, w, h, top, px) {
+    const g = c.createLinearGradient(0, (-32 - top) * px, 0, (100.5 - top) * px);
+    g.addColorStop(0, "rgb(12 8 32/.75)");
+    g.addColorStop(1, "rgb(12 8 32/0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+  }
+  function hudShade() {
+    const w = sky.width,
+      h = sky.height,
+      top = sky.clientHeight;
+    if (h) {
+      sx.setTransform(1, 0, 0, -1, 0, h);
+      sx.drawImage(cv, 0, 0, w, h, 0, 0, w, h);
+      sx.setTransform(1, 0, 0, 1, 0, 0);
+      shade(sx, w, h, 0, h / top);
+    }
+    shade(x, W, VH, top, 1 / unit);
+  }
+  /* 게임 화면을 어둡게 할 때 위쪽 빈자리도 같이 */
+  function skyDim(c) {
+    sx.fillStyle = c;
+    sx.fillRect(0, 0, sky.width, sky.height);
+  }
   function hud() {
-    x.fillStyle = "rgb(12 8 32/.85)";
-    x.fillRect(0, 0, W, 40);
-    txt(codeOf(G) + " " + G.title, W / 2, 26, 16, "#d1d1d4");
-    txt(Math.floor(S) + G.unit, W / 2, 64, 20, "#fff", { st: INK, lw: 6 });
+    hudShade();
+    txt(codeOf(G) + " " + G.title, W / 2, 25, 14, "#fff", { st: INK });
+    txt(Math.floor(S).toLocaleString("ko-KR") + G.unit, W / 2, 65, 20, "#fff", { st: INK });
     const n = stars(G, S);
     for (let i = 0; i < 3; i++) hudStar(W - 65 + i * 23, 58, i < n);
   }
   function howTo() {
-    const y = H * 0.5 - 46;
+    /* 카드 너비를 넘으면 낱말 단위로 줄을 바꾼다 */
+    const wrap = (t, size) => {
+      setF(size);
+      return t.split(" ").reduce((rows, word) => {
+        const next = rows.length ? rows.at(-1) + " " + word : word;
+        if (rows.length && x.measureText(next).width <= W - 88) rows[rows.length - 1] = next;
+        else rows.push(word);
+        return rows;
+      }, []);
+    };
+    const rows = [
+      ...wrap(G.hint, 16).map((t) => [t, 16, TEXT, 24]),
+      ...(G.how ? wrap(G.how, 13).map((t, i) => [t, 13, "#746b8e", i ? 20 : 25]) : []),
+    ];
+    const h = 38 + rows.reduce((sum, row) => sum + row[3], 0),
+      y = H * 0.5 - 46,
+      k = 1 + 0.03 * Math.sin(performance.now() / 160);
     dim(0.35);
-    rr(14, y, W - 28, 62, 14, "rgb(12 8 32/.78)", YEL, 2.5);
-    txt("이렇게 해요", W / 2, y + 24, 14, YEL, { sans: 1, w: 900 });
-    txt(G.hint, W / 2, y + 48, 300 / G.hint.length < 13 ? 12 : 14, "#fff", { sans: 1, w: 700 });
-    if (G.how) {
-      rr(14, y + 66, W - 28, 28, 10, "rgb(12 8 32/.78)");
-      txt(G.how, W / 2, y + 85, 12, "#ccc", { sans: 1 });
-    }
-    const k = 1 + 0.06 * Math.sin(performance.now() / 160);
-    txt(isPC() ? "Space나 클릭으로 시작!" : "화면을 누르면 시작!", W / 2, y + 136, 28, "#fff", {
-      st: INK,
-      lw: 6,
+    skyDim("rgb(8 8 34/.35)");
+    talkBox(24, y, W - 48, h);
+    rr(44, y - 14, 50, 24, 8, EDGE);
+    txt("포포", 69, y + 3, 14, "#c6f36b", { dot: 1 });
+    let b = y + 16;
+    for (const [t, size, c, gap] of rows) txt(t, 44, (b += gap), size, c, { al: "left" });
+    at(
+      W / 2,
+      y + h + 42,
+      () => pill("눌러서 시작", 0, 0, 16),
       k,
-    });
+      k,
+    );
   }
   function flyHud() {
     for (const s of flyS) {
@@ -975,7 +1049,7 @@
     if (!G) return;
     if (mode !== "pause") {
       start();
-      armed = !G.selfStart && !skipArm;
+      armed = !skipArm;
       hintT = G._first ? 4 : 0;
       G._first = 0;
     }
@@ -996,7 +1070,6 @@
       p: "잠깐 쉬는 중이에요",
       btns: [
         ["계속하기", play, 1],
-        ...(G.coach ? [["하는 법", () => coachStart(true)]] : []),
         ["처음부터", restart],
         ["나가기", menu],
       ],
@@ -1013,7 +1086,7 @@
           [
             "시작하기",
             () => {
-              skipArm = fromTut;
+              skipArm = true;
               play();
             },
             1,
@@ -1030,16 +1103,20 @@
     G = g;
     mode = "ready";
     $("game").hidden = false;
-    $("side").hidden = false;
     $("over").hidden = true;
     $("tut").hidden = $("coach").hidden = true;
     $("game").style.setProperty("--bg", g.bg);
     buildPad(g);
     start();
+    $("game").classList.toggle("hold", holding);
     fit();
+    if (!holding) opening();
+  }
+  function opening() {
     if (options.showTutorial && G.coach) coachStart();
     else if (options.showTutorial) tutStart();
-    else begin(false);
+    // 소개 화면에서 이미 시작하기를 눌렀으면 '눌러서 시작'을 또 띄우지 않는다.
+    else begin(!!options.hold);
   }
   function hit(i) {
     if (armed && mode === "play") {
@@ -1106,8 +1183,8 @@
         fev = 0;
         BGM.fast = 1;
         inv = FEVT;
-        pop(G.fevBye || "피버 끝!", W / 2, G.byeY || H * 0.35, "#fff", 30);
-        pop(G.safeSub || "3초 동안은 안 부딪혀요!", W / 2, (G.byeY || H * 0.35) + 36, "#fff", 20);
+        pop(G.fevBye || "피버 끝!", W / 2, G.byeY || H * 0.35, "#fff", MID);
+        pop(G.safeSub || "3초 동안은 안 부딪혀요!", W / 2, (G.byeY || H * 0.35) + 36, "#fff", SMALL);
         G.onFeverEnd?.();
       }
     }
@@ -1121,9 +1198,9 @@
       if (st > shownSt) {
         if (!shownSt) goalT = T;
         shownSt = st;
-        pop(st === 1 ? "격파! ★" : "★".repeat(st) + " 획득!", W / 2, H * 0.35, YEL, st === 1 ? 48 : 40);
+        pop(st === 1 ? "격파! ★" : "★".repeat(st) + " 획득!", W / 2, H * 0.35, YEL, st === 1 ? TALL : TALL);
         flyS.push({ t: 0, n: st });
-        pop(st > 1 || G.noFast ? "계속 가 봐요!" : "이제 점점 빨라져요!", W / 2, H * 0.35 + 44, "#fff", 22);
+        pop(st > 1 || G.noFast ? "계속 가 봐요!" : "이제 점점 빨라져요!", W / 2, H * 0.35 + 44, "#fff", SMALL);
         burst(W / 2, H * 0.4, PARTY, 60);
         [523, 659, 784, 1047].forEach((f, i) =>
           setTimeout(() => beep(f * (1 + st * 0.12), f * (1 + st * 0.12), 0.18, "square", 0.06), i * 110),
@@ -1168,6 +1245,7 @@
     G.draw();
     x.restore();
     overlayFx();
+    if (holding) return hudShade();
     hud();
     fevHud();
     flyHud();
@@ -1177,6 +1255,7 @@
     if (ou && !endWin) {
       x.fillStyle = `rgb(12 8 32/${0.6 * ou * ou})`;
       x.fillRect(0, 0, W, VH);
+      skyDim(x.fillStyle);
     }
     $("pad").style.visibility = mode === "play" || !$("coach").hidden ? "" : "hidden";
   }
@@ -1200,6 +1279,10 @@
     if (!r.width || !r.height) return;
     cv.width = Math.round(r.width * d);
     cv.height = Math.round(r.height * d);
+    unit = r.width / W;
+    sky.style.width = r.width + "px";
+    sky.width = cv.width;
+    sky.height = Math.round(pt * d);
     H = H0;
     /* 캔버스 실제 픽셀로 계산: 소수점 때문에 맨 아래 한 줄이 안 그려져 전 화면이 비치던 것 막기 */ VH =
       Math.max(H0, ((cv.height + 1) * W) / cv.width);
@@ -1333,6 +1416,13 @@
   }
   addEventListener("message", (event) => {
     if (event.origin !== options.parentOrigin || event.source !== parent ||
+        event.data?.type !== "arcade:begin" || !holding || !G) return;
+    holding = false;
+    $("game").classList.remove("hold");
+    opening();
+  });
+  addEventListener("message", (event) => {
+    if (event.origin !== options.parentOrigin || event.source !== parent ||
         event.data?.type !== "arcade:viewport") return;
     const {width,height} = event.data;
     if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
@@ -1455,6 +1545,7 @@
     };
   const GBY = 50,
     gbar = (v, ic, low = 0) => {
+    if (holding) return;
       dmap(GBI[ic], 8, GBY, GBC);
       const w0 = 181,
         q = Math.round(w0 * clamp(v, 0, 1)),
@@ -1567,16 +1658,10 @@
         return b;
       }),
     );
-    $("sname").textContent = codeOf(g) + " " + g.title;
-    $("sdesc").textContent = descOf(g).pc;
-    $("skeys").replaceChildren(
-      ...keyRows(g).map(([k, v]) => {
-        const li = document.createElement("li");
-        li.innerHTML = "<kbd></kbd><span></span>";
-        li.firstChild.textContent = k;
-        li.lastChild.textContent = v;
-        return li;
-      }),
+    // 키보드 안내판은 이 프레임보다 넓은 바깥 화면에 그린다.
+    parent.postMessage(
+      { type: "arcade:controls", code: options.code, title: codeOf(g) + " " + g.title, text: descOf(g).pc, keys: keyRows(g) },
+      options.parentOrigin,
     );
   }
 
@@ -1638,6 +1723,7 @@
     $("over").className = o.layout || "card";
     $("pause-title").hidden = o.layout !== "paused";
     $("pause-popo").hidden = o.layout !== "paused";
+    $("phelp").hidden = o.layout !== "paused" || !G.coach;
     $("ot").textContent = o.h;
     $("op").textContent = o.p || "";
     $("lv").hidden = !o.lv;
@@ -1651,7 +1737,6 @@
         return button;
       }),
     );
-    $("btns").classList.toggle("four", o.btns.length === 4);
     $("stage").inert = $("pad").inert = true;
     $("over").hidden = false;
     $("over").scrollTop = 0;
@@ -2061,6 +2146,7 @@
       if (!$("coach").hidden && coTry() && coStep().drag && coWait <= 0) coachResult(coStep().drag[fn]?.(...pos(e)));
     });
   $("cskip").addEventListener("click", coachDone);
+  $("phelp").addEventListener("click", () => coachStart(true));
   $("cnext").addEventListener("click", coachNext);
 
   /* 처음 판: 게임 안 손가락 안내 */
@@ -2075,11 +2161,8 @@
           ? Math.min(VH - 82, ((pr.top - cr.top) * VH) / cr.height - 58)
           : VH - 82,
       t = isPC() ? descOf(G).pc : descOf(G).m;
-    rr(14, y, W - 28, 48, 14, "rgb(12 8 32/.82)", YEL, 2.5);
-    txt((isPC() ? "⌨️ " : "👆 ") + t, W / 2, y + 30, Math.min(15, 330 / t.length), "#fff", {
-      sans: 1,
-      w: 700,
-    });
+    talkBox(24, y, W - 48, 48);
+    txt(t, W / 2, y + 29, Math.min(15, 330 / t.length), TEXT);
     x.globalAlpha = 1;
   }
 
@@ -2321,10 +2404,10 @@
       await Promise.all(assets);
       // Load the fonts before painting the first tutorial thumbnail to a canvas.
       await Promise.all(
-        [400, 500, 600, 700].map((weight) => document.fonts.load(weight + ' 16px "Paperlogy"', "가A1")),
+        [400, 500, 600, 700].map((weight) => document.fonts.load(weight + ' 16px "Paperlogy"', "가A1밝")),
       );
       await Promise.all(
-        [400, 700].map((weight) => document.fonts.load(weight + ' 16px "Galmuri11"', "가A1")),
+        [400, 700].map((weight) => document.fonts.load(weight + ' 16px "Galmuri11"', "가A1밝")),
       );
       await document.fonts.ready;
       enterStage(games[0]);

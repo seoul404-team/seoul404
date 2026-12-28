@@ -1,0 +1,44 @@
+.title {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  color: #ffe05c;
+  &[data-sad="true"] { color: #9dd3ff; }
+  // 글자마다 테두리가 있어 옆 글자와 한 칸 겹친다.
+  svg { flex: none; }
+  svg + svg { margin-left: -4px; }
+  &[data-big="true"] svg + svg { margin-left: 0; }
+}
+// 글자가 하나씩 튀어나온 뒤, 도트 한 칸(4px)씩 차례로 움직인다.
+@media (prefers-reduced-motion: no-preference) {
+  .title svg {
+    animation:
+      pop 240ms calc(var(--i) * 70ms) ease-out backwards,
+      hop 2.6s calc(900ms + var(--i) * 90ms) step-end infinite;
+  }
+  .title[data-sad="true"] svg {
+    animation:
+      fall 360ms calc(var(--i) * 80ms) ease-in backwards,
+      sink 3.4s calc(1100ms + var(--i) * 140ms) step-end infinite;
+  }
+}
+@keyframes pop {
+  from { opacity: 0; scale: .5; }
+  70% { opacity: 1; scale: 1.12; }
+}
+@keyframes hop {
+  0% { translate: 0 -4px; }
+  3% { translate: 0 -8px; }
+  8% { translate: 0 -4px; }
+  11%, 100% { translate: 0; }
+}
+@keyframes fall {
+  from { opacity: 0; transform: translateY(-28px); }
+  80% { opacity: 1; transform: translateY(4px); }
+}
+@keyframes sink {
+  0% { translate: 0 4px; }
+  4% { translate: 0 8px; }
+  22% { translate: 0 4px; }
+  28%, 100% { translate: 0; }
+}

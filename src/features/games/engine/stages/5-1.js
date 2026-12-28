@@ -123,17 +123,17 @@
         add(1);
         while (st.length < i + 40) this.more();
         beep(420 + (i % 8) * 50, 520 + (i % 8) * 50, 0.06, "triangle", 0.08);
-        if (i % 25 === 0) pop(i + "칸!", W / 2, H * 0.3, "#8bf0e0", 36);
+        if (i % 25 === 0) pop(i + "칸!", W / 2, H * 0.3, YEL, MID);
       } else {
         life--;
         shake = 0.7;
         bad();
         if (life <= 0) {
           dead = 0.9;
-          pop("하트를 다 썼어요!", W / 2, H * 0.3, "#ff8a80", 32);
+          pop("하트를 다 썼어요!", W / 2, H * 0.3, BAD, MID);
         } else {
           stun = 0.45;
-          pop("어어?! 하트 -1", W / 2, H * 0.3, "#ff8a80", 32);
+          pop("어어?! 하트 -1", W / 2, H * 0.3, BAD, MID);
         }
       }
     },
@@ -152,7 +152,7 @@
         dead = 0.9;
         shake = 1;
         bad();
-        pop("비둘기한테 잡혔다!", W / 2, H * 0.3, "#ff8a80", 30);
+        pop("비둘기한테 잡혔다!", W / 2, H * 0.3, BAD, MID);
       }
     },
     draw() {
@@ -220,14 +220,7 @@
     top() {
       hearts(life);
       const gap = Math.max(0, i - chs);
-      txt(
-        "비둘기 " + gap.toFixed(1) + "칸",
-        W / 2,
-        TOP + 24,
-        17,
-        gap < 2.5 ? (Math.sin(T * 20) > 0 ? "#ff5c5c" : "#ffb0a0") : "#fff",
-        { sans: 1, w: 900, st: INK, lw: 5 },
-      );
+      stat("비둘기 " + gap.toFixed(1) + "칸", 90, gap < 2.5 ? (Math.sin(T * 20) > 0 ? "#ff5c5c" : "#ffb0a0") : "#fff");
     },
   });
 }

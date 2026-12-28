@@ -494,10 +494,10 @@
                 320,
               ],
         s = SH.find((v) => v[0] === L[0]);
-      if (round === 5) pop("이제부터 진짜 어려워요!", W / 2, TOP + 120, "#ff8a80", 26);
+      if (round === 5) pop("이제부터 진짜 어려워요!", W / 2, TOP + 120, "#fff", MID);
       this.nm = s[0];
       NP = L[3];
-      if (round) pop("이번엔 " + L[0] + "!", W / 2, TOP + 84, "#8bf0e0", 30);
+      if (round) pop("이번엔 " + L[0] + "!", W / 2, TOP + 84, "#fff", MID);
       pts = Array.from({ length: NP + 1 }, (_, i) => s[1]((i / NP) % 1).map((v) => v * 1.12));
       idx = 0;
       stamp = 1.3;
@@ -527,7 +527,7 @@
           down = false;
           shake = 1;
           bad();
-          pop(crack >= 3 ? "와장창!" : "너무 빨라서 금이 갔어!", W / 2, CY() - 60, "#ff8a80", 26);
+          pop(crack >= 3 ? "와장창!" : "너무 빨라서 금이 갔어!", W / 2, CY() - 60, BAD, MID);
           if (crack >= 3) end();
           return;
         }
@@ -580,7 +580,7 @@
         down = false;
         shake = 1;
         bad();
-        pop(crack >= 3 ? "와장창!" : "금이 갔어!", W / 2, CY() - 60, "#ff8a80", 30);
+        pop(crack >= 3 ? "와장창!" : "금이 갔어!", W / 2, CY() - 60, BAD, MID);
         if (crack >= 3) {
           end();
           return;
@@ -591,7 +591,7 @@
         round++;
         good();
         burst(W / 2, CY(), PARTY, 30);
-        pop(this.nm + " 성공!", W / 2, CY(), YEL, 38);
+        pop(this.nm + " 성공!", W / 2, CY(), YEL, TALL);
         this.next();
       }
     },
@@ -603,7 +603,7 @@
         if (o > STP && stamp <= STP) {
           shake = 0.5;
           beep(180, 90, 0.16, "square", 0.08);
-          pop("꾹!", W / 2, CY() - 40, "#fff", 40);
+          pop("꾹!", W / 2, CY() - 40, "#fff", TALL);
           burst(W / 2, CY() + 60, ["#ffe6a8", "#f0b443"], 12);
         }
         if (stamp > 0) return;
@@ -613,7 +613,7 @@
       lick -= dt;
       left -= dt;
       if (left <= 0) {
-        pop("시간 끝!", W / 2, CY(), "#ff8a80", 34);
+        pop("시간 끝!", W / 2, CY(), BAD, MID);
         end();
       }
     },
@@ -707,7 +707,7 @@
           );
         });
       }
-      txt(round + 1 + "판", W - 30, TOP + 52, 22, "#fff", { st: INK });
+      stat(round + 1 + "판", 128);
       if (round >= 3 && down && spd > this.lim() * 0.75)
         txt("천천히!", W / 2, CY() + 184, 26, "#ff8a80", { st: INK });
       gbar(left / st0, "time", 5 / st0);

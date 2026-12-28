@@ -133,13 +133,13 @@ Object.assign(IM, {
             .sort((p, q) => q.y - p.y)[0];
       if (!o) return;
       if (o.kd === "box" && o.hid) {
-        pop("그냥 박스인가…?", o.x, o.y - 70, "#cfd3ea", 18);
+        pop("그냥 박스인가…?", o.x, o.y - 70, "#fff", SMALL);
         return;
       }
       if (o.kd === "mask" && !o.un) {
         o.un = 1;
         beep(500, 900, 0.1, "square", 0.06);
-        pop("변장 들켰다! 한 번 더!", o.x, o.y - 90, YEL, 20);
+        pop("변장 들켰다! 한 번 더!", o.x, o.y - 90, YEL, SMALL);
         burst(o.x, o.y - 80, ["#6b5a48", "#2f2b3a"], 8);
         return;
       }
@@ -166,14 +166,14 @@ Object.assign(IM, {
           o.x,
           o.y - 90,
           YEL,
-          22,
+          SMALL,
         );
         burst(o.x, o.y - 40, PARTY, 10);
       } else {
         life--;
         bad();
         shake = 0.6;
-        pop(o.kd === "staff" ? "직원이에요!" : "죄송해요…", o.x, o.y - 90, "#ff8a80", 22);
+        pop(o.kd === "staff" ? "직원이에요!" : "죄송해요…", o.x, o.y - 90, BAD, SMALL);
         if (life <= 0) end();
       }
     },
@@ -185,7 +185,7 @@ Object.assign(IM, {
         lv++;
         add(300);
         good();
-        pop("입장! 다음 팝업으로", W / 2, VH * 0.3, YEL, 32);
+        pop("입장! 다음 팝업으로", W / 2, VH * 0.3, YEL, MID);
         burst(W - 40, LY() - 60, PARTY, 40);
       }
       if ((nx -= dt) <= 0) {
@@ -250,7 +250,7 @@ Object.assign(IM, {
             prog = Math.max(0, prog - 0.2);
             shake = 1;
             bad();
-            pop("새치기 당했다!", p.x, p.y - 90, "#ff8a80", 24);
+            pop("새치기 당했다!", p.x, p.y - 90, BAD, MID);
             p.vx = 60;
             p.turn = 0;
             if (life <= 0) return end();
@@ -276,7 +276,7 @@ Object.assign(IM, {
         x.fillRect(Math.round(a / DOT) * DOT, Math.round(b / DOT) * DOT, w * DOT, h * DOT);
       };
       for (let a = 0; a < W - 92; a += 12 * DOT) red(a, ly + 18, 7, 2);
-      txt("줄 서는 곳", 8, ly + 37, 12, "#b5323f", { st: "#f1f1e6", lw: 3, sans: 1, w: 900, al: "left" });
+      txt("줄 서는 곳", 8, ly + 37, 12, "#b5323f", { st: "#f1f1e6", sans: 1, w: 900, al: "left" });
       ob("gate" + (lv % 4), W - 46, ly + 8);
       const n = 5,
         step = (W - 90 - ME - 10) / n;
@@ -291,7 +291,7 @@ Object.assign(IM, {
       cocoAt(ME, ly + 6, CAT2, 1, 1, 0, wk ? 3 + fr : -1, 1);
       for (const p of ppl)
         if (p.kd === "friend" && p.st && !p.gone)
-          txt("여기야~ 👋", p.x, ly - 96, 15, "#ff7a3c", { st: "#fff", lw: 4, sans: 1, w: 900 });
+          txt("여기야~ 👋", p.x, ly - 96, 15, "#ff7a3c", { st: "#fff", sans: 1, w: 900 });
       for (const p of [...ppl].sort((a, b) => a.y - b.y)) {
         if (p.vx) p.f = p.vx > 0;
         const mv =
@@ -309,10 +309,10 @@ Object.assign(IM, {
             p.y + 3,
             p.kd === "back" && !p.gone ? !p.f : p.f,
           );
-        if (p.up) txt("줄 확인할게요~", p.x, p.y - 90, 13, "#2f8a4a", { st: "#fff", lw: 4, sans: 1, w: 900 });
+        if (p.up) txt("줄 확인할게요~", p.x, p.y - 90, 13, "#2f8a4a", { st: "#fff", sans: 1, w: 900 });
         if (p.turn && !p.hid) {
           const h = p.kd === "bag" ? 64 : p.kd === "rev" ? 100 : 90;
-          txt(VK[p.kd].n, p.x, p.y - h, 17, "#d8343f", { st: "#fff", lw: 4 });
+          txt(VK[p.kd].n, p.x, p.y - h, 17, "#d8343f", { st: "#fff" });
           for (let q = 0; q < 4; q++) red(p.x - (q + 0.5) * DOT, p.y - h - 27 + q * DOT, q * 2 + 1, 1);
         }
       }

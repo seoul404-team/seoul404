@@ -177,7 +177,6 @@ Object.assign(IM, {
     },
     id: "mg.flappy",
     dot: 1,
-    selfStart: true,
     title: "한강 드론쇼",
     bg: "#1a1540",
     goal: 180,
@@ -235,6 +234,7 @@ Object.assign(IM, {
       bn = 0;
       sn = 2;
       this.go = 0;
+      this.wait = 1.5;
       far = 0;
       sky = 0;
       bk = 0;
@@ -249,7 +249,7 @@ Object.assign(IM, {
       inv = HITT;
       shake = 1;
       bad();
-      pop(life > 0 ? "쿵! 하트 -1" : "펑!", 80, y - 30, "#ff8a80", 26);
+      pop(life > 0 ? "쿵! 하트 -1" : "펑!", 80, y - 30, BAD, MID);
       if (life <= 0) {
         dead = 0.8;
         inv = 0;
@@ -270,8 +270,10 @@ Object.assign(IM, {
       far += dt * fs;
       cl += dt * fs * 0.4;
       sky += clamp(bn - sky, 0, dt * 0.5);
+      // 시작하면 잠깐 떠 있다가, 그 사이 안 누르면 저절로 한 번 떠오르며 출발한다.
       if (!this.go) {
         y = H * 0.45 + Math.sin(T * 3) * 8;
+        if ((this.wait -= dt) <= 0) this.press();
         return;
       }
       const fv = FEV(),
@@ -320,7 +322,7 @@ Object.assign(IM, {
           add(5);
           shake = 0.6;
           burst(p.x + PW / 2, y < p.g + p.gp / 2 ? p.g - 30 : p.g + p.gp + 30, PARTY, 22);
-          pop("쾅! +10", p.x + PW / 2, y - 40, YEL, 26);
+          pop("쾅! +10", p.x + PW / 2, y - 40, YEL, MID);
           beep(180, 900, 0.14, "square", 0.07);
         }
         if (p.st && !p.sg && Math.abs(p.x + p.sx - 80) < 24 && Math.abs(p.sy - y) < 30) {
@@ -328,7 +330,7 @@ Object.assign(IM, {
           feed(0.34);
           beep(1200, 1800, 0.08, "triangle", 0.08);
           burst(80, y, ["#8bf0e0", "#fff"], 12);
-          pop("반짝!", 80, y - 30, YEL, 22);
+          pop("반짝!", 80, y - 30, YEL, SMALL);
         }
         if (!p.ok && p.x + PW < 80) {
           p.ok = 1;
@@ -472,7 +474,6 @@ Object.assign(IM, {
         x.restore();
         drone(a, b, tl, c, Math.floor(T * 22) % 2);
       });
-      if (!this.go) txt("눌러서 시작!", W / 2, H * 0.3, 26, "#fff", { st: INK });
     },
     top() {
       hearts(life);
