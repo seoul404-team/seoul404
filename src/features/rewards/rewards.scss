@@ -53,13 +53,45 @@
   }
 }
 .ga-cards {
-  .ga-celebration-heading { width: 186px; }
+  // 결과 화면처럼 배경을 가라앉혀 카드가 먼저 보이게 한다.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #0e0c20d9;
+  }
+  .ga-new { margin-top: 17cqh; }
   > h1 {
-    margin: 21px 0 32px;
-    font-family: Paperlogy, sans-serif;
-    font-size: 20px;
-    line-height: 26px;
-    font-weight: 500;
+    margin: 16px 0 34px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #ffffffd9;
+  }
+  .ga-next {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    &::after {
+      content: "";
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border: solid;
+      border-width: 2px 2px 0 0;
+      rotate: 45deg;
+    }
+  }
+  footer {
+    inset: auto 24px max(34px, var(--safe-bottom));
+    grid-template-columns: 130px 1fr;
+    a {
+      height: 56px;
+      border: 2px solid #14152f;
+      box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
+      &:last-child { box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d; color: #14152f; }
+    }
   }
 }
 .ga-pair {
@@ -68,13 +100,13 @@
   justify-content: center;
   gap: 18px;
 
+  // 검은 테두리 4px까지 넣어 양옆 여백이 24px이 된다.
   a {
     position: relative;
     isolation: isolate;
-    padding: 12px;
-    width: 168px;
-    height: 216px;
-    text-align: left;
+    padding: 12px 12px 16px;
+    width: min(200px, 50cqw - 37px);
+    text-align: center;
     color: $ink;
     &::before, &::after {
       content: "";
@@ -94,8 +126,9 @@
     &::after { inset: 0; background: white; --edge: 8px; }
   }
   .rm-art {
-    width: 144px;
-    height: 136px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 134 / 126;
     border-radius: 0;
     > img:not(.rm-photo, .rm-cable, .rm-street) { width: 112px; height: 80px; }
     img.rm-street {
@@ -105,7 +138,7 @@
       top: -358.97%;
     }
   }
-  strong, small {
+  strong {
     display: block;
     margin-inline: 2px;
     white-space: nowrap;
@@ -113,9 +146,8 @@
     text-overflow: ellipsis;
   }
   strong { margin-top: 10px; font-size: 16px; line-height: 22px; }
-  small { margin-top: 4px; font-size: 12px; line-height: 16px; color: $gray; }
 }
-.ga-reward-info, .ga-meter {
+.ga-meter {
   display: flex;
   justify-content: space-between;
   background: #121024c7;
@@ -127,16 +159,18 @@
   color: white;
 }
 .ga-reward-info {
-  margin-top: 30px;
-  min-height: 86px;
-  flex-direction: column;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
-  > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  h2 { font-size: 16px; line-height: 22px; color: #ffe05c; }
-  span { display: flex; align-items: center; gap: 6px; flex: none; font-size: 14px; }
-  span > :last-child { filter: invert(1); }
-  p { font-size: 14px; line-height: var(--body-leading, 20px); color: #fffc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  gap: 2px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 22px auto 0;
+  padding-inline: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffe05c;
+  > :last-child { filter: invert(86%) sepia(38%) saturate(900%) hue-rotate(345deg); }
 }
 .ga-clear {
   background-position: center -1500px;

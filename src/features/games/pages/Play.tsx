@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "../loading.scss";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -9,6 +9,9 @@ import { games } from "../data/games";
 import { GameIntro } from "./GameIntro";
 import { GameEngine } from "../engine/GameEngine";
 
+// 시작하기를 누른 뒤 소개 글이 사라지는 시간(ms). loading.scss의 .ga-cover와 같다.
+const fade = 200;
+
 export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const { gameId } = useParams();
   const redirectState = useMemo(() => ({ code: gameId }), [gameId]);
@@ -16,12 +19,18 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const { state, canPlay } = useGameStore();
   const navigate = useNavigate();
   const location = useLocation();
-  const [ready, setReady] = useState<string>();
+  const [started, setStarted] = useState<string>();
+  const [introGone, setIntroGone] = useState<string>();
+  const waiting = tutorial && started !== gameId;
+  useEffect(() => {
+    if (!started) return;
+    const timer = setTimeout(() => setIntroGone(started), fade);
+    return () => clearTimeout(timer);
+  }, [started]);
   if (!game) return <Missing />;
   const code = game.code;
   if (!canPlay(code)) return <Navigate replace to={paths.exploration} state={redirectState} />;
-  if (tutorial && ready !== code) return <GameIntro game={game} start={() => setReady(code)} />;
-  return (
+  const engine = (
     <GameEngine
       key={code + String(tutorial)}
       code={code}
@@ -30,6 +39,8 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
       colorIndex={state.color}
       sound={state.sound}
       bestScore={state.highs[code] ?? 0}
+      hold={waiting}
+      onFail={() => { setStarted(code); setIntroGone(code); }}
       onExit={() => navigate(paths.exploration, { state: { code }, replace: true })}
       onFinish={({ preview, ...score }) => {
         const id = Date.now().toString(36);
@@ -38,5 +49,17 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
         navigate(href.result(id), { replace: true, state: preview || secretPin ? { preview, secretPin } : undefined });
       }}
     />
+  );
+  if (!tutorial) return engine;
+  // 소개 글은 실제 게임 화면 위에 뜬다. 시작하면 글만 사라져서 배경이 바뀌지 않는다.
+  return (
+    <div className="ga-stage">
+      {engine}
+      {introGone !== code && (
+        <div className="ga-cover" inert={!waiting} data-leaving={!waiting || undefined}>
+          <GameIntro game={game} start={() => setStarted(code)} />
+        </div>
+      )}
+    </div>
   );
 }

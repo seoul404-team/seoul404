@@ -296,7 +296,7 @@ Object.assign(IM, {
       combo = 0;
       shake = 1;
       bad();
-      pop(t, px, py, "#ff8a80", 28);
+      pop(t, px, py, BAD, MID);
       if (life <= 0) end();
     },
     /* 집게로 집어서 가까운 옆으로 꺼냄 */
@@ -326,7 +326,7 @@ Object.assign(IM, {
       made++;
       add((perf ? 100 : 50) + Math.min(30, combo * 3) + KT[s.ty].b);
       good();
-      pop(KT[s.ty].n + (perf ? " 바삭!" : " 좋아!"), px, py, perf ? YEL : "#fff", perf ? 28 : 22);
+      pop(KT[s.ty].n + (perf ? " 바삭!" : " 좋아!"), px, py, perf ? YEL : "#fff", perf ? MID : SMALL);
       burst(px, py, ["#ffd98a", "#d9902e"], 14);
       this.lift(s, k);
       this.next(s, rnd(0.3, 0.9));
@@ -351,8 +351,8 @@ Object.assign(IM, {
       const nl = T < 25 ? 1 : T < 55 ? 2 : 3;
       if (nl > lv) {
         lv = nl;
-        pop("레벨 " + lv + "!", W / 2, VH * 0.3, YEL, 44);
-        pop(lv === 2 ? "새우 등장!" : "오징어 등장! 빨라요", W / 2, VH * 0.3 + 40, "#fff", 20);
+        pop("레벨 " + lv + "!", W / 2, VH * 0.3, YEL, TALL);
+        pop(lv === 2 ? "새우 등장!" : "오징어 등장! 빨라요", W / 2, VH * 0.3 + 40, "#fff", SMALL);
         [523, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, 0.15, "square", 0.06), i * 90));
       }
       const n = [0, 3, 4, 6][lv];
@@ -639,7 +639,7 @@ Object.assign(IM, {
       });
       for (const [s, X, Y] of lab) {
         if (s.t >= WARN) continue;
-        if (s.t < RAW) txt("덜 익음", X, Y + 6, 15, "#5a3c1e", { sans: 1, w: 900, st: "#fae4b4", lw: 5 });
+        if (s.t < RAW) txt("덜 익음", X, Y + 6, 15, "#5a3c1e", { sans: 1, w: 900, st: "#fae4b4" });
         else if (made < 4 && s.t >= OK && s.t < GOLD) txt("지금!", X, Y + 8, 24, "#fff", { st: INK });
       }
       for (const [s, X, Y, h] of lab)
@@ -659,7 +659,7 @@ Object.assign(IM, {
     },
     top() {
       hearts(life);
-      txt("레벨 " + lv, W / 2, TOP + 14, 13, YEL, { sans: 1, w: 900, st: INK, lw: 4 });
+      stat("레벨 " + lv);
     },
   });
 }

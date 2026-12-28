@@ -2,7 +2,6 @@ import "../explore.scss";
 import { type AnimationEvent, type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
 import { chapters, games, gameTitle, maxStars, type Game } from "../../games";
@@ -15,7 +14,7 @@ import { Walker } from "../ui/Walker";
 import { LockNotice } from "./LockNotice";
 
 // 자동은 기기 시간 6~18시를 낮으로 본다. 게임 원본처럼 새로 열면 자동으로 돌아온다.
-const times = ["자동", "☀ 낮", "☾ 밤"];
+const times = ["자동", "낮", "밤"];
 let savedTime = 0;
 const isNight = (time: number) => {
   if (time) return time === 2;
@@ -231,7 +230,7 @@ export function Explore() {
           {stars} / {maxStars}
         </span>
         <Link to={paths.gameList} state={{ chapter: focused.chapter }} aria-label="목록">
-          <LineIcon name="list" size={22} />
+          <img src="/v8/map-list.svg" alt="" />
         </Link>
       </header>
       <div className="ga-map-tools">
@@ -266,11 +265,9 @@ export function Explore() {
       )}
       {panel === "game" && canPlay(selected.code) && (
         <article className="ga-popup" ref={popup}>
-          <small>
-            {state.plays[selected.code]
-              ? "최고 기록 " + (state.highs[selected.code] ?? 0).toLocaleString("ko-KR")
-              : "아직 안 해 봤어요"}
-          </small>
+          {!!state.plays[selected.code] && (
+            <small>최고 기록 {(state.highs[selected.code] ?? 0).toLocaleString("ko-KR")}</small>
+          )}
           <h2>
             {gameTitle(selected)}
             <Stars count={state.best[selected.code] ?? 0} size={24} />

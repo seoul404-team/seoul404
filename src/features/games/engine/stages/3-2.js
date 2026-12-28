@@ -194,7 +194,7 @@ Object.assign(IM, {
       this.next();
     },
     top() {
-      txt("빗나가면 끝!", 12, 63, 14, "#fff", { sans: 1, w: 900, al: "left", st: INK, lw: 5 });
+      txt("빗나가면 끝!", 12, 63, 14, "#fff", { sans: 1, w: 900, al: "left", st: INK });
     },
     next() {
       const t = st[st.length - 1];
@@ -222,7 +222,7 @@ Object.assign(IM, {
         per++;
         const w = Math.min(170, t.w + (per > 1 ? 8 : 0));
         st.push({ x: t.x - (w - t.w) / 2, w });
-        pop(per > 1 ? "PERFECT! x" + per : "PERFECT!", W / 2, y - 20, YEL, 36);
+        pop(per > 1 ? "PERFECT! x" + per : "PERFECT!", W / 2, y - 20, YEL, MID);
         [1, 1.26, 1.5, 2].forEach((k, i) =>
           setTimeout(
             () =>
@@ -244,7 +244,7 @@ Object.assign(IM, {
         const gr = (r - l) / t.w > 0.82;
         st.push({ x: l, w: r - l });
         if (gr) {
-          pop("GREAT!", W / 2, y - 20, "#8bf0e0", 28);
+          pop("GREAT!", W / 2, y - 20, "#fff", MID);
           beep(620, 820, 0.16, "triangle", 0.1);
         } else beep(260, 160, 0.1);
       }

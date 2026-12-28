@@ -216,7 +216,7 @@ Object.assign(IM, {
       const z = S >= 10000 ? 15 : S >= 5000 ? 10 : [3, 4, 6][Math.min(2, boards)];
       if (z > 6 && z !== big) {
         big = z;
-        pop("카드 " + z * 2 + "장!", W / 2, VH * 0.42, YEL, 44);
+        pop("카드 " + z * 2 + "장!", W / 2, VH * 0.42, YEL, TALL);
       }
       const w = shuffle(WD).slice(0, z);
       cards = shuffle(w.flatMap((p, i) => [0, 1].map(() => ({ i, t: p[0], en: p[1], r: p[2] })))).map(
@@ -255,15 +255,15 @@ Object.assign(IM, {
           good();
           const r = box(slot(i, n), n).map((v) => v * DOT);
           burst(r[0] + r[2] / 2, r[1] + r[3] / 2, PARTY, 14);
-          pop(p.t + "!", r[0] + r[2] / 2, r[1] + 20, YEL, 30);
+          pop(p.t + "!", r[0] + r[2] / 2, r[1] + 20, YEL, MID);
           last = { ...p };
           if (cards.every((c) => c.ok)) {
             boards++;
             const u = Math.min(2, LIFE - ch);
             ch += u;
             add(150);
-            pop("다 맞췄다!", W / 2, VH / 2, YEL, 42);
-            if (u) pop("하트 +" + u, W / 2, VH / 2 + 40, "#ff8fa3", 24);
+            pop("다 맞췄다!", W / 2, VH / 2, YEL, TALL);
+            if (u) pop("하트 +" + u, W / 2, VH / 2 + 40, "#fff", MID);
             wait = 1;
             this.nx = true;
           }
@@ -315,12 +315,14 @@ Object.assign(IM, {
       if (peek > 0) {
         /* 외우는 시간 막대 : 위에서 점점 줄어듦 */ const k0 = this.pk0 || 1;
         gbar(peek / k0, "time", 2 / k0);
-        dbox(65, b, 85, 21, "#14213d", "#8bf0e0");
-        txt("외워요! " + Math.ceil(peek), W / 2, (b + 10.5) * DOT + 7, 20, "#8bf0e0");
+        dbox(65, b, 85, 21, PAPER, EDGE);
+        dt2(67, b + 18, 81, 2, SHADE);
+        txt("외워요! " + Math.ceil(peek), W / 2, (b + 10.5) * DOT + 5, 18, TEXT);
       } else if (last) {
-        dbox(8, b, 199, 21, "#fffaf0", "#14152f");
+        dbox(12, b, 191, 21, PAPER, EDGE);
+        dt2(14, b + 18, 187, 2, SHADE);
         const t = last.t + " [" + last.r + "] = " + last.en;
-        txt(t, W / 2, (b + 10.5) * DOT + 6, Math.min(17, 560 / t.length), "#14213d", { sans: 1, w: 900 });
+        txt(t, W / 2, (b + 10.5) * DOT + 5, Math.min(17, 535 / t.length), TEXT, { sans: 1, w: 900 });
       }
     },
   });

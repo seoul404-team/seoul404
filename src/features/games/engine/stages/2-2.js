@@ -67,17 +67,17 @@ Object.assign(IM, {
     unit: "점",
     hint: "바늘이 초록에 올 때 맞는 재료를 눌러요",
     pad: [
-      { t: "물", c: "#bfe2ff", img: "i_water" },
-      { t: "스프", c: "#ffb3a0", img: "i_soup" },
-      { t: "면", c: "#ffe29a", img: "i_noodle" },
-      { t: "계란", c: "#fff", img: "i_egg" },
+      { t: "물", c: "#ffffff", img: "i_water" },
+      { t: "스프", c: "#ffffff", img: "i_soup" },
+      { t: "면", c: "#ffffff", img: "i_noodle" },
+      { t: "계란", c: "#ffffff", img: "i_egg" },
     ],
     coach: {
       steps: [
         {
           t: "노란 칸이 지금 넣을 재료예요",
           s: "손님이 주문한 순서대로 왼쪽부터 넣어요",
-          holes: () => [{ x: 7 * DOT, y: 48 * DOT, w: 201 * DOT, h: 64 * DOT }],
+          holes: () => [{ x: 12 * DOT, y: 48 * DOT, w: 191 * DOT, h: 64 * DOT }],
         },
         {
           t: "바늘이 초록 칸에 오면 재료를 눌러요",
@@ -151,7 +151,7 @@ Object.assign(IM, {
         const mid = Math.abs(p - this.z - tw / 2) < tw * 0.18;
         add(mid ? 120 : 80);
         good();
-        pop(mid ? "완벽해!" : "좋아!", W / 2, H * 0.4, mid ? "#8bf0e0" : YEL, 30);
+        pop(mid ? "완벽해!" : "좋아!", W / 2, H * 0.4, mid ? YEL : "#fff", MID);
         mood = { p: 6, t: 0.7 };
         drops.push({ k, t: 0 });
         i++;
@@ -160,7 +160,7 @@ Object.assign(IM, {
           bowl++;
           msg = 1.5;
           mood.t = 1.5;
-          pop("한 그릇 완성!", W / 2, H * 0.3, YEL, 38);
+          pop("한 그릇 완성!", W / 2, H * 0.3, YEL, TALL);
           beep(523, 1047, 0.35, "triangle", 0.1);
         } else this.zone();
       } else this.fail(k !== seq[i] ? "그거 아니야!" : "타이밍!");
@@ -170,7 +170,7 @@ Object.assign(IM, {
       shake = 1;
       mood = { p: 7, t: 0.9 };
       bad();
-      pop(t, W / 2, H * 0.4, "#ff8a80", 28);
+      pop(t, W / 2, H * 0.4, BAD, MID);
       this.zone();
       if (life <= 0) end();
     },
@@ -225,42 +225,37 @@ Object.assign(IM, {
         n = seq.length,
         g = 58,
         sx = W / 2 - ((n - 1) * g) / 2;
-      /* 주문판 : 7,48부터 201x63도트. 꼬리는 포포 쪽으로 */
-      x.globalAlpha = 0.25;
-      dfill(8, 51, 201, 63, "#0c0820", 4);
-      x.globalAlpha = 1;
-      dbox(7, 48, 201, 63, "#fffaf0", "#14152f");
-      dt2(9, 108, 197, 2, "#ecdcc0");
-      for (let j = 0; j < 14; j++) {
-        const l = 34 + Math.floor(j * 0.4),
-          e = 50 - j;
-        if (e < l) break;
-        dt2(l - 1, 110 + j, e - l + 3, 1, "#14152f");
-        if (e > l) dt2(l, 110 + j, e - l + 1, 1, "#fffaf0");
-      }
-      txt(cust[0], W / 2, TOP + 36, 23, "#14213d");
-      dbox(164, 117, 44, 18, "#e2453c", "#14152f");
-      dt2(168, 118, 36, 1, "#ff8a78");
-      dt2(166, 132, 40, 2, "#b02a35");
-      txt(bowl + "그릇", 186 * DOT, TOP + 141, 18, "#fff");
-      seq.forEach((k, j) => {
-        const on = j === i && msg <= 0,
-          bx = sx + j * g,
-          q = Math.round(bx / DOT);
-        if (on) {
-          dbox(q - 17, 70, 35, 35, YEL, "#14152f");
-          dt2(q - 13, 71, 27, 1, "#fff6b8");
-          dt2(q - 15, 102, 31, 2, "#e8b93a");
+      /* 주문판 : 12,48부터 191x63도트. 꼬리는 포포 쪽으로 */
+      if (!holding) {
+        dbox(12, 48, 191, 63, PAPER, EDGE);
+        for (let j = 0; j < 14; j++) {
+          const l = 34 + Math.floor(j * 0.4),
+            e = 50 - j;
+          if (e < l) break;
+          dt2(l - 1, 110 + j, e - l + 3, 1, "#14152f");
+          if (e > l) dt2(l, 110 + j, e - l + 1, 1, PAPER);
         }
-        if (j < n - 1 && !on && !(j + 1 === i && msg <= 0))
-          dmap(["##..", ".##.", "..##", ".##.", "##.."], Math.round((bx + g / 2) / DOT) - 2, 85, {
-            "#": "#c9b48a",
-          });
-        x.globalAlpha = j < i ? 0.35 : 1;
-        ic(k, q * DOT, (103 + (on && Math.sin(T * 8) > 0 ? -1 : 0)) * DOT);
-        x.globalAlpha = 1;
-        if (j < i) dmap(CHK, q - 8, 80, { "#": "#14152f", o: "#5cb53f", h: "#a0e07a" });
-      });
+        txt(cust[0], W / 2, TOP + 36, 20, TEXT);
+        stat(bowl + "그릇", TOP + 134);
+        seq.forEach((k, j) => {
+          const on = j === i && msg <= 0,
+            bx = sx + j * g,
+            q = Math.round(bx / DOT);
+          if (on) {
+            dbox(q - 17, 70, 35, 35, YEL, "#14152f");
+            dt2(q - 13, 71, 27, 1, "#fff6b8");
+            dt2(q - 15, 102, 31, 2, "#e8b93a");
+          }
+          if (j < n - 1 && !on && !(j + 1 === i && msg <= 0))
+            dmap(["##..", ".##.", "..##", ".##.", "##.."], Math.round((bx + g / 2) / DOT) - 2, 85, {
+              "#": "#aeaeb2",
+            });
+          x.globalAlpha = j < i ? 0.35 : 1;
+          ic(k, q * DOT, (103 + (on && Math.sin(T * 8) > 0 ? -1 : 0)) * DOT);
+          x.globalAlpha = 1;
+          if (j < i) dmap(CHK, q - 8, 80, { "#": "#14152f", o: "#5cb53f", h: "#a0e07a" });
+        });
+      }
       const got = seq.slice(0, Math.max(0, i - drops.length)),
         cn = (k) => got.filter((q) => q === k).length,
         ob = (k, a, b) => sheetAt(IM.rmObj, RM[k], a * DOT, b * DOT);
@@ -315,7 +310,7 @@ Object.assign(IM, {
         z1 = zx(this.z + tw),
         m0 = zx(this.z + tw * 0.32),
         m1 = zx(this.z + tw * 0.68);
-      dbox(12, 346, 191, 17, "#fff6e0", "#14152f");
+      dbox(12, 346, 191, 17, PAPER, EDGE);
       dt2(14, 360, 187, 2, "#e0cfa8");
       dt2(z0, 347, z1 - z0, 15, "#a6e05a");
       dt2(z0, 347, z1 - z0, 1, "#d0f58a");

@@ -202,7 +202,7 @@ Object.assign(IM, {
         add(Math.round((60 + (left / mxT) * 60 + Math.min(50, streak * 5)) * [0.7, 1, 1.6][this.level]));
         good();
         burst(W / 2, H * 0.4, PARTY, 36);
-        if (streak > 2) pop(streak + "연속 정답!", W / 2, H * 0.72, "#8bf0e0", 32);
+        if (streak > 2) pop(streak + "연속 정답!", W / 2, H * 0.72, YEL, MID);
       } else {
         streak = 0;
         life--;

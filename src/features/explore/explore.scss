@@ -14,32 +14,25 @@
     display: flex;
     gap: 8px;
     align-items: center;
-    padding: 0 14px 0 4px;
+    padding: 0 4px;
     color: white;
     background: linear-gradient(#0c0820bf, transparent 94%);
     font-weight: 700;
     pointer-events: none;
+    // 게임 안 상단(games/engine/frame.html)과 같은 흰 아이콘과 옅은 그림자
+    text-shadow: 0 1px 4px #0c0820;
+    a img { filter: drop-shadow(0 1px 2px #0c0820cc); }
     h1 {
       // 지금 보고 있는 동네 이름과 별을 가운데에 나란히 둔다.
       font-size: 16px;
       margin: 0 4px 0 auto;
-      text-shadow: 0 1px 3px #0c082099;
     }
     a {
       display: grid;
       place-items: center;
-      pointer-events: auto;
-    }
-    a:first-child {
       width: 46px;
       height: 46px;
-    }
-    a:last-child {
-      width: 40px;
-      height: 40px;
-      background: white;
-      border-radius: 50%;
-      box-shadow: 0 2px #0002;
+      pointer-events: auto;
     }
     span {
       display: flex;
@@ -184,11 +177,11 @@
   z-index: 2;
   position: absolute;
   bottom: max(30px, env(safe-area-inset-bottom));
-  left: 8%;
-  right: 8%;
+  left: $side;
+  right: $side;
   background: #fff;
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-radius: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -210,26 +203,28 @@
     font-weight: 500;
     color: #48484a;
   }
-  .v-btn {
-    min-height: 50px;
-    border-radius: 14px;
-  }
 }
 .ga-map-tools {
   position: absolute;
   z-index: 1;
   top: 66px;
-  right: 12px;
+  right: 14px;
   display: grid;
   gap: 6px;
   button {
     width: 58px;
     height: 32px;
-    border: 2px solid white;
-    border-radius: 10px;
-    color: white;
+    border: 2px solid #14152f;
+    border-radius: 12px;
+    color: #1c1c1e;
     font-size: 12px;
-    background: #14152fd1;
+    font-weight: 700;
+    background: #fff;
+    box-shadow: inset 0 -2px #dcdce2, 0 2px #0000004d;
+    &[aria-pressed="true"] {
+      background: #ffe05c;
+      box-shadow: inset 0 -2px #e8b93a, 0 2px #0000004d;
+    }
   }
 }
 

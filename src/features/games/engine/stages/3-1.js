@@ -285,8 +285,8 @@ Object.assign(IM, {
       beep(360, 520, 0.07);
       if (nr > S) {
         add(nr - S);
-        if (o.nm) pop(o.nm, W / 2, gy(nr) - 62, "#fff", 22);
-        if (o.rv) pop("한강이다!", W / 2, gy(nr) - 72, "#8bf0e0", 26);
+        if (o.nm) pop(o.nm, W / 2, gy(nr) - 62, "#fff", SMALL);
+        if (o.rv) pop("한강이다!", W / 2, gy(nr) - 72, YEL, MID);
       }
     },
     down(a, b) {
@@ -297,7 +297,7 @@ Object.assign(IM, {
     },
     moved() {
       if (pg > 0) {
-        pop("휴, 피했다!", P.x, gy(P.r) - 60, "#8bf0e0", 22);
+        pop("휴, 피했다!", P.x, gy(P.r) - 60, YEL, SMALL);
         fly = 0.6;
       }
       idle = 0;
@@ -310,7 +310,7 @@ Object.assign(IM, {
       life--;
       shake = 1;
       bad();
-      pop(life > 0 ? t + " 하트 -1" : t, P.x, gy(P.r) - 40, "#ff8a80", 30);
+      pop(life > 0 ? t + " 하트 -1" : t, P.x, gy(P.r) - 40, BAD, MID);
       burst(P.x, gy(P.r), PARTY, 18);
       if (life <= 0) {
         dead = 0.9;
@@ -495,7 +495,7 @@ Object.assign(IM, {
         at(a + Math.sin(T * 5) * 14 * (1 - z), b - 112 + z * 100, () => bird(T * 1.3));
         if (z <= 0 || Math.sin(T * 30) > 0) {
           const u = clamp(a, 62, W - 62);
-          rr(u - 58, b - 178, 116, 30, 15, "#fffaf0", INK, 3);
+          rr(u - 58, b - 178, 116, 30, 15, PAPER, EDGE, 3);
           txt("구구! 움직여!", u, b - 157, 16, "#d8343f", { sans: 1, w: 900 });
         }
       } else if (fly > 0) at(a + (0.6 - fly) * 260, b - 50 - (0.6 - fly) * 300, () => bird(T * 1.6, 1));

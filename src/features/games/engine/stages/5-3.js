@@ -173,7 +173,7 @@
     onFeverEnd() {
       today = pick(FOOD().filter((f) => f !== today));
       todT = 12;
-      pop("다음 메뉴: " + FN[today] + "!", W / 2, H * 0.35 + 72, "#8bf0e0", 28);
+      pop("다음 메뉴: " + FN[today] + "!", W / 2, H * 0.35 + 72, "#fff", MID);
     },
     step(dt) {
       const d = (key[1] ? 1 : 0) - (key[0] ? 1 : 0);
@@ -190,8 +190,8 @@
           (tod >= 1.5 ? "간식 시간! " : "안주 시간! ") + "오늘의 메뉴: " + FN[today],
           W / 2,
           H * 0.3,
-          "#8bf0e0",
-          24,
+          "#fff",
+          MID,
         );
       }
       const fv = FEV(),
@@ -199,18 +199,18 @@
       if (!fv && (todT -= dt) <= 0) {
         today = pick(FOOD().filter((f) => f !== today));
         todT = 12;
-        pop("오늘의 메뉴: " + FN[today] + "!", W / 2, H * 0.3, "#8bf0e0", 28);
+        pop("오늘의 메뉴: " + FN[today] + "!", W / 2, H * 0.3, "#fff", MID);
       }
       const nl = Math.floor(T / 40);
       if (nl > lev) {
         lev = nl;
-        pop("속도 UP!", W / 2, H * 0.4, "#ff8a80", 46);
+        pop("속도 UP!", W / 2, H * 0.4, YEL, TALL);
         beep(440, 1200, 0.4, "square", 0.07);
       }
       const lv = Math.min(1, T / 150) + lev * 0.08;
       hun -= (4 + Math.min(3, T * 0.03)) * dt;
       if (hun <= 0) {
-        pop("배고파…", px, H - 130, "#ff8a80", 32);
+        pop("배고파…", px, H - 130, BAD, MID);
         return end();
       }
       if ((nx -= dt) <= 0) {
@@ -237,14 +237,14 @@
         if (!o.got && oy <= py + 14 && o.y > py - 14 && Math.abs(o.x - px) < cw) {
           o.got = true;
           if (o.b && inv > 0) {
-            pop("괜찮아요!", px, py - 20, "#8bf0e0", 20);
+            pop("괜찮아요!", px, py - 20, "#fff", SMALL);
           } else if (o.b) {
             life--;
             inv = HITT;
             combo = 0;
             shake = 1;
             bad();
-            pop("윽!", px, py - 20, "#ff8a80");
+            pop("윽!", px, py - 20, BAD);
             if (life <= 0) return end();
           } else {
             combo++;
@@ -254,19 +254,19 @@
             add(50 * m);
             good();
             burst(o.x, py, tw > 1 ? PARTY : YEL, tw > 1 ? 16 : 7);
-            pop(FN[o.k] + " +" + 50 * m, o.x, py - 14, tw > 1 ? "#8bf0e0" : YEL, tw > 1 ? 28 : 20);
+            pop(FN[o.k] + " +" + 50 * m, o.x, py - 14, YEL, tw > 1 ? MID : SMALL);
             if (tw > 1) {
               hun = Math.min(100, hun + 6);
               feed(0.34);
             }
-            if (combo % 5 === 0) pop(combo + "콤보!", W / 2, 162, "#8bf0e0", 34);
+            if (combo % 5 === 0) pop(combo + "콤보!", W / 2, 162, YEL, MID);
           }
         }
         if (!o.got && !o.b && o.y > H + 10) {
           o.got = true;
           hun -= 4;
           burst(o.x, H - 6, "#ffd98a", 6);
-          pop("아깝다!", o.x, H - 20, "#ffb0a0", 20);
+          pop("아깝다!", o.x, H - 20, BAD, SMALL);
           combo = 0;
         }
       }
@@ -340,11 +340,10 @@
         }
       }
       /* 배부름 막대와 오늘의 메뉴 */ gbar(hun / 100, "food", 0.3);
-      if (!fv) {
-        dbox(36, 65, 143, 20, "#1c1838", "#14152f", 4);
-        dfill(37, 66, 141, 18, "#8bf0e0", 3);
-        dfill(38, 67, 139, 16, "#1c1838", 2);
-        txt("오늘의 메뉴 " + FN[today] + " ×2", W / 2 - 108, TOP + 55, 14, "#8bf0e0", {
+      if (!fv && !holding) {
+        dbox(36, 65, 143, 20, PAPER, EDGE);
+        dt2(39, 82, 137, 2, SHADE);
+        txt("오늘의 메뉴 " + FN[today] + " ×2", W / 2 - 108, TOP + 55, 14, TEXT, {
           sans: 1,
           w: 900,
           al: "left",

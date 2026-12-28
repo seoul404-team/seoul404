@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, cleanup } from "@testing-library/react";
+import { act, render, screen, cleanup } from "@testing-library/react";
 import { expect, it, afterEach, vi } from "vitest";
 import { games } from "../data/games";
 import { GameEngine } from "./GameEngine";
@@ -65,4 +65,46 @@ it("현재 게임 프레임이 보낸 종료 결과만 한 번 전달한다", as
   send("1-1", frame.contentWindow);
   expect(finish).toHaveBeenCalledExactlyOnceWith(result);
   expect(exit).not.toHaveBeenCalled();
+});
+
+it("소개가 떠 있는 동안 게임은 배경만 그리며 기다리다가 시작 신호를 한 번 받는다", async () => {
+  const props = { code: "2-2", onFinish: vi.fn(), onExit: vi.fn() };
+  const { rerender } = render(<GameEngine {...props} hold />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("2-2 미니게임");
+  const post = vi.spyOn(frame.contentWindow!, "postMessage");
+  const begins = () => post.mock.calls.filter(([data]) => data.type === "arcade:begin").length;
+  expect(screen.queryByRole("status")).toBeNull();
+  rerender(<GameEngine {...props} />);
+  // 아직 준비 전이면 로딩을 보여주고, 준비된 뒤에 신호를 보낸다.
+  expect(screen.getByRole("status")).toBeTruthy();
+  expect(begins()).toBe(0);
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { code: "2-2", type: "arcade:controls" }, origin: "null", source: frame.contentWindow,
+    }));
+  });
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(begins()).toBe(1);
+  expect(screen.getByTitle("2-2 미니게임")).toBe(frame);
+});
+
+it("게임이 보낸 조작 안내를 화면 틀 바깥에 보여주고 게임을 나가면 지운다", async () => {
+  const { unmount, container } = render(<GameEngine code="3-1" onFinish={vi.fn()} onExit={vi.fn()} />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("3-1 미니게임");
+  const send = (keys: unknown) => act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { code: "3-1", type: "arcade:controls", title: "3-1 코엑스 길 건너기", text: "방향키로 건너요", keys },
+      origin: "null",
+      source: frame.contentWindow,
+    }));
+  });
+  send([["Esc"]]);
+  expect(screen.queryByLabelText("키보드 안내")).toBeNull();
+  send([["↑ ← →", "움직이기"], ["Esc", "일시정지"]]);
+  const guide = screen.getByLabelText("키보드 안내");
+  expect(container.contains(guide)).toBe(false);
+  expect([...guide.querySelectorAll("kbd")].map((key) => key.textContent)).toEqual(["↑ ← →", "Esc"]);
+  expect(screen.getByTitle("3-1 미니게임")).toBe(frame);
+  unmount();
+  expect(screen.queryByLabelText("키보드 안내")).toBeNull();
 });

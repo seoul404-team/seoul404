@@ -184,7 +184,7 @@ Object.assign(IM, {
       }
       sh = { x: d > 0 ? -30 : W + 30, y, d, v: rnd(42, 54) };
       [1320, 1760].forEach((f, i) => setTimeout(() => beep(f, f, 0.09, "sine", 0.05), i * 80));
-      if (!shN++) pop("행운의 쉬리! 맞히면 500점", W / 2, wy() + 6, "#ffd257", 24);
+      if (!shN++) pop("행운의 쉬리! 맞히면 500점", W / 2, wy() + 6, YEL, MID);
     }
   };
   const wake = (a, b, w, d) => {
@@ -433,7 +433,7 @@ Object.assign(IM, {
             bad();
             shake = 0.6;
             burst(a, b, ["#ffd24a", "#ff9a3c"], 14);
-            pop("물고기한테 튕겼다!", a, b - 30, "#ff8a80", 24);
+            pop("물고기한테 튕겼다!", a, b - 30, BAD, MID);
             return;
           }
         }
@@ -462,7 +462,7 @@ Object.assign(IM, {
                 i,
               ),
             );
-            pop(od > 1 ? "삐약!" : "꽥!", co.x1, co.y1 - 34, "#ffe05c", 30);
+            pop(od > 1 ? "삐약!" : "꽥!", co.x1, co.y1 - 34, YEL, MID);
             return;
           }
           if (!hit)
@@ -487,13 +487,13 @@ Object.assign(IM, {
               co.x1,
               co.y1 - 30,
               YEL,
-              hit.v > 200 ? 36 : 28,
+              hit.v > 200 ? MID : MID,
             );
             burst(hit.x, hit.y, [hit.c, "#fff"], 16);
             if (fev > 0) fev--;
             else if (cb >= 3 && cb % 3 === 0) {
               fev = 3;
-              pop("소원 피버! 3번 동안 2배", W / 2, wy() + 6, "#8bf0e0", 26);
+              pop("소원 피버! 3번 동안 2배", W / 2, wy() + 6, MINT, MID);
               [660, 880, 1100].forEach((f, i) => setTimeout(() => beep(f, f, 0.12, "square", 0.06), i * 90));
             }
           } else {
@@ -503,8 +503,8 @@ Object.assign(IM, {
             if (cn > 2) {
               life--;
               shake = 0.6;
-              pop("퐁당… 하트 -1", co.x1, co.y1 - 30, "#ff8a80", 28);
-            } else pop("연습이에요, 괜찮아요!", co.x1, co.y1 - 30, "#8bf0e0", 24);
+              pop("퐁당… 하트 -1", co.x1, co.y1 - 30, BAD, MID);
+            } else pop("연습이에요, 괜찮아요!", co.x1, co.y1 - 30, "#fff", MID);
           }
         }
       }
@@ -716,15 +716,12 @@ Object.assign(IM, {
           px_(cxx + p, Y + q, w, h, "#ffe05c");
       }
       x.drawImage(L, 0, SY(), W, 466 * SK);
-      for (const [v, a, b] of lab) txt(v, a, b, 15, "#fff", { st: INK, lw: 4 });
+      for (const [v, a, b] of lab) txt(v, a, b, 15, "#fff", { st: INK });
       cocoAt(W / 2, VH - 12, CAT2, 1, 1, 0, ph === "fly" ? 2 : fev > 0 ? 6 : -1, 1);
-      if (ph === "aim" && cn < 2) txt("과녁 쪽을 꾹 눌러요", W / 2, VH - 94, 20, "#fff", { st: INK });
+      if (ph === "aim" && cn < 2 && !holding) txt("과녁 쪽을 꾹 눌러요", W / 2, VH - 94, 20, "#fff", { st: INK });
       if (fev > 0 && (fev > 1 || Math.sin(T * 18) > 0))
-        txt(fev > 1 ? "소원 피버 " + fev : "마지막 피버!", W / 2, wy() - 8, 20, "#8bf0e0", {
-          st: INK,
-          lw: 5,
-        });
-      else if (cb > 0) txt(cb + "연속", W / 2, wy() - 8, 18, "#fff", { st: INK, lw: 5 });
+        txt(fev > 1 ? "소원 피버 " + fev : "마지막 피버!", W / 2, wy() - 8, 20, "#8bf0e0", { st: INK });
+      else if (cb > 0) txt(cb + "연속", W / 2, wy() - 8, 18, "#fff", { st: INK });
       if (ph === "fly") {
         const q = Math.min(1, tt / 0.55),
           [a, b] = this.cpos(q);
@@ -743,7 +740,7 @@ Object.assign(IM, {
     top() {
       hearts(life);
       slots(fev > 0 ? fev : cb % 3, () => pix("coin"));
-      if (fev > 0) txt("피버!", 92, 89, 14, "#8bf0e0", { al: "left", st: INK, lw: 4 });
+      if (fev > 0) txt("피버!", 92, 89, 14, "#8bf0e0", { al: "left", st: INK });
     },
   });
 }

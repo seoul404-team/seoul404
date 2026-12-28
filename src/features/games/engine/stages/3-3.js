@@ -463,7 +463,7 @@ Object.assign(IM, {
         op = q > 0.7 ? 1 : 0;
         if (q > 0 && !say) {
           say = 1;
-          pop(LN(stA(nxT(st)).l) + "이 와요!", W / 2, 202, "#fff", 26);
+          pop(LN(stA(nxT(st)).l) + "이 와요!", W / 2, 202, "#fff", MID);
           beep(520, 660, 0.25, "triangle", 0.07);
         }
         if (!q) say = 0;
@@ -496,7 +496,7 @@ Object.assign(IM, {
               W / 2,
               st === GO ? 344 : 192,
               YEL,
-              st === GO ? 34 : 26,
+              st === GO ? MID : MID,
             );
           beep(784, 1047, 0.2, "triangle", 0.07);
         }
@@ -553,7 +553,7 @@ Object.assign(IM, {
           inv = HITT;
           shake = 1;
           bad();
-          pop("아야!", 80, gy() - 100, "#ff8a80");
+          pop("아야!", 80, gy() - 100, BAD);
           if (life <= 0) return end();
         }
       }
@@ -704,7 +704,6 @@ Object.assign(IM, {
           );
         txt("연타하면 더 빨라요!", W / 2, gb(262), 20, bo > 0.05 ? YEL : "#fff", {
           st: INK,
-          lw: 5,
           k: 1 + bo * 0.25,
         });
       }
@@ -751,19 +750,19 @@ Object.assign(IM, {
         cur = stA(st);
       let n = st + 1;
       while (!stA(n).t && n < st + 30) n++;
-      dfill(6, 50, 203, 46, "rgb(12 8 32/.35)", 4);
-      dbox(6, 49, 203, 45, "#fffaf0", "#14152f");
+      dfill(12, 50, 191, 46, "rgb(12 8 32/.35)", 4);
+      dbox(12, 49, 191, 45, PAPER, EDGE);
       const bw = LG[cur.l][0].length < 9 ? 19 : LG[cur.l][0].length + 8;
-      mark(cur.l, 11 + (bw >> 1), 62);
-      txt(cur.n, (11 + bw + 4) * DOT, 62 * DOT + 7.5, cur.n.length > 5 ? 17 : 20, "#14152f", { al: "left" });
-      txt(stA(n).n + " 환승까지 " + (n - st) + "역", W - 18, 62 * DOT + 5, 11.5, "#555c74", {
+      mark(cur.l, 17 + (bw >> 1), 62);
+      txt(cur.n, (17 + bw + 4) * DOT, 62 * DOT + 7.5, cur.n.length > 5 ? 17 : 20, "#14152f", { al: "left" });
+      txt(stA(n).n + " 환승까지 " + (n - st) + "역", W - 32, 62 * DOT + 5, 11.5, "#555c74", {
         sans: 1,
         w: 700,
         al: "right",
       });
       x.save();
       x.beginPath();
-      x.rect(8 * DOT, 50 * DOT, 199 * DOT, 43 * DOT);
+      x.rect(14 * DOT, 50 * DOT, 187 * DOT, 43 * DOT);
       x.clip();
       const qx = (i) => X0 + Math.round((i - p) * SG),
         i0 = Math.max(0, st - 2);
@@ -783,7 +782,7 @@ Object.assign(IM, {
       for (let i = i0; i < st + 7; i++) {
         const a = stA(i),
           q = qx(i);
-        if (a.t) mark(a.l, q, ly - 1, "#fffaf0");
+        if (a.t) mark(a.l, q, ly - 1, PAPER);
         else {
           disc(q, ly, 5, "#14152f");
           disc(q, ly, 4, BD[a.l][1]);

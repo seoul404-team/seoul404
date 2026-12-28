@@ -215,7 +215,7 @@ Object.assign(IM, {
           s.dead = true;
           s.vy = -300;
           burst(s.x, s.y - 30, ["#b9c2dd", "#8cdb3c"], 16);
-          say("앗!", s.x, s.y - 60, "#ff8a80");
+          say("앗!", s.x, s.y - 60, BAD);
           beep(300, 70, 0.4, "sawtooth", 0.07);
         }
       }
@@ -247,7 +247,7 @@ Object.assign(IM, {
       tell = (k, t, v) => {
         if (s.seen[k]) return;
         s.seen[k] = 1;
-        s.txt.push({ t, x: v.x + (v.w || 0) / 2, y: v.y - 30, c: "#8bf0e0", l: 2.6 });
+        s.txt.push({ t, x: v.x + (v.w || 0) / 2, y: v.y - 30, c: "#fff", l: 2.6 });
       };
     for (const p of s.P) {
       if (!vis(p)) continue;
@@ -288,7 +288,7 @@ Object.assign(IM, {
     }
     if (!s.past && s.hadBest > 0 && m > s.hadBest) {
       s.past = true;
-      say("신기록!", s.x, s.y - 70, "#8bf0e0");
+      say("신기록!", s.x, s.y - 70);
       beep(700, 1400, 0.25, "triangle", 0.09);
     }
     if (s.banner && (s.banner.l -= dt) <= 0) s.banner = null;
@@ -386,14 +386,7 @@ Object.assign(IM, {
       x.lineTo(W, y);
       x.stroke();
       x.setLineDash([]);
-      setF(14);
-      x.textAlign = "right";
-      x.lineWidth = 5;
-      x.lineJoin = "round";
-      x.strokeStyle = INK;
-      x.strokeText(t, W - 8, y - 6);
-      x.fillStyle = c;
-      x.fillText(t, W - 8, y - 6);
+      txt(t, W - 8, y - 6, 14, c, { al: "right", st: INK });
     };
     if (s.hadBest) line(s.hadBest, "최고 기록 " + s.hadBest + "m", "#8bf0e0");
     line(GOAL, "남산타워 480m", "#ffe05c");
@@ -446,31 +439,19 @@ Object.assign(IM, {
       x.fillStyle = f.c;
       x.fillRect(Math.round(f.x / DOT - 1) * DOT, Math.round(f.y / DOT - 1) * DOT, 2 * DOT, 2 * DOT);
     }
-    x.textAlign = "center";
-    x.lineJoin = "round";
     for (const t of s.txt) {
       x.globalAlpha = Math.min(1, t.l * 2);
       setF(20);
-      x.lineWidth = 5;
-      x.strokeStyle = INK;
       const hw = x.measureText(t.t).width / 2 + 8,
         tx = clamp(t.x, hw, W - hw);
-      x.strokeText(t.t, tx, t.y);
-      x.fillStyle = t.c;
-      x.fillText(t.t, tx, t.y);
+      txt(t.t, tx, t.y, 20, t.c, { st: INK });
     }
     x.globalAlpha = 1;
     x.restore();
 
     if (s.banner) {
       x.globalAlpha = Math.min(1, s.banner.l * 2);
-      setF(28);
-      x.textAlign = "center";
-      x.lineWidth = 7;
-      x.strokeStyle = INK;
-      x.strokeText(s.banner.t, W / 2, 116);
-      x.fillStyle = "#ffe05c";
-      x.fillText(s.banner.t, W / 2, 116);
+      txt(s.banner.t, W / 2, 116, 28, "#ffe05c", { st: INK });
       x.globalAlpha = 1;
     }
   }

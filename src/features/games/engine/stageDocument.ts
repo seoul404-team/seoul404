@@ -19,6 +19,8 @@ type Settings = {
   colorIndex: number;
   sound: boolean;
   bestScore: number;
+  safeTop?: number;
+  hold?: boolean;
 };
 
 export async function stageDocument(settings: Settings) {

@@ -119,14 +119,14 @@ Object.assign(IM, {
             o.got = true;
             beep(900, 300, 0.08, "square", 0.06);
             burst(o.x, o.y, PARTY, 14);
-            pop("팡!", o.x, o.y, YEL, 24);
+            pop("팡!", o.x, o.y, YEL, MID);
           } else if (inv <= 0) {
             o.got = true;
             life--;
             inv = HITT;
             shake = 1;
             bad();
-            pop("쿵!", px, cy - 50, "#ff8a80", 32);
+            pop("쿵!", px, cy - 50, BAD, MID);
             if (life <= 0) return end();
           }
         }
