@@ -29,7 +29,6 @@ export type State = {
   // 맵에서 본 동네별 대사와 컷씬. 진행에는 영향을 주지 않고 말풍선 색과 자동 재생에만 쓴다.
   talked?: number[];
   watched?: number[];
-  // 맵에서 다시 볼 수 있는 영상 중 본 것
   films?: Film[];
   best: Record<string, number>;
   plays: Record<string, number>;

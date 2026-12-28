@@ -10,6 +10,10 @@ decor.forEach((items, group) => items.forEach((name, index) => {
 export const itemGroup = (name:string)=>byName.get(name)?.group??-1;
 export const slot = (n:string)=>n==="한복"?10:itemGroup(n);
 export const numberOf = (name:string)=>byName.get(name)?.index??-1;
+export function equippedIndex(items: string[], group: number) {
+  const equipped = items.find(name => slot(name) === group);
+  return equipped ? Math.max(0, numberOf(equipped)) : 0;
+}
 export const artwork = (name:string)=>art(itemGroup(name),numberOf(name));
 export const starTiers=12;
 export function chapterFor(name:string){

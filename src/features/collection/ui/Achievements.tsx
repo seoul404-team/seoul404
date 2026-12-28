@@ -1,11 +1,11 @@
-import { useGameStore } from "../../progress";
+import { useLanguage } from "../../progress";
 import { bookCopy } from "../data/copy";
 import { achievements } from "../model/achievements";
 import { Art } from "./Art";
 import styles from "./Achievements.module.scss";
 
 export function Achievements({ items }: { items: ReturnType<typeof achievements> }) {
-  const { t } = bookCopy(useGameStore().state.language);
+  const { t } = bookCopy(useLanguage());
   return (
     <ul className={styles.grid} data-tour="achievements" aria-label={t("awards")}>
       {items.map(({ title, earned, detail, art, lockedArt, item }) => {

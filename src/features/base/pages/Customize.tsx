@@ -10,7 +10,7 @@ import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } fr
 import { propGroups } from "../data/cozyProps";
 import { wallpaperArt } from "../data/catalogArt";
 import { roomSetup } from "../model/starterRoom";
-import { chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
+import { equippedIndex, chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
 import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage } from "../model/room";
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
@@ -48,7 +48,7 @@ const Thumb = memo(function Thumb({name,period,view,material,frame}: {material:n
 
 export function Customize() {
   const { state, update, cleared, stars, stamps } = useGameStore();
-  const copy = useMemo(() => baseCopy(state.language), [state.language]);
+  const copy = baseCopy(state.language);
   const { t, label } = copy;
   const nav = useNavigate();
   const { state: incoming } = useLocation();
@@ -103,7 +103,7 @@ export function Customize() {
   const moved=useRef(false);
   const beforeDrag = useRef<Draft|null>(null);
   const {items,room}=draft;
-  const shelf=Math.max(0,numberOf(items.find(n=>slot(n)===7)??""));
+  const shelf=equippedIndex(items, 7);
   function release(pointer:number, y?:number){
     const grip=handle.current;
     if(!grip||grip.pointer!==pointer)return;
@@ -195,9 +195,9 @@ export function Customize() {
   };
   const collapsed=fold;
   const period=periodOf(items,now),live=!items.some(n=>slot(n)===9&&numberOf(n)>0);
-  const material=Math.max(0,numberOf(items.find(n=>slot(n)===8)??""));
-  const frame=Math.max(0,numberOf(items.find(n=>slot(n)===11)??""));
-  const view=Math.max(0,numberOf(items.find(n=>slot(n)===6)??""));
+  const material=equippedIndex(items, 8);
+  const frame=equippedIndex(items, 11);
+  const view=equippedIndex(items, 6);
   const groups:readonly string[]=tab===2?furnitureGroups:tab===3?wallGroups:tab===4?floorGroups:tab===5?propGroups:[];
   const languageIndex=({ko:0,en:1,ja:2,"zh-Hans":3} as Record<string,number>)[copy.lang]??0;
   const options=useMemo(()=>{
@@ -210,7 +210,7 @@ export function Customize() {
   return (
     <div lang={copy.lang} className={"rm-custom "+styles.editor} data-closet={closet} data-folded={fold} data-dragging={dragging}>
       <div className="rm-hero">
-        <Scene items={items} draft={room} mode={closet?"dress":"furnish"} editor={editor} layout={{edge,scale}}/>
+        <Scene period={period} items={items} draft={room} mode={closet?"dress":"furnish"} editor={editor} layout={{edge,scale}}/>
         <div className="rm-tools">
           <Link to={paths.base} replace aria-label={t("cancel")}><span>{t("cancel")}</span></Link>
           <div className={styles.modes}>

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { games, type Game, type GameCode } from "../../games";
+import { gameByCode, games, type Game, type GameCode } from "../../games";
 import { fetchDiscoveryRules, type DiscoveryRule } from "../api/discoveryRules";
 import snapshot from "./places.snapshot.json";
 import { graphql } from "../../../shared/api/graphql";
@@ -69,7 +69,7 @@ const secondaryTags: Record<string, string> = {
 
 function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
   const category = row.kind.split(" · ")[0];
-  const game = games.find((g) => g.code === row.unlock_game_code)?.code;
+  const game = gameByCode(row.unlock_game_code)?.code;
   return {
     id: row.id,
     area: row.area_id,
@@ -98,6 +98,10 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
 
 // 장소 원본 스냅샷으로 즉시 표시하고, 연결에 성공하면 DB 결과 전체로 교체합니다.
 export let places: Place[] = snapshot.map((row) => toPlace(row));
+const indexPlaces = (list: Place[]) => new Map(list.map(place => [place.id, place]));
+let placesById = indexPlaces(places);
+export const byId = (id: string) => placesById.get(id);
+
 export let catalogSource: "snapshot" | "supabase" = "snapshot";
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
@@ -194,6 +198,7 @@ export function loadPlaces() {
     loading = Promise.all([fetchPlaceRows(), fetchDiscoveryRules().catch(() => undefined)])
       .then(([rows, rules]) => {
         places = rows.map((row) => toPlace(row, rules?.get(row.id)));
+        placesById = indexPlaces(places);
         catalogSource = "supabase";
         listeners.forEach((notify) => notify());
       })

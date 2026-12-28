@@ -16,6 +16,7 @@ let stopWatching: (() => void) | undefined;
 
 function publish() {
   shown = overlay ? { ...current, ...overlay } : current;
+  snapshot = undefined;
   listeners.forEach((fn) => fn());
 }
 
@@ -98,7 +99,18 @@ export function setOpenAll(value: boolean) {
   publish();
 }
 
+function makeSnapshot() {
+  return { state: shown, update, openAll: !!overlay, ...progress(shown) };
+}
+
+let snapshot: ReturnType<typeof makeSnapshot> | undefined;
+const getSnapshot = () => snapshot ??= makeSnapshot();
+const getLanguage = () => shown.language;
+
 export function useGameStore() {
-  const state = useSyncExternalStore(subscribe, () => shown);
-  return { state, update, openAll: !!overlay, ...progress(state) };
+  return useSyncExternalStore(subscribe, getSnapshot);
+}
+
+export function useLanguage() {
+  return useSyncExternalStore(subscribe, getLanguage);
 }

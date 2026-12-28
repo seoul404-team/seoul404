@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useBack } from "../../../shared/navigation/useBack";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore, type SaveGroup } from "../../progress";
@@ -14,9 +15,11 @@ export function useTravel() {
   usePlaces();
   const { state, update, cleared } = useGameStore();
   const back = useBack(paths.discover);
+  const savedIds = useMemo(() => new Set(state.saved), [state.saved]);
   const saved = (id: string) => {
+    if (!savedIds.has(id)) return false;
     const place = byId(id);
-    return !!place && state.saved.includes(id) && isPlaceOpen(place, cleared);
+    return !!place && isPlaceOpen(place, cleared);
   };
   const groups = [...defaultGroups, ...(state.saveGroups ?? [])];
   const groupFor = (id: string) => groups.find(g => g.id === state.savedIn?.[id]) ?? defaultGroups[0];

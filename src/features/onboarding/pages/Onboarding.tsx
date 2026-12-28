@@ -120,7 +120,6 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     advance("guest");
   }, [advance]);
 
-  // MY와 탐사 맵 중 들어온 화면으로 돌아간다.
   if (replay) return <Story next={goBack} />;
   if (!entry?.repeatWelcome && (state.onboarded || state.gift)) return <Entry />;
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.

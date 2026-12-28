@@ -5,7 +5,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { gameSecrets } from "../../places";
 import { finish, useGameStore } from "../../progress";
-import { games } from "../data/games";
+import { gameByCode } from "../data/games";
 import { GameIntro } from "./GameIntro";
 import { GameEngine } from "../engine/GameEngine";
 
@@ -15,7 +15,7 @@ const fade = 200;
 export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const { gameId } = useParams();
   const redirectState = useMemo(() => ({ code: gameId }), [gameId]);
-  const game = games.find((g) => g.code === gameId);
+  const game = gameByCode(gameId);
   const { state, canPlay } = useGameStore();
   const navigate = useNavigate();
   const location = useLocation();

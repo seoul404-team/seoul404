@@ -34,3 +34,6 @@ export const games = catalog.map(([code, chapter, name, item, place, tip]) => ({
 }));
 
 export type Game = (typeof games)[number];
+
+const gamesByCode = new Map<string, Game>(games.map(game => [game.code, game]));
+export const gameByCode = (code: string | null | undefined) => gamesByCode.get(code ?? "");

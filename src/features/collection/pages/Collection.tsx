@@ -9,7 +9,7 @@ import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { chapters, gameTitle } from "../../games";
-import { useGameStore } from "../../progress";
+import { useGameStore, useLanguage } from "../../progress";
 import { useCard } from "../hooks/useCard";
 import { cardCount, cards, collected, kind, region, title } from "../model/cards";
 import { Ticket } from "../ui/Ticket";
@@ -20,7 +20,7 @@ import { Achievements } from "../ui/Achievements";
 const filters = ["전체", ...chapters];
 
 function Introduction({ close }: { close: () => void }) {
-  const { t } = bookCopy(useGameStore().state.language);
+  const { t } = bookCopy(useLanguage());
   return (
     <Dialog kind="intro" label={t("intro")} close={close}>
       <div className="rm-intro-card" data-node-id="3188:13450">

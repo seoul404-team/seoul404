@@ -1,13 +1,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { translateDirections, translatePrice } from "../../../shared/i18n/placeInfo";
-import { useGameStore } from "../../progress";
+import { useLanguage } from "../../progress";
 import type { Place } from "../data/catalog";
 import { loadProse, proseFor, proseIndex, subscribeProse, translateProse } from "../data/placeProse";
 
 export const proseLang = (text: string) => /[가-힣]/.test(text) ? "ko" : undefined;
 
 export function usePlaceProse(place?: Place) {
-  const { language } = useGameStore().state;
+  const language = useLanguage();
   const prose = useSyncExternalStore(subscribeProse, () => proseFor(language));
   useEffect(() => { void loadProse(language); }, [language]);
 

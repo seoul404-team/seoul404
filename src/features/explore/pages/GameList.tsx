@@ -5,7 +5,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { useBack } from "../../../shared/navigation/useBack";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
-import { chapters, games, gameTitle, maxStars } from "../../games";
+import { chapters, gameByCode, games, gameTitle, maxStars } from "../../games";
 import { useGameStore } from "../../progress";
 import { LockNotice } from "./LockNotice";
 
@@ -19,7 +19,7 @@ export function GameList() {
   const { state: request } = useLocation();
   const back = useBack(paths.exploration);
   const { state, next, stars, stamps, canPlay, pendingChapter, completed } = useGameStore();
-  const current = games.find((g) => g.code === next)!;
+  const current = gameByCode(next)!;
   const finished = completed === games.length;
   const available = districts.filter(({ rows }) => canPlay(rows[0].code));
   const locked = districts.filter((district) => !available.includes(district));

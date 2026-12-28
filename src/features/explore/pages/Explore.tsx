@@ -6,7 +6,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
-import { chapters, games, gameTitle, maxStars, type Game } from "../../games";
+import { chapters, gameByCode, games, gameTitle, maxStars, type Game } from "../../games";
 import { seeStory, useGameStore } from "../../progress";
 import { ComicStrip, Talk } from "../../story";
 import { bubbleSpot, chapterAt, filmSpots, fogHeight, mapPosition } from "../data/mapPoints";
@@ -62,8 +62,8 @@ export function Explore() {
   const { state: request } = useLocation();
   const navigate = useNavigate();
   const { state, stars, next, openChapter, canPlay, cleared, completed } = useGameStore();
-  const current = games.find((g) => g.code === next)!;
-  const requested = games.find((g) => g.code === (request?.code ?? request?.gameId ?? next));
+  const current = gameByCode(next)!;
+  const requested = gameByCode(request?.code ?? request?.gameId ?? next);
   const [selected, select] = useState(() =>
     requested && canPlay(requested.code) ? requested : current,
   );
@@ -72,7 +72,6 @@ export function Explore() {
     return request?.placeId || request?.gameId ? "game" : null;
   });
   const finished = completed === games.length;
-  // 엔딩이 아직 잠겨 있다는 안내
   const [endingHint, setEndingHint] = useState(false);
   const focused = panel && panel !== "game" ? panel.target : selected;
   // 동네의 첫 게임 앞에 처음 도착하면 대사를 한 번 자동으로 연다.

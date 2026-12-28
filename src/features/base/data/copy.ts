@@ -67,9 +67,7 @@ const text = {
   directions: ["정면/왼쪽 앞/왼쪽/왼쪽 뒤/뒷면/오른쪽 뒤/오른쪽/오른쪽 앞", "Front/Front left/Left/Back left/Back/Back right/Right/Front right", "正面/左前/左/左後ろ/背面/右後ろ/右/右前", "正面/左前/左侧/左后/背面/右后/右侧/右前"],
 } satisfies Record<string, Labels>;
 
-export function baseCopy(language: string) {
-  const key = languageKey(language);
-  const index = languages.indexOf(key);
+const copies = languages.map((key, index) => {
   const t = (id: keyof typeof text, value: string | number = "") => text[id][index].replace("#", String(value));
   return {
     ...common[key], t,
@@ -78,4 +76,8 @@ export function baseCopy(language: string) {
     tips: (t("tips")+"/"+t("details")).split("/"),
     directions: t("directions").split("/"),
   };
+});
+
+export function baseCopy(language: string) {
+  return copies[languages.indexOf(languageKey(language))];
 }

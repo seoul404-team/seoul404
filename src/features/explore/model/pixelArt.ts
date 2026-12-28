@@ -4,19 +4,22 @@ type Paint = (x: number, y: number, color: string, width?: number, height?: numb
 
 // 도트를 한 칸씩 칠한 뒤, 같은 색이 이어진 칸을 묶어 SVG 주소로 만든다.
 function pixelArt(width: number, height: number, draw: (paint: Paint) => void) {
-  const cells: string[] = new Array(width * height).fill("");
+  const rows: string[][] = [];
   draw((x, y, color, w = 1, h = 1) => {
-    for (let b = Math.max(0, y); b < Math.min(height, y + h); b++)
-      for (let a = Math.max(0, x); a < Math.min(width, x + w); a++) cells[b * width + a] = color;
+    for (let b = Math.max(0, y); b < Math.min(height, y + h); b++) {
+      const row = rows[b] ??= [];
+      for (let a = Math.max(0, x); a < Math.min(width, x + w); a++) row[a] = color;
+    }
   });
   const paths = new Map<string, string>();
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; ) {
-      const color = cells[y * width + x];
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; ) {
+      const color = row[x];
       const from = x;
-      while (x < width && cells[y * width + x] === color) x++;
+      while (x < row.length && row[x] === color) x++;
       if (color) paths.set(color, (paths.get(color) ?? "") + `M${from} ${y}h${x - from}v1H${from}z`);
     }
+  });
   const body = [...paths].map(([color, d]) => `<path fill="${color}" d="${d}"/>`).join("");
   return "data:image/svg+xml," + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${body}</svg>`,
