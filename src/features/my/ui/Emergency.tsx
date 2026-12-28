@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchEmbassyContacts, type EmbassyContact } from "../api/embassyContacts";
+import { embassyContacts, fetchEmbassyContacts, hasFreshEmbassyContacts, type EmbassyContact } from "../api/embassyContacts";
 import { myCopy } from "../data/copy";
 import { countryCode, countryName } from "../data/countryNames";
 import { Link } from "react-router";
@@ -61,36 +61,38 @@ function contactLabel(contact: EmbassyContact, copy: ReturnType<typeof myCopy>) 
 
 function Embassy({ country, copy }: { country: string; copy: ReturnType<typeof myCopy> }) {
   const code = countryCode(country);
-  const [contacts, setContacts] = useState<EmbassyContact[] | "failed">();
+  const [contacts, setContacts] = useState(() => code ? embassyContacts(code) : undefined);
+  const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
 
   useEffect(() => {
-    if (!code) return;
+    if (!code || code === "KR" || hasFreshEmbassyContacts(code)) return;
     const controller = new AbortController();
     const { signal } = controller;
     fetchEmbassyContacts(code, signal).then(
       rows => { if (!signal.aborted) setContacts(rows); },
-      () => { if (!signal.aborted) setContacts("failed"); },
+      () => { if (!signal.aborted) setFailed(true); },
     );
     return () => controller.abort();
   }, [code, attempt]);
 
   if (!code) return <p>{copy.choose}</p>;
-  if (contacts === "failed") {
-    return (
-      <p role="status">
-        {copy.embassyError}
-        <button type="button" onClick={() => {
-          setContacts(undefined);
-          retry(value => value + 1);
-        }}>{copy.retry}</button>
-      </p>
-    );
+  if (code === "KR") return <p role="status">{copy.domestic}</p>;
+  const error = failed && (
+    <p>
+      {copy.embassyError}
+      <button type="button" onClick={() => {
+        setFailed(false);
+        retry(value => value + 1);
+      }}>{copy.retry}</button>
+    </p>
+  );
+  if (!contacts?.length) {
+    return <div role="status">{error || <p>{contacts ? copy.unknown : copy.loadingEmbassy}</p>}</div>;
   }
-  if (!contacts) return <p role="status">{copy.loadingEmbassy}</p>;
-  if (!contacts.length) return <p role="status">{code === "KR" ? copy.domestic : copy.unknown}</p>;
   return (
     <div role="status">
+      {error}
       {contacts.map((contact, index) => {
         if (contact.purpose === "main" && contacts.some(other =>
           other.contact_type === "대표번호 겸용" && other.phone === contact.phone
