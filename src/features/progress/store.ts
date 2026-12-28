@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type Game } from "../games";
-import { progress, recordRun, viewChapter } from "./model/progress";
+import { defaultPreferences, progress, recordRun, viewChapter } from "./model/progress";
 import { type Score, type State } from "./model/types";
 import { completedVisit, load, save, watchCompletedVisit } from "./storage/local";
 
@@ -49,6 +49,12 @@ function update(patch: Partial<State>) {
   }
   save(current);
   listeners.forEach((fn) => fn());
+}
+
+export function resetVisitPreferences() {
+  const { language, country } = defaultPreferences;
+  if (current.language === language && current.country === country) return;
+  update({ language, country });
 }
 
 export function finish(game: Game, id: string, result: Score) {

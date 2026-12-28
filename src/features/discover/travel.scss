@@ -223,6 +223,30 @@ $line: #d1d1d4;
     .sm-card-heading button, .sm-sheet .sm-handle, .sm-recommendation strong, .sm-pin small { font-weight: 500; }
   }
 }
+@each $weight in 400, 500, 700 {
+  @font-face {
+    font-family: "Discovery JP";
+    font-weight: $weight;
+    font-display: fallback;
+    src: url("./fonts/discover-ja-#{$weight}.woff2?no-inline") format("woff2");
+  }
+}
+
+.sm-map:lang(ja), .sm-map:lang(ja) *, .pr-tour:lang(ja) .pr-bubble, .pr-tour:lang(ja) .pr-bubble * {
+  --locale-font: "Discovery JP", Paperlogy, sans-serif;
+}
+
+@font-face {
+  font-family: "Discovery SC";
+  font-weight: 100 900;
+  font-display: fallback;
+  src: url("./fonts/discover-zh.woff2?no-inline") format("woff2");
+}
+
+.sm-map:lang(zh), .sm-map:lang(zh) *, .pr-tour:lang(zh) .pr-bubble, .pr-tour:lang(zh) .pr-bubble * {
+  --locale-font: "Discovery SC", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
+}
+
 .sm-map:not(:lang(ko)) {
   .sm-pin small { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
   .sm-area-count { font-size: 12px; }

@@ -1,4 +1,4 @@
-import { paintTile, type TileRequest } from "./mapGeometry";
+import { paintTile, prepareGround, type TileRequest } from "./mapGeometry";
 
 // 일부 브라우저는 메인 스레드에서만 캔버스 경로를 지원한다.
 const canvas = new OffscreenCanvas(1, 1);
@@ -8,7 +8,9 @@ if (typeof Path2D === "undefined" || !canvas.transferToImageBitmap || !canvas.ge
 
 const jobs = new Map<number, AbortController>();
 
-self.onmessage = async ({ data: { id, request } }: MessageEvent<{ id: number; request?: TileRequest }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ id: number; request?: TileRequest } | { prepare: Omit<TileRequest, "size">[] }>) => {
+  if ("prepare" in data) return prepareGround(data.prepare);
+  const { id, request } = data;
   if (!request) return jobs.get(id)?.abort();
   const controller = new AbortController();
   jobs.set(id, controller);

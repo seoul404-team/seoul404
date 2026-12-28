@@ -1,5 +1,5 @@
 import { paintTile } from "./mapGeometry";
-import { tileSize, type View } from "./streetMap";
+import { atTileZoom, tileSize, visibleTiles, type View } from "./streetMap";
 
 const ratio = Math.min(2, Math.max(1.5, globalThis.devicePixelRatio || 1));
 const size = Math.round(tileSize * ratio);
@@ -25,9 +25,7 @@ function createWorker() {
   return renderer;
 }
 
-export async function drawMapTile(canvas: HTMLCanvasElement, x: number, y: number, zoom: number, signal: AbortSignal) {
-  const request = { x, y, zoom, size };
-  if (signal.aborted) return;
+function getRenderer() {
   if (worker === undefined) {
     try {
       worker = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" ? createWorker() : null;
@@ -35,7 +33,19 @@ export async function drawMapTile(canvas: HTMLCanvasElement, x: number, y: numbe
       worker = null;
     }
   }
-  const renderer = worker;
+  return worker;
+}
+
+export function prepareMap(view: View) {
+  const zoom = Math.round(view.zoom);
+  const tiles = visibleTiles(atTileZoom(view, zoom));
+  getRenderer()?.postMessage({ prepare: tiles.map(({ x, y }) => ({ x, y, zoom })) });
+}
+
+export async function drawMapTile(canvas: HTMLCanvasElement, x: number, y: number, zoom: number, signal: AbortSignal) {
+  const request = { x, y, zoom, size };
+  if (signal.aborted) return;
+  const renderer = getRenderer();
   if (!renderer) return paintTile(canvas, request, signal);
   const id = ++serial;
   return new Promise<void>((resolve, reject) => {

@@ -116,9 +116,23 @@ it.each([paths.discover, paths.guides, paths.base, paths.my])("승차권이 없�
   router.dispose();
 });
 
+it("MY 새로고침은 국적과 언어만 기본값으로 돌리고 저장한 장소와 게임 기록은 유지한다", async () => {
+  const existing = { onboarded: true, gift: true, saved: ["tower"], best: { "1-1": 3 }, sound: false };
+  localStorage.setItem(key, JSON.stringify({ ...existing, country: "그리스", language: "English" }));
+  const router = await openBrowser(paths.my, "reload");
+  await screen.findByText("미설정");
+  expect(screen.getByText("한국어")).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ ...existing, country: "", language: "한국어" });
+  fireEvent.click(screen.getByText("긴급 연락처"));
+  expect(await screen.findByText("국적을 선택해 주세요.")).toBeTruthy();
+  router.dispose();
+});
+
 it.each(["navigate", "back_forward"] as const)("기존 방문자의 %s 진입은 원래 URL을 유지한다", async (type) => {
-  localStorage.setItem(key, JSON.stringify({ onboarded: true }));
+  const preferences = { country: "그리스", language: "English" };
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, ...preferences }));
   const router = await openBrowser(paths.my, type);
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(preferences);
   expect(router.state.location.pathname).toBe(paths.my);
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
   router.dispose();
@@ -491,8 +505,10 @@ it.each([
   [paths.guides, "reload", { idx: 0, usr: { welcomeTour: true, repeatTour: true, welcomeReturn: paths.my } }],
 ] as const)("완료 후 %s 직접 진입 또는 강력 새로고침으로 다시 시작하면 발견에서 끝난다", async (path, type, history) => {
   const existing = { gift: true, onboarded: true, best: { "1-1": 3 }, saved: ["tower"] };
-  localStorage.setItem(key, JSON.stringify(existing));
+  localStorage.setItem(key, JSON.stringify({ ...existing, country: "그리스", language: "English" }));
   const router = await throughSplash(() => openBrowser(path, type, history, type === "reload"));
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ country: "", language: "한국어" });
+  expect(screen.getByRole("button", { name: "한국어" }).getAttribute("aria-pressed")).toBe("true");
   expect(router.state.location).toMatchObject({ pathname: paths.onboarding, hash: "" });
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("SKIP"));
