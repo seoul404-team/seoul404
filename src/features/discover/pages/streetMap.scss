@@ -75,7 +75,7 @@
 .osm-map:has(.osm-map-context) .osm-issue:not([role="alert"]) { top: 152px; }
 .osm-actions {
   position: absolute;
-  inset: auto 16px calc(var(--nav-bottom) + 82px);
+  inset: auto 16px calc(var(--nav-bottom) + var(--nav-height) + 20px);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
