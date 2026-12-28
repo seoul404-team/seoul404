@@ -150,18 +150,11 @@ $line: #d1d1d4;
     height: 53px;
     align-items: center;
     font-size: 16px;
-    font-weight: 600;
   }
   img {
     width: 22px;
     height: 22px;
     margin-right: 13px;
-  }
-  > :nth-child(n + 4) {
-    font-weight: 500;
-  }
-  > :nth-child(6) {
-    font-weight: 700;
   }
   span:not(.pr-switch),
   i {
@@ -459,6 +452,7 @@ $line: #d1d1d4;
     margin-bottom: 14px;
   }
   .pr-number {
+    span { padding-right: 8px; }
     display: flex;
     align-items: center;
     min-height: 56px;
@@ -472,12 +466,12 @@ $line: #d1d1d4;
       font-size: 20px;
       flex: none;
     }
-    &::after {
-      content: "";
-      margin-left: auto;
+    > a {
+      margin: 0 -6px 0 auto;
       flex: none;
-      width: 32px;
-      height: 32px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       background:
         url("../../../public/v8/profile/CallPhone.svg?inline") center no-repeat,
         url("../../../public/v8/profile/Call.svg?inline") center no-repeat;
@@ -485,8 +479,9 @@ $line: #d1d1d4;
   }
   h2 {
     font-size: 16px;
-    margin: $space-section 0 $space-row;
+    margin: 20px 0 4px;
   }
+  .pr-embassy h2 { margin-bottom: 12px; }
   .pr-embassy a,
   p {
     display: flex;
@@ -522,15 +517,22 @@ $line: #d1d1d4;
       font-size: 14px;
     }
   }
-  small {
-    font-size: 12px;
-    color: $gray;
-  }
 }
 
 .pr-my, .pr-settings, .pr-emergency, .tv-list[lang] {
   @include typography.readable;
 }
-.pr-my:is(:lang(ja), :lang(zh)) .pr-options > :is(a, div) {
-  font-weight: 400;
+.pr-my .pr-options {
+  > :is(a, div) { font-weight: 500; }
+  > a.pr-emergency-link {
+    font-weight: 700;
+    img {
+      width: 30px;
+      height: 30px;
+      margin: 0 9px 0 -4px;
+      padding: 4px;
+      border-radius: 50%;
+      background: #000;
+    }
+  }
 }

@@ -49,7 +49,14 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/emergency"] });
   const { container } = render(<RouterProvider router={router} />);
   expect(screen.getByRole("heading", { name: "긴급 연락처" })).toBeTruthy();
-  expect(container.querySelectorAll(".pr-number")).toHaveLength(4);
+  expect(screen.getByRole("region", { name: "긴급 신고" }).textContent).toBe("긴급 신고112경찰 신고 · 통역 지원119화재 · 구조 · 구급 · 통역 지원");
+  expect(screen.getByRole("region", { name: "생활·관광 상담" }).textContent).toBe("생활·관광 상담1330관광 안내 · 여행 통역1345외국인 상담 · 체류 · 비자");
+  for (const number of ["112", "119", "1330", "1345"]) {
+    const link = screen.getByRole("link", { name: new RegExp("전화 앱 열기 · " + number + " ·") });
+    expect(link.getAttribute("href")).toBe("tel:" + number);
+    expect(link.closest(".pr-number")?.querySelector("strong")?.textContent).toBe(number);
+  }
+  expect(screen.queryByText(/시안용 예시/)).toBeNull();
   const art = container.querySelectorAll(".pr-my img");
   expect(art).toHaveLength(13);
   expect(container.querySelector(".pr-my > header a")).toBeNull();
