@@ -19,6 +19,8 @@ function restore(raw: Partial<State>): State {
   const nickname = hasName ? raw.nickname : undefined;
   const defaults = initialState(nickname && !raw.nicknameEdited ? migrateGuestName(nickname) : nickname);
   const state = { ...defaults, ...raw, nickname: defaults.nickname };
+  // 이전 안내에서 가이드까지 본 사용자는 다음 단계인 기지부터 이어간다.
+  if ((raw.welcomeStep as string | undefined) === "guides") state.welcomeStep = "base";
   state.saved = strings(raw.saved);
   state.saveGroups = Array.isArray(raw.saveGroups) ? raw.saveGroups.filter(g =>
     g && typeof g.id === "string" && typeof g.name === "string" && g.name.trim() &&

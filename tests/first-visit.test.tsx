@@ -199,10 +199,10 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 세 탭 안
   reopened.dispose();
 });
 
-it("중단된 안내를 이어 보고 건너뛰어도 기존 데이터와 승차권을 유지한다", async () => {
+it.each(["base", "guides"])("%s에서 중단된 안내를 건너뛰어도 기존 데이터와 승차권을 유지한다", async (welcomeStep) => {
   localStorage.setItem(
     key,
-    JSON.stringify({ gift: true, welcomeStep: "base", saved: ["tower"], best: { "1-1": 2 } }),
+    JSON.stringify({ gift: true, welcomeStep, saved: ["tower"], best: { "1-1": 2 } }),
   );
   const router = await open();
   expect(await screen.findByText("여기가 내 기지야!")).toBeTruthy();
