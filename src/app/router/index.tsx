@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createBrowserRouter, Navigate, useLocation, useMatches, type RouteObject } from "react-router";
 import { paths } from "../../shared/navigation/paths";
 import { useGameStore } from "../../features/progress";
-import { Missing } from "../../shared/ui/Missing";
+import { recoveringScreen, RouteError } from "./RouteError";
 import { NotFound } from "./NotFound";
 import { Shell } from "../layouts/Shell";
 import { onboardingRoutes } from "../../features/onboarding/routes";
@@ -16,13 +16,13 @@ import { collectionRoutes } from "../../features/collection/routes";
 import { myRoutes } from "../../features/my/routes";
 import { endingRoutes } from "../../features/ending/routes";
 
-export function createSeoulRoutes(Layout = Shell): RouteObject[] {
+export function createSeoulRoutes(Layout = Shell, recovered?: string): RouteObject[] {
   return [
     {
       id: "app",
       path: "/",
       Component: Layout,
-      ErrorBoundary: Missing,
+      errorElement: <RouteError recovered={recovered} />,
       children: [
         ...onboardingRoutes,
         ...discoverRoutes,
@@ -67,9 +67,11 @@ function BrowserEntry({ mode }: { mode: EntryMode }) {
 }
 
 export function createSeoulRouter() {
+  const recovered = recoveringScreen();
   const navigation = window.performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
-  const mode = navigation?.type === "reload"
+  const mode = recovered ? "reload" : navigation?.type === "reload"
     ? navigation.serverTiming?.some(metric => metric.name === "seoul404-hard-reload") ? "hard" : "reload"
     : navigation?.type === "back_forward" ? "back_forward" : "navigate";
-  return createBrowserRouter(createSeoulRoutes(() => <BrowserEntry mode={mode} />));
+  const recoveredKey = recovered ? window.history.state?.key ?? "default" : undefined;
+  return createBrowserRouter(createSeoulRoutes(() => <BrowserEntry mode={mode} />, recoveredKey));
 }

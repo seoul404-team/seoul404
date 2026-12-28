@@ -79,6 +79,7 @@ it("잘못된 주소에서 뒤로 가면 이전 탭으로 복귀한다", async (
   const router = visit(paths.my);
   await act(() => router.navigate("/404"));
   await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  expect(screen.getByText("404").closest(".v-missing")?.querySelector("img")?.getAttribute("src")).toBe("/v8/popo-not-found.png");
   expect(router.state.location.pathname).toBe("/404");
   expect(screen.queryByRole("navigation")).toBeNull();
   await act(() => router.navigate(-1));
@@ -90,6 +91,9 @@ it.each([href.play("unknown"), href.play("6-1"), href.result("missing"), href.ca
   "없는 주소나 기록 %s 에서 서울 지도로 돌아간다",
   async (url) => {
     const router = visit(url);
+    await screen.findByRole("heading", { name: "해당 정보를 찾을 수 없어요" });
+    expect(document.querySelector(".app-shell > .viewport .v-missing img")?.getAttribute("src")).toBe("/v8/popo-not-found.png");
+    expect(screen.queryByText("404")).toBeNull();
     fireEvent.click(await screen.findByRole("link", { name: "서울 지도로" }));
     await screen.findByLabelText("서울 발견 지도");
     expect(router.state.location.pathname).toBe(paths.discover);

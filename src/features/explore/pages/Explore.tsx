@@ -1,6 +1,6 @@
 import "../explore.scss";
 import { type AnimationEvent, type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
@@ -48,6 +48,7 @@ function placeMarkers(view: HTMLDivElement) {
 
 export function Explore() {
   const { state: request } = useLocation();
+  const navigate = useNavigate();
   const { state, stars, next, fog, canPlay, cleared } = useGameStore();
   const current = games.find((g) => g.code === next)!;
   // 안개를 켠 채 첫 동네를 끝냈다면 그 동네의 마지막 게임에 머문다.
@@ -104,6 +105,14 @@ export function Explore() {
     window.addEventListener("resize", center);
     return () => window.removeEventListener("resize", center);
   }, [focused, panel]);
+  function openGame(game: Game) {
+    select(game);
+    setZone(game.chapter);
+    setPanel("game");
+    // 게임에서 뒤로 오면 방금 선택한 지점으로 돌아간다. 지점마다 방문 기록을 쌓지 않는다.
+    if (request?.code !== game.code || request?.placeId || request?.gameId)
+      void navigate(paths.exploration, { replace: true, state: { code: game.code } });
+  }
   function toggleFog() {
     const covering = !fog;
     setFog(covering);
@@ -114,8 +123,7 @@ export function Explore() {
       select(first.find((g) => !cleared(g.code)) ?? first.at(-1)!);
       setPanel(null);
     } else if (!covering && panel && panel !== "game") {
-      select(panel.target);
-      setPanel("game");
+      openGame(panel.target);
     }
   }
   return (
@@ -172,9 +180,7 @@ export function Explore() {
                       setPanel({ target: g });
                       return;
                     }
-                    select(g);
-                    setZone(g.chapter);
-                    setPanel("game");
+                    openGame(g);
                   }}
                 >
                   <img src={stagePicture(g.code, kind)} alt="" />
@@ -273,7 +279,7 @@ export function Explore() {
             <Stars count={state.best[selected.code] ?? 0} size={24} />
           </h2>
           <p>{selected.tip}</p>
-          <Link to={href.tutorial(selected.code)} className="v-btn">
+          <Link to={href.tutorial(selected.code)} state={{ from: paths.exploration }} className="v-btn">
             게임하러 가기
           </Link>
         </article>

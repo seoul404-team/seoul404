@@ -1,5 +1,6 @@
 import { KeyboardGuide, validControls, type Controls } from "./KeyboardGuide";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { ScreenLoadError } from "../../../shared/navigation/screen";
 
 type Result = { stars: number; score: number; unit: string; preview?: string };
 
@@ -63,6 +64,7 @@ function Stage({
 }: GameEngineProps & { onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState("");
+  const [loadError, setLoadError] = useState<ScreenLoadError>();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [controls, setControls] = useState<Controls>();
@@ -107,6 +109,7 @@ function Stage({
       }
     };
     window.addEventListener("message", receive);
+    const startedAt = performance.now();
     import("./stageDocument")
       .then(({ stageDocument }) =>
         stageDocument({
@@ -123,7 +126,12 @@ function Stage({
       )
       .then((doc) => {
         if (!closed) setHtml(doc);
-      }, fail);
+      }, (error) => {
+        if (closed) return;
+        // 스테이지 파일도 배포마다 바뀐다. 실행 중 오류와 오프라인 안내는 게임에서 처리한다.
+        if (navigator.onLine === false) return fail();
+        setLoadError(new ScreenLoadError(error, startedAt));
+      });
     return () => {
       closed = true;
       window.removeEventListener("message", receive);
@@ -145,6 +153,7 @@ function Stage({
     return () => observer.disconnect();
   }, [html, failed]);
 
+  if (loadError) throw loadError;
   if (failed && navigator.onLine === false)
     return (
       <section className="ga-offline" role="alert">

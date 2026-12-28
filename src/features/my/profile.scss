@@ -522,17 +522,14 @@ $line: #d1d1d4;
   width: 100%;
   height: min(720px, 91%);
   overflow: auto;
-  padding: 10px $space-side $space-section;
+  padding: 34px $space-side $space-section;
   background: white;
   border-radius: 20px 20px 0 0;
-  &::before {
-    content: "";
+  .rm-handle {
     display: block;
-    margin: 0 auto 20px;
-    width: 40px;
-    height: 4px;
-    background: $line;
-    border-radius: 2px;
+    height: 34px;
+    padding-top: 10px;
+    cursor: pointer;
   }
   h1 {
     font-size: 20px;

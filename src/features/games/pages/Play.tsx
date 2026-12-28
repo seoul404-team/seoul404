@@ -41,7 +41,9 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
       bestScore={state.highs[code] ?? 0}
       hold={waiting}
       onFail={() => { setStarted(code); setIntroGone(code); }}
-      onExit={() => navigate(paths.exploration, { state: { code }, replace: true })}
+      onExit={() => location.state?.from === paths.exploration
+        ? navigate(-1)
+        : navigate(paths.exploration, { state: { code }, replace: true })}
       onFinish={({ preview, ...score }) => {
         const id = Date.now().toString(36);
         if (!finish(game, id, score)) return;

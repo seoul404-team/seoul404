@@ -15,8 +15,9 @@ export function Emergency() {
   ];
   return (
     <div className="pr-emergency" lang={t.lang}>
-      <Link className="pr-shade" to={paths.my} replace aria-label={t.close} />
+      <Link className="pr-shade" to={paths.my} replace aria-hidden="true" tabIndex={-1} />
       <section className="pr-emergency-sheet">
+        <Link className="rm-handle" to={paths.my} replace aria-label={t.close} />
         <h1>{t.emergency}</h1>
         {groups.map(({ title, numbers }) => (
           <section key={title} aria-label={title}>
