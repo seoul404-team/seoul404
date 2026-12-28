@@ -44,6 +44,8 @@
   --app-width: min(100vw - var(--safe-left) - var(--safe-right), 26.875rem);
   --app-height: min(100vh, 58.25rem);
   --app-radius: 1.75rem;
+  --nav-height: 70px;
+  --interaction-lime: #d9ff50;
   --nav-bottom: max(29px, var(--safe-bottom));
   @supports (height: 100dvh) and (width: 100dvw) {
     --app-width: min(100dvw - var(--safe-left) - var(--safe-right), 26.875rem);
@@ -114,8 +116,20 @@ button:active:not(:disabled),
 a:active {
   filter: brightness(0.92);
 }
+::selection {
+  background-color: var(--interaction-lime);
+  color: #000;
+}
+// 테두리가 놓이는 주변 배경에 맞춰 포커스 색상을 상속한다.
+.pr-splash, .pr-film, .st-talk, .st-comic, .ga-intro,
+.rm-farewell, .rm-ending, .ga-explore header, .ga-explore:has(.ga-fog[data-night]) {
+  --focus-ring: var(--interaction-lime);
+}
+.v-tabs, .st-box, .ga-list, .rm-dialog, .pr-bubble {
+  --focus-ring: #000;
+}
 :focus-visible {
-  outline: 3px solid #407932;
+  outline: 3px solid var(--focus-ring, #000);
   outline-offset: 2px;
 }
 // Paperlogy에는 간체 일부가 없어 글꼴이 섞인다. 중국어는 기기의 중국어 글꼴 하나로 표시한다.
@@ -143,7 +157,7 @@ a:active {
 }
 .viewport {
   height: 100%;
-  scroll-padding-bottom: calc(var(--nav-bottom) + 66px);
+  scroll-padding-bottom: calc(var(--nav-bottom) + var(--nav-height) + 4px);
   overflow: auto;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -234,11 +248,15 @@ a:active {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  height: 62px;
-  border: 1.5px solid #e5e5e7;
-  box-shadow: 0 6px 20px #00000014;
-  border-radius: 999px;
-  padding: 0 6.5px;
+  height: var(--nav-height);
+  --tab-gap: 8px;
+  --nav-radius: calc(var(--nav-height) / 2);
+  --tab-radius: calc(var(--nav-radius) - var(--tab-gap));
+  --tab-height: calc(var(--tab-radius) * 2);
+  --tab-width: calc((100% - 2 * var(--tab-gap)) / 4);
+  box-shadow: inset 0 0 0 1.5px #e5e5e7, 0 6px 20px #00000014;
+  border-radius: var(--nav-radius);
+  padding: 0 var(--tab-gap);
   background: #ffffffdb;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -248,22 +266,22 @@ a:active {
     flex-direction: column;
     gap: 2px;
     align-items: center;
-    height: 54px;
-    padding-top: 7px;
+    height: var(--tab-height);
+    justify-content: center;
     color: #1c1c1e;
     font-size: 12px;
     line-height: 1.4;
     font-weight: 500;
-    border-radius: 27px;
+    border-radius: var(--tab-radius);
   }
   .v-tab-indicator {
     position: absolute;
     pointer-events: none;
-    top: calc(50% - 27px);
+    top: var(--tab-gap);
     --tab: 0;
-    left: calc(2.5px + (100% - 13px) / 4 * var(--tab));
-    width: calc((100% - 13px) / 4 + 8px);
-    height: 54px;
+    left: calc(var(--tab-gap) + var(--tab-width) * var(--tab));
+    width: var(--tab-width);
+    height: var(--tab-height);
     &[data-page="guides"] { --tab: 1; }
     &[data-page="base"] { --tab: 2; }
     &[data-page="my"] { --tab: 3; }
@@ -273,7 +291,7 @@ a:active {
       inset: 0;
       background-color: #ececee;
       border: 1px solid transparent;
-      border-radius: 27px;
+      border-radius: var(--tab-radius);
     }
     @media (prefers-reduced-motion: no-preference) {
       transition: left $slide;
@@ -281,7 +299,7 @@ a:active {
       &[data-moving="true"]::before {
         inset: -2px;
         background-color: #ffffff1f;
-        border-radius: 29px;
+        border-radius: calc(var(--tab-radius) + 2px);
         border-color: #ffffffe6;
         box-shadow: 0 2px 8px #0000001f;
         transition: all $slide;

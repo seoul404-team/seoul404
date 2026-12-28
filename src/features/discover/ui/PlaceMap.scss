@@ -3,7 +3,7 @@
 .pm-map {
   --line: 1.5px solid #d1d1d4;
   --pm-header-top: max(var(--safe-top), min(58px, 10%));
-  --pm-card-bottom: calc(var(--nav-bottom) + 75px);
+  --pm-card-bottom: calc(var(--nav-bottom) + var(--nav-height) + 13px);
   --pm-card-height: min(196px, 44%);
   position: relative;
   isolation: isolate;
