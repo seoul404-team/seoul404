@@ -72,7 +72,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 - 일괄 추가 및 이관 이후 `npm run check:photos -- --optimized`를 실행합니다. 게스트 권한으로 받을 수 있는 사진의 형식, 크기, CDN 버전과 숨은 명소의 공개 묶음 혼입을 검사합니다. 배포 직후 버전 차이가 있으면 동기화 다음 주기에 확인합니다.
 - 앱에 쓰는 글꼴은 WOFF2로 줄였습니다. 문구를 추가하면 `pyftsubset`과 Brotli가 있는 환경에서 `node src/app/styles/fonts/subset.mjs`를 실행합니다. 새 글자는 원본 글꼴로 표시합니다.
 - 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
-- 기준 설계는 V8 v5.2 ERD입니다. 실제 지도는 `seoul404_v52`의 장소 좌표를 조회하고 목록·가격·이미지 등은 기존 `public` 카탈로그를 사용합니다. [남산 필터와 개방 조건](./supabase/migrations/20261223122500_namsan_discovery.sql)은 기존 v5.2 장소 이관을 마친 운영 DB에 적용한 기록입니다.
+- 기준 설계는 [V8 v5.2 ERD](./supabase/schema/Seoul404_v5_2.dbml)입니다. [이관 기록과 후속 변경](./supabase/schema/README.md)을 확인하세요. 실제 지도는 `seoul404_v52`의 장소 좌표를 조회하고 목록·가격·이미지 등은 기존 `public` 카탈로그를 사용합니다. [남산 필터와 개방 조건](./supabase/migrations/20261223122500_namsan_discovery.sql)은 기존 v5.2 장소 이관을 마친 운영 DB에 적용한 기록입니다.
 
 
 사진 목록은 업로드할 파일을 기준으로 작성합니다. 상대 경로는 명세 파일의 폴더를 기준으로 읽습니다.
@@ -196,8 +196,8 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 - 발견 지도와 도보 코스 지도에서 다섯 탐색 권역을 색으로 표시합니다. 경계는 국토교통부 국가공간정보포털(V-World)의 2023년 법정동 경계를 서비스 장소 분포에 맞게 가공한 것입니다. [공공데이터포털 법정구역정보](https://www.data.go.kr/data/15123903/openapi.do) · [사용한 GeoJSON 판본](https://github.com/KnellBalm/kr-admin-geojson/tree/3a859f2a45be8acf8237d9eefd9565f99cc603da)
 - 발견 지도에서 확대할 때는 [OpenFreeMap](https://openfreemap.org/)의 [OpenMapTiles](https://www.openmaptiles.org/) 건물 레이어를 사용합니다. © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). 2026-12-20 판본에서 다섯 권역 주변의 건물 외곽과 높이를 추려 `public/v8/discovery/buildings`에 저장했습니다. 높이가 없는 건물은 면적에 따라 추정합니다. 같은 판본에서 서울 주변의 도로·수계·녹지 도형을 추려 `public/v8/discovery/ground`에 저장했습니다. 배율 9·11·12의 원본을 화면에 맞춰 나눠 쓰며 이름과 번호는 포함하지 않습니다.
 - 발견의 검색창이나 추천 목록, 동네 안내 지도에서 **실제 지도**를 선택하면 [서울 중심](https://www.openstreetmap.org/#map=12/37.5182/126.9817)이나 선택한 장소를 표시합니다. 지도에 쓸 수 있는 위경도가 없는 경우 서울 중심을 표시합니다. 그림 지도의 픽셀 좌표는 사용하지 않습니다.
-- [지도 조회 모듈](./src/features/discover/data/mapPoints.ts)이 Supabase의 `seoul404_map_points()`에서 공개 가능한 장소 ID와 WGS84 위경도를 받습니다. 2026-12-23 기준 149곳 중 145곳에 좌표가 있고, 게스트에게는 유명한 곳 117곳 중 115곳의 핀이 제공됩니다. 전체 좌표 검증표와 이관 SQL은 잠긴 명소의 위치를 포함하므로 공개 저장소와 앱 번들에서 제외합니다.
-- 가까운 핀을 누르면 지도를 확대하고, 확대 후에도 겹치는 곳은 목록에서 선택할 수 있습니다. 숨은 명소의 좌표는 본인 계정의 서버 게임 성공 기록이 필요합니다. 기기에만 저장된 게스트 기록은 서버에 동기화되지 않습니다.
+- [지도 조회 모듈](./src/features/discover/data/mapPoints.ts)이 Supabase의 `seoul404_map_points()`에서 공개 가능한 장소 ID와 WGS84 위경도를 받습니다. 2026-12-23 기준 149곳 중 145곳에 좌표가 있고, 게스트에게는 유명한 곳 117곳 중 115곳의 핀이 제공됩니다. 전체 좌표 검증표와 값이 포함된 이관 원본은 잠긴 명소의 위치를 포함하므로 공개 저장소와 앱 번들에서 제외합니다.
+- 가까운 핀을 누르면 지도를 확대하고, 확대 후에도 겹치는 곳은 목록에서 선택할 수 있습니다. 서버에서 숨은 명소의 좌표를 조회하려면 본인 계정의 성공 기록이 필요합니다. 앱은 [미리보기용 대표 지점](./src/features/discover/data/hiddenPoints.ts)과 로컬 게임 기록으로 잠금 표시와 개방 연출을 처리합니다. 기기에만 저장된 게스트 기록은 서버에 동기화되지 않습니다.
 - 서울 주변의 저장된 도형 범위를 벗어나거나 상세 배율로 확대하면 [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 [벡터 타일 정책](https://operations.osmfoundation.org/policies/vector/)에 따라 현재 화면에 필요한 타일만 브라우저에서 직접 요청합니다. 발견 지도와 코스·위치 미리보기는 도로·수계·녹지 도형만 그리며 장소 표시는 앱 데이터를 사용합니다. [서울숲](https://www.geonames.org/6800482/)과 [양재천근린공원](https://www.geonames.org/6572436/)의 대표 좌표는 GeoNames에서 제공합니다. 공용 서버는 가용성을 보장하지 않으므로 대량 다운로드나 오프라인 저장에 사용하지 않습니다.
 - 발견의 **내 위치**에서 따로 동의하면 이 화면에서만 위치를 따라갑니다. 지도를 움직이거나 화면을 떠나면 추적을 종료합니다. 동네 안내 지도와 실제 지도의 **내 위치**는 한 번만 확인합니다. HTTPS 또는 같은 기기의 localhost·127.0.0.1에서 사용할 수 있습니다. 위치 확인을 거절해도 탐색은 가능합니다. **MY → 위치**는 앱 안내 생략만 설정하며 기기의 권한을 바꾸지 않습니다.
 - 실제 지도는 휠과 터치패드 세로 스크롤로 확대·축소합니다. 드래그와 방향키로 지도를 이동하고, 장소 상세를 닫으면 직전에 보던 중심과 배율을 복원합니다. 작은 배율에서는 핀과 이름 표시를 줄입니다.
