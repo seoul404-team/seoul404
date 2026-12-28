@@ -50,7 +50,8 @@ it.each(["namsan", "mangwon", "gangnam", "seongsu", "euljiro"] as const)(
     expect(screen.getByRole("heading", { level: 1, name: walkingCourses[id].name })).toBeTruthy();
     expect(recommendations(id)[0].id).toBe(id);
     expect(recommendations().some(card => card.id === id)).toBe(true);
-    const map = within(screen.getByRole("group", { name: "코스 방문 순서" }));
+    const overlay = screen.getByRole("group", { name: "코스 방문 순서" });
+    const map = within(overlay);
     const stops = courseStops(id);
     expect(stops).toHaveLength(walkingCourses[id].ids.length);
     stops.forEach((place, i) => {
@@ -59,22 +60,36 @@ it.each(["namsan", "mangwon", "gangnam", "seongsu", "euljiro"] as const)(
       expect(map.getByRole("link", { name: `${i + 1}. ${place.name}` }).getAttribute("href")).toBe(paths.discover);
     });
     const buttons = map.getAllByRole("link");
+    const location = (el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)];
+    const segments = overlay.querySelectorAll("line");
+    expect(overlay.querySelector("circle")).toBeNull();
+    expect(segments).toHaveLength(buttons.length - 1);
+    segments.forEach((line, i) => {
+      const coordinates = ["x1", "y1", "x2", "y2"].map(key => Number(line.getAttribute(key)));
+      const centers = [...location(buttons[i]), ...location(buttons[i + 1])];
+      coordinates.forEach((value, j) => expect(value).toBeCloseTo(centers[j]));
+    });
     for (const [index, button] of buttons.entries()) {
-      const location = (el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)];
       const [x, y] = location(button);
       for (const other of buttons.slice(index + 1)) {
         const [otherX, otherY] = location(other);
         expect(Math.hypot(x - otherX, y - otherY)).toBeGreaterThanOrEqual(38);
       }
     }
-    if (id !== "mangwon") expect(page.querySelectorAll(".tv-stop time")).toHaveLength(stops.length);
+    expect(page.querySelector(".walking-course")).toBeTruthy();
+    expect(page.querySelectorAll("ol .walking-number")).toHaveLength(stops.length);
+    expect([...page.querySelectorAll("ol strong")].map(el => el.textContent)).toEqual(stops.map(p => p.name));
+    expect([...page.querySelectorAll("ol .walking-number")].map(el => el.textContent)).toEqual(
+      stops.map((_, index) => String(index + 1)),
+    );
+    expect(page.querySelectorAll("ol time")).toHaveLength(id === "namsan" ? stops.length : 0);
   },
 );
 
-it("망원시장과 한강공원을 지나 망리단길로 가고 발견 지도와 출발지 길찾기를 구분한다", () => {
+it("망원시장에서 한강공원까지 가고 발견 지도와 출발지 길찾기를 구분한다", () => {
   const course = openCourse("mangwon");
   expect([...course.querySelectorAll("ol a")].map(a => [a.querySelector("strong")?.textContent, a.getAttribute("href")])).toEqual(
-    ["market", "river", "street"].map(id => [byId(id)?.name, paths.discover]),
+    ["market", "mangwon-10", "hotteok", "street", "mangwon-06", "mangwon-20", "river"].map(id => [byId(id)?.name, paths.discover]),
   );
   expect(screen.getByText("발견 지도에서 보기").getAttribute("href")).toBe(paths.discover);
   const directions = screen.getByText("네이버지도 길찾기").getAttribute("href")!;

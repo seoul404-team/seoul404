@@ -3,11 +3,12 @@ import { myCopy } from "../data/copy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { countryName } from "../data/countryNames";
+import { landing } from "../model/landing";
 import { chapters } from "../../games";
 import { usePlaces, useTravel } from "../../places";
 import { useGameStore } from "../../progress";
 import { Emergency } from "../ui/Emergency";
-import { Portrait } from "../ui/Portrait";
+import { Avatar } from "../ui/Avatar";
 import { Switch } from "../ui/Switch";
 
 // 첫 진입과 긴급 연락처 직행 모두 같은 원화를 추가 요청 없이 표시한다.
@@ -22,12 +23,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
   const t = myCopy(state.language);
   const { saved } = useTravel();
   const savedCount = places.filter((place) => saved(place.id)).length;
-  const start = new Date(state.started);
-  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  const days = Math.max(0, (day(new Date()) - day(start)) / 86400000);
-  const date = [start.getFullYear(), start.getMonth() + 1, start.getDate()]
-    .map((x) => String(x).padStart(2, "0"))
-    .join(".");
+  const landed = landing(state.trip?.start);
   const rows = [
     ["CallPhone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"],
     ["Mark", t.saved, paths.saved, t.count(savedCount)],
@@ -45,17 +41,16 @@ export function My({ emergency = false }: { emergency?: boolean }) {
           <h1>{t.my}</h1>
         </header>
         <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
-          <span>
-            <Portrait color={state.color} />
+          <Avatar color={state.color} background={state.background}>
             <svg className="pr-color-edit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
               <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
             </svg>
-          </span>
+          </Avatar>
           <div>
             <strong>{state.nickname}</strong>
-            <small>{t.landed} {date}</small>
+            <small>{landed ? `${t.landed} ${landed.date}` : t.setLanding}</small>
           </div>
-          <b>D+{days}</b>
+          {landed && <b>{landed.dday}</b>}
         </Link>
         <section className="pr-stamps">
           <header>

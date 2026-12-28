@@ -1,12 +1,11 @@
 import { byId, places, type Place } from "../../places";
 
 type Schedule = {
-  heading: string;
   duration: string;
   times: Record<string, string>;
-  walk?: string;
-  walkAfter?: Record<string, number>;
-  finish?: string;
+  walk: string;
+  walkAfter: Record<string, number>;
+  finish: string;
 };
 
 export type WalkingCourse = {
@@ -24,43 +23,32 @@ export const walkingCourses = {
     ids: ["hanok", "tonkatsu", "cable", "tower", "piknic"],
     near: "jamdubong",
     schedule: {
-      heading: "하루 일정", duration: "총 6시간 30분", walk: "걷기 약 45분",
+      duration: "총 6시간 30분", walk: "걷기 약 45분",
       times: { hanok: "10:00", tonkatsu: "11:20", cable: "12:25", tower: "13:00", piknic: "15:00" },
       walkAfter: { hanok: 20, tonkatsu: 3, cable: 5, tower: 15 },
       finish: "회현역 4번 출구까지 걸어서 8분",
     },
   },
   mangwon: {
-    name: "망원동 반나절 코스",
-    text: "망원시장에서 한강공원을 지나\n망리단길까지 걸어봐요",
-    ids: ["market", "river", "street"], near: "riverside",
+    name: "서울 사람처럼 보내는 하루",
+    text: "시장에서 간식을 고르고\n한강에 돗자리를 펼쳐요.",
+    ids: ["market", "mangwon-10", "hotteok", "street", "mangwon-06", "mangwon-20", "river"],
+    near: "riverside",
   },
   gangnam: {
-    name: "강남 반나절 코스",
-    text: "선정릉에서 코엑스를 지나\n봉은사까지 둘러봐요",
-    ids: ["gangnam-17", "coex", "gangnam-03"],
-    schedule: {
-      heading: "추천 일정", duration: "반나절",
-      times: { "gangnam-17": "10:30", coex: "12:00", "gangnam-03": "13:30" },
-    },
+    name: "빌딩 숲에 숨은 서울",
+    text: "화려한 쇼핑 거리와 고요한 왕릉,\n강남의 두 얼굴을 만나요.",
+    ids: ["gangnam-18", "gangnam-06", "gangnam-17", "gangnam-03", "coex", "starfield"],
   },
   seongsu: {
-    name: "성수 반나절 코스",
-    text: "서울숲 산책으로 시작해\n연무장길과 성수의 가게를 둘러봐요",
-    ids: ["forest", "yeonmu", "seongsu-16", "seongsu-05"],
-    schedule: {
-      heading: "추천 일정", duration: "반나절",
-      times: { forest: "10:30", yeonmu: "11:45", "seongsu-16": "13:00", "seongsu-05": "14:00" },
-    },
+    name: "서울의 유행이 만들어지는 곳",
+    text: "오래된 공장과 새로운 브랜드\n사이에서 내 취향을 찾아요.",
+    ids: ["seongsu-03", "seongsu-08", "seongsu-17", "seongsu-04", "seongsu-23", "yeonmu", "forest"],
   },
   euljiro: {
-    name: "을지로 반나절 코스",
-    text: "청계천에서 세운상가와 인쇄골목을 지나\n방산시장까지 걸어요",
-    ids: ["euljiro-02", "euljiro-01", "euljiro-04", "euljiro-05"],
-    schedule: {
-      heading: "추천 일정", duration: "반나절",
-      times: { "euljiro-02": "11:00", "euljiro-01": "11:45", "euljiro-04": "13:00", "euljiro-05": "14:00" },
-    },
+    name: "서울의 시간이 쌓인 골목",
+    text: "인쇄소의 기계 소리에서\n골목의 저녁 풍경까지 따라가요.",
+    ids: ["euljiro-05", "euljiro-06", "euljiro-01", "euljiro-21", "euljiro-04", "euljiro-03", "euljiro-02"],
   },
 } satisfies Record<string, WalkingCourse>;
 

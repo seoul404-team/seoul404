@@ -15,9 +15,14 @@ type Props = {
   renderPin: (pin: Pin) => ReactNode;
 };
 
-const offsets = [[0, 0], [0, -40], [0, 40], [-48, 0], [48, 0], [-30, -30], [30, -30], [-30, 30], [30, 30]];
+const offsets = [
+  [0, 0], [0, -44], [0, 44], [-48, 0], [48, 0],
+  [-32, -32], [32, -32], [-32, 32], [32, 32],
+  [-48, -44], [48, -44], [-48, 44], [48, 44],
+  [0, -88], [0, 88], [-96, 0], [96, 0],
+];
 
-// 4046:143656의 원형 번호와 점선은 실제 장소 좌표를 따라 이동한다.
+// 4046:143656의 원형 번호와 점선은 겹침을 피한 번호 핀의 중심을 연결한다.
 export function CourseMapOverlay({ view, size = viewport, stops, separate = false, pinBounds, renderPin }: Props) {
   const { tr } = useDiscoveryCopy();
   const pins = stops.map(stop => ({ ...stop, ...screenPoint(view, stop.point, size) }));
@@ -26,7 +31,10 @@ export function CourseMapOverlay({ view, size = viewport, stops, separate = fals
     const minTop = pinBounds?.top ?? 22;
     const maxTop = pinBounds?.bottom ?? size.height - 22;
     const visible = left >= 22 && left <= size.width - 22 && top >= minTop && top <= maxTop;
-    const next = separate && visible && offsets.map(([dx, dy]) => ({ left: left + dx, top: top + dy })).find(p =>
+    const next = separate && visible && offsets.map(([dx, dy]) => ({
+      left: left + dx,
+      top: Math.max(minTop, Math.min(maxTop, top + dy)),
+    })).find(p =>
       p.left >= 22 && p.left <= size.width - 22 && p.top >= minTop && p.top <= maxTop &&
       placed.every(other => Math.hypot(p.left - other.left, p.top - other.top) >= 44));
     placed.push(next || { left, top });
@@ -34,16 +42,11 @@ export function CourseMapOverlay({ view, size = viewport, stops, separate = fals
   return <div className={styles.overlay} role="group" aria-label={tr("코스 방문 순서")}>
     <svg viewBox={`0 0 ${size.width} ${size.height}`} className={styles.line} aria-hidden="true">
       {pins.slice(1).map((pin, i) => {
-        const previous = pins[i];
-        return pin.number === previous.number + 1 && <line key={pin.place.id}
-          x1={previous.left} y1={previous.top} x2={pin.left} y2={pin.top} />;
-      })}
-      {pins.map((pin, i) => {
-        const label = placed[i];
-        return (pin.left !== label.left || pin.top !== label.top) && <g key={pin.place.id} className={styles.leader}>
-          <line x1={pin.left} y1={pin.top} x2={label.left} y2={label.top} />
-          <circle cx={pin.left} cy={pin.top} r={2.5} />
-        </g>;
+        if (pin.number !== pins[i].number + 1) return null;
+        const from = placed[i];
+        const to = placed[i + 1];
+        return <line key={pin.place.id}
+          x1={from.left} y1={from.top} x2={to.left} y2={to.top} />;
       })}
     </svg>
     {pins.map(({ place, number }, i) => renderPin({

@@ -10,6 +10,19 @@ afterEach(() => {
   localStorage.clear();
 });
 
+it("프로필 배경은 정해진 색과 줄인 사진만 복원하고 기존 기록은 그대로 둔다", () => {
+  const restored = (background?: unknown) => {
+    localStorage.setItem(key, JSON.stringify({ nickname: "포포", nicknameEdited: true, background, best: { "1-1": 2 } }));
+    const state = load();
+    expect(state).toMatchObject({ nickname: "포포", best: { "1-1": 2 } });
+    return state.background;
+  };
+  expect(restored()).toBeUndefined();
+  for (const value of ["purple-light", "data:image/jpeg;base64,/9j/4AAQ"]) expect(restored(value)).toBe(value);
+  for (const value of ["teal", 3, "https://example.com/a.jpg", 'data:image/jpeg;base64,AA") red', "data:image/svg+xml;base64,AAAA", "data:image/jpeg;base64," + "A".repeat(300_000)])
+    expect(restored(value)).toBeUndefined();
+});
+
 it("저장된 프로필, 기지, 저장 장소와 게임 기록을 이어 쓴다", () => {
   const existing = {
     nickname: "포포",
