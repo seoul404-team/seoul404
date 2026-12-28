@@ -20,6 +20,7 @@ export function Entry() {
   const target = useLocation().state?.welcomeReturn;
   if (onboarded) return <Navigate to={destination(target)} replace />;
   if (!gift) return <Navigate to={paths.onboarding} replace />;
-  const page = welcomeStep === "base" || welcomeStep === "collection" ? welcomeStep : "discover";
+  const page = welcomeStep === "collection" ? "my" :
+    welcomeStep === "base" || welcomeStep === "guides" || welcomeStep === "my" ? welcomeStep : "discover";
   return <Navigate to={paths[page]} state={{ welcomeTour: true, welcomeReturn: target }} replace />;
 }
