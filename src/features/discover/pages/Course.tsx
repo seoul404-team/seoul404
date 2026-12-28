@@ -99,63 +99,37 @@ export function Course() {
       )}
     </div>
   );
-  // 4046:115950 · 망원동은 산책 순서를, 4046:143649 남산은 시간표를 보여준다.
-  if (!schedule) {
-    return (
-      <article lang={lang} className="tv-course walking-course">
-        <Header title={tr(course.name)} backLabel={copy.back} back={paths.discover} />
-        <WalkingMap stops={stops.filter(p => !locked(p))} mapState={mapState} />
-        <h2>{fill("{}곳을 걸어서 돌아봐요", stops.length)}</h2>
-        <ol>
-          {stops.map((place, index) => (
-            <li key={place.id}>
-              <Link className="seoul-row seoul-row--list" {...stopLink(place)}>
-                <span className="seoul-row-art"><Thumb place={place} locked={locked(place)} /></span>
-                <div>
-                  <strong>{tr(locked(place) ? place.hint : place.name)}</strong>
-                  <p>{tr(locked(place) ? place.category : caption(place))}</p>
-                </div>
-                <span className="walking-number">{index + 1}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        {near && (
-          <Link className="tv-near" {...stopLink(near)}>
-            {tr("코스 근처 숨은 명소")} · {tr(locked(near) ? near.hint : near.name)}　›
-          </Link>
-        )}
-        {actions}
-      </article>
-    );
-  }
+  // 4046:130017의 순번과 장소 목록을 모든 권역에서 공유한다.
   return (
-    <article lang={lang} className="tv-course scheduled-course">
+    <article lang={lang} className="tv-course walking-course">
       <Header title={tr(course.name)} backLabel={copy.back} back={paths.discover} />
       <WalkingMap stops={stops.filter(p => !locked(p))} mapState={mapState} />
-      <div className="tv-metrics">
-        <span>{tr(schedule.duration)}</span>
-        <span>{fill("장소 {}곳", stops.length)}</span>
-        {schedule.walk && <span>{tr(schedule.walk)}</span>}
-      </div>
-      <h2>{tr(schedule.heading)}</h2>
-      {stops.map((p, i) => (
-        <div className="tv-stop" key={p.id}>
-          <strong>
-            <time>{schedule.times[p.id]}</time>
-            {i < stops.length - 1 && schedule.walkAfter?.[p.id] && <small>{fill("도보 {}분", schedule.walkAfter[p.id])}</small>}
-          </strong>
-          <Link className="tv-row" {...stopLink(p)}>
-            <Thumb place={p} locked={locked(p)} />
-            <div><strong>{tr(locked(p) ? p.hint : p.name)}</strong><p>{tr(locked(p) ? p.category : caption(p))}</p></div>
-            <span className="tv-next" />
-          </Link>
-        </div>
-      ))}
-      {schedule.finish && <p>{tr(schedule.finish)}</p>}
+      <h2>{fill("{}곳을 걸어서 돌아봐요", stops.length)}</h2>
+      {schedule && <p className="walking-duration">{tr(schedule.duration)} · {tr(schedule.walk)}</p>}
+      <ol>
+        {stops.map((place, index) => (
+          <li key={place.id}>
+            <Link className="seoul-row seoul-row--list" {...stopLink(place)}>
+              <span className="seoul-row-art"><Thumb place={place} locked={locked(place)} /></span>
+              <div>
+                <strong>{tr(locked(place) ? place.hint : place.name)}</strong>
+                <p>{tr(locked(place) ? place.category : caption(place))}</p>
+                {schedule && (
+                  <p className="walking-time">
+                    <time>{schedule.times[place.id]}</time>
+                    {schedule.walkAfter[place.id] && <> · {fill("도보 {}분", schedule.walkAfter[place.id])}</>}
+                  </p>
+                )}
+              </div>
+              <span className="walking-number">{index + 1}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      {schedule && <p className="walking-finish">{tr(schedule.finish)}</p>}
       {near && (
         <Link className="tv-near" {...stopLink(near)}>
-          {tr("코스 근처 숨은 명소")} · {tr(locked(near) ? near.hint : near.name)} ›
+          {tr("코스 근처 숨은 명소")} · {tr(locked(near) ? near.hint : near.name)}　›
         </Link>
       )}
       {actions}
