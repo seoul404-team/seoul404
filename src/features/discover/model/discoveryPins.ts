@@ -22,6 +22,11 @@ export function mapPinDensity(zoom: number) {
   return { spacing: 27, labels: 28 };
 }
 
+// 넓게 볼 때는 원화를 줄여 권역색을 가리지 않는다. 한 단계 확대하는 동안 원래 크기로 돌아온다.
+export function gameIconSize(zoom: number) {
+  return 28 + 12 * Math.min(1, Math.max(0, zoom - 12));
+}
+
 function overlaps(a: Box, b: Box) {
   return a.left < b.left + b.width + 3 && b.left < a.left + a.width + 3 &&
     a.top < b.top + b.height + 3 && b.top < a.top + a.height + 3;
@@ -43,18 +48,19 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     const current = id === selected?.id;
     const focus = current && !place.game && !illustrated;
     const highlighted = filter !== "전체" && place.tags.includes(filter);
-    const size = current && (focus || illustrated) ? 48 : place.game ? 40 : illustrated ? (view.zoom <= 15 ? 28 : 36) :
+    const size = current && (focus || illustrated) ? 48 : place.game ? (current ? 40 : gameIconSize(view.zoom)) : illustrated ? (view.zoom <= 15 ? 28 : 36) :
       saved(id) ? 20 : highlighted ? 22 : 18;
     const icon = { left: left - size / 2, top: focus ? top - 68 : top - size / 2,
       width: size, height: focus ? 68 : size };
     if (icon.left < 1 || icon.left + size > screen.width - 1 || icon.top < 158 + headerOffset ||
         reserved.some(box => overlaps(icon, box))) return [];
-    // 묶음에는 개방된 명소의 원화를 먼저 보여 주고 잠긴 명소는 확대나 목록에서 찾는다.
-    const rank = current ? 9 : landmarks.has(id) ? 8 : place.game ? (locked?.(place) ? 6 : 7) :
+    // 게임으로 연 명소의 원화를 대표 핀보다 먼저 보여 주고 잠긴 명소는 확대나 목록에서 찾는다.
+    const opened = !!place.game && !locked?.(place);
+    const rank = current ? 9 : opened ? 8.5 : landmarks.has(id) ? 8 : place.game ? 6 :
       highlighted ? 5 : saved(id) ? 3 : 0;
-    return [{ left, top, icon, place, rank }];
+    return [{ left, top, icon, place, rank, opened }];
   });
-  for (const { place, left, top, icon } of candidates.sort((a, b) => b.rank - a.rank)) {
+  for (const { place, left, top, icon, opened } of candidates.sort((a, b) => b.rank - a.rank)) {
     const group = pins.find(pin => {
       const dx = Math.abs(pin.left - left), dy = Math.abs(pin.top - top);
       // 36px 그림의 반경 12px 모서리는 비어 있다. 대각선의 두 그림은
@@ -65,6 +71,8 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
       }
       // 전체 지도에서도 서로 다른 권역의 대표 핀은 실제 아이콘이 겹칠 때만 묶는다.
       if (landmarks.has(place.id) && landmarks.has(pin.places[0].id)) return overlaps(pin.icon, icon);
+      // 작게 그려도 44px 터치 영역이 크게 겹치지 않는 간격까지만 따로 남긴다.
+      if (opened) return dx < 42 && dy < 42;
       return overlaps(pin.icon, icon) || (dx < density.spacing && dy < density.spacing);
     });
     if (group) group.places.push(place);

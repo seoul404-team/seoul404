@@ -4,6 +4,7 @@ import { areas, places } from "../../places";
 import { districtView, publicPoints } from "../data/discoveryPoints";
 import { hiddenPreviewPoints } from "../data/hiddenPoints";
 import { towerView } from "../data/publicPoints";
+import { districtTones, outsideTone } from "../data/districtColors";
 import { discoveryPins } from "./discoveryPins";
 import { move, project, screenPoint } from "./streetMap";
 import { buildingVisibility, decodeBuildings } from "./buildings";
@@ -115,13 +116,15 @@ it("같은 건물 윤곽을 사용하고 화면에 보이는 면적에 따라 �
   const [building] = decodeBuildings("13973-6347", tile.buffer);
   expect(building.height).toBe(12);
   expect(building.corners).toHaveLength(8);
-  const values = [13, 14, 14.5, 15, 15.5, 16.5].map(zoom => buildingVisibility(zoom, 60 * 2 ** (zoom - 14) / 16));
+  const values = [14.5, 14.8, 15, 15.2, 15.5, 16.5].map(zoom => buildingVisibility(zoom, 60 * 2 ** (zoom - 14) / 16));
   expect(values[0]).toBe(0);
   expect(values.at(-1)).toBe(1);
-  expect(values.every((value, i) => i === 0 || value > values[i - 1])).toBe(true);
+  expect(values.every((value, i) => i === 0 || value >= values[i - 1])).toBe(true);
+  expect(values[1]).toBeGreaterThan(0);
+  expect(values[1]).toBeLessThan(1);
 });
 
-it("건물은 타일 중심 좌표가 속한 권역의 색을 따르고 권역 밖에서는 기존 색을 유지한다", () => {
+it("건물은 타일 중심 좌표가 속한 권역의 색을 따르고 권역 밖에서는 무채색이다", () => {
   function paletteAt(point: { lat: number; lng: number }) {
     const { x, y } = project(point, 14);
     const col = Math.floor(x / 256), row = Math.floor(y / 256);
@@ -132,11 +135,19 @@ it("건물은 타일 중심 좌표가 속한 권역의 색을 따르고 권역 �
     return decodeBuildings(col + "-" + row, tile.buffer)[0].palette;
   }
   const palettes = ["coex", "tower", "market", "forest", "euljiro-01"].map(id => paletteAt(publicPoints.get(id)!));
-  expect(new Set(palettes.map(p => p.roof)).size).toBe(5);
-  for (const palette of palettes) {
-    expect(new Set(Object.values(palette)).size).toBe(3);
-    expect(palette.roof).not.toBe("#e5e9ec");
+  expect(palettes).toEqual(["gangnam", "namsan", "mangwon", "seongsu", "euljiro"].map(id => districtTones[id as keyof typeof districtTones]));
+  expect(paletteAt({ lat: 37.49, lng: 127.04 })).toEqual(outsideTone);
+});
+
+it("게임으로 연 명소는 대표 핀보다 먼저 보이고 축소하면 원화가 작아진다", () => {
+  const point = publicPoints.get("tower")!;
+  const points = new Map([["tower", point], ["jamdubong", point]]);
+  const options = { ...defaults, eligible: new Set(points.keys()), reserved: [] };
+  for (const [zoom, width] of [[11.7, 28], [12, 28], [12.5, 34], [13, 40], [17, 40]]) {
+    const view = project(point, zoom);
+    const [pin] = discoveryPins(view, points, { ...options, locked: () => false });
+    expect(pin.places.map(p => p.id)).toEqual(["jamdubong", "tower"]);
+    expect(pin.icon.width).toBeCloseTo(width);
+    expect(discoveryPins(view, points, { ...options, locked: () => true })[0].places[0].id).toBe("tower");
   }
-  expect(paletteAt({ lat: 37.49, lng: 127.04 })).toEqual({ roof: "#e5e9ec", dark: "#a8b3be", light: "#c3ccd4" });
-  expect(paletteAt({ lat: 37.5451, lng: 126.8962 })).toEqual(palettes[2]);
 });

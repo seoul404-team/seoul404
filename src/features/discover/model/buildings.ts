@@ -1,4 +1,5 @@
-import { districtAt, districtZoom, regions } from "./districtGeometry";
+import { districtTones, outsideTone, type MapTone } from "../data/districtColors";
+import { districtAt, districtZoom, type District } from "./districtGeometry";
 import { mapCamera, pitch, rotateGround } from "./mapCamera";
 import { atTileZoom, tileSize, visibleTiles, type MapSize, type View } from "./streetMap";
 
@@ -14,8 +15,11 @@ const coverage = [
   [13973, 13975, 6345, 6346],
 ];
 
+// 이 배율부터 건물을 그린다.
+const buildingZoom = 14.6;
+
 export function buildingTiles(view: View, size: MapSize) {
-  if (buildingVisibility(view.zoom, 10) < 0.015) return [];
+  if (view.zoom <= buildingZoom) return [];
   const scale = 2 ** (view.zoom - sourceZoom);
   const source = atTileZoom(view, sourceZoom);
   const screen = { width: size.width / scale, height: size.height / scale };
@@ -25,22 +29,29 @@ export function buildingTiles(view: View, size: MapSize) {
   });
 }
 
-const neutral = { roof: "#e5e9ec", dark: "#a8b3be", light: "#c3ccd4" };
-
-function tint(base: string, color: string, weight: number) {
-  const channels = [1, 3, 5].map(index => {
-    const a = parseInt(base.slice(index, index + 2), 16);
-    const b = parseInt(color.slice(index, index + 2), 16);
-    return Math.round(a + (b - a) * weight);
-  });
-  return "rgb(" + channels.join(",") + ")";
+// 건물 외곽을 가장 잘 맞는 직사각형으로 바꾼다. ㄱ자처럼 많이 다른 모양은 그대로 둔다.
+function squareUp(c: Int16Array): Int16Array {
+  let area = 0, best = Infinity, box: number[] | undefined;
+  for (let i = 0; i < c.length; i += 2) {
+    const j = (i + 2) % c.length;
+    area += c[i] * c[j + 1] - c[j] * c[i + 1];
+    const l = Math.hypot(c[j] - c[i], c[j + 1] - c[i + 1]);
+    if (!l) continue;
+    const ux = (c[j] - c[i]) / l, uy = (c[j + 1] - c[i + 1]) / l;
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (let k = 0; k < c.length; k += 2) {
+      const a = c[k] * ux + c[k + 1] * uy, b = c[k + 1] * ux - c[k] * uy;
+      a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b);
+    }
+    if ((a1 - a0) * (b1 - b0) < best) {
+      best = (a1 - a0) * (b1 - b0);
+      box = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].flatMap(([a, b]) => [a * ux - b * uy, a * uy + b * ux]);
+    }
+  }
+  if (!box || Math.abs(area) / 2 < best * 0.68) return c;
+  if (area < 0) box = [6, 7, 4, 5, 2, 3, 0, 1].map(i => box![i]);
+  return Int16Array.from(box, Math.round);
 }
-
-const palettes = new Map(regions.map(({ id, color }) => [id, {
-  roof: tint(neutral.roof, color, 0.24),
-  dark: tint(neutral.dark, color, 0.36),
-  light: tint(neutral.light, color, 0.32),
-}]));
 
 type Building = {
   x: number;
@@ -48,7 +59,8 @@ type Building = {
   span: number;
   height: number;
   corners: Int16Array;
-  palette: typeof neutral;
+  district: District | undefined;
+  palette: MapTone;
 };
 
 export function decodeBuildings(id: string, buffer: ArrayBuffer) {
@@ -63,12 +75,12 @@ export function decodeBuildings(id: string, buffer: ArrayBuffer) {
     const count = data.getUint8(offset + 7);
     offset += 8;
     if (count < 3 || offset + count * 4 > data.byteLength) throw new Error("Invalid building geometry");
-    const corners = new Int16Array(buffer, offset, count * 2);
+    const corners = squareUp(new Int16Array(buffer, offset, count * 2));
     offset += count * 4;
     // 타일을 읽을 때 한 번만 분류해 확대·이동 중 경계 계산을 반복하지 않는다.
     const district = districtAt(x / unitsPerTile, y / unitsPerTile);
-    const palette = district ? palettes.get(district)! : neutral;
-    buildings.push({ x, y, span, height, corners, palette });
+    const palette = district ? districtTones[district] : outsideTone;
+    buildings.push({ x, y, span, height, corners, district, palette });
   }
   return buildings;
 }
@@ -85,11 +97,13 @@ const smooth = (v: number) => {
 };
 
 export function buildingVisibility(zoom: number, width: number) {
-  // 센터를 확대할 때 큰 건물부터 작은 건물까지 같은 데이터에서 서서히 나타난다.
-  return smooth((zoom - 13.25) / 2.9) * smooth((width - 1.75) / 7);
+  // 동네를 볼 때는 바탕색과 길만 남기고, 거리로 확대하면 큰 건물부터 서서히 나타난다.
+  return smooth((zoom - buildingZoom) / 0.8) * smooth((width - 5) / 6);
 }
 
-export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSize, tiles: Building[][]) {
+// cover에는 또렷하게 보이는 건물의 바닥 좌표와 높이를 그리는 순서대로 넘긴다.
+export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSize, tiles: Building[][],
+  cover?: (points: number[], lift: number, district: District | undefined) => void) {
   const camera = mapCamera(view.zoom, size);
   const scale = 2 ** (view.zoom - sourceZoom) / unitsPerTile;
   const cx = view.x / scale, cy = view.y / scale;
@@ -124,6 +138,7 @@ export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSiz
       const { left, top } = camera.screen((tileX + corners[i]) * scale, (tileY + corners[i + 1]) * scale);
       points.push(left, top);
     }
+    if (opacity >= 0.35) cover?.(points, lift, building.district);
     ctx.globalAlpha = opacity;
     if (lift * opacity >= 0.04) {
       for (let i = 0; i < points.length; i += 2) {

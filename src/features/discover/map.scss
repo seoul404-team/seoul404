@@ -280,6 +280,8 @@ $default-pin-label: #58585d;
   width:40px; height:40px; background:#99999e; border-radius:12px; border:2px solid white; box-shadow:0 1px 3px #0003;
   img { width:100%; height:100%; object-fit:cover; border-radius:inherit; image-rendering:pixelated; }
 }
+// 확대 중에는 크기 대신 transform만 바꿔 레이아웃을 다시 계산하지 않는다.
+.sm-secret { transform:scale(var(--pin-scale, 1)); }
 .sm-pixel { width:36px; height:36px; }
 .sm-pixel[data-compact="true"] { width:28px; height:28px; border-radius:9px; }
 .sm-pin[data-locked="true"] {
@@ -312,6 +314,7 @@ $default-pin-label: #58585d;
 .sm-map:has(> .sm-toast[data-detail="false"][data-reveal="false"]) {
   > .sm-popo { bottom:calc(100% - var(--sheet-top) + 64px); }
   > .sm-locate { top:calc(var(--sheet-top) - 124px); }
+  .sm-sheet .sm-popo { bottom:calc(100% + 64px); }
 }
 .sm-saved {
   position:absolute; inset:var(--sheet-top) 0 0; background:white; padding:28px 24px 0;
@@ -376,4 +379,6 @@ $default-pin-label: #58585d;
   position:absolute; right:0; bottom:1px; min-width:18px; height:18px; padding:0 3px;
   display:grid; place-items:center; border-radius:9px; border:1px solid white;
   background:#1c1c1e; color:white; font-size:11px; font-weight:700;
+  // 작아진 원화의 모서리에 걸치도록 함께 줄여 안쪽으로 옮긴다.
+  transform:translate(calc((var(--pin-scale, 1) - 1) * 9px), calc((var(--pin-scale, 1) - 1) * 9px)) scale(calc(.4 + .6 * var(--pin-scale, 1)));
 }

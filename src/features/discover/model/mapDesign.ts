@@ -74,17 +74,3 @@ export async function drawMapTile(canvas: HTMLCanvasElement, x: number, y: numbe
     renderer.postMessage({ id, request });
   });
 }
-
-// map-design-only.js의 미터 단위 페이드를 Web Mercator 타일의 화면 픽셀로 환산한다.
-// 넓은 지역에서도 도로를 읽을 수 있도록 가장 바깥쪽에 지도 농도의 65%를 남긴다.
-export function mapFade(view: View, screenRadius = Infinity) {
-  const start = 1300, end = 2150;
-  const world = tileSize * 2 ** view.zoom;
-  const scale = world * Math.cosh(Math.PI * (1 - 2 * view.y / world)) / 40075016.686;
-  if (start * scale >= screenRadius) return "none";
-  const stops = [0, .25, .5, .75, 1].map(t => {
-    const smooth = t * t * (3 - 2 * t);
-    return `rgba(0,0,0,${1 - .35 * smooth}) ${(start + (end - start) * t) * scale}px`;
-  });
-  return `radial-gradient(circle at center, ${stops.join(", ")})`;
-}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { places, usePlaces } from "../../places";
 import { landmarks } from "../model/discoveryPins";
 import { discoveryLayout } from "../model/discoveryLayout";
-import { minZoom, project, seoul, tileSize, viewport, type Coordinates, type View } from "../model/streetMap";
+import { minZoomFor, project, seoul, tileSize, viewport, type Coordinates, type View } from "../model/streetMap";
 import { hiddenPreviewPoints } from "./hiddenPoints";
 import { fetchMapPoints, type MapPoints } from "./mapPoints";
 import { publicPoints, towerView } from "./publicPoints";
@@ -83,7 +83,7 @@ function fitPins(pins: View[], size: typeof viewport, mode: "overview" | "distri
   const fit = Math.min(1, Math.max(1, size.width - 80) * (1 - camera.depth * last) / x.span, (last - first) / y.span);
   const delta = Math.log2(fit);
   // 전체 보기에서는 다섯 권역을 담으면서도 화면 좌우의 빈 공간을 줄인다.
-  const zoom = Math.max(minZoom, baseZoom + (mode === "overview" ? delta : Math.floor(delta)));
+  const zoom = Math.max(minZoomFor(size), baseZoom + (mode === "overview" ? delta : Math.floor(delta)));
   const scale = 2 ** (zoom - baseZoom);
   const projected = mapCamera(zoom, size);
   const center = { zoom, x: x.center * scale, y: y.center * scale };

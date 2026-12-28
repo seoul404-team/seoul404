@@ -4,16 +4,17 @@ import { useLocation, useNavigationType, useParams } from "react-router";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { byId, useTravel, type Place } from "../../places";
-import { areaAtCenter, publicPoints } from "../data/discoveryPoints";
+import { areaAtCenter, districtView, publicPoints } from "../data/discoveryPoints";
 import { hiddenPinLabel, hiddenPreviewPoints } from "../data/hiddenPoints";
 import { fetchMapPoints, type MapPoints } from "../data/mapPoints";
 import { positionIcon } from "../data/map";
 import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
 import { Tiles } from "../ui/Tiles";
-import { mapPinDensity } from "../model/discoveryPins";
+import { gameIconSize, mapPinDensity } from "../model/discoveryPins";
+import { inSeoul } from "../model/districtGeometry";
 import {
-  accuracyRadius, maxZoom, minZoom, project, screenPoint, seoul,
+  accuracyRadius, maxZoom, minZoomFor, project, screenPoint, seoul,
   visibleMapPosition, type Coordinates, type Fix, type MapSize, type View,
 } from "../model/streetMap";
 import { LocationPrompt } from "../ui/LocationPrompt";
@@ -21,7 +22,7 @@ import { MapCard } from "../ui/MapCard";
 import { MapLocationContext } from "../ui/MapLocationContext";
 import { MapPlaceList } from "../ui/MapPlaceList";
 import { DiscoveryPin } from "../ui/DiscoveryPins";
-import { DistrictOverlay } from "../ui/DistrictOverlay";
+import { OutsideSeoul } from "../ui/OutsideSeoul";
 import "./streetMap.scss";
 
 function mapPins(view: View, points: MapPoints, size: MapSize, selected?: Place) {
@@ -103,6 +104,7 @@ function MapView({ selected, center, points, history }: {
   // 뒤로 가기, 앞으로 가기, 새로고침에서는 권한 요청을 재생하지 않는다.
   const [asking, setAsking] = useState(navigation === "PUSH" && state?.locate === true);
   const [fix, setFix] = useState<Fix>();
+  const [outside, setOutside] = useState(false);
   const [nearby, setNearby] = useState<Place[]>([]);
   const { restored, remember } = history;
   const { view, size, controls, setView, focusOn, panTo, zoom, panned } = useStreetMap(restored?.view ?? (center ? project(center, 16) : seoul));
@@ -117,11 +119,15 @@ function MapView({ selected, center, points, history }: {
   useLayoutEffect(() => remember({ view }), [remember, view]);
 
   function locate(position: Fix) {
-    setFix(position);
     setAsking(false);
+    if (!inSeoul(position)) {
+      setOutside(true);
+      return setView(districtView("gangnam", publicPoints, false, size));
+    }
+    setFix(position);
     // 정확도가 낮으면 오차 반경까지 볼 수 있도록 더 넓게 시작한다.
     let zoom = 17;
-    while (zoom > minZoom && accuracyRadius(position, zoom) > 160) zoom--;
+    while (zoom > seoul.zoom && accuracyRadius(position, zoom) > 160) zoom--;
     setView(project(position, zoom));
   }
 
@@ -148,7 +154,6 @@ function MapView({ selected, center, points, history }: {
         {...controls}
       >
         <Tiles view={view} size={size} />
-        <DistrictOverlay view={view} size={size} />
         {pins.map(({ places, left, top }) => {
           const [place] = places;
           const current = (active ?? selected)?.id === place.id;
@@ -161,7 +166,7 @@ function MapView({ selected, center, points, history }: {
           if (showName) names.push(name);
           return <DiscoveryPin key={place.id} place={place} filter="전체" left={left} top={top}
             label={showName ? { left: name.left, top: top + 25, width: labelWidth } : undefined}
-            selected={current} locked={locked(place)} illustrated={false} reveal={false}
+            scale={place.game && !current ? gameIconSize(view.zoom) / 40 : undefined} selected={current} locked={locked(place)} illustrated={false} reveal={false}
             groupHint={showList ? fill("{} 목록", places.map(p => tr(locked(p) ? hiddenPinLabel : p.name)).join(", ")) : undefined}
             count={places.length}
             choose={() => {
@@ -204,8 +209,8 @@ function MapView({ selected, center, points, history }: {
         </button>
         <div>
           <button aria-label={tr("확대")} disabled={view.zoom === maxZoom} onClick={() => zoom(1)}>+</button>
-          <button aria-label={tr("축소")} disabled={view.zoom === minZoom} onClick={() => zoom(-1)}>−</button>
-          <button aria-label={tr("내 위치")} aria-haspopup="dialog" onClick={() => { choose(); setFix(undefined); setAsking(true); }}>
+          <button aria-label={tr("축소")} disabled={view.zoom <= minZoomFor(size)} onClick={() => zoom(-1)}>−</button>
+          <button aria-label={tr("내 위치")} aria-haspopup="dialog" onClick={() => { choose(); setFix(undefined); setOutside(false); setAsking(true); }}>
             <LineIcon name="locate-fixed" />
           </button>
         </div>
@@ -213,6 +218,7 @@ function MapView({ selected, center, points, history }: {
       {nearby.length ? <MapPlaceList places={nearby} close={() => setNearby([])} choose={choose} /> :
         active && <MapCard key={active.id} place={active} detail={expanded} reveal={false}
         close={() => choose()} expand={() => setExpanded(true)} collapse={() => setExpanded(false)} />}
+      {outside && <OutsideSeoul close={() => setOutside(false)} />}
       {asking && <LocationPrompt close={() => setAsking(false)} locate={locate} />}
     </>
   );

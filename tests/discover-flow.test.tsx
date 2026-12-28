@@ -7,14 +7,14 @@ import { mockLocation } from "./mockLocation";
 import { areas, placeArtSrc, places, title } from "../src/features/places";
 import { hasMapPoint, mapPoint } from "../src/features/discover/data/map";
 
-import { drawMapTile, mapFade } from "../src/features/discover/model/mapDesign";
+import { drawMapTile } from "../src/features/discover/model/mapDesign";
 import { mapCamera } from "../src/features/discover/model/mapCamera";
 import { courseStops } from "../src/features/discover/data/courses";
 import { courseMapStops, courseMapView } from "../src/features/discover/model/courseMap";
 import { districtView, publicPoints } from "../src/features/discover/data/discoveryPoints";
 import { hiddenPreviewPoints } from "../src/features/discover/data/hiddenPoints";
 import { fetchMapPoints } from "../src/features/discover/data/mapPoints";
-import { accuracyRadius, project, screenPoint, viewport, visibleTiles } from "../src/features/discover/model/streetMap";
+import { project, screenPoint, viewport, visibleTiles } from "../src/features/discover/model/streetMap";
 
 vi.mock(import("../src/features/discover/model/mapDesign"), async original => ({
   ...await original(),
@@ -330,6 +330,39 @@ it("발견 지도에서 타일이 실패하면 지명 이미지 없이 같은 �
   expect(draw).toHaveBeenCalledWith(restored, x, y, zoom, expect.any(AbortSignal));
   expect(grid.querySelector(".osm-tile-layer img")).toBeNull();
   expect(within(grid).queryByRole("button", { name: "다시 시도" })).toBeNull();
+  router.dispose();
+});
+
+it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("서울 밖에서 %s하면 안내를 띄우고 강남 지도를 보여 준다", async choice => {
+  const router = await visit(paths.discover);
+  const grid = screen.getByLabelText("지도 영역");
+  const gangnam = visibleTiles(districtView("gangnam", publicPoints)).map(tile => tile.id);
+  fireEvent.click(search("성수").getByRole("button", { name: "성수 동네 보기" }));
+  await waitFor(() => expect(router.state.location.state.area).toBe("seongsu"));
+  vi.mocked(navigator.geolocation.getCurrentPosition).mockImplementationOnce(success =>
+    success({ coords: { latitude: 35.1796, longitude: 129.0756, accuracy: 10 } } as GeolocationPosition));
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText(choice));
+  expect((await screen.findByText("서울 외 지역입니다")).closest("[role=status]")).toBeTruthy();
+  expect(tiles(grid)).toEqual(gangnam);
+  expect(screen.getByText(/강남 · 열린 곳/)).toBeTruthy();
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
+  expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/35\.1796|129\.0756/);
+  router.dispose();
+});
+
+it("따라가는 중에 서울을 벗어나면 추적을 멈추고 강남으로 돌아온다", async () => {
+  const router = await visit(paths.discover);
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
+  await screen.findByText("같이 걷자냥!");
+  const watch = vi.mocked(navigator.geolocation.watchPosition).mock.calls[0][0];
+  act(() => watch({ coords: { latitude: 37.4201, longitude: 127.1265, accuracy: 9 } } as GeolocationPosition));
+  expect(await screen.findByText("서울 외 지역입니다")).toBeTruthy();
+  expect(navigator.geolocation.clearWatch).toHaveBeenCalledWith(42);
+  expect(screen.queryByText("같이 걷자냥!")).toBeNull();
+  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(districtView("gangnam", publicPoints)).map(t => t.id));
   router.dispose();
 });
 
@@ -1011,16 +1044,4 @@ it("정확한 좌표가 없는 검색 결과에는 다른 장소의 핀을 빌�
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText("난지 잔디광장")).toBeNull();
   expect(router.state.location.pathname).toBe(paths.discover);
   router.dispose();
-});
-
-it("거리 페이드는 1.3~2.15km를 기준으로 확대 배율과 위도에 맞게 변한다", () => {
-  for (const lat of [0, 37.5513]) {
-    for (const zoom of [13, 15, 17]) {
-      const center = { lat, lng: 126.98826 };
-      const stops = Array.from(mapFade(project(center, zoom)).matchAll(/([.0-9]+)px/g), m => Number(m[1]));
-      expect(stops).toHaveLength(5);
-      expect(stops[0]).toBeCloseTo(accuracyRadius({ ...center, accuracy: 1300 }, zoom));
-      expect(stops[4]).toBeCloseTo(accuracyRadius({ ...center, accuracy: 2150 }, zoom));
-    }
-  }
 });

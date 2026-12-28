@@ -1,4 +1,5 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
+import type { CSSProperties } from "react";
 import { photoIntent, PlaceVisual, useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import { Shape } from "./SaveGroups";
@@ -29,9 +30,9 @@ export function UnlockEffect({ place }: { place: Place }) {
   </>;
 }
 
-export function DiscoveryPin({ place, filter, top, left, label, illustrated, compact, selected, reveal, locked, groupHint, count = 1, inactive, choose }: {
+export function DiscoveryPin({ place, filter, top, left, label, illustrated, compact, scale, selected, reveal, locked, groupHint, count = 1, inactive, choose }: {
   place: Place; filter: string; top: number; left: number; selected: boolean; reveal: boolean; inactive?: boolean; choose: () => void;
-  illustrated: boolean; compact?: boolean; locked: boolean; groupHint?: string; count?: number;
+  illustrated: boolean; compact?: boolean; scale?: number; locked: boolean; groupHint?: string; count?: number;
   label?: { left: number; top: number; width: number };
 }) {
   const { tr } = useDiscoveryCopy();
@@ -43,7 +44,7 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, com
   const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
   const squarePin = !!place.game || illustrated;
   return (
-    <button className="sm-pin" inert={inactive} style={{ left, top }} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
+    <button className="sm-pin" inert={inactive} style={{ left, top, "--pin-scale": scale } as CSSProperties} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
       data-illustrated={illustrated} data-pin-category={category}
       aria-haspopup={groupHint ? "dialog" : undefined} aria-description={groupHint ?? (group ? tr("저장됨") : undefined)}
       data-active={activeCategory}

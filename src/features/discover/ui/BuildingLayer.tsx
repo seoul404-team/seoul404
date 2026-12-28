@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { buildingTiles, drawCity, loadBuildings } from "../model/buildings";
+import { districtSilhouette } from "../model/districtOutline";
 import type { MapSize, View } from "../model/streetMap";
 
 type Tile = Awaited<ReturnType<typeof loadBuildings>>;
@@ -54,7 +55,10 @@ export function BuildingLayer({ view, size }: { view: View; size: MapSize }) {
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, size.width, size.height);
-    drawCity(ctx, view, size, active);
+    // 바닥 타일의 외곽선은 건물에 가려지므로 땅과 건물을 함께 두른 선을 맨 위에 그린다.
+    const silhouette = districtSilhouette(view, size);
+    drawCity(ctx, view, size, active, silhouette?.cover);
+    silhouette?.draw(ctx);
   }, [view, size, revision, keys, ratio]);
 
   if (!active.length) return null;
