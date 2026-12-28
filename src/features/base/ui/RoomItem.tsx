@@ -5,11 +5,20 @@ import { useGameStore, type Placement, type Room } from "../../progress";
 import { artwork, itemGroup } from "../model/decor";
 import { displayItem, dragTarget, dimensions, directions, modelY, sprites, stage, toolbarCenter } from "../model/room";
 
+// 첫 분류(침대) 12개만 원본 PNG 그대로 묶는다. 목록과 방에 같은 이미지를 쓴다.
+const firstFurniture = import.meta.glob<string>("/public/v8/studio/2-{6,7,8,30,31,32,33,34,35,78,79,80}.png", {
+  eager: true, query: "?inline", import: "default",
+});
+
 export function RoomSprite({ name, direction = 0, preview = false }: { name: string; direction?: number; preview?: boolean }) {
-  if (sprites[name] === "studio" || itemGroup(name) === 5) return (
-    <img alt="" draggable={false} loading={preview ? "lazy" : "eager"} src={artwork(name)}
-      style={{width:"100%",height:"100%",objectFit:"contain",imageRendering:"pixelated",transform: direction >= 4 ? "scaleX(-1)" : undefined}} />
-  );
+  if (sprites[name] === "studio" || itemGroup(name) === 5) {
+    const path = artwork(name);
+    const inline = firstFurniture["/public" + path];
+    return (
+      <img alt="" draggable={false} loading={preview && !inline ? "lazy" : "eager"} src={inline ?? path}
+        style={{width:"100%",height:"100%",objectFit:"contain",imageRendering:"pixelated",transform: direction >= 4 ? "scaleX(-1)" : undefined}} />
+    );
+  }
   return (
     <span
       className="rm-object"

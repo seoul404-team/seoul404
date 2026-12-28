@@ -1,3 +1,5 @@
+@use "room-fonts";
+
 $ink:#1c1c1e;
 $lime:#d4fc4f;
 .editor:global(.rm-custom) {height:100%; min-height:0; position:relative; background:#22283b; overflow:hidden}
@@ -201,13 +203,6 @@ $lime:#d4fc4f;
 }
 .editor .options[data-pairs="true"]{max-height:289px}
 .editor .drawer{height:calc(clamp(326px,42cqh,430px) + var(--safe-bottom))}
-// 공통 Paperlogy 600에 없는 꾸미기 항목의 글자만 보충한다.
-@font-face {
-  font-family: "Room Extra";
-  src: url("./room-extra.woff2?inline") format("woff2");
-  font-weight: 600;
-  font-display: fallback;
-}
 .editor:lang(ko), .editor:lang(ko) button, .editor:lang(ko) .meta strong,
 .editor:lang(ko) :global(.rm-tools) .modes button {
   font-family: "Room Extra", var(--font-title);

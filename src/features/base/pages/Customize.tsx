@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -18,7 +18,7 @@ import { RoomPopo } from "../ui/RoomPopo";
 import { Scene, useSeoulClock } from "../ui/Scene";
 import styles from "../ui/Studio.module.scss";
 
-function Thumb({name,period,view,material,frame}: {material:number;frame:number;name:string;period:number;view:number}) {
+const Thumb = memo(function Thumb({name,period,view,material,frame}: {material:number;frame:number;name:string;period:number;view:number}) {
   const g=slot(name), i=numberOf(name);
   if(g===0||g===10)return <RoomPopo popoLabel="" direction={0} outfit={g===0?name:undefined} coat={g===10?name:undefined} color={0}/>;
   if ([1,2,5].includes(g)) {
@@ -44,15 +44,16 @@ function Thumb({name,period,view,material,frame}: {material:number;frame:number;
   if(g===8)return <span className={styles.materialPreview} aria-hidden="true"><img alt="" src={art(8,i)}/></span>;
   if(g===3&&i===0)return <span className={styles.panelSample} style={{backgroundImage:"url("+shipArt+")"}}/>;
   return <img alt="" src={art(g,i)} />;
-}
+});
 
 export function Customize() {
   const { state, update, cleared, stars, stamps } = useGameStore();
-  const copy = baseCopy(state.language);
+  const copy = useMemo(() => baseCopy(state.language), [state.language]);
   const { t, label } = copy;
   const nav = useNavigate();
   const { state: incoming } = useLocation();
-  const { owned, equipped, starter } = roomSetup(state, stars, cleared, stamps);
+  // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
+  const { owned, equipped, starter } = useMemo(() => roomSetup(state, stars, cleared, stamps), [state]);
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   const [draft, setDraft] = useState(() => {
     const saved = reward ? equip(equipped,reward) : equipped;
@@ -81,7 +82,7 @@ export function Customize() {
       const width=root.clientWidth, height=root.clientHeight;
       if(!width||!height)return;
       const safe=parseFloat(getComputedStyle(pane).paddingBottom)||0;
-      setViewport({width,height,safe});
+      setViewport(prev=>prev.width===width&&prev.height===height&&prev.safe===safe?prev:{width,height,safe});
       handle.current=null;
       setDragHeight(null);
     }
@@ -199,9 +200,11 @@ export function Customize() {
   const view=Math.max(0,numberOf(items.find(n=>slot(n)===6)??""));
   const groups:readonly string[]=tab===2?furnitureGroups:tab===3?wallGroups:tab===4?floorGroups:tab===5?propGroups:[];
   const languageIndex=({ko:0,en:1,ja:2,"zh-Hans":3} as Record<string,number>)[copy.lang]??0;
-  const allOptions=(tab===10?["한복",...decor[10]]:tab===0?decor[0].filter(n=>n!=="한복"):tab===7?[...decor[7],...decor[8]]:decor[tab]);
-  const options=allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
-    .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
+  const options=useMemo(()=>{
+    const allOptions=tab===10?["한복",...decor[10]]:tab===0?decor[0].filter(n=>n!=="한복"):tab===7?[...decor[7],...decor[8]]:decor[tab];
+    return allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
+      .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
+  },[tab,sub,only,owned]);
   function go(g:number){setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
   const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
   return (

@@ -3,9 +3,13 @@ import { sets, art } from "../data/studio";
 export const categories = ["액세서리","기념품","가구","벽지","바닥","소품","창밖","진열장","소재","시간","의상","창틀"];
 export const decor = sets.map((group,i)=>i===1?games.map(g=>g.item):group);
 export const tabs = [2,5,3,4,11,6,9,7,1];
-export const itemGroup = (name:string)=>decor.findIndex(g=>g.includes(name));
+const byName = new Map<string, { group: number; index: number }>();
+decor.forEach((items, group) => items.forEach((name, index) => {
+  if (!byName.has(name)) byName.set(name, { group, index });
+}));
+export const itemGroup = (name:string)=>byName.get(name)?.group??-1;
 export const slot = (n:string)=>n==="한복"?10:itemGroup(n);
-export const numberOf = (name:string)=>decor[itemGroup(name)]?.indexOf(name)??-1;
+export const numberOf = (name:string)=>byName.get(name)?.index??-1;
 export const artwork = (name:string)=>art(itemGroup(name),numberOf(name));
 export const starTiers=12;
 export function chapterFor(name:string){

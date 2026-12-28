@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef,useState} from "react";
+import {useLayoutEffect,useMemo,useRef,useState} from "react";
 import {baseCopy} from "../data/copy";
 import {art,shipArt} from "../data/studio";
 import {useGameStore,type Room} from "../../progress";
@@ -22,7 +22,7 @@ type SceneProps={items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;edito
 export function Scene({items,mode="base",draft,editor,layout}:SceneProps){
  const {state}=useGameStore();
  const {t,label,directions}=baseCopy(state.language);
- const {props,popoDirection}=draft??arrange(items,state.room);
+ const {props,popoDirection}=useMemo(()=>draft??arrange(items,state.room),[draft,items,state.room]);
  const active=(g:number)=>items.find(n=>slot(n)===g);
  const index=(g:number)=>Math.max(0,numberOf(active(g)??""));
  const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
@@ -36,7 +36,8 @@ export function Scene({items,mode="base",draft,editor,layout}:SceneProps){
   if(!guide)return;
   const update=()=>{
    const factor=el.clientWidth/stage.width||1;
-   setBase({scale:factor,edge:Math.max(510,Math.floor(guide.clientHeight/factor))});
+   const edge=Math.max(510,Math.floor(guide.clientHeight/factor));
+   setBase(prev=>prev.scale===factor&&prev.edge===edge?prev:{scale:factor,edge});
   };
   update();
   if(typeof ResizeObserver==="undefined")return;
