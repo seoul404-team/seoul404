@@ -17,7 +17,6 @@ export const paths = {
   placeDetail: "/places/:placeId/detail",
 
   base: "/base",
-  tripDates: "/base/trip-dates",
   customize: "/base/customize",
   recovery: "/base/recovery",
 
@@ -31,7 +30,6 @@ export const paths = {
   comic: "/chapters/:chapterId/comic",
 
   collection: "/collection",
-  search: "/collection/search",
 
   my: "/my",
   passport: "/my/passport",

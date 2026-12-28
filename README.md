@@ -177,12 +177,12 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 | 장소 | `/discover/places`, `/places/:placeId`, `/places/:placeId/detail` | 목록, 정보, 상세 |
 | 코스 | `/discover/courses/:courseId` | 추천 코스 |
 | 가이드 | `/discover/guides`, `/discover/guides/:guideId` | 목록, 상세 |
-| 기지 | `/base`, `/base/trip-dates`, `/base/customize`, `/base/recovery` | 기지, 여행 일정, 꾸미기, 복구 현황 |
+| 기지 | `/base`, `/base/customize`, `/base/recovery` | 기지, 꾸미기, 복구 현황 |
 | 탐사 | `/explore`, `/explore/games` | 탐사 맵, 게임 목록 |
 | 게임 | `/games/:gameId/tutorial`, `/games/:gameId/play` | 안내 포함 플레이, 바로 플레이 |
 | 기록 | `/runs/:runId/result`, `/runs/:runId/cards` | 플레이 결과, 최초 성공 보상 |
 | 챕터 | `/chapters/:chapterId/clear`, `/chapters/:chapterId/comic` | 도장, 컷씬 |
-| 도감 | `/collection`, `/collection/search` | 도감, 검색 |
+| 도감 | `/collection` | 도감 |
 | MY | `/my`, `/my/passport`, `/my/profile`, `/my/saved` | MY와 도장, 기존 여권 링크(`/my`로 교체), 프로필, 저장한 장소 |
 | 설정 | `/my/nationality`, `/my/language`, `/my/location` | 국적, 언어, 위치 |
 | 기타 | `/my/account`, `/my/emergency`, `/my/intro` | 계정, 긴급 정보, 소개 다시 보기 |

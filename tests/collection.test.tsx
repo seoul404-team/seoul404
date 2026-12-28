@@ -23,7 +23,7 @@ it("게임은 장소와 물건을, 장소가 없는 막차 잡기는 물건만 �
   for (const g of games.filter((g) => !g.place)) expect(findPlace(g)).toBeUndefined();
 });
 
-it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은 기지에 표시됩니다", async () => {
+it("획득한 도감 카드만 이름이 보이고, 꾸미기에서 저장한 보상은 기지에 표시됩니다", async () => {
   for (const game of games.filter((g) => g.chapter === 1))
     finish(game, game.code, { stars: 1, score: 500, unit: "점" });
   finishComic(1);
@@ -32,13 +32,10 @@ it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은
     "test",
     { stars: 2, score: 200, unit: "점" },
   );
-  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.search] });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.collection] });
   render(<RouterProvider router={router} />);
-  const search = await screen.findByRole("searchbox");
-  fireEvent.change(search, { target: { value: "드론" } });
-  expect(screen.getByText("찾는 카드가 없어요")).toBeDefined();
-  fireEvent.change(search, { target: { value: "호떡" } });
-  expect(screen.getByText("훈훈호떡")).toBeDefined();
+  expect(await screen.findByText("훈훈호떡")).toBeDefined();
+  expect(screen.queryByText("드론")).toBeNull();
   expect(router.state.location.search).toBe("");
   fireEvent.click(screen.getByText("호떡 쿠션"));
   fireEvent.click(screen.getByText("방에 놓기"));

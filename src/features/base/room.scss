@@ -257,20 +257,6 @@
     }
   }
 }
-.rm-dates {
-  display: grid;
-  gap: 26px;
-  padding: 24px;
-  font-weight: 700;
-  input {
-    display: block;
-    margin-top: 10px;
-    border: $border;
-    border-radius: 12px;
-    width: 100%;
-    padding: 12px;
-  }
-}
 .rm-custom {
   display: flex;
   flex-direction: column;

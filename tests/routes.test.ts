@@ -23,7 +23,6 @@ const entries: Record<Page, string> = {
   place: "/places/ilmi",
   placeDetail: "/places/tonkatsu/detail",
   base: "/base",
-  tripDates: "/base/trip-dates",
   customize: "/base/customize",
   recovery: "/base/recovery",
   exploration: "/explore",
@@ -35,7 +34,6 @@ const entries: Record<Page, string> = {
   chapterClear: "/chapters/1/clear",
   comic: "/chapters/5/comic",
   collection: "/collection",
-  search: "/collection/search",
   my: "/my",
   passport: "/my/passport",
   saved: "/my/saved",
@@ -52,9 +50,9 @@ const entries: Record<Page, string> = {
 };
 
 describe("V8 라우터", () => {
-  it("41개 경로를 각각 한 번만 등록한다", () => {
+  it("39개 경로를 각각 한 번만 등록한다", () => {
     const registered = routes[0].children!.map((r) => r.path).filter((p) => p && p !== "*");
-    expect(new Set(registered).size).toBe(41);
+    expect(new Set(registered).size).toBe(39);
     expect(registered.sort()).toEqual(Object.values(paths).sort());
   });
 

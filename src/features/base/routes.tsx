@@ -10,8 +10,4 @@ export const baseRoutes = [
     const { Recovery } = await import("./pages/Recovery");
     return <Recovery />;
   }),
-  deferred("tripDates", async () => {
-    const { TripDates } = await import("./pages/TripDates");
-    return <TripDates />;
-  }),
 ];
