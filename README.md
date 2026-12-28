@@ -159,7 +159,13 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 
 하단 탭은 **발견 · 가이드 · 기지 · MY**입니다. 발견에서 핀을 눌러 저장 그룹을 고르거나 새로 만들 수 있습니다. 그룹과 모양은 브라우저에 저장하며, 기존 저장 장소는 ‘가고 싶은 곳’에 표시합니다. 도감은 기지의 게임 맵 오른쪽 아래에서 엽니다.
 
-첫 방문 시 온보딩이 시작됩니다. 안내를 완료하거나 건너뛴 뒤에는 같은 브라우저에서 `/` 또는 `/onboarding`으로 다시 들어오면 발견 탭으로 이동합니다. 미완료 안내는 저장된 단계부터 이어지며 새로고침은 현재 주소를 유지합니다. 식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
+첫 방문에는 온보딩을 거쳐 처음 연 주소로 돌아갑니다. 완료 후 `/`로 다시 들어오면 발견 탭을 엽니다. 등록되지 않은 주소는 입력한 주소를 유지하고 ‘404 · 잘못된 경로예요’를 표시합니다. ‘서울 지도로’를 누르면 첫 방문자는 온보딩을 거치고 기존 이용자는 발견 탭으로 이동합니다.
+
+- 게스트 또는 SNS 버튼을 누르기 전에는 새로고침하면 로딩부터 다시 시작합니다. 버튼을 누른 뒤에는 선물과 안내 단계를 이어갑니다.
+- `/onboarding`을 직접 열거나 강력 새로고침하면 완료 여부와 관계없이 로딩부터 시작합니다. 이미 받은 승차권은 다시 지급하지 않습니다.
+- 강력 새로고침은 문서 새로고침 중 브라우저가 보낸 `Cache-Control: no-cache`를 Vite와 Netlify가 `Server-Timing`으로 전달할 때 구분합니다. 신호가 없으면 일반 새로고침으로 처리합니다.
+
+식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
 
 | 영역 | 경로 | 화면 |
 | --- | --- | --- |
@@ -177,7 +183,7 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 | 기록 | `/runs/:runId/result`, `/runs/:runId/cards` | 플레이 결과, 최초 성공 보상 |
 | 챕터 | `/chapters/:chapterId/clear`, `/chapters/:chapterId/comic` | 도장, 컷씬 |
 | 도감 | `/collection`, `/collection/search` | 도감, 검색 |
-| MY | `/my`, `/my/passport`, `/my/profile`, `/my/saved` | MY, 여권·도장(MY와 동일 화면), 프로필, 저장한 장소 |
+| MY | `/my`, `/my/passport`, `/my/profile`, `/my/saved` | MY와 도장, 기존 여권 링크(`/my`로 교체), 프로필, 저장한 장소 |
 | 설정 | `/my/nationality`, `/my/language`, `/my/location` | 국적, 언어, 위치 |
 | 기타 | `/my/account`, `/my/emergency`, `/my/intro` | 계정, 긴급 정보, 소개 다시 보기 |
 | 엔딩 | `/ending`, `/ending/recap`, `/ending/share` | 엔딩, 여행 기록, 공유 |
@@ -187,10 +193,12 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 
 ### 실제 지도와 내 위치
 
+- 발견 지도와 도보 코스 지도에서 다섯 탐색 권역을 색으로 표시합니다. 경계는 국토교통부 국가공간정보포털(V-World)의 2023년 법정동 경계를 서비스 장소 분포에 맞게 가공한 것입니다. [공공데이터포털 법정구역정보](https://www.data.go.kr/data/15123903/openapi.do) · [사용한 GeoJSON 판본](https://github.com/KnellBalm/kr-admin-geojson/tree/3a859f2a45be8acf8237d9eefd9565f99cc603da)
+- 발견 지도에서 확대할 때는 [OpenFreeMap](https://openfreemap.org/)의 [OpenMapTiles](https://www.openmaptiles.org/) 건물 레이어를 사용합니다. © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). 2026-12-20 판본에서 다섯 권역 주변의 건물 외곽과 높이를 추려 `public/v8/discovery/buildings`에 저장했습니다. 높이가 없는 건물은 면적에 따라 추정합니다. 같은 판본에서 서울 주변의 도로·수계·녹지 도형을 추려 `public/v8/discovery/ground`에 저장했습니다. 배율 9·11·12의 원본을 화면에 맞춰 나눠 쓰며 이름과 번호는 포함하지 않습니다.
 - 발견의 검색창이나 추천 목록, 동네 안내 지도에서 **실제 지도**를 선택하면 [서울 중심](https://www.openstreetmap.org/#map=12/37.5182/126.9817)이나 선택한 장소를 표시합니다. 지도에 쓸 수 있는 위경도가 없는 경우 서울 중심을 표시합니다. 그림 지도의 픽셀 좌표는 사용하지 않습니다.
 - [지도 조회 모듈](./src/features/discover/data/mapPoints.ts)이 Supabase의 `seoul404_map_points()`에서 공개 가능한 장소 ID와 WGS84 위경도를 받습니다. 2026-12-23 기준 149곳 중 145곳에 좌표가 있고, 게스트에게는 유명한 곳 117곳 중 115곳의 핀이 제공됩니다. 전체 좌표 검증표와 이관 SQL은 잠긴 명소의 위치를 포함하므로 공개 저장소와 앱 번들에서 제외합니다.
 - 가까운 핀을 누르면 지도를 확대하고, 확대 후에도 겹치는 곳은 목록에서 선택할 수 있습니다. 숨은 명소의 좌표는 본인 계정의 서버 게임 성공 기록이 필요합니다. 기기에만 저장된 게스트 기록은 서버에 동기화되지 않습니다.
-- [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 [표준 타일 정책](https://operations.osmfoundation.org/policies/tiles/)에 따라 현재 화면에 필요한 타일만 브라우저에서 직접 요청합니다. [서울숲](https://www.geonames.org/6800482/)과 [양재천근린공원](https://www.geonames.org/6572436/)의 대표 좌표는 GeoNames에서 제공합니다. 공용 서버는 가용성을 보장하지 않으므로 대량 다운로드나 오프라인 저장에 사용하지 않습니다.
+- 서울 주변의 저장된 도형 범위를 벗어나거나 상세 배율로 확대하면 [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)의 [벡터 타일 정책](https://operations.osmfoundation.org/policies/vector/)에 따라 현재 화면에 필요한 타일만 브라우저에서 직접 요청합니다. 발견 지도와 코스·위치 미리보기는 도로·수계·녹지 도형만 그리며 장소 표시는 앱 데이터를 사용합니다. [서울숲](https://www.geonames.org/6800482/)과 [양재천근린공원](https://www.geonames.org/6572436/)의 대표 좌표는 GeoNames에서 제공합니다. 공용 서버는 가용성을 보장하지 않으므로 대량 다운로드나 오프라인 저장에 사용하지 않습니다.
 - 발견의 **내 위치**에서 따로 동의하면 이 화면에서만 위치를 따라갑니다. 지도를 움직이거나 화면을 떠나면 추적을 종료합니다. 동네 안내 지도와 실제 지도의 **내 위치**는 한 번만 확인합니다. HTTPS 또는 같은 기기의 localhost·127.0.0.1에서 사용할 수 있습니다. 위치 확인을 거절해도 탐색은 가능합니다. **MY → 위치**는 앱 안내 생략만 설정하며 기기의 권한을 바꾸지 않습니다.
 - 실제 지도는 휠과 터치패드 세로 스크롤로 확대·축소합니다. 드래그와 방향키로 지도를 이동하고, 장소 상세를 닫으면 직전에 보던 중심과 배율을 복원합니다. 작은 배율에서는 핀과 이름 표시를 줄입니다.
 - 기기의 현재 위치와 정확도는 화면을 떠나면 폐기합니다. URL, 브라우저 이동 기록, 로컬 저장소와 DB에 기록하지 않습니다. 지도 타일 요청으로 현재 보고 있는 지역과 IP 주소가 OpenStreetMap 서버에 전달될 수 있습니다.

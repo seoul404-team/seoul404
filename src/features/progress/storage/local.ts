@@ -83,6 +83,29 @@ function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<S
   return profile;
 }
 
+// 탭 간 확인에서는 초기화나 마이그레이션을 실행하지 않는다.
+export function completedVisit(): State | undefined {
+  try {
+    const raw = localStorage.getItem(key);
+    const stored = raw && JSON.parse(raw);
+    if (stored?.onboarded === true) return restore(stored);
+  } catch {
+    // 저장소를 사용할 수 없으면 현재 탭의 상태를 유지한다.
+  }
+}
+
+export function watchCompletedVisit(sync: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key === key) sync();
+  }
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("pageshow", sync);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("pageshow", sync);
+  };
+}
+
 export function load(): State {
   try {
     const raw = localStorage.getItem(key);

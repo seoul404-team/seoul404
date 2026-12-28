@@ -38,13 +38,15 @@ async function tour(...titles: string[]) {
 const discoverTour = ["여기는 발견이야!", "지도 아이콘을 눌러봐!", "어디 갈지 고민될 땐 여기!", "여기는 가이드야!"];
 const baseTour = ["여기가 내 기지야!", "서울 데이터를 복구해줘!", "별을 모으면 선물이 있어!", "이제 게임하러 가자!"];
 
-async function openBrowser(path: string, type: NavigationTimingType) {
+async function openBrowser(path: string, type: NavigationTimingType, state: unknown = null, hard = false) {
   vi.resetModules();
   const { createSeoulRouter } = await import("../src/app/router");
-  window.history.replaceState(null, "", path);
+  window.history.replaceState(state, "", path);
   const getEntries = window.performance.getEntriesByType;
-  window.performance.getEntriesByType = (kind) =>
-    kind === "navigation" ? [{ type } as PerformanceNavigationTiming] : [];
+  const navigation = Object.assign({ type } as PerformanceNavigationTiming, {
+    serverTiming: hard ? [{ name: "seoul404-hard-reload" }] : [],
+  });
+  window.performance.getEntriesByType = (kind) => kind === "navigation" ? [navigation] : [];
   try {
     const router = createSeoulRouter();
     render(<RouterProvider router={router} />);
@@ -54,10 +56,10 @@ async function openBrowser(path: string, type: NavigationTimingType) {
   }
 }
 
-it.each(["/", paths.onboarding])("기본 진입 %s 에서는 안내 완료 후 기존 기록을 유지하고 발견으로 이동한다", async (path) => {
+it("기본 주소에서는 안내 완료 후 기존 기록을 유지하고 발견으로 이동한다", async () => {
   const existing = { onboarded: true, gift: true, best: { "1-1": 2 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(existing));
-  const router = await openBrowser(path, "navigate");
+  const router = await openBrowser("/", "navigate");
   expect(await screen.findByLabelText("서울 발견 지도")).toBeTruthy();
   expect(router.state.location.pathname).toBe(paths.discover);
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
@@ -114,7 +116,8 @@ it.each([paths.discover, paths.guides, paths.base, paths.my])("승차권이 없�
   router.dispose();
 });
 
-it.each(["navigate", "back_forward"] as const)("%s 진입은 원래 URL을 유지한다", async (type) => {
+it.each(["navigate", "back_forward"] as const)("기존 방문자의 %s 진입은 원래 URL을 유지한다", async (type) => {
+  localStorage.setItem(key, JSON.stringify({ onboarded: true }));
   const router = await openBrowser(paths.my, type);
   expect(router.state.location.pathname).toBe(paths.my);
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
@@ -360,3 +363,168 @@ it("기존 이용자도 시작 링크로 돌아오면 첫 안내를 다시 강�
   expect(JSON.parse(localStorage.getItem(key)!).nickname).toBe("이전 여행자");
   router.dispose();
 });
+
+it.each([paths.discover, paths.base, paths.my, href.placeDetail("tower")])(
+  "첫 방문 %s → 언어·선물 → 안내 건너뛰기 후 원래 화면으로 복귀한다",
+  async (path) => {
+    const router = await throughSplash(() => openBrowser(path, "navigate"));
+    expect(router.state.location.pathname).toBe(paths.onboarding);
+    fireEvent.click(screen.getByText("이 언어로 할래요"));
+    fireEvent.click(screen.getByText("SKIP"));
+    fireEvent.click(screen.getByText("게스트로 시작하기"));
+    fireEvent.click(screen.getByText("선물 받기"));
+    await screen.findByText("여기는 발견이야!");
+    fireEvent.click(screen.getByText("SKIP"));
+    await waitFor(() => expect(router.state.location).toMatchObject({ pathname: path, state: null }));
+    expect(router.state.historyAction).toBe("REPLACE");
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, onboarded: true });
+    router.dispose();
+  },
+);
+
+it("공유 링크에서 안내 도중 새로고침해도 도감까지 완료하면 원래 장소가 열린다", async () => {
+  localStorage.setItem(key, JSON.stringify({ gift: true, welcomeStep: "base" }));
+  const router = await openBrowser(href.placeDetail("tower"), "navigate");
+  await tour(...baseTour);
+  await screen.findByText("나랑 같이 서울을 모아보자!");
+  const history = window.history.state;
+  cleanup();
+  router.dispose();
+  const resumed = await openBrowser(paths.collection, "reload", history);
+  await tour("나랑 같이 서울을 모아보자!", "업적도 노려봐!");
+  await screen.findByRole("heading", { name: "N서울타워" });
+  expect(resumed.state.location).toMatchObject({ pathname: href.placeDetail("tower"), state: null });
+  resumed.dispose();
+});
+
+it("다른 탭에서 완료한 뒤 남은 안내 기록을 새로고침하면 투어를 닫고 목적지로 복귀한다", async () => {
+  localStorage.setItem(key, JSON.stringify({ gift: true, onboarded: true }));
+  const router = await openBrowser(paths.discover, "reload", {
+    idx: 0, usr: { welcomeTour: true, tourStep: "pins", welcomeReturn: paths.base },
+  });
+  await waitFor(() => expect(router.state.location).toMatchObject({ pathname: paths.base, state: null }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  router.dispose();
+});
+
+it("다른 탭에서 완료하면 현재 탭의 안내를 닫고 이 탭의 딥링크로 돌아간다", async () => {
+  const router = await openBrowser(href.placeDetail("tower"), "navigate");
+  await screen.findByLabelText("서울404 시작");
+  const newValue = JSON.stringify({ gift: true, onboarded: true });
+  localStorage.setItem(key, newValue);
+  act(() => { window.dispatchEvent(new StorageEvent("storage", { key, newValue })); });
+  await screen.findByRole("heading", { name: "N서울타워" });
+  expect(router.state.location.state).toBeNull();
+  router.dispose();
+});
+
+it("탭 동기화 직전에 저장해도 다른 탭의 안내 완료·승차권·언어를 되돌리지 않는다", async () => {
+  const router = await open(href.placeDetail("tower"));
+  const bookmark = await screen.findByRole("button", { name: "저장하기" });
+  localStorage.setItem(key, JSON.stringify({ gift: true, onboarded: true, language: "English" }));
+  fireEvent.click(bookmark);
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
+    gift: true, onboarded: true, language: "English", saved: ["tower"],
+  });
+  router.dispose();
+});
+
+it("미완료 상태라도 브라우저 뒤로 가기는 원래 주소를 복원한다", async () => {
+  const router = await openBrowser(paths.my, "back_forward");
+  expect(router.state.location.pathname).toBe(paths.my);
+  expect(screen.queryByLabelText("서울404 시작")).toBeNull();
+  router.dispose();
+});
+
+it.each([
+  ["/mypath", "navigate", false],
+  ["/mypass", "reload", false],
+  ["/mypssss", "reload", true],
+  ["/my/missing", "navigate", false],
+] as const)("첫 방문 %s 는 온보딩보다 경로 오류를 먼저 보여준다", async (path, type, hard) => {
+  const router = await openBrowser(path, type, null, hard);
+  await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  expect(screen.getByText("404")).toBeTruthy();
+  expect(router.state.location.pathname).toBe(path);
+  expect(screen.queryByLabelText("서울404 시작")).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: "서울 지도로" }));
+  await screen.findByLabelText("서울404 시작");
+  expect(router.state.location.pathname).toBe(paths.onboarding);
+  expect(router.state.historyAction).toBe("REPLACE");
+  router.dispose();
+});
+
+it("안내 완료 후에도 미등록 주소는 수동으로 돌아갈 때까지 유지한다", async () => {
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, gift: true }));
+  const router = await openBrowser("/mypath", "navigate");
+  await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  expect(router.state.location.pathname).toBe("/mypath");
+  fireEvent.click(screen.getByRole("link", { name: "서울 지도로" }));
+  await screen.findByLabelText("서울 발견 지도");
+  expect(router.state.location.pathname).toBe(paths.discover);
+  expect(router.state.historyAction).toBe("REPLACE");
+  router.dispose();
+});
+
+it.each(["story", "guest"])("시작 버튼을 누르기 전 %s 에서 새로고침하면 로딩부터 시작한다", async (welcomeStep) => {
+  localStorage.setItem(key, JSON.stringify({ welcomeStep }));
+  const router = await throughSplash(() => openBrowser(paths.onboarding, "reload", {
+    idx: 0, usr: { welcomeReturn: paths.base },
+  }));
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  fireEvent.click(screen.getByText("SKIP"));
+  fireEvent.click(screen.getByText("게스트로 시작하기"));
+  await screen.findByText("선물 받기");
+  await waitFor(() => expect(router.state.location.state).toEqual({ welcomeReturn: paths.base }));
+  const history = window.history.state;
+  cleanup();
+  router.dispose();
+  const resumed = await openBrowser(paths.onboarding, "reload", history);
+  fireEvent.click(await screen.findByText("선물 받기"));
+  await screen.findByText("여기는 발견이야!");
+  fireEvent.click(screen.getByText("SKIP"));
+  await waitFor(() => expect(resumed.state.location.pathname).toBe(paths.base));
+  resumed.dispose();
+});
+
+it.each([
+  [paths.onboarding, "navigate", paths.discover],
+  [paths.base, "reload", paths.base],
+  [href.placeDetail("tower") + "#photo", "reload", href.placeDetail("tower") + "#photo"],
+] as const)("완료 후 %s 직접 진입 또는 강력 새로고침은 기록을 보존하고 새로 시작한다", async (path, type, target) => {
+  const existing = { gift: true, onboarded: true, best: { "1-1": 3 }, saved: ["tower"] };
+  localStorage.setItem(key, JSON.stringify(existing));
+  const router = await throughSplash(() => openBrowser(path, type, null, type === "reload"));
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  fireEvent.click(screen.getByText("SKIP"));
+  fireEvent.click(screen.getByText("게스트로 시작하기"));
+  await tour("여기는 발견이야!");
+  await screen.findByText("지도 아이콘을 눌러봐!");
+  fireEvent.click(screen.getByText("SKIP"));
+  await waitFor(() => {
+    const { pathname, hash, state } = router.state.location;
+    expect(pathname + hash).toBe(target);
+    expect(state).toBeNull();
+  });
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
+  router.dispose();
+});
+
+it("선물 수령 직전 강력 새로고침도 로딩부터 시작한다", async () => {
+  localStorage.setItem(key, JSON.stringify({ welcomeStep: "gift" }));
+  const router = await openBrowser(paths.onboarding, "reload", { idx: 0, usr: { welcomeReturn: paths.my } }, true);
+  await screen.findByLabelText("서울404 시작");
+  expect(router.state.location.state.welcomeReturn).toBe(paths.my);
+  router.dispose();
+});
+
+it.each(["//example.org", "https://example.org", paths.onboarding, "/unknown"])(
+  "복귀할 수 없는 주소 %s 는 발견으로 대체한다",
+  async (target) => {
+    localStorage.setItem(key, JSON.stringify({ onboarded: true }));
+    const router = await openBrowser(paths.onboarding, "reload", { idx: 0, usr: { welcomeReturn: target } });
+    await screen.findByLabelText("서울 발견 지도");
+    expect(router.state.location).toMatchObject({ pathname: paths.discover, state: null });
+    router.dispose();
+  },
+);

@@ -13,13 +13,18 @@ function visit(url: string) {
 }
 afterEach(cleanup);
 
-it("기본 탭과 여권에서만 주 메뉴를 표시한다", async () => {
+it("탭마다 본문과 현재 메뉴가 하나이며 이전 여권 링크는 MY로 교체한다", async () => {
   const router = visit(paths.discover);
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location.pathname).toBe(paths.discover);
   for (const url of [...tabs.map(({ page }) => paths[page]), paths.passport]) {
     await act(() => router.navigate(url));
+    const main = screen.getByRole("main");
+    expect(main.children).toHaveLength(1);
+    expect(router.state.location.pathname).toBe(url === paths.passport ? paths.my : url);
+    if (url === paths.passport) expect(router.state.historyAction).toBe("REPLACE");
     const menu = screen.getByRole("navigation", { name: "주 메뉴" });
+    expect(menu.querySelectorAll('a[aria-current="page"]')).toHaveLength(1);
     expect([...menu.querySelectorAll("a")].map((a) => a.pathname)).toEqual(
       tabs.map(({ page }) => paths[page]),
     );
@@ -70,7 +75,18 @@ it("게임으로 바로 진입한 뒤 나가면 같은 게임에 초점을 맞�
   router.dispose();
 });
 
-it.each(["/404", href.play("unknown"), href.play("6-1"), href.result("missing"), href.cards("missing")])(
+it("잘못된 주소에서 뒤로 가면 이전 탭으로 복귀한다", async () => {
+  const router = visit(paths.my);
+  await act(() => router.navigate("/404"));
+  await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  expect(router.state.location.pathname).toBe("/404");
+  expect(screen.queryByRole("navigation")).toBeNull();
+  await act(() => router.navigate(-1));
+  expect(router.state.location.pathname).toBe(paths.my);
+  router.dispose();
+});
+
+it.each([href.play("unknown"), href.play("6-1"), href.result("missing"), href.cards("missing")])(
   "없는 주소나 기록 %s 에서 서울 지도로 돌아간다",
   async (url) => {
     const router = visit(url);

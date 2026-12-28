@@ -15,9 +15,11 @@
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "6.0.0",
+    "@mapbox/vector-tile": "^3.0.0",
     "@netlify/blobs": "^11.1.15",
     "@netlify/cache": "^4.2.5",
     "@supabase/supabase-js": "^2.120.1",
+    "pbf": "^5.2.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^8.5.1"

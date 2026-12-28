@@ -8,6 +8,11 @@ import { mapPoint } from "../src/features/discover/data/map";
 import { featured, overviewPins } from "../src/features/discover/data/seoul";
 import { href, paths } from "../src/shared/navigation/paths";
 
+vi.mock(import("../src/features/discover/model/mapDesign"), async original => ({
+  ...await original(),
+  drawMapTile: vi.fn(() => new Promise<void>(() => {})),
+}));
+
 HTMLElement.prototype.scrollTo = function (this: HTMLElement, left: number, top: number) {
   this.scrollLeft = left;
   this.scrollTop = top;
@@ -279,13 +284,14 @@ it("시트의 현금 팁은 해당 가이드를 열고 돌아가면 같은 장�
 it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 위치를 유지한다", async () => {
   const router = open();
   const grid = screen.getByLabelText("지도 영역");
-  const zoom = Number(grid.querySelector<HTMLImageElement>(".osm-tile")!.src.split("/").at(-3));
+  const zoom = () => Number(grid.querySelector<HTMLCanvasElement>("canvas.osm-tile")!.dataset.tile!.split("/")[0]);
+  const initialZoom = zoom();
   fireEvent.keyDown(grid, { key: "+" });
   fireEvent.keyDown(grid, { key: "ArrowRight" });
-  const tiles = () => Array.from(grid.querySelectorAll<HTMLImageElement>(".osm-tile"),
-    img => [img.src, img.style.left, img.style.top, img.parentElement?.style.transform]);
+  const tiles = () => Array.from(grid.querySelectorAll<HTMLCanvasElement>("canvas.osm-tile"),
+    tile => [tile.dataset.tile, tile.style.left, tile.style.top, tile.parentElement?.style.transform]);
   const moved = tiles();
-  expect(moved[0][0]).toContain("/" + (zoom + 1) + "/");
+  expect(zoom()).toBe(initialZoom + 1);
   const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
   for (const expanded of [true, false]) {
     fireEvent.click(handle);

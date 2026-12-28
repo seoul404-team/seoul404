@@ -1,5 +1,5 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useLocation, useNavigationType, useParams } from "react-router";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
@@ -10,103 +10,19 @@ import { fetchMapPoints, type MapPoints } from "../data/mapPoints";
 import { positionIcon } from "../data/map";
 import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
-import { styleMapTile } from "../model/mapDesign";
+import { Tiles } from "../ui/Tiles";
 import { mapPinDensity } from "../model/discoveryPins";
 import {
-  accuracyRadius, atTileZoom, maxZoom, minZoom, project, screenPoint, seoul,
-  tileSize, visibleMapPosition, visibleTiles, type Coordinates, type Fix, type MapSize, type View,
+  accuracyRadius, maxZoom, minZoom, project, screenPoint, seoul,
+  visibleMapPosition, type Coordinates, type Fix, type MapSize, type View,
 } from "../model/streetMap";
 import { LocationPrompt } from "../ui/LocationPrompt";
 import { MapCard } from "../ui/MapCard";
 import { MapLocationContext } from "../ui/MapLocationContext";
 import { MapPlaceList } from "../ui/MapPlaceList";
 import { DiscoveryPin } from "../ui/DiscoveryPins";
+import { DistrictOverlay } from "../ui/DistrictOverlay";
 import "./streetMap.scss";
-
-const Tile = memo(function Tile({ src, left, top, quiet, onReady, onError }: {
-  src: string; left: number; top: number; quiet: boolean; onReady: (src: string) => void; onError: (src: string) => void;
-}) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [fallback, setFallback] = useState(false);
-  const simplify = quiet && !fallback;
-  // 같은 타일을 옮기는 동안에는 다시 그리지 않는다.
-  function load(image: HTMLImageElement) {
-    try {
-      const ctx = canvas.current?.getContext("2d", { willReadFrequently: true });
-      if (ctx) {
-        ctx.drawImage(image, 0, 0, tileSize, tileSize);
-        const pixels = ctx.getImageData(0, 0, tileSize, tileSize);
-        styleMapTile(pixels.data, tileSize);
-        ctx.putImageData(pixels, 0, 0);
-      }
-      onReady(src);
-    } catch {
-      setFallback(true);
-    }
-  }
-  return <>
-    <img key={String(simplify)} className="osm-tile" crossOrigin={simplify ? "anonymous" : undefined}
-      src={src} alt="" width={tileSize} height={tileSize} style={{ left, top }} draggable={false}
-      referrerPolicy="strict-origin-when-cross-origin"
-      onLoad={event => load(event.currentTarget)}
-      onError={simplify ? () => setFallback(true) : () => onError(src)} />
-    {simplify && <canvas ref={canvas} aria-hidden="true" width={tileSize} height={tileSize} style={{ left, top }} />}
-  </>;
-});
-
-export function Tiles({ view, size, quiet = false }: { view: View; size: MapSize; quiet?: boolean }) {
-  const { tr } = useDiscoveryCopy();
-  const [failed, setFailed] = useState(new Set<string>());
-  const [loaded, setLoaded] = useState(new Set<string>());
-  const zoom = Math.round(view.zoom);
-  const [levels, setLevels] = useState<{ current: number; previous?: number }>({ current: zoom });
-  if (levels.current !== zoom) setLevels({ current: zoom, previous: levels.current });
-  const layer = (level: number) => {
-    const scale = 2 ** (view.zoom - level);
-    const tiles = visibleTiles(atTileZoom(view, level), { width: size.width / scale, height: size.height / scale });
-    return { level, scale, tiles };
-  };
-  const current = layer(zoom);
-  const needsFallback = current.tiles.some(({ src }) => !loaded.has(src));
-  const previous = needsFallback && levels.previous !== undefined && levels.previous !== zoom ? layer(levels.previous) : undefined;
-  const available = previous?.tiles.filter(({ src }) => loaded.has(src));
-
-  const markLoaded = useCallback((src: string) => {
-    setLoaded(known => {
-      if (known.has(src)) return known;
-      const next = new Set(known).add(src);
-      if (next.size > 128) next.delete(next.values().next().value!);
-      return next;
-    });
-  }, []);
-  const markFailed = useCallback((src: string) => setFailed(known => new Set(known).add(src)), []);
-
-  return (
-    <>
-      {/* 새 배율이 로드되는 동안 이미 받은 타일을 확대·축소해 빈 화면을 막는다. */}
-      {[...(previous && available?.length ? [{ ...previous, tiles: available }] : []), current].map(({ level, scale, tiles }) => {
-        const origin = tiles[0];
-        if (!origin) return null;
-        // 타일 간 위치는 고정하고 지도 이동은 레이어의 transform 한 곳에 반영한다.
-        const transform = `translate3d(${origin.left * scale}px, ${origin.top * scale}px, 0) scale(${scale})`;
-        return (
-          <div className="osm-tile-layer" key={level} style={{ transform }}>
-            {tiles.map(({ src, left, top }) => !failed.has(src) && (
-              <Tile key={src} src={src} left={Math.round(left - origin.left)} top={Math.round(top - origin.top)}
-                quiet={quiet} onReady={markLoaded} onError={markFailed} />
-            ))}
-          </div>
-        );
-      })}
-      {current.tiles.some(({ src }) => failed.has(src)) && (
-        <div className="osm-issue" role="status">
-          {tr("지도 일부를 불러오지 못했어요")}
-          <button onClick={() => setFailed(new Set())}>{tr("다시 시도")}</button>
-        </div>
-      )}
-    </>
-  );
-}
 
 function mapPins(view: View, points: MapPoints, size: MapSize, selected?: Place) {
   const pins: { left: number; top: number; places: Place[] }[] = [];
@@ -232,6 +148,7 @@ function MapView({ selected, center, points, history }: {
         {...controls}
       >
         <Tiles view={view} size={size} />
+        <DistrictOverlay view={view} size={size} />
         {pins.map(({ places, left, top }) => {
           const [place] = places;
           const current = (active ?? selected)?.id === place.id;

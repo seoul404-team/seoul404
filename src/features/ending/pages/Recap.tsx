@@ -43,7 +43,7 @@ export function Recap() {
             ))}
         </div>
       </Link>
-      <Link className="rm-stamps" to={paths.passport}>
+      <Link className="rm-stamps" to={paths.my}>
         동네 스탬프
         {[1, 2, 3, 4, 5].map((i) => (
           <img
