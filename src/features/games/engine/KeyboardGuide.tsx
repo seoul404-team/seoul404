@@ -14,17 +14,19 @@ export function validControls(value: Partial<Controls>): value is Controls {
 export function KeyboardGuide({ title, text, keys }: Controls) {
   return createPortal(
     <aside className="ga-keys" aria-label="키보드 안내">
-      <h2>키보드로 해요</h2>
-      <strong>{title}</strong>
-      <p>{text}</p>
-      <ul>
-        {keys.map(([key, action]) => (
-          <li key={key}>
-            <kbd>{key}</kbd>
-            {action}
-          </li>
-        ))}
-      </ul>
+      <div>
+        <h2>키보드로 해요</h2>
+        <strong>{title}</strong>
+        <p>{text}</p>
+        <ul>
+          {keys.map(([key, action]) => (
+            <li key={key}>
+              <kbd>{key}</kbd>
+              {action}
+            </li>
+          ))}
+        </ul>
+      </div>
     </aside>,
     document.body,
   );

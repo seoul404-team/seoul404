@@ -1,4 +1,4 @@
-import { gameTitle, type Game } from "../../games";
+import { chapters, gameTitle, type Game } from "../../games";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 
 export function LockNotice({ target, fromPlace }: { target: Game; fromPlace?: boolean }) {
@@ -12,7 +12,7 @@ export function LockNotice({ target, fromPlace }: { target: Game; fromPlace?: bo
             : `${gameTitle(target)} 단계는 안개에 덮여 있어요.`}
         </strong>
         <br />
-        탐사 맵의 안개를 끄면 모든 동네가 열려요.
+        {chapters[target.chapter - 2]}까지 모두 깨면 안개가 걷혀요.
       </span>
     </p>
   );

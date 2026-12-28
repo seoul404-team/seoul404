@@ -105,22 +105,19 @@ it("로고를 바로 눌러도 언어 선택의 글꼴이 준비될 때까지 �
   }
 });
 
-it("글꼴을 기다린 뒤 야경의 2.5초가 시작된다", async () => {
+it("인트로 영상이 끝나면 넘어가고, 재생할 수 없으면 야경을 2.5초 보여 준다", async () => {
   const router = await enter();
   act(() => vi.advanceTimersByTime(5400));
-  let loaded!: () => void;
-  const fonts = { ready: new Promise<void>(resolve => { loaded = resolve; }), status: "loading" };
-  Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
-  try {
-    fireEvent.click(screen.getByText("SKIP"));
-    act(() => vi.advanceTimersByTime(1500));
-    await act(async () => { loaded(); await fonts.ready; });
-    act(() => vi.advanceTimersByTime(2499));
-    expect(screen.getByAltText("서울에 도착한 포포")).toBeTruthy();
-    act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
-    router.dispose();
-  } finally {
-    Reflect.deleteProperty(document, "fonts");
-  }
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  act(() => vi.advanceTimersByTime(20000));
+  const [hevc, h264] = screen.getByLabelText("서울에 도착한 포포").querySelectorAll("source");
+  fireEvent.error(hevc);
+  expect(screen.queryByAltText("서울에 도착한 포포")).toBeNull();
+  fireEvent.error(h264);
+  expect(screen.getByAltText("서울에 도착한 포포").getAttribute("src")).toBe("/v8/onboarding/intro-night.webp");
+  act(() => vi.advanceTimersByTime(2499));
+  expect(screen.queryByText("게스트로 시작하기")).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
+  router.dispose();
 });
