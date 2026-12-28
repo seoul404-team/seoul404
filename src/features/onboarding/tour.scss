@@ -5,37 +5,34 @@
 
   .pr-shade {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: rgb(0 0 0 / 82%);
+    bottom: var(--tab-gap);
+    width: var(--tab-width);
+    height: var(--tab-height);
+    border-radius: var(--tab-radius);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: left 240ms cubic-bezier(.32, .72, 0, 1);
+    }
+    box-shadow: 0 0 0 200vmax rgb(0 0 0 / 60%);
   }
 
   .pr-skip {
-    top: max(8px, var(--safe-top));
+    top: calc(max(48px, var(--safe-top)) + 12px);
     right: 16px;
     width: 84px;
     height: 36px;
     border-radius: 18px;
     background: white;
+    box-shadow: inset 0 -3px 0 #e5e5e7;
+    padding-bottom: 3px;
     color: #1c1c1e;
     font-size: 16px;
     font-weight: 700;
   }
 
   .pr-bubble:lang(ko) { word-break: keep-all; }
-  &[data-step="play"] .pr-bubble strong { font-size: 24px; }
-}
-
-@keyframes tour-play {
-  50% { transform: scale(1.04); }
-}
-// 어두운 바탕에서 검은 버튼이 묻히지 않도록 안내 중에만 색을 뒤집는다.
-.app-shell:has(.pr-tour[data-step="play"]) [data-tour="play"] {
-  background: white;
-  color: #1c1c1e;
-  > span { background: #1c1c1e; color: white; }
-  @media (prefers-reduced-motion: no-preference) {
-    animation: tour-play 900ms ease-in-out infinite;
+  .pr-bubble {
+    top: auto;
+    bottom: calc(var(--nav-bottom) + var(--nav-height) + 20px);
+    padding-right: 40px;
   }
 }
