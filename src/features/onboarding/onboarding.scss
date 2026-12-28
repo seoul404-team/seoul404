@@ -23,7 +23,7 @@ $line: #d1d1d4;
 
 // 프로토타입의 등장·선물 동작을 복원하고 야경은 3732:85100의 자동 전환에 맞춘다.
 @media (prefers-reduced-motion: no-preference) {
-  .pr-film img { animation: pr-arrive 2.5s ease-out both; }
+  .pr-film:not([data-fonts-pending]) img { animation: pr-arrive 2.5s ease-out both; }
   .pr-gift > img { animation: pr-hop 1.25s ease-in-out infinite; }
 }
 @keyframes pr-arrive {
@@ -80,6 +80,13 @@ $line: #d1d1d4;
   font-weight: 600;
   &:not(:lang(ko)) { letter-spacing: normal; }
   z-index: 2;
+}
+// 화면 밖으로 밀거나 display:none을 쓰면 레이아웃·글꼴 요청이 늦어진다.
+.pr-welcome.pr-lang[inert] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  overflow: hidden;
 }
 // 첫 방문과 MY 설정에서 같은 언어 선택 버튼을 사용한다.
 .pr-lang .pr-choices {

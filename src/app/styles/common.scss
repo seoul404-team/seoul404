@@ -1,16 +1,17 @@
 @use "./fonts/ranges";
+@use "./fonts/body-ranges";
 
 @mixin app-font($family, $weight, $name) {
   @font-face {
     font-family: $family;
     font-weight: $weight;
-    font-display: swap;
+    font-display: fallback;
     src: url("./fonts/#{$name}.woff2") format("woff2");
   }
   @font-face {
     font-family: $family;
     font-weight: $weight;
-    font-display: swap;
+    font-display: fallback;
     src: url("/v8/fonts/#{$name}.ttf") format("truetype");
     unicode-range: #{ranges.$extra};
   }
@@ -26,13 +27,20 @@
   font-family: Galmuri9;
   font-style: normal;
   font-weight: 400;
-  font-display: optional;
+  font-display: fallback;
   src: url("/v8/fonts/Galmuri9.woff2") format("woff2");
 }
 @font-face {
   font-family: Pretendard;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: fallback;
+  src: url("./fonts/PretendardVariable.woff2") format("woff2");
+}
+@font-face {
+  font-family: Pretendard;
+  font-weight: 100 900;
+  font-display: fallback;
+  unicode-range: #{body-ranges.$extra};
   src: url("../../features/games/engine/media/PretendardVariable.woff2") format("woff2");
 }
 :root {
@@ -169,6 +177,16 @@ a:active {
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+[data-fonts-fallback],
+[data-fonts-fallback] * {
+  font-family: system-ui, sans-serif !important;
+}
+[data-fonts-pending],
+[data-fonts-pending] dialog[open] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .app-shell {
   position: relative;
