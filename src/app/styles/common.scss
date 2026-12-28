@@ -133,9 +133,10 @@ button:active:not(:disabled),
 a:active {
   filter: brightness(0.92);
 }
+// 드래그한 글자는 내가 고른 포포에 맞춘 색으로 칠한다. 색은 Shell이 내려 준다.
 ::selection {
-  background-color: var(--interaction-lime);
-  color: #000;
+  background-color: var(--popo-mark, var(--interaction-lime));
+  color: var(--popo-marked, #000);
 }
 // 테두리가 놓이는 주변 배경에 맞춰 포커스 색상을 상속한다.
 .pr-splash, .pr-film, .st-talk, .st-comic, .ga-intro,

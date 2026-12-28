@@ -4,6 +4,7 @@ import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useGameStore } from "../../features/progress";
 import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
+import { popoTheme } from "../../shared/assets/popo";
 import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
 import { byId, useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
@@ -48,7 +49,7 @@ export function Shell() {
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
-    <div className="app-shell" lang={copy.lang} data-catalog-source={catalogSource}>
+    <div className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
       <main className="viewport" ref={ref} inert={!!tourPage}>
         <Outlet />
       </main>
