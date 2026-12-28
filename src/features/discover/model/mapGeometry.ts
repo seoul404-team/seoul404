@@ -116,13 +116,27 @@ function loadTile(id: string, signal: AbortSignal) {
 
 export type TileRequest = { x: number; y: number; zoom: number; size: number };
 
+function groundSource({ x, y, zoom }: Omit<TileRequest, "size">) {
+  const sourceZoom = zoom <= 11 ? 9 : zoom === 12 ? 11 : Math.min(14, Math.max(12, zoom - 3));
+  const divisions = 2 ** (zoom - sourceZoom);
+  return { divisions, id: [sourceZoom, Math.floor(x / divisions), Math.floor(y / divisions)].join("/") };
+}
+
+// 첫 지도에 필요한 원본만 워커 캐시에 넣는다. 실제 캔버스는 진입 후 그린다.
+export function prepareGround(tiles: Omit<TileRequest, "size">[]) {
+  const ids = new Set(tiles.map(tile => groundSource(tile).id));
+  for (const id of ids) {
+    if (!tileUrl(id).startsWith("/")) continue;
+    void Promise.resolve(loadTile(id, new AbortController().signal)).catch(() => {});
+  }
+}
+
 export async function paintTile(canvas: HTMLCanvasElement | OffscreenCanvas,
   { x, y, zoom, size }: TileRequest, signal: AbortSignal, onPaint?: () => void) {
   if (signal.aborted) return;
   if (typeof Path2D === "undefined") throw new Error("Canvas paths unavailable");
-  const sourceZoom = zoom <= 11 ? 9 : zoom === 12 ? 11 : Math.min(14, Math.max(12, zoom - 3));
-  const divisions = 2 ** (zoom - sourceZoom);
-  const paths = await loadTile([sourceZoom, Math.floor(x / divisions), Math.floor(y / divisions)].join("/"), signal);
+  const { id, divisions } = groundSource({ x, y, zoom });
+  const paths = await loadTile(id, signal);
   if (signal.aborted) return;
   // 기울어진 타일 경계에서 바탕이 비치지 않도록 각 변을 한 픽셀씩 연장한다.
   if (canvas.width !== size + 2 || canvas.height !== size + 2) canvas.width = canvas.height = size + 2;

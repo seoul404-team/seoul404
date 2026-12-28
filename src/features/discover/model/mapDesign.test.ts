@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { drawMapTile } from "./mapDesign";
+import { prepareGround } from "./mapGeometry";
 
 vi.mock("@mapbox/vector-tile", () => {
   function layer(kind: string, x: number, type = 3) {
@@ -70,6 +71,16 @@ it("이웃 타일이 원본 요청을 공유하고 취소된 캔버스에는 그
   expect(next.paint.size).toBe(3);
   await drawMapTile(target().canvas, 27960, 12693, 15, signal);
   expect(request).toHaveBeenCalledOnce();
+});
+
+it("첫 지도 준비와 실제 렌더링은 같은 원본을 공유하고 외부 타일을 미리 요청하지 않는다", async () => {
+  const first = { x: 27952, y: 12688, zoom: 15 };
+  prepareGround([first, { ...first, x: first.x + 1 }, { ...first, x: 1 }]);
+  const { canvas, paint } = target();
+  await drawMapTile(canvas, first.x, first.y, first.zoom, new AbortController().signal);
+  expect(request).toHaveBeenCalledOnce();
+  expect(request).toHaveBeenCalledWith("/v8/discovery/ground/12-3494-1586.mvt", expect.anything());
+  expect(paint.size).toBe(3);
 });
 
 it("원본 응답 오류가 나면 같은 위치를 다시 요청할 수 있다", async () => {
