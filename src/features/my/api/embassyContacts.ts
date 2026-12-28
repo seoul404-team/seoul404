@@ -1,55 +1,36 @@
 import snapshot from "../data/embassy.snapshot.json";
 
-type Translation = Record<string, string>;
+const initial: Record<string, string> = snapshot;
+const checked = new Map<string, { phone: string; at: number }>();
 
-export type EmbassyContact = {
-  purpose: "main" | "emergency";
-  channel: "phone" | "WhatsApp";
-  contact_type: string | null;
-  label_i18n: Translation;
-  phone: string;
-  hours_i18n: Translation | null;
-};
-
-function isTranslation(value: unknown): value is Translation {
-  return !!value && typeof value === "object" && !Array.isArray(value)
-    && Object.values(value).every(text => typeof text === "string");
+export function embassyPhone(iso2: string): string {
+  return checked.get(iso2)?.phone ?? initial[iso2];
 }
 
-function isContact(row: unknown): row is EmbassyContact {
-  if (!row || typeof row !== "object") return false;
-  const contact = row as Partial<EmbassyContact>;
-  return (contact.purpose === "main" || contact.purpose === "emergency")
-    && (contact.channel === "phone" || contact.channel === "WhatsApp")
-    && (contact.contact_type === null || typeof contact.contact_type === "string")
-    && isTranslation(contact.label_i18n)
-    && typeof contact.phone === "string" && !!contact.phone.trim()
-    && (contact.hours_i18n === null || isTranslation(contact.hours_i18n));
-}
-
-// 공개 RPC에서 확인한 96개국의 연락처를 첫 화면에 사용한다.
-const initial: Record<string, unknown> = snapshot;
-const checked = new Map<string, { rows: EmbassyContact[]; at: number }>();
-
-export function embassyContacts(iso2: string) {
-  const rows = checked.get(iso2)?.rows ?? initial[iso2];
-  return Array.isArray(rows) && rows.every(isContact) ? rows : undefined;
-}
-
-export function hasFreshEmbassyContacts(iso2: string) {
+export function hasFreshEmbassyPhone(iso2: string) {
   const entry = checked.get(iso2);
   return entry && Date.now() - entry.at < 5 * 60_000;
 }
 
-export async function fetchEmbassyContacts(iso2: string, signal: AbortSignal): Promise<EmbassyContact[]> {
+export async function fetchEmbassyPhone(iso2: string, signal: AbortSignal): Promise<string> {
   const { getSupabase } = await import("../../../shared/api/supabase");
   signal.throwIfAborted();
   const { data, error } = await getSupabase().client
     .rpc("seoul404_embassy_contacts", { p_iso2: iso2 })
-    .abortSignal(signal);
+    // 공개 RPC의 main을 emergency보다, phone을 WhatsApp보다 우선한다.
+    .select("purpose,channel,phone")
+    .order("purpose", { ascending: false })
+    .order("channel", { ascending: false })
+    .limit(1)
+    .abortSignal(signal)
+    .maybeSingle();
   if (error) throw error;
-  if (!Array.isArray(data) || !data.every(isContact)) throw new Error("Invalid embassy response");
+  if (data !== null && (typeof data?.phone !== "string" || !data.phone.trim())) {
+    throw new Error("Invalid embassy phone");
+  }
   signal.throwIfAborted();
-  checked.set(iso2, { rows: data, at: Date.now() });
-  return data;
+  // 운영 목록에 없는 국가도 CSV에서 확인한 기본 번호를 유지한다.
+  const phone = data === null ? embassyPhone(iso2) : data.phone.trim();
+  checked.set(iso2, { phone, at: Date.now() });
+  return phone;
 }

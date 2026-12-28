@@ -201,8 +201,20 @@ $lime:#d4fc4f;
 }
 .editor .options[data-pairs="true"]{max-height:289px}
 .editor .drawer{height:calc(clamp(326px,42cqh,430px) + var(--safe-bottom))}
-@font-face{font-family:RoomKR;src:url("/v8/fonts/Paperlogy-6SemiBold.ttf") format("truetype");font-display:swap}
-.editor:lang(ko),.editor:lang(ko) button{font-family:RoomKR,Paperlogy,sans-serif;font-synthesis:none}
+// 공통 Paperlogy 600에 없는 꾸미기 항목의 글자만 보충한다.
+@font-face {
+  font-family: "Room Extra";
+  src: url("./room-extra.woff2?inline") format("woff2");
+  font-weight: 600;
+  font-display: fallback;
+}
+.editor:lang(ko), .editor:lang(ko) button, .editor:lang(ko) .meta strong,
+.editor:lang(ko) :global(.rm-tools) .modes button {
+  font-family: "Room Extra", var(--font-title);
+  font-weight: 600;
+  font-synthesis: none;
+}
+.editor .thumb { content-visibility: auto; }
 
 /* Keep the stage above the catalog on short desktop windows. */
 @media(min-width:480px){
