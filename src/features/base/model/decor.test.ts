@@ -1,5 +1,14 @@
 import { expect, it } from "vitest";
-import { availableDecor } from "./decor";
+import { availableDecor, decor, itemGroup, numberOf, slot } from "./decor";
+
+it("이름으로 찾은 분류와 번호가 기존 목록의 첫 위치와 일치한다", () => {
+  for (const name of [...decor.flat(), "포포", "flip:빈백", ""]) {
+    const group = decor.findIndex(items => items.includes(name));
+    expect(itemGroup(name)).toBe(group);
+    expect(numberOf(name)).toBe(decor[group]?.indexOf(name) ?? -1);
+  }
+  expect(slot("한복")).toBe(10);
+});
 
 it("획득 기록이 없는 보상과 그 회전 정보는 이전 배치에 남아 있어도 표시하지 않는다", () => {
   const items = ["자물쇠", "flip:자물쇠", "한복", "빈백", "flip:빈백", "빈백"];

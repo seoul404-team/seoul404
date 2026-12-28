@@ -2,6 +2,27 @@ import { expect, it } from "vitest";
 import { decor } from "./decor";
 import { arrange, constrain, equip, nextDirection, sprites, toolbarCenter } from "./room";
 
+it("저장 좌표가 섞인 방에서도 가구와 러그, 벽 소품을 같은 순서와 좌표로 배치한다", () => {
+  const items = ["민트 소파", "빈백", "망원경", "원목 책상", "머그컵", "원형 러그",
+    "서울 지도", "달력", "포스터", "벽시계", "서울 네온", "flip:빈백", "자물쇠"];
+  const room = arrange(items, {
+    popoDirection: 7,
+    props: {
+      "원목 책상": { x: 317, y: 394, direction: 0 },
+      머그컵: { x: 317, y: 342, direction: 3 },
+      포포: { x: 120, y: 380, direction: 0 },
+    },
+  });
+  expect(room.props).toMatchObject({
+    "민트 소파": { x: 248, y: 477, direction: 0 },
+    빈백: { x: 44, y: 513, direction: 4 },
+    머그컵: { x: 317, y: 353, direction: 3 },
+    "원형 러그": { x: 215, y: 441, direction: 0 },
+    "서울 네온": { x: 179, y: 120, direction: 0 },
+    자물쇠: { x: 389, y: 447, direction: 0 },
+  });
+});
+
 it("가구와 서울템을 모두 놓아도 초기 위치가 겹치지 않고, 하나를 빼도 나머지는 그대로다", () => {
   const items = [...decor[1], ...decor[2]];
   expect(Object.keys(sprites).sort()).toEqual([...items].sort());
