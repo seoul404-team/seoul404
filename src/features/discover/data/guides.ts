@@ -1,3 +1,4 @@
+import { quickGuides } from "./quickGuides";
 import type { GameCode } from "../../games";
 
 type GuideData = {
@@ -48,7 +49,7 @@ export const guides: GuideData[] = [
     id: "cash",
     label: "계산하기",
     title: "시장에서 현금 내기",
-    type: "결제",
+    type: "쇼핑·결제",
     steps: [
       ["현금 찾기", "Global 표시가 있는 ATM이면 해외 카드도 돼요"],
       ["가격표 보기", "2,000이라고 쓰여 있으면 2천 원이에요"],
@@ -89,7 +90,7 @@ export const guides: GuideData[] = [
     id: "store",
     label: "편의점",
     title: "편의점 이용하기",
-    type: "문화",
+    type: "생활",
     steps: [
       ["물건 고르기", "계산대로 가져가요"],
       ["봉투 요청하기", "봉투 한 장 주세요."],
@@ -111,7 +112,7 @@ export const guides: GuideData[] = [
     id: "sim",
     label: "유심 · 와이파이 켜기",
     title: "유심 · 와이파이 켜기",
-    type: "문화",
+    type: "생활",
     steps: [
       ["여행용 유심 확인하기", "통신사의 안내에 따라 유심이나 eSIM을 설치해요"],
       ["회선 선택하기", "설정에서 모바일 데이터를 사용할 회선을 골라요"],
@@ -123,7 +124,7 @@ export const guides: GuideData[] = [
     id: "tax",
     label: "세금 환급 받기",
     title: "세금 환급 받기",
-    type: "결제",
+    type: "쇼핑·결제",
     steps: [
       ["표시 찾기", "매장에 Tax Free 표시가 있는지 확인해요"],
       ["직원에게 묻기", "이 상품은 세금 환급이 되나요?"],
@@ -135,11 +136,12 @@ export const guides: GuideData[] = [
     id: "restroom",
     label: "화장실 찾기",
     title: "화장실 찾기",
-    type: "문화",
+    type: "생활",
     steps: [
       ["위치 묻기", "화장실이 어디예요?"],
       ["이용 방법 묻기", "비밀번호가 있나요?"],
     ],
     tip: "지하철역 안에서는 화장실 표지를 따라가세요.",
   },
+  ...quickGuides,
 ];

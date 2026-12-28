@@ -1,3 +1,4 @@
+import { quickTranslations } from "./quickGuides";
 import { common, languages, languageKey } from "../../../shared/i18n";
 import { catalogLabel } from "../../../shared/i18n/catalog";
 
@@ -116,11 +117,36 @@ const translations: Record<string, [string, string, string]> = {
   "근처 식당 2분": ["Nearby restaurant · 2 min", "近くの飲食店まで2分", "附近餐厅 · 2分钟"],
   "게임으로 연습해 봐요": ["Practice in a game", "ゲームで練習しよう", "用游戏练习"],
   "긴급 연락처": ["Emergency contacts", "緊急連絡先", "紧急联系方式"],
+  "지금 바로 필요한 도움": ["Quick help","すぐに役立つ情報","快捷帮助"],
+  "추천 지역 선택": ["Choose an area", "エリアを選択", "选择区域"],
+  "전체 가이드": ["All guides","すべてのガイド","全部指南"],
+  "검색 결과": ["Results","検索結果","搜索结果"],
+  "화장실": ["Restroom","トイレ","洗手间"],
+  "교통카드 충전": ["Top up","チャージ","交通卡充值"],
+  "분실물": ["Lost items","忘れ物","失物"],
+  "약국": ["Pharmacy","薬局","药店"],
+  "쇼핑·결제": ["Shopping & payment","買い物・支払い","购物与支付"],
+  "생활": ["Daily life","暮らし","生活"],
+  "먼저 확인해요": ["Before you ask","まず確認","事先确认"],
+  "이렇게 말해요": ["What to say","こう伝えよう","这样说"],
+  "해방촌 신흥시장": ["Haebangchon Sinheung Market","解放村の新興市場","解放村新兴市场"],
+  "명동역": ["Myeongdong Station","明洞駅","明洞站"],
+  "망원시장": ["Mangwon Market","望遠市場","望远市场"],
+  "망원역": ["Mangwon Station","望遠駅","望远站"],
+  "메뉴 선택부터 결제까지": ["From menu to checkout","メニュー選択から支払いまで","从选餐到付款"],
+  "일회용 승차권 발급": ["Single-journey ticket","一回用乗車券の購入","购买单程票"],
+  "가격 확인과 거스름돈 받기": ["Prices and change","値段とおつりの確認","确认价格和找零"],
+  "노선 방향과 개찰구 이용": ["Directions and gates","方面と改札口","方向和闸机"],
+  "목적지 전달과 요금 결제": ["Destination and fare","行き先と支払い","目的地和车费"],
+  "상품 계산과 봉투 요청": ["Checkout and bags","会計と袋","结账和购物袋"],
+  "데이터 회선과 무선 인터넷": ["Mobile data and Wi-Fi","データ通信とWi-Fi","移动数据和无线网络"],
+  "환급 대상과 서류 확인": ["Eligibility and documents","対象と必要書類","退税资格和材料"],
+  "위치와 비밀번호 묻기": ["Location and access code","場所と暗証番号","位置和密码"],
 };
 
 export function guideCopy(language: string) {
   const key = languageKey(language);
   const index = languages.indexOf(key);
-  const tr = (value: string) => translations[value]?.[index - 1] ?? catalogLabel(value, index);
+  const tr = (value: string) => translations[value]?.[index - 1] ?? quickTranslations[value]?.[index - 1] ?? catalogLabel(value, index);
   return { ...common[key], tr };
 }
