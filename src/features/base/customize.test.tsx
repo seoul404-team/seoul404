@@ -27,6 +27,45 @@ async function openEditor() {
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
 
+it("기지에서 현재 선택한 언어에 필요한 꾸미기 글꼴만 미리 준비한다", async () => {
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ ...initialState(), language: "English" }));
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  const loadFont = vi.fn().mockResolvedValue([]);
+  const fonts = { ready: Promise.resolve(), load: loadFont };
+  Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+  try {
+    render(<RouterProvider router={router} />);
+    await act(async () => { await fonts.ready; });
+    expect(loadFont).not.toHaveBeenCalled();
+    for (const [language, expected] of [
+      ["한국어", ['600 14px "Room Extra"']],
+      ["日本語", ['600 15px "Room JP"', '700 14px "Room JP"']],
+      ["中文", []], // 중국어 가변 글꼴은 기지와 꾸미기에서 같은 파일을 쓴다.
+    ] as const) {
+      loadFont.mockClear();
+      await act(async () => { result.current.update({ language }); });
+      expect(loadFont.mock.calls.flat()).toEqual(expected);
+    }
+  } finally {
+    Reflect.deleteProperty(document, "fonts");
+    router.dispose();
+  }
+});
+
+it("첫 가구는 요청 없이 원본을 표시하고 나머지는 스크롤에 맞춰 불러온다", async () => {
+  const router = await openEditor();
+  const thumbnails = [...document.querySelectorAll<HTMLImageElement>('button[data-group="2"] img')];
+  expect(thumbnails).toHaveLength(98);
+  for (const [i, img] of thumbnails.entries()) {
+    expect(img.getAttribute("loading")).toBe(i < 12 ? "eager" : "lazy");
+    expect(img.src).toMatch(i < 12 ? /^data:image\/png;base64,/ : /\/v8\/studio\/2-\d+\.png$/);
+  }
+  fireEvent.click(thumbnails[0]);
+  expect(document.querySelector<HTMLImageElement>('.rm-prop[data-kind="2"] img')?.src).toBe(thumbnails[0].src);
+  router.dispose();
+});
+
 it("방에서 다시 누르면 편집할 수 있고 목록에서 다시 누르면 배치가 해제된다", async () => {
   const router = await openEditor();
   click("가구");

@@ -76,9 +76,9 @@ function surfaceRatio(n:string){
  const group=catalogGroup(2,numberOf(n));
  return group==="책상"?.26:group==="테이블"?.2:undefined;
 }
-function anchors(n:string,p:Placement,props:Room["props"],shelf:number){
- const [w,h]=dimensions(n);
+function anchors(n:string,p:Placement,props:Room["props"],shelf:number,size=dimensions(n)){
  if(!portable(n))return [];
+ const [w,h]=size;
  const points:Placement[]=[];
  if(w<=63&&h<=60)for(const [i,cx] of [68,362].entries()){
    if(shelf&&shelf!==i+1||Math.abs(p.x-cx)>34)continue;
@@ -95,19 +95,33 @@ function anchors(n:string,p:Placement,props:Room["props"],shelf:number){
  return points;
 }
 export function fit(name:string,p:Placement,props:Room["props"]={},shelf=0):Placement{
- const [w,h]=dimensions(name);
+ return fitWithSize(name,p,props,shelf,dimensions(name));
+}
+function fitWithSize(name:string,p:Placement,props:Room["props"],shelf:number,size:number[]):Placement{
+ const [w,h]=size;
  const round=(n:number)=>Math.round(n/3)*3;
  const x=limit(round(p.x-215)+215,215-3*Math.floor((213-w/2)/3),215+3*Math.floor((213-w/2)/3));
  const direction=validDirection(p.direction);
- const candidates=anchors(name,{x,y:p.y,direction},props,shelf)
+ const candidates=anchors(name,{x,y:p.y,direction},props,shelf,size)
     .filter(point=>Math.abs(point.y-p.y)<=23).sort((a,b)=>Math.abs(a.y-p.y)-Math.abs(b.y-p.y));
  if(candidates.length)return candidates[0];
- const min=onWall(name)?85+h/2:floorMin(name,x,shelf);
- const max=(onWall(name)?362:stage.height)-h/2;
+ const wall=onWall(name);
+ const min=wall?85+h/2:floorMin(name,x,shelf,w,h);
+ const max=(wall?362:stage.height)-h/2;
  const y=limit(round(p.y),3*Math.ceil(min/3),3*Math.floor(max/3));
  return {x:Math.round(x),y,direction};
 }
 export const constrain=(p:Placement)=>fit("빈백",p);
+
+// 기존 배치 순서대로 후보를 만들고, 빈자리를 찾으면 나머지 계산을 생략한다.
+function* positions(poses:number[][], floor:boolean, h:number) {
+ yield* poses;
+ for(let k=0;k<(floor?207:132);k++)yield floor
+   ?[17+(k%23)*18,474-Math.floor(k/23)*9-h/2]
+   :[40+(k%11)*35,105+Math.floor(k/11)*31];
+ if(floor)for(let k=0;k<9*13;k++)yield [23+(k%13)*32,510+Math.floor(k/13)*39-h/2];
+}
+
 export function arrange(items:string[],saved?:Room):Room {
  const props:Room["props"]={};
  const movable=items.filter(n=>[1,2,5].includes(itemGroup(n)));
@@ -123,35 +137,37 @@ export function arrange(items:string[],saved?:Room):Room {
  for(const n of movable){
  if(props[n])continue;
  const g=itemGroup(n);
- const [w,h]=dimensions(n);
- const wall=onWall(n);
- const poses=isRug(n)?[[215,440],[125,435],[310,435]]:wall?[[84,163],[351,151],[129,282],[287,288]]:[[113,439-h/2],[317,439-h/2],[50,465-h/2],[380,465-h/2],[153,470-h/2],[277,470-h/2],[215,420-h/2]];
+ const size=dimensions(n),[w,h]=size;
+ const wall=onWall(n),rug=isRug(n);
+ const poses=rug?[[215,440],[125,435],[310,435]]:wall?[[84,163],[351,151],[129,282],[287,288]]:[[113,439-h/2],[317,439-h/2],[50,465-h/2],[380,465-h/2],[153,470-h/2],[277,470-h/2],[215,420-h/2]];
  // Floor furniture must start on the deck, even when the room is crowded.
  const floor=g===2||g===5&&!wall;
- const candidates=Array.from({length:floor?207:132},(_,k)=>floor
-   ?[17+(k%23)*18,474-Math.floor(k/23)*9-h/2]
-   :[40+(k%11)*35,105+Math.floor(k/11)*31]);
- const foreground=floor?Array.from({length:9*13},(_,k)=>
-   [23+(k%13)*32,510+Math.floor(k/13)*39-h/2]):[];
- const all=[...poses,...candidates,...foreground].map(([x,y])=>fit(n,{x,y,direction:items.includes("flip:"+n)?4:0},{},shelf));
+ const direction=items.includes("flip:"+n)?4:0;
  const others=Object.entries(props);
  if(!props.포포)others.push(["포포",{x:215,y:363,direction:0}]);
+ const bounds=others.map(([key,pos])=>{
+   const [a,b]=dimensions(key);
+   return {pos, sameLayer:rug===isRug(key), dx:(a+w)/2+3, dy:(b+h)/2+3, weight:key==="포포"?6:1};
+ });
  const cost=(p:Placement)=>{
    let score=0;
-   for(const [key,pos] of others){
+   for(const {pos,sameLayer,dx,dy,weight} of bounds){
      if(pos.x===p.x&&pos.y===p.y)score+=10000;
-     if(isRug(n)!==isRug(key))continue;
-     const [a,b]=dimensions(key);
-     const dx=Math.max(0,(a+w)/2+3-Math.abs(p.x-pos.x));
-     const dy=Math.max(0,(b+h)/2+3-Math.abs(p.y-pos.y));
-     score+=dx*dy/(w*h)*(key==="포포"?6:1);
+     if(!sameLayer)continue;
+     const overlapX=Math.max(0,dx-Math.abs(p.x-pos.x));
+     const overlapY=Math.max(0,dy-Math.abs(p.y-pos.y));
+     score+=overlapX*overlapY/(w*h)*weight;
    }
    if(floor&&(p.x<112||p.x>318)&&p.y+h/2<414)score+=.25;
    return score;
  };
- let best=all[0],min=Infinity;
- for(const point of all){const score=cost(point);if(score<min){best=point;min=score}if(!score)break}
- props[n]=best;
+ let min=Infinity;
+ for(const [x,y] of positions(poses,floor,h)){
+   const point=fitWithSize(n,{x,y,direction},{},shelf,size);
+   const score=cost(point);
+   if(score<min){props[n]=point;min=score}
+   if(!score)break;
+ }
  }
  return {props,popoDirection:validDirection(saved?.popoDirection)};
 }
@@ -162,8 +178,7 @@ export function equip(items:string[],name:string){
 }
 export const toolbarCenter=({x,y}:Placement)=>({x:limit(x,95,335),y:y<190?y+70:y-70});
 
-function floorMin(n:string,x:number,shelf:number){
- const [w,h]=dimensions(n);
+function floorMin(n:string,x:number,shelf:number,w:number,h:number){
  const byShelf=((shelf===0||shelf===1)&&x-w*.37<104)||((shelf===0||shelf===2)&&x+w*.37>326);
  const baseline=byShelf?414:391;
  if(n==="포포")return x<148||x>282?354:333;
