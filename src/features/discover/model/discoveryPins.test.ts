@@ -120,3 +120,23 @@ it("같은 건물 윤곽을 사용하고 화면에 보이는 면적에 따라 �
   expect(values.at(-1)).toBe(1);
   expect(values.every((value, i) => i === 0 || value > values[i - 1])).toBe(true);
 });
+
+it("건물은 타일 중심 좌표가 속한 권역의 색을 따르고 권역 밖에서는 기존 색을 유지한다", () => {
+  function paletteAt(point: { lat: number; lng: number }) {
+    const { x, y } = project(point, 14);
+    const col = Math.floor(x / 256), row = Math.floor(y / 256);
+    const tile = new Int16Array([
+      Math.round((x - col * 256) * 16), Math.round((y - row * 256) * 16),
+      60, 4 * 256 + 12, 90, 130, 150, 130, 150, 190, 90, 190,
+    ]);
+    return decodeBuildings(col + "-" + row, tile.buffer)[0].palette;
+  }
+  const palettes = ["coex", "tower", "market", "forest", "euljiro-01"].map(id => paletteAt(publicPoints.get(id)!));
+  expect(new Set(palettes.map(p => p.roof)).size).toBe(5);
+  for (const palette of palettes) {
+    expect(new Set(Object.values(palette)).size).toBe(3);
+    expect(palette.roof).not.toBe("#e5e9ec");
+  }
+  expect(paletteAt({ lat: 37.49, lng: 127.04 })).toEqual({ roof: "#e5e9ec", dark: "#a8b3be", light: "#c3ccd4" });
+  expect(paletteAt({ lat: 37.5451, lng: 126.8962 })).toEqual(palettes[2]);
+});

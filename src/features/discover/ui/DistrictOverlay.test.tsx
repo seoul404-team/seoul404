@@ -77,3 +77,16 @@ it("거리 단위로 확대하면 권역색이 사라지고 축소하면 다시 
   rerender(<DistrictOverlay view={project(coex, 13)} size={size} />);
   expect(container.querySelector('[data-district="gangnam"]')).toBeTruthy();
 });
+
+it.each(districts)("발견 지도에서 %s 권역의 색 농도는 최대 확대까지 유지된다", async (area, placeId, color) => {
+  const center = publicPoints.get(placeId)!;
+  const { container, rerender } = render(<DistrictOverlay view={project(center, 12)} size={size} fixed />);
+  const svg = container.querySelector("svg")!;
+  expect(svg.querySelector(`[data-district="${area}"]`)?.getAttribute("fill")).toBe(color);
+  const initial = await colorAtPlace(svg, project(center, 12), placeId, color);
+  for (const zoom of [14.5, 16, 19]) {
+    const view = project(center, zoom);
+    rerender(<DistrictOverlay view={view} size={size} fixed />);
+    expect(await colorAtPlace(svg, view, placeId, color)).toBe(initial);
+  }
+});
