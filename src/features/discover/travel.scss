@@ -7,63 +7,12 @@ $line: #d1d1d4;
     font-size: 16px;
     margin: $space-section 0 $space-row;
   }
-  > p {
-    font-size: 14px;
-    margin: 10px 0 20px 72px;
-  }
   .tv-actions {
     grid-template-columns: 1fr 1fr;
     padding: 24px 0 0;
   }
   .tv-actions .v-btn {
     font-size: 14px;
-  }
-}
-.tv-metrics {
-  display: flex;
-  gap: 8px;
-  span {
-    background: white;
-    border: 1px solid $line;
-    border-radius: 12px;
-    padding: 5px 10px;
-    font-size: 12px;
-  }
-}
-.tv-stop {
-  display: grid;
-  grid-template-columns: 50px 1fr;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: $space-row;
-  > strong {
-    position: relative;
-    font-weight: 600;
-    font-size: 15px;
-    text-align: center;
-  }
-  small {
-    position: absolute;
-    left: 0;
-    top: 46px;
-    width: 100%;
-    color: $gray;
-    font-size: 12px;
-    font-weight: 400;
-    &:before,
-    &:after {
-      content: "";
-      display: block;
-      margin: 4px auto;
-      height: 16px;
-      width: 0;
-      border-left: 3px dotted $line;
-    }
-    &:before {
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-    }
   }
 }
 .tv-near {
@@ -201,11 +150,6 @@ $line: #d1d1d4;
   .tv-list .tv-filters {
     margin-left: -16px;
     margin-right: -16px;
-  }
-  .tv-stop .tv-thumb {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
   }
 }
 
