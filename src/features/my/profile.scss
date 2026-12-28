@@ -44,6 +44,8 @@ $line: #d1d1d4;
   border-radius: 50%;
   background: var(--popo-accent);
   color: var(--popo-pencil);
+  // 카드나 사진 배경이 어떤 색이어도 아이콘이 묻히지 않게 한다.
+  box-shadow: 0 0 0 2px white;
 }
 .pr-pass {
   display: flex;
