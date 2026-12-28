@@ -1,3 +1,4 @@
+import { studioLabel } from "./studio";
 import { common, languageKey, languages } from "../../../shared/i18n";
 
 import { catalogLabel, type Labels } from "../../../shared/i18n/catalog";
@@ -47,6 +48,22 @@ const text = {
   count: ["꾸민 물건 #개", "Items placed: #", "配置したアイテム：# 個", "已布置 # 件物品"],
   tabs: ["착용/기념품/가구/벽지/바닥", "Outfits/Souvenirs/Furniture/Walls/Floor", "着せ替え/お土産/家具/壁紙/床", "装扮/纪念品/家具/壁纸/地板"],
   tips: ["별을 4개 모을 때마다 하나씩 열려요/기념품은 게임을 깨면 하나씩 받아요/가구를 원하는 곳에 놓아 보세요/벽지를 누르면 바로 미리 보여요/바닥을 누르면 바로 미리 보여요", "Unlock an outfit every 4 stars./Clear a game to earn a souvenir./Drag furniture to place it./Tap a wallpaper to preview it./Tap a floor to preview it.", "星を 4 個集めるごとに衣装が開放されます。/ゲームをクリアするとお土産がもらえます。/家具を好きな場所に置いてみよう。/壁紙をタップしてプレビュー。/床をタップしてプレビュー。", "每集齐 4 颗星解锁一件装扮。/每通关一个游戏就能获得一件纪念品。/把家具拖到喜欢的位置。/点击壁纸即可预览。/点击地板即可预览。"],
+  kit: ["# 게임을 모두 깨면 세트가 열려요.", "Clear all games in # to unlock the set.", "#の全ゲームをクリアして開放。", "通关#的全部游戏即可解锁。"],
+  finale: ["16개 게임을 모두 깨면 열려요.", "Clear all 16 games to unlock.", "全16ゲームクリアで開放。", "通关全部16个游戏即可解锁。"],
+  collapse: ["접기","Collapse","閉じる","收起"],
+  expand: ["펼치기","Expand","開く","展开"],
+  undo: ["되돌리기","Undo","元に戻す","撤销"],
+  redo: ["다시 실행","Redo","やり直す","重做"],
+  placedOnly: ["배치됨","Placed","配置中","已放置"],
+  owned: ["보유만","Owned","所持のみ","已拥有"],
+  more: ["소품/창밖/진열장/소재/시간/의상/창틀","Decor/View/Shelves/Finish/Time/Clothes/Frame","雑貨/景色/棚/素材/時間/衣装/窓枠","摆件/窗景/展柜/材质/时间/服装/窗框"],
+  details: ["소품을 드래그해 원하는 곳에 놓으세요/창밖 풍경을 골라 보세요/진열장 위치와 소재를 골라 보세요/진열장 소재/서울 시각/의상/창틀을 골라 보세요","Drag to place/Choose the view/Choose shelves/Finish/Seoul time/Clothes/Choose a frame","ドラッグして配置/窓の景色/棚を選択/素材/ソウル時間/衣装/窓枠","拖放物品/选择窗景/展柜位置和材质/材质/首尔时间/服装/窗框"],
+  closet: ["포포 옷장","Wardrobe","ポポの服","波波衣橱"],
+  roomMode: ["방 꾸미기","Room","部屋","房间装饰"],
+  accessories: ["액세서리","Accessories","小物","配饰"],
+  seoulTime: ["서울 시각","Seoul time","ソウル時間","首尔时间"],
+  central: ["포포 가운데로","Center Popo","ポポを中央へ","波波居中"],
+  bare: ["벗기기","Clear","外す","脱下"],
   directions: ["정면/왼쪽 앞/왼쪽/왼쪽 뒤/뒷면/오른쪽 뒤/오른쪽/오른쪽 앞", "Front/Front left/Left/Back left/Back/Back right/Right/Front right", "正面/左前/左/左後ろ/背面/右後ろ/右/右前", "正面/左前/左侧/左后/背面/右后/右侧/右前"],
 } satisfies Record<string, Labels>;
 
@@ -56,9 +73,9 @@ export function baseCopy(language: string) {
   const t = (id: keyof typeof text, value: string | number = "") => text[id][index].replace("#", String(value));
   return {
     ...common[key], t,
-    label: (id: string) => catalogLabel(id, index),
-    tabs: t("tabs").split("/"),
-    tips: t("tips").split("/"),
+    label: (id: string) => studioLabel(id, index) ?? catalogLabel(id, index),
+    tabs: (t("tabs")+"/"+t("more")).split("/"),
+    tips: (t("tips")+"/"+t("details")).split("/"),
     directions: t("directions").split("/"),
   };
 }

@@ -1,11 +1,12 @@
 import { baseCopy } from "../data/copy";
 import { useRef, type PointerEvent } from "react";
 import { asset } from "../../../shared/assets/room";
-import { useGameStore, type Placement } from "../../progress";
-import { itemGroup } from "../model/decor";
-import { constrain, directions, sprites, stage, toolbarCenter } from "../model/room";
+import { useGameStore, type Placement, type Room } from "../../progress";
+import { artwork, itemGroup } from "../model/decor";
+import { displayItem, dragTarget, dimensions, directions, modelY, sprites, stage, toolbarCenter } from "../model/room";
 
 export function RoomSprite({ name, direction = 0 }: { name: string; direction?: number }) {
+  if (sprites[name] === "studio" || itemGroup(name) === 5) return <img alt="" draggable={false} src={artwork(name)} style={{width:"100%",height:"100%",objectFit:"contain",imageRendering:"pixelated",transform: direction >= 4 ? "scaleX(-1)" : undefined}} />;
   return (
     <span
       className="rm-object"
@@ -23,6 +24,7 @@ type Drag = {
   clientX: number;
   clientY: number;
   scale: number;
+  screenY: number;
   start: Placement;
   moved: boolean;
 };
@@ -40,6 +42,8 @@ export type RoomEditor = {
   move: (name: string, position: Placement) => void;
   turn: (name: string) => void;
   remove: (name: string) => void;
+  drag: (active: boolean) => void;
+  drop: (name: string) => void;
   info: (name: string) => void;
 };
 
@@ -79,15 +83,29 @@ export function RoomItem({
   name,
   position,
   editor,
+  children,
+  props,shelf,edge=stage.height,
+  dress,
+  description,
+  active,
 }: {
+  props:Room["props"]; shelf:number; edge?:number;
+  children?: React.ReactNode;
+  dress?: boolean;
+  description?: string;
+  active?: boolean;
   name: string;
   position: Placement;
   editor?: RoomEditor;
 }) {
   const copy = baseCopy(useGameStore().state.language);
   const drag = useRef<Drag | null>(null);
-  const selected = editor?.selected === name;
-  const { x, y, direction } = position;
+  const selected = active ?? editor?.selected === name;
+  const cat = name === "포포";
+  const [width,height] = dimensions(name);
+  const skipClick = useRef(false);
+  const {x,direction}=position;
+  const {y,z}=displayItem(name,position,props,shelf,edge);
 
   function start(e: PointerEvent<HTMLButtonElement>) {
     if (!editor || drag.current || e.button !== 0) return;
@@ -101,8 +119,10 @@ export function RoomItem({
       clientY: e.clientY,
       scale: stage.width / width,
       start: position,
+      screenY: y,
     };
-    editor.select(name);
+    skipClick.current = false;
+    if (!cat) editor.select(name);
   }
 
   function move(e: PointerEvent<HTMLButtonElement>) {
@@ -112,14 +132,15 @@ export function RoomItem({
     const dy = e.clientY - d.clientY;
     // 선택할 때 손가락이 살짝 흔들려도 물건이 움직이지 않게 합니다.
     if (!d.moved && Math.hypot(dx, dy) < tapSlop) return;
+    if (!d.moved) { editor?.select(name); editor?.drag(true); }
     d.moved = true;
     editor?.move(
       name,
-      constrain({
+      dragTarget(name,{
         ...d.start,
         x: d.start.x + dx * d.scale,
-        y: d.start.y + dy * d.scale,
-      }),
+        y: dy===0 ? d.start.y : modelY(name,d.screenY+dy*d.scale,edge),
+      },props,shelf),
     );
   }
 
@@ -127,25 +148,34 @@ export function RoomItem({
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     if (e.type === "pointerup") move(e);
-    else if (d.moved) editor?.move(name, d.start);
+    else if (d.moved) editor?.move(name,dragTarget(name,d.start,props,shelf));
+    if (d.moved) {
+      skipClick.current = true;
+      editor?.drag(false);
+      if (e.type === "pointerup") editor?.drop(name);
+    }
     drag.current = null;
   }
 
-  const menu = toolbarCenter(position);
-  return (
+  const menu = toolbarCenter({...position,y});
+  return (<>
     <div
-      className="rm-prop"
+      className={"rm-prop" + (cat?" rm-pet":"")} data-kind={itemGroup(name)}
       data-direction={direction}
       data-below={menu.y > y}
-      style={{ left: x, top: y, zIndex: selected ? 500 : y + 33 }}
+      style={{ left: x, top: y, width, height, zIndex:z }}
     >
       <button
         type="button"
-        aria-label={copy.t("placed", copy.label(name))}
-        aria-description={copy.directions[direction]}
+        aria-label={cat ? copy.t(dress?"turn":"popo") : copy.t("placed", copy.label(name))}
+        aria-description={description ?? copy.directions[direction]}
         aria-pressed={selected}
         disabled={!editor}
-        onClick={() => editor?.select(name)}
+        onClick={() => {
+          if (skipClick.current) { skipClick.current=false; return; }
+          if (cat && dress && selected) editor?.turn(name);
+          else editor?.select(name);
+        }}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={finish}
@@ -157,11 +187,11 @@ export function RoomItem({
           e.preventDefault();
           editor.select(name);
           const step = e.shiftKey ? 12 : 3;
-          editor.move(name, constrain({ ...position, x: x + delta[0] * step, y: y + delta[1] * step }));
+          editor.move(name,dragTarget(name,{...position,x:x+delta[0]*step,y:y+delta[1]*step},props,shelf));
         }}
       >
-        <RoomSprite name={name} direction={direction} />
-        {selected && (
+        {children ?? <RoomSprite name={name} direction={direction} />}
+        {selected && !cat && (
           <span className="rm-selection" aria-hidden="true">
             <i />
             <i />
@@ -170,7 +200,10 @@ export function RoomItem({
           </span>
         )}
       </button>
-      {selected && <Actions editor={editor} name={name} turn offset={`min(${menu.x - x}px, 100cqw - ${x + 93}px)`} />}
     </div>
+    {selected && editor && !dress && <div className="rm-context" style={{position:"absolute",left:menu.x,top:menu.y>y?y+height/2+62:y-height/2,zIndex:10000}}>
+      <Actions editor={editor} name={cat ? undefined : name} turn/>
+    </div>}
+    </>
   );
 }
