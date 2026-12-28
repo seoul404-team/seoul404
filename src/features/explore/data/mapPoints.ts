@@ -38,10 +38,16 @@ export const toMapPosition = ({ x, y }: { x: number; y: number }) => ({
 });
 export const mapPosition = (code: GameCode) => toMapPosition(stop(code));
 
+// 인트로는 불시착한 우주선 위, 엔딩은 길이 끝나는 5-4 위에서 다시 본다.
+export const filmSpots = {
+  intro: toMapPosition({ x: 314, y: 3334 }),
+  ending: toMapPosition({ x: 254, y: 744 }),
+};
+
 // 동네마다 첫 게임 옆 대사, 마지막 게임 옆 컷씬 말풍선이 놓일 자리. 길이 없는 쪽으로 비켜 둔다.
 const bubbles: Record<"talk" | "comic", [x: number, y: number][]> = {
-  talk: [[-44, -30], [47, -12], [44, -30], [-44, -30], [44, -30]],
-  comic: [[-44, -30], [-44, -30], [-44, -30], [44, -30], [44, -30]],
+  talk: [[-50, -34], [53, -14], [50, -34], [-50, -34], [50, -34]],
+  comic: [[-50, -34], [-50, -34], [-50, -34], [50, -34], [50, -34]],
 };
 export function bubbleSpot(kind: "talk" | "comic", chapter: number) {
   const list = games.filter((game) => game.chapter === chapter);

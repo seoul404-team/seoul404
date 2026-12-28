@@ -22,10 +22,12 @@ async function visit(pathname: string, state?: unknown) {
 const getFog = () => parseFloat(document.querySelector<HTMLElement>(".ga-fog")!.style.height);
 const getPoint = (index: number) => screen.getByRole("button", { name: gameTitle(games[index]) });
 
-const setFog = async (value: boolean) => {
+const setOpenAll = async (value: boolean) => {
   const store = await import("../src/features/progress");
-  act(() => store.setFog(value));
+  act(() => store.setOpenAll(value));
 };
+const saved = () => JSON.parse(localStorage.getItem("seoul404:local-v9:1")!);
+const locked = () => games.filter((_, i) => getPoint(i).getAttribute("aria-disabled") === "true");
 
 it("기지의 게임하기에서 탐사 맵과 선택한 게임을 열고 뒤로 두 번이면 기지로 돌아온다", async () => {
   const router = await visit(paths.base);
@@ -108,43 +110,71 @@ it.each([true, false])("게임 내 나가기로 선택한 지점에 복귀하고
   router.dispose();
 });
 
-it("안개를 켜면 남산만, 끄면 16개 게임이 모두 열린다", async () => {
+it("처음에는 남산만 열리고, 남산을 모두 깨면 망원동 안개가 걷힌다", async () => {
   const router = await visit(paths.exploration);
-  const locked = () => games.filter((_, i) => getPoint(i).getAttribute("aria-disabled") === "true");
-  expect(locked()).toHaveLength(0);
-  expect(document.querySelector(".ga-fog")).toBeNull();
-  fireEvent.click(getPoint(6));
-  expect(screen.getByText("게임하러 가기").getAttribute("href")).toBe(href.tutorial(games[6].code));
-
-  // 고른 게임이 안개에 덮이면 남산으로 돌아간다.
-  fireEvent.click(screen.getByRole("button", { name: "안개", pressed: false }));
   expect(locked()).toEqual(games.filter((game) => game.chapter > 1));
-  expect(getPoint(0).getAttribute("aria-pressed")).toBe("true");
-  expect(screen.queryByText("게임하러 가기")).toBeNull();
   const height = getFog();
   fireEvent.click(getPoint(6));
   expect(getPoint(6).getAttribute("aria-pressed")).toBe("false");
   expect(screen.getByRole("status").textContent).toContain(gameTitle(games[6]) + " 단계는 안개에 덮여");
-  expect(router.state.location.pathname).toBe(paths.exploration);
+  expect(screen.getByRole("status").textContent).toContain("망원동까지 모두 깨면");
+  fireEvent.click(screen.getByText("지금 할 게임 보기"));
+  expect(screen.getByText("게임하러 가기").getAttribute("href")).toBe(href.tutorial("1-1"));
 
-  // 남산을 모두 깨도 안개는 그대로이고, 꺼야 열린다.
   const { finish } = await import("../src/features/progress");
   act(() => {
     for (const game of games.slice(0, 3)) finish(game, game.code, { stars: 1, score: 500, unit: "점" });
   });
-  expect(getFog()).toBe(height);
-  expect(locked()).toHaveLength(13);
-  fireEvent.click(screen.getByText("안개 끄기"));
+  expect(getFog()).toBeLessThan(height);
+  expect(locked()).toEqual(games.filter((game) => game.chapter > 2));
+  router.dispose();
+});
+
+it("전부 열기를 켜면 모두 열리고, 끄면 저장한 기록 그대로 돌아온다", async () => {
+  const { finish, useGameStore } = await import("../src/features/progress");
+  finish(games[0], "mine", { stars: 2, score: 500, unit: "m" });
+  const router = await visit(paths.exploration);
+  const before = saved();
+  const toggle = screen.getByRole("switch", { name: "전부 열기", checked: false });
+  fireEvent.click(getPoint(6));
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
   expect(locked()).toHaveLength(0);
   expect(document.querySelector(".ga-fog")).toBeNull();
+  expect(screen.getByText("48 / 48")).toBeTruthy();
   expect(screen.getByText("게임하러 가기").getAttribute("href")).toBe(href.tutorial(games[6].code));
-  expect(screen.getByText("3 / 48")).toBeTruthy();
+
+  // 켠 동안 한 게임은 저장하지 않지만 설정은 저장한다.
+  let store!: ReturnType<typeof useGameStore>;
+  function Probe() { store = useGameStore(); return null; }
+  render(<Probe />);
+  act(() => { finish(games[15], "demo", { stars: 1, score: 1, unit: "점" }); });
+  expect(store.state.runs[0].id).toBe("demo");
+  act(() => store.update({ sound: false, equipped: ["드론"] }));
+  expect(saved()).toEqual({ ...before, sound: false });
+
+  await act(() => router.navigate(href.result("demo")));
+  fireEvent.click(screen.getByRole("switch"));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
+  expect(await screen.findByText("2 / 48")).toBeTruthy();
+  expect(locked()).toHaveLength(13);
+  expect(store.state.runs.map((run) => run.id)).toEqual(["mine"]);
+  expect(saved()).toEqual({ ...before, sound: false });
+  router.dispose();
+});
+
+it("맵에서 전부 열기를 끄면 고른 게임도 열린 동네로 돌아온다", async () => {
+  await setOpenAll(true);
+  const router = await visit(paths.exploration, { code: "5-4" });
+  expect(getPoint(15).getAttribute("aria-pressed")).toBe("true");
+  await setOpenAll(false);
+  expect(getPoint(0).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByText("게임하러 가기")).toBeNull();
   router.dispose();
 });
 
 it("낮밤 버튼은 자동, 낮, 밤 순서로 돌고 화면을 옮겨도 유지된다", async () => {
   const router = await visit(paths.exploration);
-  fireEvent.click(screen.getByRole("button", { name: "안개" }));
   const night = () => document.querySelector(".ga-fog")!.hasAttribute("data-night");
   const button = screen.getByRole("button", { name: "맵 시간: 자동" });
   fireEvent.click(button);
@@ -167,19 +197,15 @@ it("열린 지점에는 받은 별만큼 Figma 별을 켜고 잠긴 지점에는
   const stars = (index: number) =>
     [...getPoint(index).querySelectorAll(".ga-stage-stars img")].map((img) => img.getAttribute("src"));
   expect(stars(0)).toEqual(["/v8/stars/star-48.svg", "/v8/stars/star-48.svg", "/v8/stars/empty-48.svg"]);
-  expect(stars(6)).toHaveLength(3);
-  await setFog(true);
-  expect(stars(0)).toHaveLength(3);
   expect(stars(6)).toHaveLength(0);
   router.dispose();
 });
 
 it.each([href.tutorial("2-1"), href.play("2-3"), href.play("5-4"), paths.exploration])(
-  "안개를 켠 동안 잠긴 주소 또는 선택 상태 %s 로 진입해도 게임 엔진을 실행하지 않는다",
+  "안개에 덮인 주소 또는 선택 상태 %s 로 진입해도 게임 엔진을 실행하지 않는다",
   async (path) => {
-    await setFog(true);
     const router = await visit(path, { code: "5-4" });
-    expect((await screen.findByRole("status")).textContent).toContain("안개를 끄면 모든 동네가 열려요");
+    expect((await screen.findByRole("status")).textContent).toContain("까지 모두 깨면 안개가 걷혀요");
     expect(router.state.location.pathname).toBe(paths.exploration);
     expect(document.querySelector("iframe")).toBeNull();
     expect(screen.queryByText("게임하러 가기")).toBeNull();
@@ -187,7 +213,8 @@ it.each([href.tutorial("2-1"), href.play("2-3"), href.play("5-4"), paths.explora
   },
 );
 
-it("안개를 끄면 앞 게임을 깨지 않아도 뒤쪽 게임으로 바로 들어간다", async () => {
+it("전부 열기를 켜면 앞 게임을 깨지 않아도 뒤쪽 게임으로 바로 들어간다", async () => {
+  await setOpenAll(true);
   const router = await visit(href.tutorial("5-4"));
   await act(async () => {});
   expect(router.state.location.pathname).toBe(href.tutorial("5-4"));
@@ -195,11 +222,12 @@ it("안개를 끄면 앞 게임을 깨지 않아도 뒤쪽 게임으로 바로 �
 });
 
 it("게임 목록도 안개를 따르고 숨긴 게임은 나오지 않는다", async () => {
+  await setOpenAll(true);
   const router = await visit(paths.gameList);
   for (const game of games)
     expect(screen.getByRole("link", { name: new RegExp("^" + gameTitle(game)) }).getAttribute("href")).toBe(href.tutorial(game.code));
   expect(screen.queryByRole("region", { name: "다음 동네" })).toBeNull();
-  await setFog(true);
+  await setOpenAll(false);
   expect(screen.getByRole("link", { name: /1-2 남산 돈까스/ })).toBeTruthy();
   expect(screen.queryByText("2-1 시장 카드 뒤집기")).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "망원동 잠금 해제 방법" }));
@@ -254,7 +282,6 @@ it("스크롤로 선택한 지점이 화면에서 사라지면 시작 패널이 
 it("도감의 미획득 카드에서도 안개에 덮인 게임을 우회할 수 없다", async () => {
   localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ gift: true }));
   const router = await visit(paths.collection);
-  await setFog(true);
   fireEvent.click(screen.getByRole("button", { name: "2-3 한강 드론쇼 장소 카드 (잠김)" }));
   fireEvent.click(await screen.findByText("잠금 해제 방법 보기"));
   expect((await screen.findByRole("status")).textContent).toContain("2-3 한강 드론쇼");
@@ -264,7 +291,6 @@ it("도감의 미획득 카드에서도 안개에 덮인 게임을 우회할 수
 });
 
 it("안개에 덮인 숨은 명소의 목표 게임을 안내하고 다른 지점 선택 시 안내를 갱신한다", async () => {
-  await setFog(true);
   const router = await visit(href.place("gangnam-20"));
   fireEvent.click(await screen.findByText("잠금 해제 방법 보기"));
   const notice = await screen.findByRole("status");
@@ -301,7 +327,7 @@ it("5-10은 플레이 기록에 따라 스탬프와 별을 표시하고 다음 �
   expect(screen.getAllByRole("img", { name: /별 [123]개/ })).toHaveLength(4);
   expect(screen.getByRole("link", { current: "step" }).getAttribute("href")).toBe(href.tutorial("2-2"));
   expect(screen.getByText("이어서 하기 · 2-2 한강 라면").getAttribute("href")).toBe(href.tutorial("2-2"));
-  expect(screen.queryByRole("link", { name: /잠금 해제 방법/ })).toBeNull();
+  expect(screen.getAllByRole("link", { name: /잠금 해제 방법/ })).toHaveLength(3);
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   await screen.findByRole("link", { name: "목록" });
   expect(router.state.location.pathname).toBe(paths.exploration);
@@ -327,11 +353,12 @@ it("동네에 처음 도착하면 대사가 한 번만 자동으로 나오고 �
   vi.resetModules();
   const again = await visit(paths.exploration);
   expect(screen.queryByRole("dialog")).toBeNull();
+  await setOpenAll(true);
   fireEvent.click(screen.getByRole("button", { name: "을지로 대사 보기" }));
   expect(screen.getByRole("dialog").textContent).toContain("1 / ");
   fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
-  await setFog(true);
+  await setOpenAll(false);
   expect(screen.queryByRole("button", { name: "을지로 대사 보기" })).toBeNull();
   expect(screen.getByRole("button", { name: "남산 컷씬 보기" })).toBeTruthy();
   again.dispose();
@@ -340,18 +367,40 @@ it("동네에 처음 도착하면 대사가 한 번만 자동으로 나오고 �
 it("맵에서 본 컷씬은 칸을 모두 넘기면 맵으로 돌아오고 진행은 바뀌지 않는다", async () => {
   const router = await visit(paths.exploration);
   fireEvent.click(screen.getByText("SKIP"));
-  fireEvent.click(screen.getByRole("button", { name: "을지로 컷씬 보기" }));
+  fireEvent.click(screen.getByRole("button", { name: "남산 컷씬 보기" }));
   const now = vi.spyOn(performance, "now");
   const start = performance.now();
-  for (const step of [1, 2, 3]) {
+  for (const step of [1, 2, 3, 4]) {
     now.mockReturnValue(start + step * 1000);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(step + " / 3$") }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(step + " / 4$") }));
   }
   now.mockRestore();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(router.state.location.pathname).toBe(paths.exploration);
-  const saved = JSON.parse(localStorage.getItem("seoul404:local-v9:1")!);
-  expect(saved).toMatchObject({ talked: [1], watched: [5] });
-  expect(saved.viewedChapters ?? []).toEqual([]);
+  expect(saved()).toMatchObject({ talked: [1], watched: [1] });
+  expect(saved().viewedChapters ?? []).toEqual([]);
+  router.dispose();
+});
+
+it("맵에서 인트로를 다시 보고 돌아오며, 엔딩은 모두 깬 뒤에 열린다", async () => {
+  const router = await visit(paths.exploration);
+  const isNew = (name: RegExp) => screen.getByRole("button", { name }).hasAttribute("data-new");
+  expect(isNew(/인트로/)).toBe(true);
+  expect(isNew(/엔딩까지 16개/)).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: /엔딩/ }));
+  expect(screen.getByText("게임 16개를 모두 깨면 엔딩을 볼 수 있어요.")).toBeTruthy();
+  expect(router.state.location.pathname).toBe(paths.exploration);
+  fireEvent.click(screen.getByRole("button", { name: /인트로/ }));
+  fireEvent.ended(await screen.findByLabelText("서울에 도착한 포포"));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
+  await screen.findByRole("button", { name: /인트로/ });
+  expect(isNew(/인트로/)).toBe(false);
+  expect(saved().films).toEqual(["intro"]);
+  await setOpenAll(true);
+  expect(isNew(/엔딩/)).toBe(true);
+  fireEvent.click(await screen.findByRole("button", { name: /엔딩/ }));
+  fireEvent.ended(await screen.findByLabelText("우주선에 돌아온 포포"));
+  expect(screen.getByRole("link", { name: "이어하기" }).getAttribute("href")).toBe(paths.exploration);
+  await setOpenAll(false);
   router.dispose();
 });

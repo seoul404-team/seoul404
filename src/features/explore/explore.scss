@@ -79,10 +79,75 @@
   }
 }
 .ga-land .ga-bubble {
-  width: 6.468%;
-  aspect-ratio: 13 / 12;
+  // 폭 402에서 38px. 맵과 같은 2px 도트이다.
+  width: 9.453%;
+  aspect-ratio: 19 / 17;
   transform: translate(-50%, -50%);
-  &::after { content: ""; position: absolute; inset: -8px; }
+  &::after { content: ""; position: absolute; inset: -4px; }
+}
+// 인트로·엔딩 영상 버튼. 도트 창틀 안에 장면과 재생 표시를 넣고, 잠긴 엔딩은 어두운 뒷모습과 물음표, 남은 게임 수만 보인다.
+.ga-land .ga-film {
+  z-index: 1;
+  // 폭 402에서 88px. 맵과 같은 2px 도트이다.
+  width: 21.891%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  span {
+    position: absolute;
+    inset: 7.5%;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  span img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  // 영상의 장면을 옆으로 이어 붙인 그림. 움직임을 줄인 기기에는 마지막 장면만 보인다.
+  .ga-peek { width: 600%; transform: translateX(-83.333%); }
+  .ga-wave { width: 300%; transform: translateX(-66.667%); }
+  b {
+    position: absolute;
+    inset: auto 0 0;
+    height: 36%;
+    padding-top: 4px;
+    background: #14152fd9;
+    color: #fff;
+    font: 700 12px/1.2 var(--font-body);
+    white-space: nowrap;
+  }
+  &[aria-disabled="true"] span {
+    img { filter: grayscale(1) brightness(.8); }
+    &::after {
+      content: "?";
+      position: absolute;
+      inset: 0 0 34%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 400 26px/1 Galmuri11, monospace;
+      text-shadow: 0 0 4px #000, 0 2px #14152f;
+    }
+  }
+}
+.ga-land button > .ga-play {
+  // 삼각형은 왼쪽이 무거워 보여 한 도트 오른쪽에 둔다.
+  inset: 32.955% auto auto 37.5%;
+  width: 29.545%;
+  height: auto;
+}
+// 아직 보지 않은 영상·대사·컷씬에만 붙는 빨간 점. 폭 402에서 16px이다.
+.ga-land button > .ga-dot {
+  z-index: 1;
+  inset: 2% 4% auto auto;
+  width: 18.182%;
+  height: auto;
+}
+.ga-land .ga-bubble > .ga-dot {
+  inset: -14% -10% auto auto;
+  width: 42.105%;
 }
 .ga-stage-stars {
   // 폭 402에서 24px. 가운데 별은 두 도트 아래에서 양옆 별 위에 겹친다.
@@ -110,14 +175,38 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .ga-explore header h1 { animation: ga-area .35s ease-out; }
-  .ga-bubble[data-new] img { animation: ga-bubble 1.4s steps(1) infinite; }
+  // 버튼 전체를 움직여 그림과 점이 함께 뜬다.
+  .ga-bubble[data-new] { animation: ga-float 1.6s steps(1) infinite; }
+  .ga-film .ga-peek { animation: ga-peek 4s steps(1) infinite; }
+  .ga-film .ga-wave { animation: ga-wave 3s steps(1) infinite; }
   .ga-ring { animation: ga-ring 1s steps(1) infinite; }
   .ga-walker[data-pose="sit"] {
     animation: ga-sit .28s steps(3), ga-blink 3.2s .3s steps(1) infinite;
   }
 }
 @keyframes ga-area { from { opacity: 0; translate: 0 -8px; } }
-@keyframes ga-bubble { 50% { translate: 0 -2px; } }
+// 맵의 도트 한 칸(2px)씩 오르내린다.
+@keyframes ga-float {
+  0%, 88%, 100% { translate: 0 0; }
+  12%, 76% { translate: 0 -2px; }
+  24%, 64% { translate: 0 -4px; }
+  38% { translate: 0 -6px; }
+}
+// 포포가 문틈으로 내다보다 숨고 다시 나온다.
+@keyframes ga-peek {
+  0%, 95%, 100% { transform: translateX(-83.333%); }
+  60%, 92.5% { transform: translateX(-66.667%); }
+  62.5%, 90% { transform: translateX(-50%); }
+  65%, 87.5% { transform: translateX(-33.333%); }
+  67.5%, 85% { transform: translateX(-16.667%); }
+  70% { transform: translateX(0); }
+}
+// 고양이가 손을 세 번 흔들고 쉰다.
+@keyframes ga-wave {
+  0%, 20%, 40%, 60%, 100% { transform: translateX(0); }
+  5%, 15%, 25%, 35%, 45%, 55% { transform: translateX(-33.333%); }
+  10%, 30%, 50% { transform: translateX(-66.667%); }
+}
 @keyframes ga-ring { 60% { opacity: 0; } }
 @keyframes ga-sit {
   0% { scale: 1.15 .8; }
@@ -181,15 +270,11 @@
   right: $side;
   background: #fff;
   border-radius: 20px;
-  padding: 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   box-shadow: 0 5px 16px #0c082022;
-  small {
-    font-size: 12px;
-    color: #48484a;
-  }
   h2 {
     font-weight: 700;
     font-size: 18px;
@@ -221,10 +306,6 @@
     font-weight: 700;
     background: #fff;
     box-shadow: inset 0 -2px #dcdce2, 0 2px #0000004d;
-    &[aria-pressed="true"] {
-      background: #ffe05c;
-      box-shadow: inset 0 -2px #e8b93a, 0 2px #0000004d;
-    }
   }
 }
 

@@ -34,3 +34,16 @@ it("다음 이야기를 보기 전에는 기지와 회로가 이야기로 연결
   expect(board.querySelectorAll('path[stroke="#fff"]')).toHaveLength(1);
   router.dispose();
 });
+
+it("모두 깬 뒤에도 기지에서는 게임하기로, 회로에서는 엔딩으로 이어진다", async () => {
+  for (const game of games) finish(game, "all-" + game.code, { stars: 1, score: 1, unit: "점" });
+  for (const chapter of [1, 2, 3, 4]) finishComic(chapter);
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
+  render(<RouterProvider router={router} />);
+  expect(screen.getByRole("link", { name: /게임하기.*탐사 맵/ }).getAttribute("href")).toBe(paths.exploration);
+  expect(screen.queryByText(/엔딩 보기/)).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: /서울 데이터 복구율/ }));
+  expect((await screen.findByRole("link", { name: "엔딩 보기" })).getAttribute("href")).toBe(paths.ending);
+  router.dispose();
+});

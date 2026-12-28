@@ -15,7 +15,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function start(code: string, plays = {}) {
-  localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ onboarded: true, plays }));
+  localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ onboarded: true, plays, best: { "5-4": 1 } }));
   const { Play } = await import("./Play");
   render(
     <MemoryRouter initialEntries={[href.tutorial(code)]}>

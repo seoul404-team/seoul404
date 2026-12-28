@@ -9,7 +9,7 @@ export function discoveryLayout(size: MapSize) {
   return {
     headerOffset,
     open: Math.min(344, Math.round(height * .3691)),
-    collapsed: height - Math.min(168, Math.max(126, Math.round(height / 4))),
+    collapsed: height - Math.min(175, Math.max(133, Math.round(height / 4) + 7)),
     saved: Math.min(height - 110, Math.round(height * .4592)),
     summary: height - Math.min(336, Math.round(height * .64)),
     locked: Math.max(0, height - 442),

@@ -15,7 +15,7 @@ export function useRecovery() {
   if (finished) {
     return {
       ...status,
-      name: t("record"),
+      name: t("map"),
       hint: t("restored"),
       action: t("ending"),
       resume: { to: paths.ending },

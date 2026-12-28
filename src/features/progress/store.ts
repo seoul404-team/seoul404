@@ -1,23 +1,30 @@
 import { useSyncExternalStore } from "react";
 import { type Game } from "../games";
-import { defaultPreferences, progress, recordRun, viewChapter } from "./model/progress";
-import { type Score, type State } from "./model/types";
+import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
+import { type Film, type Score, type State } from "./model/types";
 import { completedVisit, load, save, watchCompletedVisit } from "./storage/local";
 
 let current = load();
-// 게임 원본처럼 안개는 저장하지 않고, 새로 열면 꺼진 상태로 시작한다.
-let fog = false;
+// "전부 열기"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
+let overlay: Partial<State> | undefined;
+let shown = current;
+const progressKeys = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
 
 let stopWatching: (() => void) | undefined;
+
+function publish() {
+  shown = overlay ? { ...current, ...overlay } : current;
+  listeners.forEach((fn) => fn());
+}
 
 function syncVisit() {
   if (current.onboarded) return;
   const completed = completedVisit();
   if (!completed) return;
   current = completed;
-  listeners.forEach((fn) => fn());
+  publish();
 }
 
 function subscribe(fn: () => void) {
@@ -33,6 +40,13 @@ function subscribe(fn: () => void) {
 }
 
 function update(patch: Partial<State>) {
+  if (overlay) {
+    // 이름, 저장한 장소 같은 설정은 켠 동안에도 그대로 저장한다.
+    const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name);
+    const entries = Object.entries(patch);
+    overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
+    patch = Object.fromEntries(entries.filter((entry) => !isProgress(entry)));
+  }
   // storage 이벤트가 도착하기 전에 예전 탭이 먼저 저장할 수도 있다.
   const completed = !current.onboarded && completedVisit();
   if (completed) {
@@ -48,7 +62,7 @@ function update(patch: Partial<State>) {
     current = { ...current, ...patch };
   }
   save(current);
-  listeners.forEach((fn) => fn());
+  publish();
 }
 
 export function resetVisitPreferences() {
@@ -58,29 +72,33 @@ export function resetVisitPreferences() {
 }
 
 export function finish(game: Game, id: string, result: Score) {
-  const updated = recordRun(current, game, id, result);
-  if (updated === current) return false;
+  const updated = recordRun(shown, game, id, result);
+  if (updated === shown) return false;
   update(updated);
   return true;
 }
 
 export function finishComic(chapter: number) {
-  const updated = viewChapter(current, chapter);
-  if (updated !== current) update(updated);
+  const updated = viewChapter(shown, chapter);
+  if (updated !== shown) update(updated);
 }
 
 export function seeStory(kind: "talked" | "watched", chapter: number) {
-  const seen = current[kind] ?? [];
+  const seen = shown[kind] ?? [];
   if (!seen.includes(chapter)) update({ [kind]: [...seen, chapter] });
 }
 
-export function setFog(value: boolean) {
-  fog = value;
-  listeners.forEach((fn) => fn());
+export function seeFilm(film: Film) {
+  const seen = shown.films ?? [];
+  if (!seen.includes(film)) update({ films: [...seen, film] });
+}
+
+export function setOpenAll(value: boolean) {
+  overlay = value ? everythingOpen() : undefined;
+  publish();
 }
 
 export function useGameStore() {
-  const state = useSyncExternalStore(subscribe, () => current);
-  const foggy = useSyncExternalStore(subscribe, () => fog);
-  return { state, update, fog: foggy, ...progress(state, foggy) };
+  const state = useSyncExternalStore(subscribe, () => shown);
+  return { state, update, openAll: !!overlay, ...progress(state) };
 }

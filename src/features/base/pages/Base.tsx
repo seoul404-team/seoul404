@@ -31,6 +31,8 @@ export function Base() {
     return () => { active = false; };
   }, [copy.lang]);
   const { equipped, starter } = roomSetup(state, stars, cleared, stamps);
+  // 다 깬 뒤에도 게임은 계속할 수 있다. 엔딩은 복구율 카드를 누르면 나오는 회로 화면에서 본다.
+  const play = finished ? { to: paths.exploration } : resume;
   const chapter = pendingChapter ?? game.chapter;
   const chapterLabel = finished ? t("complete") : `Ch.${chapter} ${label(chapters[chapter - 1])}`;
   return (
@@ -52,8 +54,8 @@ export function Base() {
         </div>
         <small>{hint}</small>
       </Link>
-      <Link className={styles.play} data-tour="play" {...resume}>
-        <strong>▸ {action ?? t("play")}</strong>
+      <Link className={styles.play} data-tour="play" {...play}>
+        <strong>▸ {(!finished && action) || t("play")}</strong>
         <span>{name + " ›"}</span>
       </Link>
     </div>

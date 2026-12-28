@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { preload } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
+import { wakeSound } from "../../../shared/audio/sound";
 import { paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
+import { Film } from "../../../shared/ui/Film";
+import { useBack } from "../../../shared/navigation/useBack";
 import { useScreenFonts } from "../../../shared/ui/useScreenFonts";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
-import { useGameStore } from "../../progress";
 import { prepareDiscovery } from "../../discover";
+import { seeFilm, useGameStore } from "../../progress";
+import { introSounds } from "../data/introSounds";
 import { welcomeCopy } from "../model/copy";
 import { Language } from "../ui/Language";
 import { Social } from "../ui/Social";
@@ -27,21 +31,13 @@ function preloadWelcome(step?: string) {
 }
 
 // 3188:15075는 재생이 끝나거나 화면을 누르면 다음으로 넘어간다. SKIP은 다음 화면부터 제공한다.
-function TimedScene({ story, next }: { story: boolean; next: () => void }) {
-  const { state } = useGameStore();
-  const copy = welcomeCopy(state.language);
-  const [playing, setPlaying] = useState(!story);
-  const play = useCallback(() => setPlaying(true), []);
-  const film = useScreenFonts(story ? "story" : undefined, copy.lang, play);
-  useLayoutEffect(() => {
-    // SKIP 글꼴을 기다리는 시간을 야경 재생 시간에서 빼지 않는다.
-    if (!playing) return;
-    const timer = window.setTimeout(next, story ? 2500 : 5400);
+function Splash({ next }: { next: () => void }) {
+  useEffect(() => {
+    const timer = window.setTimeout(next, 5400);
     return () => window.clearTimeout(timer);
-  }, [story, next, playing]);
+  }, [next]);
 
   useEffect(() => {
-    if (story) return;
     // 첫 프레임을 그린 후에만 이후 장면의 추가 원화를 요청한다.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
@@ -53,18 +49,25 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
       cancelAnimationFrame(frame);
       window.placeGallery?.finishSplash();
     };
-  }, [story]);
+  }, []);
 
-  if (!story)
-    return (
-      <div className="pr-splash" data-node-id="3188:15075" role="status" aria-label="서울404 시작"
-        onClick={next} onContextMenu={(event) => event.preventDefault()}>
-        <LoadingMark />
-      </div>
-    );
+  return (
+    <div className="pr-splash" data-node-id="3188:15075" role="status" aria-label="서울404 시작"
+      onClick={() => { wakeSound(); next(); }} onContextMenu={(event) => event.preventDefault()}>
+      <LoadingMark />
+    </div>
+  );
+}
+
+function Story({ next }: { next: () => void }) {
+  const { state } = useGameStore();
+  const copy = welcomeCopy(state.language);
+  const film = useScreenFonts("story", copy.lang);
+  useEffect(() => seeFilm("intro"), []);
   return (
     <div ref={film} className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
-      <img src={night} fetchPriority="high" alt={copy.arrival} />
+      <Film src="/v8/story/intro" still={night} label={copy.arrival} onEnd={next}
+        sounds={state.sound ? introSounds : undefined} />
       <button className="pr-skip" onClick={next}>
         SKIP
       </button>
@@ -75,6 +78,7 @@ function TimedScene({ story, next }: { story: boolean; next: () => void }) {
 export function Onboarding({ replay = false }: { replay?: boolean }) {
   const { state, update } = useGameStore();
   const navigate = useNavigate();
+  const goBack = useBack(paths.my);
   const copy = welcomeCopy(state.language);
   const { state: entry } = useLocation();
   const [step, setStep] = useState(entry?.startAtSplash ? undefined : state.welcomeStep);
@@ -113,19 +117,18 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     else if (!state.gift) update({ gift: true });
   }
   const endStory = useCallback(() => {
-    if (replay) navigate(paths.my, { replace: true });
-    else advance("guest");
-  }, [navigate, replay, advance]);
+    advance("guest");
+  }, [advance]);
 
-  if (replay) return <TimedScene story next={endStory} />;
+  // MY와 탐사 맵 중 들어온 화면으로 돌아간다.
+  if (replay) return <Story next={goBack} />;
   if (!entry?.repeatWelcome && (state.onboarded || state.gift)) return <Entry />;
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
   if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
-  if (!step || step === "language") preload(night, { as: "image", fetchPriority: "low" });
   if (step && step !== "gift") preloadWelcome(step);
   switch (step) {
     case "story":
-      return <TimedScene story next={endStory} />;
+      return <Story next={endStory} />;
     case "guest":
       return (
         <div ref={panel} className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
@@ -163,7 +166,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       const loading = !step || !languageReady;
       return (
         <>
-          {loading && <TimedScene story={false} next={showLanguage} />}
+          {loading && <Splash next={showLanguage} />}
           <Language covered={loading} onReady={markReady} next={() => advance("story")} />
         </>
       );

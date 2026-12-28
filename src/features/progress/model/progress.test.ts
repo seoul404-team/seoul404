@@ -66,16 +66,20 @@ it("게임 16개는 정한 순서대로 도장 5개, 엔딩, 최대 별 48개를
   expect(state.runs[0]).toMatchObject({ complete: false, delta: 0, total: 48 });
 });
 
-it("안개를 켜면 남산만, 끄면 모든 게임이 열리고 기록은 그대로다", () => {
+it("동네의 게임을 모두 깨면 다음 동네가 열린다", () => {
   let state = initialState();
-  const open = (fog: boolean) => games.filter((game) => progress(state, fog).canPlay(game.code));
-  expect(open(false)).toEqual(games);
-  expect(open(true)).toEqual(games.filter((game) => game.chapter === 1));
-  // 앞 게임을 건너뛰어도 기록되고, 안개를 켜도 별과 다음 게임은 그대로 계산된다.
-  const last = games.at(-1)!;
-  state = recordRun(state, last, "skip", { stars: 3, score: 9000, unit: "점" });
-  for (const fog of [false, true])
-    expect(progress(state, fog)).toMatchObject({ stars: 3, completed: 1, stamps: [], next: "1-1" });
+  const open = () => games.filter((game) => progress(state).canPlay(game.code)).at(-1)!.chapter;
+  const full = { stars: 1, score: 9000, unit: "점" };
+  expect(open()).toBe(1);
+  for (const [i, game] of games.entries()) {
+    state = recordRun(state, game, game.code, full);
+    const next = games[i + 1];
+    expect(open()).toBe(next?.chapter ?? 5);
+  }
+  // 예전에 뒤쪽 동네를 먼저 깬 기록이 있으면 그 동네까지 열어 둔다.
+  state = recordRun(initialState(), games.find((game) => game.code === "4-1")!, "skip", full);
+  expect(open()).toBe(4);
+  expect(progress(state)).toMatchObject({ stars: 1, completed: 1, stamps: [], next: "1-1" });
   expect(progress(state).canPlay("6-1")).toBe(false);
 });
 
@@ -86,7 +90,6 @@ it("어느 동네든 모두 깨면 도장을 주고, 방금 한 게임 다음의
   expect(state.runs[0].chapterClear).toBe(true);
   expect(progress(state)).toMatchObject({ stamps: [2], pendingChapter: 2, next: "1-1" });
   expect(progress(state).nextAfter("2-3")).toBe("3-1");
-  expect(progress(state, true).nextAfter("2-3")).toBe("1-1");
   expect(viewChapter(state, 1)).toBe(state);
   state = viewChapter(state, 2);
   expect(progress(state).pendingChapter).toBeUndefined();

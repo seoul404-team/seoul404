@@ -27,9 +27,13 @@ export function initialState(nickname = guestName()): State {
   };
 }
 
-// 안개를 켜면 첫 동네만, 끄면 모든 게임이 열린다. 안개는 기록에 영향을 주지 않는다.
-export function progress(state: State, fog = false) {
-  const canPlay = (code: string) => games.some((game) => game.code === code && (!fog || game.chapter === 1));
+// "전부 열기"를 켠 동안 내 기록 위에 덮어 보여 줄 값. 저장하지 않는다.
+export const everythingOpen = (): Partial<State> => ({
+  best: Object.fromEntries(games.map((game) => [game.code, 3])),
+  viewedChapters: chapters.slice(1).map((_, i) => i + 1),
+});
+
+export function progress(state: State) {
   const cleared = (code: string, minimum = 1) =>
     games.some((game) => game.code === code) && (state.best[code] ?? 0) >= minimum;
   const stamps = chapters
@@ -37,6 +41,11 @@ export function progress(state: State, fog = false) {
     .filter((chapter) => games.every((game) => game.chapter !== chapter || cleared(game.code)));
   const pendingChapter = stamps.find((chapter) => hasNewStory(state, chapter));
   const won = games.filter((game) => cleared(game.code));
+  // 동네의 게임을 모두 깨면 다음 동네의 안개가 걷힌다. 예전에 뒤쪽 게임을 깬 기록이 있으면 그 동네까지 열어 둔다.
+  let openChapter = 1;
+  while (openChapter < chapters.length && (stamps.includes(openChapter) || won.some((game) => game.chapter > openChapter)))
+    openChapter++;
+  const canPlay = (code: string) => games.some((game) => game.code === code && game.chapter <= openChapter);
   const stars = won.reduce((n, game) => n + state.best[game.code], 0);
   const left = games.filter((game) => !cleared(game.code));
   const next = (left.find((game) => canPlay(game.code)) ?? left[0] ?? games[0]).code;
@@ -45,7 +54,7 @@ export function progress(state: State, fog = false) {
     const from = games.findIndex((game) => game.code === code);
     return games.slice(from + 1).find((game) => !cleared(game.code) && canPlay(game.code))?.code ?? next;
   };
-  return { cleared, canPlay, pendingChapter, stars, completed: won.length, stamps, next, nextAfter };
+  return { cleared, canPlay, openChapter, pendingChapter, stars, completed: won.length, stamps, next, nextAfter };
 }
 
 const hasNewStory = (state: State, chapter: number) =>
@@ -57,7 +66,7 @@ export function viewChapter(state: State, chapter: number): State {
 }
 
 export function recordRun(state: State, game: Game, id: string, result: Score): State {
-  if (!progress(state).canPlay(game.code) || state.runs.some((r) => r.id === id)) return state;
+  if (!games.some((known) => known.code === game.code) || state.runs.some((r) => r.id === id)) return state;
   if (
     !Number.isInteger(result.stars) ||
     result.stars < 0 ||

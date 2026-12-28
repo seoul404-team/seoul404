@@ -1,0 +1,57 @@
+.unlock-toggle {
+  display: none;
+}
+// 키보드 안내판(.ga-keys)과 같은 상자를 그 위, 화면 틀의 오른쪽 위에 둔다. 마우스를 쓰는 넓은 화면에서만 보인다.
+@media (hover: hover) and (pointer: fine) and (min-width: 62rem) {
+  .unlock-toggle {
+    display: block;
+    position: fixed;
+    top: calc(50% - var(--app-height) / 2 + 24px);
+    left: calc(50% + var(--app-width) / 2 + 32px);
+    width: 230px;
+    padding: 20px;
+    border: 2px solid #14152f;
+    border-radius: 20px;
+    background: #fff;
+    color: #1c1c1e;
+    box-shadow: inset 0 -3px #dcdce2, 0 4px #0000004d;
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    i {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      border: 2px solid #14152f;
+      border-radius: 15px;
+      background: #dcdce2;
+      transition: background 150ms;
+      &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: #14152f;
+        transition: translate 150ms;
+      }
+    }
+    [aria-checked="true"] i {
+      background: #ffe05c;
+      &::after { translate: 22px; }
+    }
+    p {
+      margin-top: 10px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unlock-toggle i, .unlock-toggle i::after { transition: none !important; }
+}
