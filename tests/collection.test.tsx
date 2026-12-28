@@ -43,9 +43,10 @@ it("획득한 도감 카드만 검색되고, 꾸미기에서 저장한 보상은
   fireEvent.click(screen.getByText("호떡 쿠션"));
   fireEvent.click(screen.getByText("방에 놓기"));
   fireEvent.click(await screen.findByText("저장"));
-  // 꾸미기에도 같은 문구가 있으므로 기지로 이동한 뒤에 확인한다.
+  // 기본 배치와 함께 저장한 기념품이 기지에도 표시되어야 한다.
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.base));
-  expect(await screen.findByText("꾸민 물건 1개")).toBeDefined();
+  expect(await screen.findByRole("button", { name: "배치한 호떡 쿠션" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "배치한 포포의 캣타워" })).toBeDefined();
   router.dispose();
 });
 
