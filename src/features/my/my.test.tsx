@@ -45,6 +45,35 @@ it("프로필과 국적을 저장하고 내 여권에 반영한다", async () =>
   router.dispose();
 });
 
+it("배경과 서울 착륙일을 저장하면 MY 카드에 반영하고 저장 전에는 바꾸지 않는다", async () => {
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ nickname: "포포", background: undefined, trip: { start: "2020-01-01", end: "2020-01-05" } }));
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
+  const { container } = render(<RouterProvider router={router} />);
+  const date = await screen.findByLabelText("서울 착륙일");
+  expect((date as HTMLInputElement).value).toBe("2020-01-01");
+  fireEvent.change(date, { target: { value: "2020-02-03" } });
+  fireEvent.click(screen.getByLabelText("배경 바꾸기"));
+  expect(container.querySelectorAll(".pr-backgrounds button")).toHaveLength(10);
+  fireEvent.click(screen.getByLabelText("라임 배경"));
+  expect(screen.getByLabelText("라임 배경").getAttribute("aria-pressed")).toBe("true");
+  // 읽을 수 없는 파일은 안내만 하고 고른 배경을 유지한다.
+  fireEvent.change(screen.getByLabelText("내 사진"), { target: { files: [new File(["x"], "x.jpg")] } });
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  fireEvent.click(screen.getByText("완료"));
+  expect(container.querySelector("dialog")).toBeNull();
+  expect(result.current.state.background).toBeUndefined();
+  fireEvent.click(screen.getByText("저장"));
+  expect(await screen.findByText("착륙일자 2020.02.03")).toBeTruthy();
+  expect(screen.getByText(/^D\+\d+$/)).toBeTruthy();
+  expect(container.querySelector<HTMLElement>(".pr-pass .pr-avatar")?.style.background).toBe("rgb(212, 252, 79)");
+  expect(result.current.state).toMatchObject({ background: "lime", trip: { start: "2020-02-03", end: "" } });
+  act(() => result.current.update({ background: undefined, trip: undefined }));
+  expect(screen.getByText("착륙일을 정해주세요")).toBeTruthy();
+  expect(screen.queryByText(/^D[+-]/)).toBeNull();
+  router.dispose();
+});
+
 it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 닫으면 MY로 돌아간다", async () => {
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/emergency"] });
   const { container } = render(<RouterProvider router={router} />);

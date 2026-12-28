@@ -34,6 +34,8 @@ export type State = {
   nickname: string;
   nicknameEdited?: boolean;
   color: number;
+  // 프로필 배경 id 또는 이 기기에서 줄인 사진. 없으면 흰색이다.
+  background?: string;
   language: string;
   country: string;
   sound: boolean;

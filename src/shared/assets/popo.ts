@@ -20,3 +20,31 @@ export function popoTheme(index: number) {
     "--popo-marked": marked,
   } as CSSProperties & Record<`--popo-${string}`, string>;
 }
+
+// 프로필 배경. 저장되는 값은 id이므로 바꾸지 않는다. 연한 색은 지도 핀의 Accent Light와 같다.
+export const popoBackgrounds = [
+  { id: "white", fill: "#ffffff" },
+  { id: "lime-light", fill: "#eefeb9" },
+  { id: "orange-light", fill: "#ffc599" },
+  { id: "pink-light", fill: "#ffb1dc" },
+  { id: "purple-light", fill: "#d0b2ff" },
+  { id: "black", fill: popoColors[0].chip },
+  { id: "lime", fill: popoColors[3].chip },
+  { id: "orange", fill: popoColors[1].chip },
+  { id: "pink", fill: popoColors[2].chip },
+  { id: "purple", fill: popoColors[4].chip },
+];
+
+// 사진은 기기에서 줄인 JPEG만 받는다. 저장 칸과 CSS에 그대로 들어가므로 형식과 길이를 제한한다.
+export function isPhoto(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 300_000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
+}
+
+export function isPopoBackground(value: unknown): value is string {
+  return popoBackgrounds.some(({ id }) => id === value) || isPhoto(value);
+}
+
+export function popoBackground(value?: string) {
+  if (isPhoto(value)) return `url("${value}") center/cover`;
+  return (popoBackgrounds.find(({ id }) => id === value) ?? popoBackgrounds[0]).fill;
+}
