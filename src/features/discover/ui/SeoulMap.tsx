@@ -60,7 +60,10 @@ export function SeoulMap({ filter }: { filter: string }) {
     const p = byId(id);
     return p && isOpen(p) && (!state?.group || groupFor(p.id).id === state.group) ? [p] : [];
   });
-  const initialDistrict = !state?.area && !active && !fix && !issue ? "gangnam" : undefined;
+  // 새로고침 시 지도 메모리는 비워져도 수동 이동으로 기록한 권역은 이력에 남는다.
+  const initialDistrict = !active && !fix && !issue
+    ? (areas.includes(state?.area) ? state.area : "gangnam")
+    : undefined;
   const mapArea = state?.mapArea ?? initialDistrict;
   const district = !browsing && areas.includes(mapArea) ? mapArea : undefined;
   const results = (savedOnly ? savedPlaces : filterPlaces(places, filter, saved))
@@ -220,7 +223,8 @@ export function SeoulMap({ filter }: { filter: string }) {
       setAllowFollow(false);
       if (state?.area !== "namsan") change({ area:"namsan" });
     } else if (syncArea && !active && area !== state?.area) {
-      change({ area });
+      // 다른 권역으로 이동하면 이전 검색에서 지정한 동네가 복원되지 않도록 한다.
+      change({ area, mapArea: undefined });
     }
   }, [map.view, map.animating, area, following, issue]);
 

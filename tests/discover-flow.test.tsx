@@ -50,6 +50,36 @@ async function visit(url: string, state?: object) {
   return router;
 }
 
+it.each([
+  ["gangnam", "coex"],
+  ["mangwon", "market"],
+  ["seongsu", "forest"],
+  ["euljiro", "euljiro-01"],
+  ["namsan", "tower"],
+])("%s에서 지도를 이동한 뒤 새로고침해도 마지막 권역을 연다", async (area, id) => {
+  const router = await visit(paths.discover);
+  if (area !== "gangnam") {
+    fireEvent.click(screen.getByLabelText("장소 검색"));
+    fireEvent.click(screen.getByRole("button", { name: title(area) + " 동네 보기" }));
+  }
+  fireEvent.keyDown(screen.getByLabelText("지도 영역"), { key: "ArrowRight" });
+  await waitFor(() => expect(router.state.location.state?.area).toBe(area));
+  const state = router.state.location.state;
+  router.dispose();
+  cleanup();
+
+  // 새 문서에서는 브라우저의 이력만 남고 지도 메모리는 초기화된다.
+  vi.resetModules();
+  const reopened = await visit(paths.discover, state);
+  expect(screen.getByLabelText("추천 장소").textContent).toContain(title(area) + " · 열린 곳");
+  const map = within(screen.getByLabelText("지도 영역"));
+  const pin = map.getByLabelText(places.find(p => p.id === id)!.name);
+  const expected = screenPoint(districtView(area, publicPoints), publicPoints.get(id)!);
+  expect(parseFloat(pin.style.left)).toBeCloseTo(expected.left);
+  expect(parseFloat(pin.style.top)).toBeCloseTo(expected.top);
+  reopened.dispose();
+});
+
 it("위치 추적은 동의 후에만 시작하며 잠긴 장소의 이름을 숨긴다", async () => {
   const router = await visit(paths.discover);
   const head = screen.getByRole("button", { name: "내 위치" });
