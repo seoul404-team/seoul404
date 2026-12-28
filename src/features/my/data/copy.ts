@@ -48,7 +48,7 @@ const messages = {
     hidden: "숨은 명소",
     locked: "잠김",
     areas: ["남산","망원동","강남","성수","을지로"],
-    colors: ["검정","주황","분홍","연두","보라"],
+    colors: ["검정","주황","분홍","라임","보라"],
     count: (n: number) => n + "곳",
   },
   English: {

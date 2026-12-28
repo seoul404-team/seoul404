@@ -134,7 +134,7 @@
   }
   &[data-step="denied"] section {
     padding-top: 36px;
-    letter-spacing: -.01em;
+    &:not(:lang(ko)) { letter-spacing: -.01em; }
     .dm-location-popo { margin-bottom: 18px; }
     .dm-location-popo img { height: 68px; }
     .dm-location-popo::before, .dm-location-popo::after {

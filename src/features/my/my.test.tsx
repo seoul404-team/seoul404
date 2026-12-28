@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import { afterEach, expect, it } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { useGameStore } from "../progress";
+import { popoColors, popoTheme } from "../../shared/assets/popo";
 import { myRoutes } from "./routes";
 
 afterEach(cleanup);
@@ -30,7 +31,10 @@ it("프로필과 국적을 저장하고 내 여권에 반영한다", async () =>
   fireEvent.change(name, { target: { value: "포포" } });
   fireEvent.click(screen.getByLabelText("보라"));
   fireEvent.click(screen.getByText("저장"));
-  expect(await screen.findByText("포포")).toBeTruthy();
+  const pass = (await screen.findByText("포포")).closest("a");
+  expect(pass?.querySelector(".pr-color-edit")).toBeTruthy();
+  expect(pass?.style.getPropertyValue("--popo-accent")).toBe(popoColors[4].chip);
+  expect(pass?.style.getPropertyValue("--popo-pencil")).toBe("#ffffff");
   fireEvent.click(screen.getByText("국적"));
   fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "미국" } });
   fireEvent.click(screen.getByText("미국"));
@@ -82,4 +86,10 @@ it.each([
     router.dispose();
     act(() => result.current.update({ language: previous.language, country: previous.country }));
   }
+});
+
+it("포포 연필은 라임에서만 검정이고 나머지는 흰색이다", () => {
+  popoColors.forEach(({ name }, index) => {
+    expect(popoTheme(index)["--popo-pencil"]).toBe(name === "라임" ? "#000000" : "#ffffff");
+  });
 });

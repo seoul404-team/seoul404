@@ -24,7 +24,7 @@
     > :last-child { flex:1; }
     .sm-shape { width:18px; filter:invert(1); }
   }
-  p { font-size:14px; line-height:20px; color:#636366; }
+  p { font-size:14px; line-height:var(--body-leading, 20px); color:#636366; }
 }
 .sm-map .sm-card[data-detail="false"]:not(.sm-locked-card) { height:calc(100% - var(--sheet-top)); }
 @container (max-width: 22rem) {

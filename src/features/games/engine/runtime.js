@@ -158,8 +158,8 @@
   /* o.k 커졌다 작아지는 배율, o.raw 그림에 박힌 글씨(크기 그대로) */
   const setF = (size, o = {}) => {
     const [z, w] = o.raw ? [size, 700] : dsOf(size);
-    x.font = `${o.w === 500 && z < 17 ? 500 : w} ${z * (o.k || 1)}px "Paperlogy",sans-serif`;
-    x.letterSpacing = -(z < 24 ? 0.02 : 0.025) * z * (o.k || 1) + "px";
+    x.font = `${o.w === 500 && z < 17 ? 500 : w} ${z * (o.k || 1)}px "${z < 18 ? "Pretendard" : "Paperlogy"}",sans-serif`;
+    x.letterSpacing = -(z < 18 ? 0.02 : 0.025) * z * (o.k || 1) + "px";
   };
   const txt = (t, a, b, size, c = "#fff", o = {}) => {
     setF(size, o);
@@ -213,7 +213,7 @@
     ["까망", "#1c1c1e", "#383737", "#d4fc4f", "#ffffff", "#1c1c1e", "#aeaeb2", 255],
     ["주황", "#ff6f00", "#d95015", "#ffe44a", "#ffffff", "#1c1c1e", "#ffffff", 28],
     ["분홍", "#ff3ba7", "#b90a6b", "#ffa2d5", "#ffffff", "#1c1c1e", "#ffffff", 28],
-    ["연두", "#d4fc4f", "#b5d742", "#1c1c1e", "#ffffff", "#1c1c1e", "#ffffff", 28],
+    ["라임", "#d4fc4f", "#b5d742", "#1c1c1e", "#ffffff", "#1c1c1e", "#ffffff", 28],
     ["보라", "#893fff", "#5d0ce0", "#ffe44a", "#ffffff", "#1c1c1e", "#ffffff", 28],
   ];
   const POPO = {
@@ -2319,6 +2319,7 @@
   async function boot() {
     try {
       await Promise.all(assets);
+      await document.fonts.load("400 14px Pretendard", "가A1");
       // Load the fonts before painting the first tutorial thumbnail to a canvas.
       await Promise.all(
         [400, 500, 600, 700].map((weight) => document.fonts.load(weight + ' 16px "Paperlogy"', "가A1")),

@@ -14,6 +14,7 @@
     "photos:manage": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.photos.local scripts/manage-place-photos.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-sc": "6.0.0",
     "@netlify/blobs": "^11.1.15",
     "@netlify/cache": "^4.2.5",
     "@supabase/supabase-js": "^2.120.1",

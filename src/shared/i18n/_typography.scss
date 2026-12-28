@@ -4,10 +4,9 @@
     font-synthesis: none;
     letter-spacing: normal;
     font-weight: 400;
-    :is(h1, h2, strong, b) { font-weight: 500; }
+    h1 { font-weight: 700; }
+    :is(h2, strong, b) { font-weight: 600; }
     :is(a, button, p, input, label, small) { font-weight: 400; }
   }
-  &:lang(ja) {
-    font-family: Paperlogy, sans-serif;
-  }
+
 }

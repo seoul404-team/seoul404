@@ -65,7 +65,7 @@
       border-radius: 12px;
       color: #111112;
       font-weight: 700;
-      letter-spacing: normal;
+      &:not(:lang(ko)) { letter-spacing: normal; }
     }
   }
 
@@ -113,7 +113,7 @@
         color: #111112;
         border: var(--line);
         font-size: 13px;
-        letter-spacing: normal;
+        &:not(:lang(ko)) { letter-spacing: normal; }
         &[aria-pressed="true"] {
           color: white;
           background: #1c1c1e;

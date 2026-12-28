@@ -30,12 +30,17 @@
   src: url("/v8/fonts/Galmuri9.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Seoul404 Noto KR";
-  font-weight: 400 700;
-  font-display: optional;
-  src: url("../../features/games/engine/media/NotoSansKR.woff2") format("woff2");
+  font-family: Pretendard;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../features/games/engine/media/PretendardVariable.woff2") format("woff2");
 }
 :root {
+  --tracking-title: -0.025em;
+  --tracking-body: -0.02em;
+  --font-title: Paperlogy, system-ui, sans-serif;
+  --font-body: Pretendard, system-ui, sans-serif;
+  --text-body: 400 14px/20px var(--font-body);
   color-scheme: only light;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -76,12 +81,13 @@ h4,
 p {
   margin: 0;
 }
+h1, h2, h3, .v-tabs {
+  line-height: 1.4;
+  font-family: var(--font-title);
+}
 body {
-  font:
-    400 16px/1.4 Paperlogy,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.02em;
+  font: var(--text-body);
+  letter-spacing: var(--tracking-body);
   background: #dddeda;
   color: #1c1c1e;
   word-break: keep-all;
@@ -99,6 +105,17 @@ select {
   background: none;
   padding: 0;
   text-decoration: none;
+}
+// 상속된 px 값 대신 각 요소의 글자 크기로 자간을 계산한다.
+:lang(ko) {
+  letter-spacing: var(--tracking-body);
+}
+:is(h1, h2, h3):lang(ko) {
+  letter-spacing: var(--tracking-title);
+  small {
+    font-family: var(--font-body);
+    letter-spacing: var(--tracking-body);
+  }
 }
 button,
 a {
@@ -132,10 +149,17 @@ a:active {
   outline: 3px solid var(--focus-ring, #000);
   outline-offset: 2px;
 }
-// Paperlogy에는 간체 일부가 없어 글꼴이 섞인다. 중국어는 기기의 중국어 글꼴 하나로 표시한다.
-[lang|="zh"][lang] {
-  font-family: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
-  letter-spacing: 0.04em;
+// Keep one typeface across titles, controls and body copy, including component font shorthands.
+:lang(ja) { --locale-font: Paperlogy, sans-serif; }
+:lang(zh) { --locale-font: "Noto Sans SC Variable", "Noto Sans SC", sans-serif; }
+:is(:lang(ja), :lang(zh)) {
+  font-family: var(--locale-font) !important;
+  letter-spacing: 0 !important;
+  --text-body: 400 14px/22px var(--locale-font);
+  --body-leading: 22px;
+}
+[lang]:is(:lang(ja), :lang(zh)) {
+  line-height: 1.57142857;
 }
 #root {
   height: 100vh;
@@ -178,7 +202,7 @@ a:active {
   border-radius: 20px;
   background: #1c1c1e;
   color: white;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.4;
   text-align: center;
@@ -208,7 +232,7 @@ a:active {
   flex: none;
   h1 {
     font-weight: 700;
-    font-size: 20px;
+    font-size: 22px;
     line-height: 1.4;
     position: absolute;
     left: 50%;

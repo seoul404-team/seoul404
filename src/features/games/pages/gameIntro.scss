@@ -22,7 +22,7 @@
 
   > img { display: block; width: 120px; height: 104px; object-fit: contain; margin: 0 auto 24px; }
   h1 { font-size: 22px; line-height: 26px; }
-  p { color: #fffc; font-size: 14px; line-height: 20px; }
+  p { color: #fffc; font-size: 14px; line-height: var(--body-leading, 20px); }
   > p { margin-top: 12px; }
   article {
     margin: clamp(20px, 8cqh, 76px) 0 20px;
