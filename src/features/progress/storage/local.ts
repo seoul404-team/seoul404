@@ -1,3 +1,4 @@
+import { isPopoBackground } from "../../../shared/assets/popo";
 import { chapters, gameCodes } from "../../games";
 import { migrateGuestName } from "../model/guestName";
 import { initialState } from "../model/progress";
@@ -31,6 +32,7 @@ function restore(raw: Partial<State>): State {
     return typeof group === "string" ? [[id, group]] : [];
   }));
   state.equipped = strings(raw.equipped);
+  if (!isPopoBackground(raw.background)) delete state.background;
   if (raw.recentSearches) state.recentSearches = strings(raw.recentSearches);
 
   const viewable = (chapter: unknown) =>

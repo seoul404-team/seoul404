@@ -34,6 +34,17 @@ $line: #d1d1d4;
     clip-path: inset(29.412% 31.25% 47.059% 18.75%);
   }
 }
+.pr-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+  // 포포와 배경이 같은 색이어도 윤곽이 보이게 한다.
+  .pr-portrait {
+    filter: drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white);
+  }
+}
 .pr-color-edit {
   position: absolute;
   bottom: -2px;
@@ -60,15 +71,9 @@ $line: #d1d1d4;
   font-size: 12px;
   line-height: 1.4;
   position: relative;
-  > span {
-    position: relative;
-    display: grid;
-    place-items: center;
+  > .pr-avatar {
     width: 72px;
     height: 72px;
-    border-radius: 50%;
-    background: white;
-    flex: none;
   }
   > div {
     min-width: 0;
@@ -239,11 +244,80 @@ $line: #d1d1d4;
       background: url("./ui/profile-back.svg") center no-repeat;
     }
   }
-  .pr-portrait {
-    margin: clamp(20px, 5.9cqh, 55px) auto clamp(24px, 8cqh, 74px);
-    width: 96px;
-    height: 102px;
+  .pr-face {
+    position: relative;
+    width: 116px;
+    margin: 14px auto 18px;
+    > .pr-avatar {
+      height: 116px;
+      box-shadow: 0 0 0 1.5px $line;
+    }
+    .pr-portrait {
+      width: 68px;
+      height: 72px;
+    }
+    > button {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      width: 44px;
+      height: 44px;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: $ink;
+      color: white;
+      display: grid;
+      place-items: center;
+    }
   }
+  .pr-backgrounds {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px 8px;
+    padding: 18px 0 16px;
+    button {
+      justify-self: center;
+      width: min(100%, 62px);
+      border-radius: 50%;
+      &[aria-pressed="true"] {
+        outline: 2px solid $ink;
+        outline-offset: 2px;
+      }
+      &:first-child .pr-avatar { box-shadow: inset 0 0 0 1.5px $line; }
+    }
+    .pr-avatar { aspect-ratio: 1; }
+    .pr-portrait {
+      width: 57%;
+      height: 60%;
+    }
+  }
+  .pr-photo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 48px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: #f2f2f3;
+    color: #636366;
+    font-size: 14px;
+    font-weight: 600;
+    &[data-selected="true"] { color: white; }
+    &[data-selected="true"], &:focus-within {
+      outline: 2px solid $ink;
+      outline-offset: 2px;
+    }
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+  }
+  .rm-dialog .v-btn { width: 100%; }
   form {
     display: flex;
     flex-direction: column;
@@ -256,7 +330,7 @@ $line: #d1d1d4;
     height: 52px;
     display: flex;
     align-items: center;
-    margin: 7px 0 37px;
+    margin: 7px 0 18px;
     &:focus-within {
       border-color: $ink;
     }
@@ -266,6 +340,19 @@ $line: #d1d1d4;
       font-size: 14px;
       font-weight: 600;
       outline: 0;
+      // iOS는 날짜 칸의 글자를 가운데로 옮긴다.
+      &[type="date"] {
+        height: 100%;
+        border: 0;
+        background: none;
+        color: inherit;
+        appearance: none;
+      }
+      &::-webkit-date-and-time-value { text-align: start; }
+    }
+    b {
+      font-size: 12px;
+      margin-inline-start: 10px;
     }
     span {
       font-size: 12px;
