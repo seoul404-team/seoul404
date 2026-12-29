@@ -69,6 +69,7 @@ const text = {
   accessories: ["액세서리","Accessories","小物","配饰"],
   seoulTime: ["서울 시각","Seoul time","ソウル時間","首尔时间"],
   central: ["포포 가운데로","Center Popo","ポポを中央へ","波波居中"],
+  defaultRoom: ["기본 방","Default room","初期の部屋","默认房间"],
   bare: ["벗기기","Clear","外す","脱下"],
   directions: ["정면/왼쪽 앞/왼쪽/왼쪽 뒤/뒷면/오른쪽 뒤/오른쪽/오른쪽 앞", "Front/Front left/Left/Back left/Back/Back right/Right/Front right", "正面/左前/左/左後ろ/背面/右後ろ/右/右前", "正面/左前/左侧/左后/背面/右后/右侧/右前"],
 } satisfies Record<string, Labels>;
