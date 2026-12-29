@@ -1,17 +1,19 @@
 @use "./fonts/ranges";
 @use "./fonts/body-ranges";
+@use "./fonts/shipped-ranges";
 
 @mixin app-font($family, $weight, $name) {
   @font-face {
     font-family: $family;
     font-weight: $weight;
-    font-display: swap;
+    font-display: block;
+    unicode-range: if(sass($family == Galmuri11): #{shipped-ranges.$pixel}; else: #{shipped-ranges.$title});
     src: url("./fonts/#{$name}.woff2") format("woff2");
   }
   @font-face {
     font-family: $family;
     font-weight: $weight;
-    font-display: swap;
+    font-display: block;
     src: url("/v8/fonts/#{$name}.ttf") format("truetype");
     unicode-range: #{ranges.$extra};
   }
@@ -27,27 +29,28 @@
   font-family: Galmuri9;
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url("/v8/fonts/Galmuri9.woff2") format("woff2");
 }
 @font-face {
   font-family: Pretendard;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: block;
+  unicode-range: #{shipped-ranges.$body};
   src: url("./fonts/PretendardVariable.woff2") format("woff2");
 }
 @font-face {
   font-family: Pretendard;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: block;
   unicode-range: #{body-ranges.$extra};
   src: url("../../features/games/engine/media/PretendardVariable.woff2") format("woff2");
 }
 :root {
   --tracking-title: -0.025em;
   --tracking-body: -0.02em;
-  --font-title: Paperlogy, system-ui, sans-serif;
-  --font-body: Pretendard, system-ui, sans-serif;
+  --font-title: "Paperlogy UI", Paperlogy, system-ui, sans-serif;
+  --font-body: "Pretendard UI", Pretendard, system-ui, sans-serif;
   --text-body: 400 14px/20px var(--font-body);
   color-scheme: only light;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -159,8 +162,8 @@ a:active {
   outline-offset: 2px;
 }
 // Keep one typeface across titles, controls and body copy, including component font shorthands.
-:lang(ja) { --locale-font: Paperlogy, sans-serif; }
-:lang(zh) { --locale-font: "Noto Sans SC Variable", "Noto Sans SC", sans-serif; }
+:lang(ja) { --locale-font: "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif; }
+:lang(zh) { --locale-font: "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif; }
 :is(:lang(ja), :lang(zh)) {
   font-family: var(--locale-font) !important;
   letter-spacing: 0 !important;
@@ -177,12 +180,6 @@ a:active {
   display: grid;
   place-items: center;
   overflow: hidden;
-}
-[data-fonts-pending],
-[data-fonts-pending] dialog[open] {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
 }
 .app-shell {
   position: relative;
@@ -289,7 +286,7 @@ a:active {
   --tab-width: calc((100% - 2 * var(--tab-gap)) / 4);
 }
 .v-tabs {
-  &:not(:lang(ko)) a[lang] { font-family: Paperlogy, sans-serif; font-weight: 400; }
+  &:not(:lang(ko)) a[lang] { font-family: "Paperlogy UI", Paperlogy, sans-serif; font-weight: 400; }
   $slide: 240ms cubic-bezier(.32, .72, 0, 1);
   z-index: 12;
   display: grid;

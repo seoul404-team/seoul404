@@ -1,32 +1,8 @@
-// 공통 CSS에 글꼴을 포함하지 않고 선택한 언어의 파일만 기지에서 미리 받는다.
-@font-face {
-  font-family: "Room Extra";
-  src: url("./room-extra.woff2?no-inline") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-
-@each $weight in 400, 500, 600, 700 {
-  @font-face {
-    font-family: "Room JP";
-    font-weight: $weight;
-    font-display: swap;
-    src: url("./room-ja-#{$weight}.woff2?no-inline") format("woff2");
-  }
-}
-
-@font-face {
-  font-family: "Room SC";
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("./room-zh.woff2?no-inline") format("woff2");
-}
-
 .editor:lang(ja) :is(.drawer, :global(.rm-tools), :global(.rm-hero)),
 .editor:lang(ja) :is(.drawer, :global(.rm-hero)) * {
-  --locale-font: "Room JP", sans-serif;
+  --locale-font: "Room JP UI", sans-serif;
 }
 
 .editor:lang(zh), .editor:lang(zh) * {
-  --locale-font: "Room SC", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
+  --locale-font: "Room SC UI", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
 }

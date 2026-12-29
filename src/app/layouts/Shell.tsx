@@ -1,6 +1,6 @@
 import { common, languageKey } from "../../shared/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
-import { useScreenFonts } from "../../shared/ui/useScreenFonts";
+import { LocaleFonts } from "../../shared/i18n/LocaleFonts";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { UnlockToggle, useGameStore } from "../../features/progress";
@@ -44,16 +44,15 @@ export function Shell() {
   const pinId = loc.pathname.match(/^\/discover\/(?:places|map)\/([^/]+)/)?.[1];
   const guideArea = district ?? (pinId && byId(pinId)?.area) ?? loc.state?.area;
   const copy = welcomeCopy(state.language);
-  // 온보딩은 URL이 그대로인 채 장면이 바뀌므로 각 장면에서 글꼴을 확인한다.
   const ownScene = loc.pathname === paths.onboarding || loc.pathname === paths.intro;
-  const shell = useScreenFonts(ownScene ? undefined : loc.key, copy.lang);
   const ref = usePageScroll(state.welcomeStep);
   const activeTab = isFocusedMap(loc.pathname) ? "discover" :
     loc.pathname === paths.passport ? "my" : tabs.find(({ page }) => paths[page] === loc.pathname)?.page;
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
-    <div ref={shell} className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
+    <div className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
+      <LocaleFonts lang={copy.lang} />
       <main className="viewport" ref={ref} inert={!!tourPage}>
         <Outlet context={state.language} />
       </main>

@@ -1,0 +1,186 @@
+{
+  "characters": {
+    "core": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·é›↻▸▾★ㄱ中文日本語가각간감갓강개걀거건게견결경계고곳공관광괘구국궤귀규귤그근글급기긴길까깨깬껍꽂꽃꾸꿀끄끝끼나남납낮내냉냥너넛네념노높누느는니닐다닥단달담대더데도돈돌돔동된두둥듀드든들등딸때라락란랍랏랑래랜램러런레려로록류륙르를름리릭린림립마만말망먹멜면명모목몬못무문물뭐뮤미민밋밍바밖반발밤방백버벗베벤벨벳벽별병볕보복본볼부분불브블비빈빛빨빵사산살상새색생서석선설섯성세셔소솜수숨숭숲슈슐스슬시식신싱싹아안알암액야양어언엄업없에엑여역연열예오온옷와왔외요우운울워원월위유율은을음의이인일임있자작잘장재저적전절점접정제젤조족종좌주죽중줘즈지직진질집짱쬐찌착찰창책처천철청체초충취츠층치침카칸캐캠캡캣커코크큰큼타탁탄탐택탠탬터턴테템토통툴튤트틀티팅파패페포풀품풍프플피핑하한할해햇행험협형홀홍화활황회흔’‘“”–—…",
+    "picker": " 中文",
+    "ja": "\n %-./0123456789:?BCEFGIJKMOPSWXYadeghilmnorsu· ›↻▸▾★。あいうえおかがきくこさしすせただつてでとどなのはへべぼまみめもよりるろわをんァアイウェオカキクグゲサザシジスセソタチッツテデトドニバビフブプベペポマムメャラリルロン・ー一中乙人位何使保個先光具内助南収合品回図国在地報場壁外大央始子存宇宙定実家察対小屋山床度影復必応急情所択持探携支放救文旅日旧星景替服望未本果枠査案椅様模次水江洞活済火災物猫率生留相眠着睡穴窓籍納紙絡緊績置羽聖自色行衣装要見観解言設訳語読談警貨路転通連遠選部配鑑開陸集雑雨韓館감고국기꿀남냥느는도동든래로바밖별보산서설솜수아양어언에왔요이있자정제창포핑하한할！：？",
+    "zh": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~· ›↻▸▾★。一上下不与个中为乙书了事人件位你使供保信全关具再击到前剪助单南卡印即发取口可号吧和咖咨品哪啡喵嘛国图圣在地场垫壁声处复外大太始子存完家尔就尽居山已布带干床度开影往得急恢息戏成我房手找报拥择据探推提援摆支收故救散数文旅旋无日明星是景有服望期未本板查格框桌椅橱步毛水求江沙没波洞活消游火点照片物猫玩生留的看眠着睡空窗章签籍系索紧纳纸置美联背脱舱荐获藏行衣衫衬装裤要解言語警设证译询该语请账路转还这进远选通部配酒重鉴锁间陆隐集雨面韩音页颗食饰馆首감고국꿀끄남냥느는도동든래로리먹바별산서설수앗양어언에왔요울으이있자정제즈치캐포한할！，？"
+  },
+  "faces": {
+    "core": [
+      {
+        "family": "Galmuri11",
+        "weight": "400",
+        "source": "src/app/styles/fonts/Galmuri11.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "400",
+        "source": "src/app/styles/fonts/Paperlogy-4Regular.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "500",
+        "source": "src/app/styles/fonts/Paperlogy-5Medium.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "600",
+        "source": "src/app/styles/fonts/Paperlogy-6SemiBold.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "700",
+        "source": "src/app/styles/fonts/Paperlogy-7Bold.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Pretendard",
+        "weight": "100 900",
+        "source": "src/app/styles/fonts/PretendardVariable.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Room Extra",
+        "weight": "600",
+        "source": "src/features/base/ui/room-extra.woff2"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "800",
+        "source": "src/app/styles/fonts/Paperlogy-8ExtraBold.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "900",
+        "source": "src/app/styles/fonts/Paperlogy-9Black.woff2",
+        "characters": "core"
+      },
+      {
+        "family": "Noto Sans SC Variable",
+        "weight": "100 900",
+        "stylesheet": "node_modules/@fontsource-variable/noto-sans-sc/index.css",
+        "characters": "picker"
+      }
+    ],
+    "ja": [
+      {
+        "family": "Discovery JP",
+        "weight": "400",
+        "source": "src/features/discover/fonts/discover-ja-400.woff2"
+      },
+      {
+        "family": "Discovery JP",
+        "weight": "500",
+        "source": "src/features/discover/fonts/discover-ja-500.woff2"
+      },
+      {
+        "family": "Discovery JP",
+        "weight": "700",
+        "source": "src/features/discover/fonts/discover-ja-700.woff2"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "400",
+        "source": "src/app/styles/fonts/Paperlogy-4Regular.woff2",
+        "characters": "ja",
+        "variant": "standard"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "400",
+        "source": "public/v8/fonts/Paperlogy-4Regular.ttf",
+        "characters": "ja",
+        "exclude": "src/app/styles/fonts/Paperlogy-4Regular.woff2",
+        "variant": "extra"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "500",
+        "source": "src/app/styles/fonts/Paperlogy-5Medium.woff2",
+        "characters": "ja",
+        "variant": "standard"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "500",
+        "source": "public/v8/fonts/Paperlogy-5Medium.ttf",
+        "characters": "ja",
+        "exclude": "src/app/styles/fonts/Paperlogy-5Medium.woff2",
+        "variant": "extra"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "600",
+        "source": "src/app/styles/fonts/Paperlogy-6SemiBold.woff2",
+        "characters": "ja",
+        "variant": "standard"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "600",
+        "source": "public/v8/fonts/Paperlogy-6SemiBold.ttf",
+        "characters": "ja",
+        "exclude": "src/app/styles/fonts/Paperlogy-6SemiBold.woff2",
+        "variant": "extra"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "700",
+        "source": "src/app/styles/fonts/Paperlogy-7Bold.woff2",
+        "characters": "ja",
+        "variant": "standard"
+      },
+      {
+        "family": "Paperlogy",
+        "weight": "700",
+        "source": "public/v8/fonts/Paperlogy-7Bold.ttf",
+        "characters": "ja",
+        "exclude": "src/app/styles/fonts/Paperlogy-7Bold.woff2",
+        "variant": "extra"
+      },
+      {
+        "family": "Room JP",
+        "weight": "400",
+        "source": "src/features/base/ui/room-ja-400.woff2"
+      },
+      {
+        "family": "Room JP",
+        "weight": "500",
+        "source": "src/features/base/ui/room-ja-500.woff2"
+      },
+      {
+        "family": "Room JP",
+        "weight": "600",
+        "source": "src/features/base/ui/room-ja-600.woff2"
+      },
+      {
+        "family": "Room JP",
+        "weight": "700",
+        "source": "src/features/base/ui/room-ja-700.woff2"
+      }
+    ],
+    "zh": [
+      {
+        "family": "Discovery SC",
+        "weight": "100 900",
+        "source": "src/features/discover/fonts/discover-zh.woff2"
+      },
+      {
+        "family": "Room SC",
+        "weight": "100 900",
+        "source": "src/features/base/ui/room-zh.woff2"
+      },
+      {
+        "family": "Noto Sans SC Variable",
+        "weight": "100 900",
+        "stylesheet": "node_modules/@fontsource-variable/noto-sans-sc/index.css",
+        "characters": "zh"
+      }
+    ]
+  }
+}

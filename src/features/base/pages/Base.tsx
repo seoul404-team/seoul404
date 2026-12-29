@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Star } from "../../../shared/ui/Star";
@@ -10,26 +9,10 @@ import { starTiers } from "../model/decor";
 import { BaseScene } from "../ui/Scene";
 import styles from "./Base.module.scss";
 
-const editorFonts: Record<string, string[]> = {
-  ko: ['600 14px "Room Extra"'],
-  ja: ['600 15px "Room JP"', '700 14px "Room JP"'],
-};
-
 export function Base() {
   const { state, stars, cleared, stamps } = useGameStore();
   const { copy, game, percent, hint, action, name, resume, finished, pendingChapter } = useRecovery();
   const { t, label } = copy;
-  useEffect(() => {
-    const fonts = document.fonts;
-    const needed = editorFonts[copy.lang];
-    if (!fonts?.load || !needed) return;
-    // 기지 표시를 늦추지 않고 현재 언어의 꾸미기 글꼴만 준비한다.
-    let active = true;
-    void fonts.ready.then(() => {
-      if (active) return Promise.allSettled(needed.map(font => fonts.load(font)));
-    });
-    return () => { active = false; };
-  }, [copy.lang]);
   const { equipped, starter } = roomSetup(state, stars, cleared, stamps);
   // 다 깬 뒤에도 게임은 계속할 수 있다. 엔딩은 복구율 카드를 누르면 나오는 회로 화면에서 본다.
   const play = finished ? { to: paths.exploration } : resume;
