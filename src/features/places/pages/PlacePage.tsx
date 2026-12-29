@@ -4,6 +4,7 @@ import { hasHiddenMapPoint } from "../../discover";
 import { href, paths } from "../../../shared/navigation/paths";
 import { HotteokPlace } from "../ui/HotteokPlace";
 import { Missing } from "../../../shared/ui/Missing";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { useGameStore } from "../../progress";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { usePlaceSheet, useSheetDrag } from "../hooks/useSheetDrag";
@@ -35,7 +36,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   if (p.game && locked(p))
     return (
       <div lang={lang} className="tv-overlay" data-area={p.area} data-node-id="3916:27808"
-        onKeyDown={event => { if (event.key === "Escape") close(); }}>
+        onKeyDown={closeOnEscape(close)}>
         <div inert aria-hidden="true">
           <District area={p.area} />
         </div>

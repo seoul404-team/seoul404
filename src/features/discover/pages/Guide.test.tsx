@@ -191,7 +191,7 @@ it("긴급 가이드 상세의 Esc는 연락처만 닫고 읽던 상세 화면�
   fireEvent.click(within(guide).getByRole("button", { name: "긴급 연락처" }));
   const panel = screen.getByRole("dialog", { name: "긴급 연락처" });
   fireEvent.keyDown(panel, { key: "Escape" });
-  fireEvent(panel, new Event("cancel", { cancelable: true }));
+  expect(screen.queryByRole("dialog", { name: "긴급 연락처" })).toBeNull();
   expect(screen.getByRole("dialog", { name: "구급차 부르기" })).toBe(guide);
   expect(router.state.location.pathname).toBe(href.guide("ambulance"));
   router.dispose();

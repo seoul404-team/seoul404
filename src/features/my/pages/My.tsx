@@ -86,7 +86,8 @@ export function My({ emergency = false }: { emergency?: boolean }) {
                 <Switch title={title} checked={state[to]} toggle={() => update({ [to]: !state[to] })} />
               </div>
             ) : (
-              <Link key={title} to={to} className={to === paths.emergency ? "pr-emergency-link" : undefined}>
+              <Link key={title} to={to} state={to === paths.emergency ? { from: paths.my } : undefined}
+                className={to === paths.emergency ? "pr-emergency-link" : undefined}>
                 {label}
                 <span>{info}</span>
                 {to !== paths.emergency && <LineIcon name="chevron-right" size={16} />}

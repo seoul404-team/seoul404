@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -9,8 +10,18 @@ import styles from "./MapActions.module.scss";
 
 export function MapActions({ place }: { place: Place }) {
   const { tr } = useDiscoveryCopy();
-  const { locked, saved, toggle } = useTravel();
+  const { locked, saved, groupFor, saveIn, restoreSave } = useTravel();
+  const removedGroupId = useRef<string | undefined>(undefined);
   const kept = saved(place.id);
+  function toggleSave() {
+    if (kept) {
+      removedGroupId.current = groupFor(place.id).id;
+      saveIn(place.id);
+      return;
+    }
+    restoreSave(place.id, removedGroupId.current);
+    removedGroupId.current = undefined;
+  }
   const { state } = useLocation();
   // 지도에서 연 장소라면 보던 구도로, 아니라면 이 장소를 중심으로 발견 지도를 연다.
   const resumeKey = typeof state?.fromMapKey === "string" ? state.fromMapKey : undefined;
@@ -26,7 +37,7 @@ export function MapActions({ place }: { place: Place }) {
     <div className={styles.actions}>
       {/* 글자를 바꾸면 옆 버튼이 밀리므로 저장 상태는 발바닥과 바탕색으로만 알린다. */}
       <button type="button" className={styles.save} aria-label={tr(kept ? "저장 취소" : "저장하기")}
-        aria-pressed={kept} onClick={() => toggle(place.id)}>
+        aria-pressed={kept} onClick={toggleSave}>
         <SaveIcon saved={kept} />{tr("저장")}
       </button>
       <Link to={paths.discover} state={mapState} replace={!!resumeKey}>{tr("지도에서 보기")}</Link>
