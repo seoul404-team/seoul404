@@ -97,7 +97,7 @@ it("위치 추적은 동의 후에만 시작하며 잠긴 장소의 이름을 �
   expect(router.state.location.pathname).toBe(paths.discover);
   fireEvent.click(screen.getByLabelText("내 위치"));
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText("다산성곽길")).toBeNull();
-  fireEvent.click(search("전자상가 꼭대기").getByRole("button", { name: /전자상가 꼭대기/ }));
+  fireEvent.click(search("상가 옥상에서 바라보는 종묘").getByRole("button", { name: /상가 옥상에서 바라보는 종묘/ }));
   await screen.findByText("잠금 해제 방법 보기");
   expect(screen.queryByText("세운옥상")).toBeNull();
   expect(router.state.location).toMatchObject({ pathname: "/places/euljiro-28", search: "" });
@@ -606,14 +606,14 @@ it("강변의 잠긴 벤치는 게임으로, 망원시장은 장소 요약과 �
   // 남산을 모두 깨서 망원동이 열린 상태
   localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1 } }));
   const router = await visit(paths.discover);
-  expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/옛사람들이 강을 바라보던/)).toBeNull();
+  expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/한강을 바라보는 옛 정자/)).toBeNull();
   fireEvent.focus(screen.getByLabelText("장소 검색"));
-  fireEvent.click(search("옛사람들이 강을 바라보던").getByRole("button", { name: /옛사람들이 강을 바라보던/ }));
+  fireEvent.click(search("한강을 바라보는 옛 정자").getByRole("button", { name: /한강을 바라보는 옛 정자/ }));
   const open = await screen.findByText("게임으로 열기");
   expect(open.getAttribute("href")).toBe(href.tutorial("2-2"));
   expect(
     within(
-      screen.getByRole("heading", { name: /옛사람들이 강을 바라보던/ }).closest("section")!,
+      screen.getByRole("heading", { name: /한강을 바라보는 옛 정자/ }).closest("section")!,
     ).getByText(/2-2 한강 라면을 깨면/),
   ).toBeTruthy();
   fireEvent.click(open);
@@ -688,7 +688,7 @@ it("목멱산방 사진이 늦어도 빈 이미지나 태그가 씌워진 화살
   const router = await visit(paths.discover);
   try {
     const map = within(screen.getByLabelText("지도 영역"));
-    fireEvent.focus(search("모양이 다른 옛 돌").getByRole("button", { name: /모양이 다른 옛 돌/ }));
+    fireEvent.focus(search("옛 성곽을 따라 걷는").getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
     expect(request).not.toHaveBeenCalled();
     const pin = search("목멱산방").getByRole("button", { name: /목멱산방/ });
     fireEvent.focus(pin);
@@ -1025,9 +1025,9 @@ it("게스트는 1-1 첫 성공 전후 같은 위치에서 잠두봉의 실루�
   fireEvent.click(silhouette);
   const hidden = within(await screen.findByRole("dialog"));
   expect(hidden.queryByText("잠두봉 포토아일랜드")).toBeNull();
-  fireEvent.click(hidden.getByRole("button", { name: /나무 사이로 도심이 열리는 전망대/ }));
+  fireEvent.click(hidden.getByRole("button", { name: /나무 사이로 펼쳐지는 서울/ }));
   const summary = within(await screen.findByRole("dialog", { name: "잠긴 장소 요약" }));
-  expect(summary.getByRole("heading", { name: /나무 사이로 도심이 열리는 전망대/ })).toBeTruthy();
+  expect(summary.getByRole("heading", { name: /나무 사이로 펼쳐지는 서울/ })).toBeTruthy();
   expect(summary.getByText(/별 1개를 받으면 열려요/)).toBeTruthy();
   expect(summary.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("1-1"));
   expect(router.state.location.pathname).toBe(paths.discover);

@@ -30,13 +30,13 @@ const namsan = href.district("namsan");
 it.each([paths.placeList, href.districtPlaces("namsan")])("%s에서 잠긴 카드를 닫으면 같은 필터와 스크롤로 돌아간다", async path => {
   const router = visit(path);
   fireEvent.click(await screen.findByText("숨은 명소"));
-  const card = await screen.findByRole("link", { name: /모양이 다른 옛 돌/ });
+  const card = await screen.findByRole("link", { name: /옛 성곽을 따라/ });
   const list = () => document.querySelector<HTMLElement>('[data-restore-scroll="places"]')!;
   const entry = router.state.location.key;
   list().scrollTop = 180;
   fireEvent.click(card);
   fireEvent.click(await screen.findByRole("button", { name: "장소 정보 닫기" }));
-  await screen.findByRole("link", { name: /모양이 다른 옛 돌/ });
+  await screen.findByRole("link", { name: /옛 성곽을 따라/ });
   expect(router.state.location).toMatchObject({ key: entry, pathname: path, state: { filter: "숨은 명소" } });
   expect(list().scrollTop).toBe(180);
   router.dispose();
@@ -79,10 +79,10 @@ it.each([href.place("dasan"), href.placeDetail("dasan")])(
 it("힌트 검색으로 남산에 진입한 뒤 두 번째 잠금 카드를 닫아도 스크롤을 유지하고 뒤로 한 번에 지도로 돌아간다", async () => {
   const router = visit(paths.discover);
   const map = within(await screen.findByLabelText("지도 영역"));
-  expect(map.queryByLabelText(/모양이 다른 옛 돌|다산성곽길/)).toBeNull();
-  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "모양이 다른 옛 돌" } });
+  expect(map.queryByLabelText(/옛 성곽을 따라 걷는|다산성곽길/)).toBeNull();
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
   const results = within(await screen.findByLabelText("검색 결과"));
-  fireEvent.click(results.getByRole("button", { name: /모양이 다른 옛 돌/ }));
+  fireEvent.click(results.getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   await closeCard();
   const districtKey = router.state.location.key;
   const list = () => document.querySelector<HTMLElement>('[data-restore-scroll="district"]')!;
