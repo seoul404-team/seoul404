@@ -39,6 +39,14 @@ export function createFontDelivery() {
   return { prepare, forgetFailures };
 }
 
+// Activate the hinted sheets after the global cascade, reusing the preloaded bytes.
+export function activateEntryFonts(create: typeof createFontDelivery) {
+  const hints = document.head.querySelectorAll<HTMLLinkElement>("link[data-entry-font]");
+  if (!hints.length) return;
+  const delivery = window.seoulFontDelivery ??= create();
+  for (const hint of hints) delivery.prepare(hint.getAttribute("href")!);
+}
+
 declare global {
   interface Window {
     seoulFontDelivery?: ReturnType<typeof createFontDelivery>;

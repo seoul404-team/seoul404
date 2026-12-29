@@ -1,12 +1,10 @@
-import type { createFontDelivery } from "./stylesheets";
 import type { fontFiles, fontScope, FontScope } from "./plan";
 
 // This hint starts the likely first stylesheet alongside the JS bundle.
 // The router still determines the actual destination and canonical language.
 export function preloadEntryFonts(files: Record<string, string>, scopes: Record<string, FontScope>,
-  locales: Record<string, string>, storageKey: string, scopeOf: typeof fontScope, plan: typeof fontFiles, create: typeof createFontDelivery) {
+  locales: Record<string, string>, storageKey: string, scopeOf: typeof fontScope, plan: typeof fontFiles) {
   if (typeof document.fonts?.forEach !== "function") return;
-  const delivery = window.seoulFontDelivery ??= create();
   let pathname = location.pathname.replace(/\/+$/, "").toLowerCase();
   let language = "ko";
   try {
@@ -21,6 +19,11 @@ export function preloadEntryFonts(files: Record<string, string>, scopes: Record<
   const scope = scopeOf(pathname, scopes);
   for (const name of plan(language, scope)) {
     if (!files[name]) continue;
-    delivery.prepare(files[name]);
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = files[name];
+    link.dataset.entryFont = "";
+    document.head.append(link);
   }
 }

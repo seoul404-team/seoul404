@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { createFontDelivery } from "../src/shared/i18n/fonts/stylesheets";
+import { activateEntryFonts, createFontDelivery } from "../src/shared/i18n/fonts/stylesheets";
 
 afterEach(() => {
   document.head.querySelectorAll("link").forEach(link => link.remove());
+  delete window.seoulFontDelivery;
   vi.restoreAllMocks();
 });
 
@@ -35,4 +36,21 @@ it("읽은 글꼴 파일은 다른 화면에 다녀온 뒤에도 즉시 재사�
     if (fonts) Object.defineProperty(document, "fonts", fonts);
     else Reflect.deleteProperty(document, "fonts");
   }
+});
+
+it("문서에서 미리 받은 글꼴은 전역 스타일 다음에 한 번만 적용한다", () => {
+  const hint = document.createElement("link");
+  hint.rel = "preload";
+  hint.as = "style";
+  hint.href = "/fonts/cached.css";
+  hint.dataset.entryFont = "";
+  const globalStyle = document.createElement("link");
+  globalStyle.rel = "stylesheet";
+  globalStyle.href = "/app.css";
+  document.head.append(hint, globalStyle);
+
+  activateEntryFonts(createFontDelivery);
+  window.seoulFontDelivery!.prepare("/fonts/cached.css");
+  const sheets = Array.from(document.head.querySelectorAll('link[rel="stylesheet"]'));
+  expect(sheets.map(sheet => sheet.getAttribute("href"))).toEqual(["/app.css", "/fonts/cached.css"]);
 });

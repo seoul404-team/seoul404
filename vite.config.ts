@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Connect } from "vite";
 import { entryScopes, fontFiles, fontScope } from "./src/shared/i18n/fonts/plan.ts";
-import { createFontDelivery } from "./src/shared/i18n/fonts/stylesheets.ts";
+import { activateEntryFonts, createFontDelivery } from "./src/shared/i18n/fonts/stylesheets.ts";
 import { preloadEntryFonts } from "./src/shared/i18n/fonts/entry.ts";
 import { common } from "./src/shared/i18n/index.ts";
 import { storageKey } from "./src/features/progress/storage/key.ts";
@@ -51,9 +51,12 @@ export default defineConfig(({ mode }) => {
           }
           const locales = Object.fromEntries(Object.entries(common).map(([name, { lang }]) => [name, lang]));
           const args = [files, entryScopes, locales, storageKey].map(value => JSON.stringify(value)).join(",");
-          const hint = bundle ? `(${preloadEntryFonts})(${args},${fontScope},${fontFiles},${createFontDelivery});` : "";
+          const hint = bundle ? `(${preloadEntryFonts})(${args},${fontScope},${fontFiles});` : "";
           // Run before render-blocking CSS so document and route fonts download together.
-          return html.replace("<!-- font-entry -->", () => `<script>${hint}(${prepareEmbeddedFonts})()</script>`);
+          return {
+            html: html.replace("<!-- font-entry -->", () => `<script>${hint}(${prepareEmbeddedFonts})()</script>`),
+            tags: bundle ? [{ tag: "script", children: `(${activateEntryFonts})(${createFontDelivery});`, injectTo: "head" }] : [],
+          };
         },
       },
       {
