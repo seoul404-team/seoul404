@@ -14,6 +14,36 @@ function strings(values?: string[]) {
   return Array.isArray(values) ? [...new Set(values.filter((v) => typeof v === "string" && v))] : [];
 }
 
+type Wardrobe = Pick<State, "room" | "equipped">;
+const roomKey = (free: boolean) => storageKey + (free ? ":room:free" : ":room:explore");
+const inMemory = new Map<string, Wardrobe>();
+
+// 같은 탭의 새로고침은 이어서 편집하고, 새 세션은 모드별 초기 방에서 시작한다.
+export function readRoom(free: boolean): Wardrobe {
+  const key = roomKey(free);
+  const empty = { equipped: [], room: undefined };
+  try {
+    if (inMemory.has(key)) return inMemory.get(key)!;
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return empty;
+    const { equipped, room } = JSON.parse(raw);
+    return { equipped: strings(equipped), room: room?.props ? room : undefined };
+  } catch {
+    return empty;
+  }
+}
+
+export function writeRoom(free: boolean, { equipped, room }: Wardrobe) {
+  const key = roomKey(free);
+  try {
+    if (!room && !equipped.length) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify({ equipped, room }));
+    inMemory.delete(key);
+  } catch {
+    inMemory.set(key, { equipped, room });
+  }
+}
+
 function restore(raw: Partial<State>): State {
   const hasName =
     typeof raw.nickname === "string" &&
@@ -31,7 +61,10 @@ function restore(raw: Partial<State>): State {
     const group = raw.savedIn?.[id];
     return typeof group === "string" ? [[id, group]] : [];
   }));
-  state.equipped = strings(raw.equipped);
+  const session = readRoom(false);
+  state.equipped = session.equipped;
+  if (session.room) state.room = session.room;
+  else delete state.room;
   if (!isPopoBackground(raw.background)) delete state.background;
 
   const viewable = (chapter: unknown) =>
@@ -120,14 +153,16 @@ export function load(): State {
       const stored = JSON.parse(raw);
       const state = restore(stored);
       lastRead = raw;
-      // 새로 지은 이름은 다음 접속에도 같아야 하므로 바로 저장한다.
-      if (state.nickname !== stored.nickname) save({ ...stored, nickname: state.nickname });
+      // 예전 영구 저장본의 방만 비우고 프로필과 게임 기록은 그대로 둔다.
+      if (state.nickname !== stored.nickname || stored.room || stored.equipped?.length) {
+        save({ ...stored, nickname: state.nickname, equipped: state.equipped, room: state.room });
+      }
       return state;
     }
     const retired = localStorage.getItem(retiredKey);
     if (retired) {
       const state = restore(withoutGames(JSON.parse(retired)));
-      const raw = JSON.stringify(state);
+      const raw = JSON.stringify({ ...state, equipped: [], room: undefined });
       localStorage.setItem(storageKey, raw);
       lastRead = raw;
       localStorage.removeItem(retiredKey);
@@ -142,8 +177,9 @@ export function load(): State {
 }
 
 export function save(state: State) {
+  writeRoom(false, state);
   try {
-    const raw = JSON.stringify(state);
+    const raw = JSON.stringify({ ...state, equipped: [], room: undefined });
     localStorage.setItem(storageKey, raw);
     lastRead = raw;
     return true;
