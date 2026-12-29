@@ -1023,10 +1023,24 @@ it("게스트는 1-1 첫 성공 전후 같은 위치에서 잠두봉의 실루�
   expect(parseFloat(silhouette.style.top)).toBeCloseTo(top);
   expect(map.queryByLabelText("잠두봉 포토아일랜드")).toBeNull();
   fireEvent.click(silhouette);
-  const hidden = within(await screen.findByRole("dialog"));
+  function cycle(panel: HTMLElement) {
+    const grip = within(panel).getByRole("button", { name: /^숨은 명소/ });
+    expect(panel.dataset.step).toBe("1");
+    for (const step of ["2", "0", "1"]) {
+      fireEvent.click(grip);
+      expect(panel.dataset.step).toBe(step);
+      expect(grip.getAttribute("aria-expanded")).toBe(String(step !== "0"));
+      expect(router.state.location.pathname).toBe(paths.discover);
+    }
+  }
+  const list = await screen.findByRole("dialog");
+  cycle(list.querySelector("article")!);
+  const hidden = within(list);
   expect(hidden.queryByText("잠두봉 포토아일랜드")).toBeNull();
   fireEvent.click(hidden.getByRole("button", { name: /나무 사이로 펼쳐지는 서울/ }));
-  const summary = within(await screen.findByRole("dialog", { name: "잠긴 장소 요약" }));
+  const lockedPanel = await screen.findByRole("dialog", { name: "잠긴 장소 요약" });
+  cycle(lockedPanel);
+  const summary = within(lockedPanel);
   expect(summary.getByRole("heading", { name: /나무 사이로 펼쳐지는 서울/ })).toBeTruthy();
   expect(summary.getByText(/별 1개를 받으면 열려요/)).toBeTruthy();
   expect(summary.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("1-1"));
@@ -1043,7 +1057,9 @@ it("게스트는 1-1 첫 성공 전후 같은 위치에서 잠두봉의 실루�
   expect(screen.queryByLabelText("일미집")).toBeNull();
   fireEvent.click(square);
   fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^잠두봉 포토아일랜드/ }));
-  expect(within(await screen.findByLabelText("장소 요약")).getByText("잠두봉 포토아일랜드")).toBeTruthy();
+  const openPanel = await screen.findByLabelText("장소 요약");
+  cycle(openPanel);
+  expect(within(openPanel).getByText("잠두봉 포토아일랜드")).toBeTruthy();
   router.dispose();
 });
 
