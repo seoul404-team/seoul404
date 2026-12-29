@@ -1,23 +1,27 @@
 import "../story.scss";
 import { useEffect, useRef, useState } from "react";
 import { popoColors } from "../../../shared/assets/popo";
-import { stories, type Line } from "../data/stories";
+import { common, languageKey, languages } from "../../../shared/i18n";
+import { stories, talkCopy } from "../data/stories";
 import { beep } from "./beep";
 
-const names: Partial<Record<Line["who"], string>> = { popo: "포포", cat: "흰냥이" };
 const noise = "▒#@%&*?!/\\";
 const pause = (letter: string) =>
-  ".…".includes(letter) ? 110 : "!?,".includes(letter) ? 140 : letter === "\n" ? 120 : 0;
+  ".…。".includes(letter) ? 110 : "!?,！？，、".includes(letter) ? 140 : letter === "\n" ? 120 : 0;
 
-type Props = { chapter: number; color: number; sound: boolean; onDone: () => void };
+type Props = { chapter: number; color: number; language: string; sound: boolean; onDone: () => void };
 
 // 한 글자씩 나오고, 누르면 문장이 바로 다 나온 뒤 다음 대사로 넘어간다.
-export function Talk({ chapter, color, sound, onDone }: Props) {
+export function Talk({ chapter, color, language: stored, sound, onDone }: Props) {
   const lines = stories[chapter - 1];
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState({ index: 0, text: "", done: false });
   const line = lines[index];
-  const { who, text, mood } = line;
+  const { who, mood } = line;
+  const language = languageKey(stored);
+  const at = languages.indexOf(language);
+  const text = line.text[at];
+  const name = who === "popo" || who === "cat" ? talkCopy[who][at] : undefined;
   const shown = typed.index === index ? typed : { text: "", done: false };
   const box = useRef<HTMLButtonElement>(null);
   const timer = useRef(0);
@@ -57,7 +61,8 @@ export function Talk({ chapter, color, sound, onDone }: Props) {
     <div
       className="st-talk"
       role="dialog"
-      aria-label="동네 이야기"
+      lang={common[language].lang}
+      aria-label={talkCopy.label[at]}
       onKeyDown={(e) => {
         if (e.key === "Escape") onDone();
       }}
@@ -79,10 +84,10 @@ export function Talk({ chapter, color, sound, onDone }: Props) {
         key={mood === "surprised" ? "shake" + index : "box"}
         data-who={who}
         data-mood={mood}
-        aria-label={(names[who] ? names[who] + ": " : "") + text.replace("\n", " ")}
+        aria-label={(name ? name + ": " : "") + text.replaceAll("\n", " ")}
         onClick={advance}
       >
-        {names[who] && <b>{names[who]}</b>}
+        {name && <b>{name}</b>}
         <span>{shown.text}</span>
         <small>
           {index + 1} / {lines.length}

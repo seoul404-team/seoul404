@@ -19,7 +19,8 @@ export function Comic() {
     <ComicStrip
       chapter={c}
       sound={state.sound}
-      lastHint={done ? "화면을 누르면 엔딩으로 가요" : "화면을 누르면 맵으로 가요"}
+      language={state.language}
+      lastHint={done ? "ending" : "map"}
       onDone={() => {
         finishComic(c);
         seeStory("watched", c);

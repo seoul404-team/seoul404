@@ -337,10 +337,10 @@ export function Explore() {
         </article>
       )}
       {story?.kind === "talk" && (
-        <Talk chapter={story.chapter} color={state.color} sound={state.sound} onDone={() => setStory(null)} />
+        <Talk chapter={story.chapter} color={state.color} language={state.language} sound={state.sound} onDone={() => setStory(null)} />
       )}
       {story?.kind === "comic" && (
-        <ComicStrip chapter={story.chapter} sound={state.sound} lastHint="화면을 누르면 맵으로 돌아가요" onDone={() => setStory(null)} />
+        <ComicStrip chapter={story.chapter} language={state.language} sound={state.sound} lastHint="back" onDone={() => setStory(null)} />
       )}
     </section>
   );

@@ -10,6 +10,15 @@ type Motion = {
 type Crumbs = { panel: number; left: number; right: number; from: number; to: number; colors: readonly string[] };
 export type ComicArt = { panels: number; alt: string; motions: readonly Motion[]; crumbs?: Crumbs };
 
+// 그림 아래 안내와 자동 넘김 버튼. 한국어, 영어, 일본어, 중국어 순서
+export const comicCopy = {
+  next: ["화면을 누르면 넘어가요", "Tap to continue", "画面をタップして次へ", "点击屏幕继续"],
+  map: ["화면을 누르면 맵으로 가요", "Tap to go to the map", "画面をタップしてマップへ", "点击屏幕前往地图"],
+  back: ["화면을 누르면 맵으로 돌아가요", "Tap to return to the map", "画面をタップしてマップに戻る", "点击屏幕返回地图"],
+  ending: ["화면을 누르면 엔딩으로 가요", "Tap to see the ending", "画面をタップしてエンディングへ", "点击屏幕观看结局"],
+  auto: ["자동", "Auto", "自動", "自动"],
+} as const;
+
 // 동네의 게임을 모두 깨면 나오는 컷씬. 순서는 챕터와 같다.
 export const comics: readonly ComicArt[] = [
   {
