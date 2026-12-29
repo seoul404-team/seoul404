@@ -44,10 +44,12 @@ export function LineIcon({ name, size = 24 }: Props) {
         height: size,
         display: "inline-block",
         flexShrink: 0,
-        backgroundImage: `url("${src}")`,
-        backgroundSize: `${width}px ${height}px`,
-        backgroundPosition: `center ${(size - height) / 2}px`,
-        backgroundRepeat: "no-repeat",
+        // 그림은 모양만 쓰고 색은 옆 글자 색을 따라간다.
+        backgroundColor: "currentColor",
+        maskImage: `url("${src}")`,
+        maskSize: `${width}px ${height}px`,
+        maskPosition: `center ${(size - height) / 2}px`,
+        maskRepeat: "no-repeat",
       }}
     />
   );
