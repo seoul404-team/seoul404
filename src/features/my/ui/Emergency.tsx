@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { embassyPhone, fetchEmbassyPhone, hasFreshEmbassyPhone } from "../api/embassyContacts";
 import { myCopy } from "../data/copy";
 import { countryCode, countryName } from "../data/countryNames";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -28,6 +28,11 @@ export function EmergencyButton({ label, iconOnly = false }: { label: string; ic
 
 export function Emergency({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
+  const { state: origin } = useLocation();
+  function closePanel() {
+    if (origin?.from === paths.my) navigate(-1);
+    else navigate(paths.my, { replace: true });
+  }
   const [choosing, setChoosing] = useState(false);
   const { state } = useGameStore();
   const t = myCopy(state.language);
@@ -76,7 +81,7 @@ export function Emergency({ onClose }: { onClose?: () => void }) {
     <Dialog
       label={choosing ? t.country : t.emergency}
       closeLabel={t.close}
-      close={onClose ?? (() => navigate(paths.my, { replace: true }))}
+      close={onClose ?? closePanel}
     >
       {choosing ? <Nationality onClose={() => setChoosing(false)} /> : content}
     </Dialog>

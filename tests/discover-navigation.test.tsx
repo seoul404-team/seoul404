@@ -60,6 +60,19 @@ it.each(["닫기 버튼", "아래로 끌기", "배경", "뒤로", "Escape"])("�
   router.dispose();
 });
 
+it.each([false, true])("Esc는 추천 시트만 접고 먹거리 필터를 유지한다 (펼침: %s)", async expanded => {
+  const router = open(paths.discover, { filter: "먹거리", expanded, full: expanded });
+  const chip = await screen.findByRole("button", { name: "먹거리", pressed: true });
+  const map = screen.getByLabelText("서울 발견 지도");
+  const entry = router.state.location.key;
+  fireEvent.keyDown(chip, { key: "Escape" });
+  expect(map.dataset.expanded).toBe("false");
+  expect(chip.getAttribute("aria-pressed")).toBe("true");
+  expect(router.state.location.state.filter).toBe("먹거리");
+  if (!expanded) expect(router.state.location.key).toBe(entry);
+  router.dispose();
+});
+
 it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르면 보던 추천으로 돌아온다", async () => {
   const router = open();
   fireEvent.click(screen.getByLabelText("장소 검색"));

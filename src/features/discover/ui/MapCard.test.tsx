@@ -64,7 +64,6 @@ it("요약에서 저장과 새 그룹을 열고 닫아도 보던 요약을 유�
   fireEvent.click(screen.getByRole("button", { name: "새 그룹 추가" }));
   fireEvent.keyDown(screen.getByLabelText("그룹 이름"), { key: "Escape" });
   expect(mapKey).not.toHaveBeenCalled();
-  fireEvent(screen.getByRole("dialog", { name: "새 그룹" }), new Event("cancel"));
   const picker = screen.getByRole("dialog", { name: "어디에 저장할까냥?" });
   expect(picker.querySelector(".sm-group-list")?.scrollTop).toBe(120);
   fireEvent.click(within(picker).getByRole("button", { name: "닫기" }));

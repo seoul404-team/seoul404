@@ -1,4 +1,5 @@
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { useModal } from "../../../shared/ui/Dialog";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
@@ -42,21 +43,15 @@ export function LocationPrompt({ close, locate, resume, preview, locateOnce, onF
   const { state } = useGameStore();
   // MY에서 안내를 생략하면 바로 한 번만 확인한다. 계속 따라가는 것은 여기서 따로 동의해야 한다.
   const [step, setStep] = useState<"ask" | "pending" | LocationIssue>(resume || state.location ? "pending" : "ask");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const modal = useModal(close, event => event.stopPropagation());
   const mounted = useRef(false);
   const started = useRef(false);
   const mode = useRef<"once" | "follow">(resume ? "follow" : "once");
   const [help, setHelp] = useState(false);
 
   useEffect(() => {
-    const element = dialog.current!;
     mounted.current = true;
-    if (element.showModal) element.showModal();
-    else element.open = true;
-    return () => {
-      mounted.current = false;
-      element.close?.();
-    };
+    return () => { mounted.current = false; };
   }, []);
 
   useEffect(() => {
@@ -85,13 +80,11 @@ export function LocationPrompt({ close, locate, resume, preview, locateOnce, onF
 
   return (
     <dialog lang={lang}
-      ref={dialog}
+      {...modal}
       className="rm-dialog dm-location-consent"
       data-step={step}
       aria-labelledby="location-request"
       aria-describedby="location-description"
-      onCancel={close}
-      onKeyDown={event => event.stopPropagation()}
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}

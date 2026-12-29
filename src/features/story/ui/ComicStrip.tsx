@@ -1,5 +1,6 @@
 import "../story.scss";
 import { useEffect, useRef, useState } from "react";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { comics, type ComicArt } from "../data/comics";
 import { beep } from "./beep";
 
@@ -135,9 +136,7 @@ export function ComicStrip({ chapter, sound, lastHint, onDone }: Props) {
       className="st-comic"
       role="dialog"
       aria-label="컷씬"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onDone();
-      }}
+      onKeyDown={closeOnEscape(onDone)}
     >
       <button
         type="button"

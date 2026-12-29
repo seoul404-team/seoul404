@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { paths } from "../../../shared/navigation/paths";
 import { useBack } from "../../../shared/navigation/useBack";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { Missing } from "../../../shared/ui/Missing";
 import { useGameStore } from "../../progress";
 import { EmergencyButton } from "../../my";
@@ -47,9 +48,7 @@ export function Guide() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="guide-title"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !(event.target as Element).closest("dialog")) back();
-        }}
+        onKeyDown={closeOnEscape(back)}
       >
         <header>
           <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)}</p></div>

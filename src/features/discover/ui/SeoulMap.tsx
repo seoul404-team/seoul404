@@ -2,6 +2,7 @@ import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { areas, byId, filterPlaces, filters, photoIntent, places, PlaceVisual, title, usePlaceSheet, useTravel, type Place } from "../../places";
@@ -271,15 +272,16 @@ export function SeoulMap({ filter }: { filter: string }) {
     }
   }, [map.view, map.animating, area, following, issue]);
 
+  function dismissWithEscape() {
+    if (searching) resetSearch();
+    else if (active) close();
+    else if (savedOnly) selectFilter("전체");
+    else if (expanded) change({ expanded: false, full: false });
+  }
   return (
     <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly}
       data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal}
-      onKeyDown={e => {
-        if (e.key !== "Escape" || asking) return;
-        if (searching) resetSearch();
-        else if (active) close();
-        else selectFilter("전체");
-      }}>
+      onKeyDown={!asking && (searching || active || savedOnly || expanded) ? closeOnEscape(dismissWithEscape) : undefined}>
       <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} selected={active} selectedGroup={grouped ? nearby : undefined}
         coursePins={coursePins} layout={layout} sheet={sheet}
         illustrated={illustrated}

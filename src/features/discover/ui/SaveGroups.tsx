@@ -40,7 +40,7 @@ export function SaveGroups({ placeId, close, done }: {
     if (adding) setAdding(false);
     else close();
   }
-  const picker = (
+  return (
     <Dialog label={tr(adding ? "새 그룹" : "어디에 저장할까냥?")} closeLabel={tr("닫기")} close={dismiss}>
       <img className="sm-group-popo" src={walkingPopo} alt="" />
       {!adding ? <div className="sm-groups">
@@ -89,6 +89,4 @@ export function SaveGroups({ placeId, close, done }: {
       </form>}
     </Dialog>
   );
-  // Escape는 다이얼로그에서 처리하고 뒤의 지도까지 닫히지 않게 한다.
-  return <div onKeyDown={e => { if (e.key === "Escape") e.stopPropagation(); }}>{picker}</div>;
 }
