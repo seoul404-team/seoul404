@@ -1,27 +1,26 @@
 import { common, languageKey } from "../../../shared/i18n";
 import { useState } from "react";
 import { paths } from "../../../shared/navigation/paths";
-import { useScreenFonts } from "../../../shared/ui/useScreenFonts";
+import { LocaleFonts } from "../../../shared/i18n/LocaleFonts";
 import { Header } from "../../../shared/ui/Header";
 import { useGameStore } from "../../progress";
 import { languages, welcomeCopy } from "../model/copy";
 
-type Props = { next?: () => void; covered?: boolean; onReady?: () => void };
+type Props = { next?: () => void; covered?: boolean };
 
-export function Language({ next, covered, onReady }: Props) {
+export function Language({ next, covered }: Props) {
   const { state, update } = useGameStore();
   const [choice, choose] = useState(state.language);
   const copy = welcomeCopy(choice);
-  const panel = useScreenFonts(next ? "language" : undefined, copy.lang, onReady);
   return (
     <div
-      ref={panel}
       inert={covered}
       aria-hidden={covered}
       lang={copy.lang}
       className={next ? "pr-welcome pr-lang" : "pr-settings pr-lang"}
       data-node-id={next ? "3188:16021" : "3188:14049"}
     >
+      {!next && <LocaleFonts lang={copy.lang} />}
       {next ? (
         <>
           <button className="v-skip" onClick={next}>

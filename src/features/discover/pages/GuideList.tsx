@@ -14,8 +14,10 @@ import { guides } from "../data/guides";
 const shortcuts = [["restroom", "화장실"], ["topup", "교통카드 충전"], ["lost", "분실물"], ["pharmacy", "약국"]];
 const summaries: Record<string, string> = {
   metro: "일회용 승차권 발급", kiosk: "메뉴 선택부터 결제까지", cash: "가격 확인과 거스름돈 받기",
-  subway: "노선 방향과 개찰구 이용", taxi: "목적지 전달과 요금 결제", store: "상품 계산과 봉투 요청",
-  emergency: "약국 · 병원", sim: "데이터 회선과 무선 인터넷", tax: "환급 대상과 서류 확인", restroom: "위치와 비밀번호 묻기",
+  subway: "노선 방향과 개찰구 이용", taxi: "목적지 전달과 요금 결제", store: "행사 상품과 할인 금액",
+  emergency: "병원 검색과 진료 접수", sim: "데이터 회선과 무선 인터넷", tax: "즉시 환급과 환급 전표", restroom: "개찰구 안팎 확인",
+  bus: "정류장·전광판부터 하차 태그까지", transfer: "시간 제한과 같은 노선 예외", topup: "충전기 사용과 잔액 확인",
+  waiting: "대기번호와 해외 전화번호", lost: "경찰민원24와 방문 신고", pharmacy: "야간·휴일 영업 확인", ambulance: "119에 위치 알리기",
 };
 
 const nearbyTips: Record<string, [string, string]> = {
@@ -70,7 +72,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
   const list = guides.filter(
     (g) =>
       (type === "전체" || type === g.type) &&
-      searchText([g.title, g.label, g.type, g.tip, ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ")).includes(searchText(query.trim())),
+      searchText([g.title, g.label, g.type, g.tip, g.phrase ?? "", summaries[g.id] ?? "", ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ")).includes(searchText(query.trim())),
   );
   return (
     <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>

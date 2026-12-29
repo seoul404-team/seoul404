@@ -1,4 +1,4 @@
-import { gameSecrets, requiredStars, Thumb, usePlaces, useTravel } from "../../places";
+import { gameSecrets, requiredStars, Thumb, useTravel } from "../../places";
 import type { Game } from "../data/games";
 import { Star } from "../../../shared/ui/Star";
 import { gameTitle } from "../model/game";
@@ -6,7 +6,6 @@ import "./gameIntro.scss";
 
 // 6-4 게임 시작 · 4046:139451
 export function GameIntro({ game, start }: { game: Game; start: () => void }) {
-  usePlaces();
   const { locked } = useTravel();
   const secrets = gameSecrets(game.code);
   return (

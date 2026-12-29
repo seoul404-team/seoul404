@@ -163,3 +163,16 @@ it("자동 닉네임을 그대로 저장하면 언어 변경 후에도 같은 �
     act(() => result.current.update(previous));
   }
 });
+
+it("프로필 이름을 편집하는 동안 다른 탭이 바꾼 색을 보존한다", async () => {
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
+  render(<RouterProvider router={router} />);
+  const { result } = renderHook(useGameStore);
+  fireEvent.change(await screen.findByLabelText("이름"), { target: { value: "내가 바꾼 이름" } });
+  const key = "seoul404:local-v9:1";
+  const color = (result.current.state.color + 1) % 5;
+  localStorage.setItem(key, JSON.stringify({ ...result.current.state, color }));
+  fireEvent.click(screen.getByText("저장"));
+  expect(result.current.state).toMatchObject({ nickname: "내가 바꾼 이름", color });
+  router.dispose();
+});

@@ -3,7 +3,7 @@ import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { photoIntent, PlaceVisual, useSheetDrag, useTravel, type Place } from "../../places";
 import { caption } from "../data/courses";
 import { Shape } from "./SaveGroups";
-import { walkingPopo } from "./mapArt";
+import { WalkingPopo } from "./WalkingPopo";
 
 export function SavedSheet({ list, group, select, close, choose }: {
   list: Place[]; group?: string; select: (id?: string) => void; close: () => void; choose: (p: Place) => void;
@@ -13,7 +13,7 @@ export function SavedSheet({ list, group, select, close, choose }: {
   const { handleProps, sheetProps } = useSheetDrag(close);
   return <article className="sm-saved" {...sheetProps}>
     <button className="tv-handle" aria-label={tr("저장한 곳 닫기")} {...handleProps} />
-    <img className="sm-popo" src={walkingPopo} alt="" />
+    <WalkingPopo still />
     <h2>{tr("저장한 곳")} {list.length}<small>{tr("최근 저장순")}</small></h2>
     <HorizontalScroll as="nav" aria-label={tr("저장 그룹")} wheel>
       <button aria-pressed={!group} onClick={() => select()}>{tr("전체")}</button>

@@ -8,13 +8,11 @@ declare global {
       ready: Map<string, Blob>;
       tags: Map<string, string>;
       versions: () => Promise<unknown>;
-      initial: Promise<unknown>;
+      initial?: Promise<unknown>;
       saveData: boolean;
       isPublic: (id: string) => boolean;
       request: (id: string) => Promise<Blob | null | undefined> | undefined;
       requestAlbum: (id: string) => Promise<GalleryTransfer | undefined> | undefined;
-      warmSplash: () => void;
-      finishSplash: () => void;
     };
   }
 }
@@ -27,11 +25,10 @@ export function startGallery(areas: Record<string, string>) {
   const list = /^\/discover\/districts\/([a-z-]+)\/places\/?$/.exec(location.pathname);
   const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
   const path = reload && !map && !list && !street ? "/" : location.pathname;
-  const district = /^\/discover\/districts\/([a-z-]+)\/?$/.exec(path)?.[1];
   const id = /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const sheet = !!id && !path.includes("/detail");
   const area = map ? (map[1] === "places" ? areas[map[2]] : map[2])
-    : street?.[1] ? areas[street[1]] : list?.[1] ?? district ?? (id && areas[id]);
+    : street?.[1] ? areas[street[1]] : id && areas[id];
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
   const ready = new Map<string, Blob>();
@@ -39,8 +36,6 @@ export function startGallery(areas: Record<string, string>) {
   const singles = new Map<string, Promise<Blob | null | undefined>>();
   const albums = new Map<string, Promise<GalleryTransfer | undefined>>();
   const isPublic = (key: string) => Object.hasOwn(areas, key);
-  const splash = (path === "/" || path === "/onboarding") && navigation !== "back_forward";
-  let warmed = false;
 
   function request(key: string) {
     if (!isPublic(key)) return;
@@ -120,26 +115,14 @@ export function startGallery(areas: Record<string, string>) {
     void request(albumId);
     void requestAlbum(albumId);
   }
-  window.placeGallery = { ready, tags, versions, initial: versions(), saveData: !!save, isPublic, request, requestAlbum, warmSplash, finishSplash: warmSplash };
-  function image(href: string, important: boolean) {
+  const initial = id || albumId ? versions() : undefined;
+  window.placeGallery = { ready, tags, versions, initial, saveData: !!save, isPublic, request, requestAlbum };
+  if (sheet || map) {
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    link.href = href;
-    link.fetchPriority = important ? "high" : "low";
+    link.href = area === "namsan" ? "/v8/travel/map.webp" : "/v8/onboarding/gangnam.webp";
+    link.fetchPriority = "high";
     document.head.append(link);
   }
-  const maps = ["/v8/travel/map.webp", "/v8/onboarding/gangnam.webp"];
-  const activeMap = sheet || map ? (area === "namsan" ? maps[0] : maps[1]) : undefined;
-  if (activeMap) image(activeMap, true);
-  // 온보딩은 문서 로드 시점 대신 스플래시가 첫 프레임을 그린 뒤 시작한다.
-  function warmSplash() {
-    if (warmed || save || !splash) return;
-    warmed = true;
-    for (const map of maps) image(map, false);
-  }
-  if (save || splash) return;
-  document.addEventListener("DOMContentLoaded", () => {
-    for (const map of maps) if (map !== activeMap) image(map, false);
-  }, { once: true });
 }

@@ -7,7 +7,8 @@ const stages = import.meta.glob<string>("./stages/*.js", {
   query: "?raw",
   import: "default",
 });
-const media = import.meta.glob<string>("./media/*.{webp,woff,woff2}", {
+// The full body font is the app fallback and the source for the compact game font.
+const media = import.meta.glob<string>(["./media/*.{webp,woff,woff2}", "!./media/PretendardVariable.woff2"], {
   query: "?inline",
   import: "default",
 });

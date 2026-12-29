@@ -206,7 +206,7 @@ $lime:#d4fc4f;
 .editor .drawer{height:calc(clamp(326px,42cqh,430px) + var(--safe-bottom))}
 .editor:lang(ko), .editor:lang(ko) button, .editor:lang(ko) .meta strong,
 .editor:lang(ko) :global(.rm-tools) .modes button {
-  font-family: "Room Extra", var(--font-title);
+  font-family: "Room Extra UI", var(--font-title);
   font-weight: 600;
   font-synthesis: none;
 }

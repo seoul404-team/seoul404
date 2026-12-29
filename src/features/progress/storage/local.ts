@@ -4,7 +4,8 @@ import { migrateGuestName } from "../model/guestName";
 import { initialState } from "../model/progress";
 import { groupShapes, type State } from "../model/types";
 
-const key = "seoul404:local-v9:1";
+export const storageKey = "seoul404:local-v9:1";
+let lastRead: string | null = null;
 // 게임 번호를 바꾸기 전의 저장 칸. 게임 기록은 읽지 않고 이름·저장 장소·설정만 한 번 옮긴 뒤 지운다.
 const retiredKey = "seoul404:local-v8:1";
 
@@ -86,20 +87,22 @@ function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<S
   return profile;
 }
 
-// 탭 간 확인에서는 초기화나 마이그레이션을 실행하지 않는다.
-export function completedVisit(): State | undefined {
+// 동일한 저장본은 다시 파싱하지 않는다. 탭 간 확인에서는 초기화와 마이그레이션을 하지 않는다.
+export function readChangedState(): State | undefined {
   try {
-    const raw = localStorage.getItem(key);
-    const stored = raw && JSON.parse(raw);
-    if (stored?.onboarded === true) return restore(stored);
+    const raw = localStorage.getItem(storageKey);
+    if (!raw || raw === lastRead) return;
+    const restored = restore(JSON.parse(raw));
+    lastRead = raw;
+    return restored;
   } catch {
     // 저장소를 사용할 수 없으면 현재 탭의 상태를 유지한다.
   }
 }
 
-export function watchCompletedVisit(sync: () => void) {
+export function watchStoredState(sync: () => void, additionalKey: (key: string | null) => boolean) {
   function onStorage(event: StorageEvent) {
-    if (event.key === key) sync();
+    if (event.key === storageKey || additionalKey(event.key)) sync();
   }
   window.addEventListener("storage", onStorage);
   window.addEventListener("pageshow", sync);
@@ -111,10 +114,11 @@ export function watchCompletedVisit(sync: () => void) {
 
 export function load(): State {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(storageKey);
     if (raw) {
       const stored = JSON.parse(raw);
       const state = restore(stored);
+      lastRead = raw;
       // 새로 지은 이름은 다음 접속에도 같아야 하므로 바로 저장한다.
       if (state.nickname !== stored.nickname) save({ ...stored, nickname: state.nickname });
       return state;
@@ -122,7 +126,9 @@ export function load(): State {
     const retired = localStorage.getItem(retiredKey);
     if (retired) {
       const state = restore(withoutGames(JSON.parse(retired)));
-      localStorage.setItem(key, JSON.stringify(state));
+      const raw = JSON.stringify(state);
+      localStorage.setItem(storageKey, raw);
+      lastRead = raw;
       localStorage.removeItem(retiredKey);
       return state;
     }
@@ -136,8 +142,11 @@ export function load(): State {
 
 export function save(state: State) {
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    const raw = JSON.stringify(state);
+    localStorage.setItem(storageKey, raw);
+    lastRead = raw;
+    return true;
   } catch {
-    /* 메모리로 계속 진행 */
+    return false;
   }
 }

@@ -6,7 +6,6 @@ import { paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { Film } from "../../../shared/ui/Film";
 import { useBack } from "../../../shared/navigation/useBack";
-import { useScreenFonts } from "../../../shared/ui/useScreenFonts";
 import { LoadingMark } from "../../../shared/ui/LoadingMark";
 import { prepareDiscovery } from "../../discover";
 import { seeFilm, useGameStore } from "../../progress";
@@ -18,13 +17,12 @@ import { Entry } from "./Entry";
 
 const night = "/v8/onboarding/intro-night.webp";
 const stretch = "/v8/profile/stretch.svg";
-const guestArt = [stretch, "/v8/profile/Kakao.svg", "/v8/profile/Google.svg", "/v8/profile/Apple.svg"];
 const dance = "/v8/profile/dance.svg";
 const ticket = "/v8/room/ticket.webp";
 
 function preloadWelcome(step?: string) {
   if (step !== "guest") {
-    for (const src of guestArt) preload(src, { as: "image", fetchPriority: "low" });
+    preload(stretch, { as: "image", fetchPriority: "low" });
   }
   preload(dance, { as: "image", fetchPriority: "low" });
   preload(ticket, { as: "image", fetchPriority: "low" });
@@ -42,13 +40,9 @@ function Splash({ next }: { next: () => void }) {
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         if (!window.placeGallery?.saveData) preloadWelcome();
-        window.placeGallery?.warmSplash();
       });
     });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.placeGallery?.finishSplash();
-    };
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (
@@ -62,10 +56,9 @@ function Splash({ next }: { next: () => void }) {
 function Story({ next }: { next: () => void }) {
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
-  const film = useScreenFonts("story", copy.lang);
   useEffect(() => seeFilm("intro"), []);
   return (
-    <div ref={film} className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
+    <div className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
       <Film src="/v8/story/intro" still={night} label={copy.arrival} onEnd={next}
         sounds={state.sound ? introSounds : undefined} />
       <button className="v-skip" onClick={next}>
@@ -85,11 +78,8 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const preparing = !replay && (step === "story" || step === "guest" || step === "gift");
   useEffect(() => {
     if (!preparing) return;
-    prepareDiscovery(state.language);
-  }, [preparing, state.language]);
-  const panel = useScreenFonts(step, copy.lang);
-  const [languageReady, setLanguageReady] = useState(false);
-  const markReady = useCallback(() => setLanguageReady(true), []);
+    prepareDiscovery();
+  }, [preparing]);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
@@ -130,7 +120,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       return <Story next={endStory} />;
     case "guest":
       return (
-        <div ref={panel} className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
+        <div className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
           <header>
             <h1>{copy.welcome}</h1>
             <p>{copy.transfer}</p>
@@ -145,7 +135,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       );
     case "gift":
       return (
-        <div ref={panel} className="pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
+        <div className="pr-welcome pr-gift" data-node-id="3188:15262" lang={copy.lang}>
           <h1>{copy.gift}</h1>
           <p>{copy.from}</p>
           <section>
@@ -162,11 +152,11 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       );
     default: {
       // 실제 언어 화면을 로고 아래에서 준비한다. 로고를 바로 눌러도 빈 화면을 거치지 않는다.
-      const loading = !step || !languageReady;
+      const loading = !step;
       return (
         <>
           {loading && <Splash next={showLanguage} />}
-          <Language covered={loading} onReady={markReady} next={() => advance("story")} />
+          <Language covered={loading} next={() => advance("story")} />
         </>
       );
     }

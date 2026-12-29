@@ -11,6 +11,19 @@ import { guides } from "../data/guides";
 import { GuideList } from "./GuideList";
 import styles from "./Guide.module.scss";
 
+// Match the Korean wording on signs even when the device is set to another language.
+const signLabels: Record<string, Record<number, string>> = {
+  bus: { 1: "가로변 · 중앙", 2: "정류소 번호 12-345 · 버스 701", 3: "3분 · 곧 도착" },
+  topup: { 2: "교통카드 충전" }, metro: { 2: "1회용 교통카드", 5: "보증금 환급" },
+  restroom: { 1: "화장실" }, pharmacy: { 1: "약국" }, lost: { 2: "경찰민원24 · 습득물" },
+  change: { 2: "갈아타는 곳" }, arex: { 2: "일반열차", 3: "직통열차" },
+  airport: { 2: "공항버스 매표소" }, "last-train": { 2: "막차" },
+  locker: { 3: "보관", 4: "찾기" }, waiting: { 2: "대기 등록" },
+  self: { 1: "셀프" }, kiosk: { 2: "매장 · 포장" }, table: { 3: "호출" },
+  bill: { 1: "선결제 · 후불" }, trash: { 2: "음식물 · 재활용 · 일반" },
+  duty: { 3: "면세품 인도장" }, "airport-tax": { 3: "세금 환급" },
+};
+
 export function Guide() {
   const { guideId } = useParams();
   const { state } = useLocation();
@@ -41,15 +54,33 @@ export function Guide() {
           <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)} · {data.steps.length}{tr("스텝")}</p></div>
           <button type="button" aria-label={backLabel} onClick={back}><LineIcon name="close" /></button>
         </header>
-        <div className={styles.steps}>
+        <div key={data.id} className={styles.steps}>
           {data.steps.map(([title, caption], i) => (
-            <section className={styles.step} key={title}>
-              {data.illustrated && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
-              <div><b>{i + 1}</b><div><h2>{tr(title)}</h2><p>{tr(caption)}</p>
-                {lang !== "ko" && ["이렇게 말해요", "주소 보여주기", "계산하기", "봉투 요청하기", "도움 요청하기", "병원 찾기", "직원에게 묻기", "위치 묻기", "이용 방법 묻기"].includes(title) && <p lang="ko">{caption}</p>}</div></div>
+            <section className={styles.step} key={caption}>
+              {data.images.includes(i + 1) && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
+              <div>
+                <b>{i + 1}</b>
+                <div>
+                  {lang !== "ko" && signLabels[data.id]?.[i + 1] && (
+                    <span className={styles.sign} lang="ko">{signLabels[data.id][i + 1]}</span>
+                  )}
+                  {title && <h2>{tr(title)}</h2>}
+                  <p className={title ? undefined : styles.instruction}>{tr(caption)}</p>
+                </div>
+              </div>
             </section>
           ))}
-          <aside>{tr(data.tip)}</aside>
+          <aside>
+            <img src="/v8/confirmed/guide-professor.webp" width="48" height="48" alt="" loading="lazy" />
+            <div><strong>{tr("포포의 팁")}</strong>{tr(data.tip)}</div>
+          </aside>
+          {lang !== "ko" && data.phrase && (
+            <details>
+              <summary>{tr("한국어로 보여주기")}</summary>
+              <p>{tr(data.phrase)}</p>
+              <p lang="ko">{data.phrase}</p>
+            </details>
+          )}
         </div>
         {practice && (
           <Link className={styles.practice}

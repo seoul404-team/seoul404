@@ -14,7 +14,7 @@
   @media (prefers-reduced-motion: no-preference) {
     &[data-move-in] { animation: guide-enter 300ms ease-out; }
   }
-  header { display: flex; align-items: start; justify-content: space-between; min-height: 64px; }
+  header { display: flex; align-items: start; justify-content: space-between; min-height: 64px; flex: none; padding-bottom: 14px; gap: 8px; }
   h1 { font-size: 22px; line-height: 1.2; font-weight: 700; }
   header p { font-size: 14px; line-height: var(--body-leading, 20px); color: #636366; margin-top: 4px; }
   header button { width: 36px; height: 36px; border-radius: 50%; background: #f2f2f3; display: grid; place-items: center; flex: none; }
@@ -23,12 +23,21 @@
 .step {
   margin-bottom: 20px;
   > img { width: 100%; aspect-ratio: 342 / 208; height: auto; display: block; object-fit: cover; border-radius: 16px; margin-bottom: 12px; }
-  > div { display: flex; min-height: 54px; gap: 10px; align-items: start; }
+  > div { display: flex; gap: 10px; align-items: start; }
   b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1c1c1e; color: white; font-size: 14px; flex: none; }
   h2 { font-size: 18px; font-weight: 600; line-height: 25px; }
   p { margin-top: 4px; font-size: 14px; line-height: var(--body-leading, 20px); color: #636366; }
 }
-.steps aside { background: #f2f2f3; padding: 12px; border-radius: 12px; font-size: 13px; }
+.step p.instruction { margin: 2px 0 0; color: #1c1c1e; }
+.steps {
+  overflow-wrap: anywhere;
+  aside, details { font-size: 14px; line-height: var(--body-leading, 20px); }
+  aside { display: flex; align-items: start; gap: 12px; background: #f2f2f3; padding: 14px 16px; border-radius: 16px; margin-bottom: 8px; }
+  aside img { flex: none; image-rendering: pixelated; }
+  aside strong { display: block; font-weight: 700; margin-bottom: 4px; }
+  summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
+  details p[lang="ko"] { font-size: 20px; font-weight: 600; line-height: 1.4; padding: 12px 0 16px; }
+}
 .practice {
   flex: none; display: flex; gap: 14px; align-items: center; margin: 8px -4px 0; padding: 12px;
   background: #1c1c1e; color: white; border-radius: 20px;
@@ -47,3 +56,5 @@
     button, p, small { font-weight: 400; }
   }
 }
+
+.sign { display: inline-block; padding: 3px 8px; margin-bottom: 4px; border-radius: 6px; background: #f2f2f3; font-size: 14px; line-height: 20px; font-weight: 600; }
