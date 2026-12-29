@@ -4,10 +4,13 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { type Place } from "../data/catalog";
 import { mapFocus } from "../model/place";
 import { useTravel } from "../hooks/useTravel";
+import { SaveIcon } from "./SaveIcon";
+import styles from "./MapActions.module.scss";
 
 export function MapActions({ place }: { place: Place }) {
   const { tr } = useDiscoveryCopy();
-  const { locked } = useTravel();
+  const { locked, saved, toggle } = useTravel();
+  const kept = saved(place.id);
   const { state } = useLocation();
   // 지도에서 연 장소라면 보던 구도로, 아니라면 이 장소를 중심으로 발견 지도를 연다.
   const resumeKey = typeof state?.fromMapKey === "string" ? state.fromMapKey : undefined;
@@ -20,19 +23,17 @@ export function MapActions({ place }: { place: Place }) {
       </Link>
     );
   return (
-    <div className="tv-actions">
-      <Link
-        className="v-btn light"
-        to={paths.discover}
-        state={mapState}
-        replace={!!resumeKey}
-      >
-        {tr("지도에서 보기")}
-      </Link>
+    <div className={styles.actions}>
+      {/* 글자를 바꾸면 옆 버튼이 밀리므로 저장 상태는 발바닥과 바탕색으로만 알린다. */}
+      <button type="button" className={styles.save} aria-label={tr(kept ? "저장 취소" : "저장하기")}
+        aria-pressed={kept} onClick={() => toggle(place.id)}>
+        <SaveIcon saved={kept} />{tr("저장")}
+      </button>
+      <Link to={paths.discover} state={mapState} replace={!!resumeKey}>{tr("지도에서 보기")}</Link>
       {place.visitOnHold ? (
-        <button className="v-btn" disabled>{tr("영업 확인 전 방문 보류")}</button>
+        <button disabled>{tr("방문 보류")}</button>
       ) : (
-        <a className="v-btn" href={place.mapUrl} target="_blank" rel="noopener noreferrer">
+        <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">
           {tr("길찾기")}
         </a>
       )}

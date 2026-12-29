@@ -123,11 +123,6 @@ $default-pin-label: #58585d;
     --sm-context-top: var(--safe-top);
     --sm-search-top: max(calc(32px + var(--safe-top)), calc(58px + var(--map-header-offset)));
   }
-  &[data-detail="true"] {
-    .sm-shade { z-index:2; }
-    .sm-card { z-index:3; }
-    .sm-toast { z-index:4; }
-  }
   &[data-reveal="true"] {
     .sm-live::after { content:""; position:absolute; inset:0; background:#11111b88; }
     .sm-shade { background:none; }
@@ -270,7 +265,7 @@ $default-pin-label: #58585d;
 .sm-popo {
   position:absolute; inset:auto 0 calc(100% - var(--sheet-top)); height:0; pointer-events:none;
 }
-.sm-map:has(> .sm-toast[data-detail="false"][data-reveal="false"]) {
+.sm-map:has(> .sm-toast[data-reveal="false"]) {
   > .sm-popo { bottom:calc(100% - var(--sheet-top) + 64px); }
   > .sm-locate { top:calc(var(--sheet-top) - 124px); }
 }

@@ -80,8 +80,7 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   fireEvent.click(card.getByRole("button", { name: "저장" }));
   fireEvent.click(await screen.findByRole("button", { name: /가고 싶은 곳/ }));
   fireEvent.click(card.getByRole("button", { name: "망원시장" }));
-  fireEvent.click(await screen.findByRole("link", { name: "망원시장 상세 보기" }));
-  await screen.findByText("왜 좋은지");
+  await screen.findByText("포포의 팁");
   await act(() => router.navigate(href.place("market")));
   await act(() => router.navigate(paths.discover));
   fireEvent.focus(screen.getByLabelText("장소 검색"));
@@ -180,7 +179,7 @@ it("잠긴 장소 카드의 손잡이는 누르거나 아래로 끌어 닫는다
   router.dispose();
 });
 
-it("망원시장 카드는 장소 주소로 연결하고 상세에는 정보 아이콘이 모두 나온다", async () => {
+it("망원시장 카드는 장소 주소로 연결하고 상세에는 영업시간과 가는 법이 나온다", async () => {
   const { District } = await import("./ui/District");
   const { placesRoutes } = await import("./routes");
   const router = createMemoryRouter([{ path: "/", element: <District area="mangwon" /> }, ...placesRoutes]);
@@ -188,9 +187,7 @@ it("망원시장 카드는 장소 주소로 연결하고 상세에는 정보 아
   const card = screen.getByText("망원시장");
   expect(card.closest("a")?.getAttribute("href")).toBe(href.place("market"));
   await act(() => router.navigate(href.placeDetail("market")));
-  await screen.findByText("왜 좋은지");
-  const icons = document.querySelectorAll(".tv-facts img");
-  expect(icons.length).toBe(5);
-  for (const icon of icons) expect(icon.getAttribute("src")).toMatch(/^data:image\/svg\+xml/);
+  await screen.findByText("포포의 팁");
+  for (const label of ["영업시간", "대표 가격", "가는 법"]) expect(screen.getByText(label)).toBeTruthy();
   router.dispose();
 });

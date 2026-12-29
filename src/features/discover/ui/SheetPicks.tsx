@@ -2,13 +2,12 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, CardPhoto, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { areas, CardPhoto, places, previewIntent, SaveIcon, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
 import { courseCover, courses, courseStops, recommendations } from "../data/courses";
 import { districtInks, districtTones, seoulInk, waterColor } from "../data/districtColors";
 import { featured } from "../data/seoul";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { mapIcon } from "./mapArt";
 import { Shape } from "./SaveGroups";
 import styles from "./SheetPicks.module.scss";
 
@@ -25,7 +24,7 @@ export function SaveButton({ place, className, save }: { place: Place; className
   const group = saved(place.id) ? groupFor(place.id) : undefined;
   return <button type="button" className={className} aria-label={tr(place.name) + " " + tr(group ? "저장 그룹 변경" : "저장")}
     aria-haspopup="dialog" onClick={() => save(place.id)}>
-    {group ? <Shape shape={group.shape} /> : <img src={mapIcon("save")} alt="" />}
+    {group ? <Shape shape={group.shape} /> : <SaveIcon saved={false} />}
   </button>;
 }
 

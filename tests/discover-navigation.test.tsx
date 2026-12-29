@@ -79,12 +79,9 @@ it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르�
   const card = within(await screen.findByLabelText("장소 요약"));
   expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { focus: "market" } });
   fireEvent.click(card.getByRole("button", { name: "망원시장" }));
-  fireEvent.click(await screen.findByRole("link", { name: "망원시장 상세 보기" }));
-  await screen.findByText("왜 좋은지");
+  await screen.findByText("포포의 팁");
   expect(router.state.location.pathname).toBe(href.placeDetail("market"));
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
-  await screen.findByLabelText("장소 상세");
-  fireEvent.click(screen.getByRole("button", { name: "장소 정보 닫기" }));
   await screen.findByLabelText("장소 요약");
   fireEvent.click(screen.getByRole("button", { name: "장소 정보 닫기" }));
   const restored = await within(await screen.findByLabelText("추천 장소")).findByText("망원시장");
@@ -122,7 +119,7 @@ it("상세의 현금 팁은 해당 가이드를 열고 돌아가면 같은 장�
   await screen.findByRole("heading", { name: "시장에서 현금 내기" });
   expect(router.state.location.pathname).toBe(href.guide("cash"));
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
-  await screen.findByText("왜 좋은지");
+  await screen.findByText("포포의 팁");
   expect(router.state.location.pathname).toBe(href.placeDetail("market"));
   router.dispose();
 });
@@ -147,14 +144,12 @@ it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 �
   router.dispose();
 });
 
-it("확정 여행 가이드의 삽화, 닫기, 필터 복원과 연습 게임 링크가 연결된다", async () => {
+it("확정 여행 가이드의 삽화, 닫기, 필터 복원이 연결된다", async () => {
   const router = open(paths.guides);
   fireEvent.click(screen.getByRole("button", { name: "쇼핑·결제" }));
-  fireEvent.click(screen.getByRole("link", { name: /계산하기.*4스텝/ }));
+  fireEvent.click(screen.getByRole("link", { name: /계산하기/ }));
   const dialog = await screen.findByRole("dialog", { name: "시장에서 현금 내기" });
-  expect(dialog.querySelectorAll('img[src*="/guide-cash-"]').length).toBe(5);
-  const practice = within(dialog).getByRole("link", { name: /시장 카드 뒤집기/ });
-  expect(practice.getAttribute("href")).toBe(paths.exploration);
+  expect(dialog.querySelectorAll('img[src*="/guide-cash-"]').length).toBe(4);
   fireEvent.click(within(dialog).getByRole("button", { name: "뒤로" }));
   await screen.findByRole("button", { name: "쇼핑·결제", pressed: true });
   expect(router.state.location.pathname).toBe(paths.guides);

@@ -1,0 +1,7 @@
+import outline from "/v8/discovery/save.svg?inline";
+import paw from "/v8/discovery/paw.svg?inline";
+
+// 저장은 어느 화면에서나 발바닥이다. 저장하기 전에는 선, 저장한 뒤에는 채운 발바닥을 쓴다.
+export function SaveIcon({ saved }: { saved: boolean }) {
+  return <img src={saved ? paw : outline} width="22" height="22" alt="" />;
+}

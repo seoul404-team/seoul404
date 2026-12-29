@@ -9,7 +9,7 @@ export function OutsideSeoul({ close }: { close: () => void }) {
     const timer = setTimeout(() => dismiss(), 4000);
     return () => clearTimeout(timer);
   }, []);
-  return <div className="sm-toast" role="status" data-detail="false" data-reveal="false">
+  return <div className="sm-toast" role="status" data-reveal="false">
     <strong>{tr("서울 외 지역입니다")}</strong>
   </div>;
 }

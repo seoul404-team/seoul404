@@ -20,7 +20,6 @@ export type Place = {
   directions: string;
   game?: GameCode;
   minStars?: number;
-  clue?: string;
   hours?: string;
   summary?: string;
   location?: string;
@@ -70,7 +69,6 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     lockedThumb: art(row.id + "-locked"),
     directions: row.directions,
     game,
-    clue: row.id === "jamdubong" ? "남산 · 전망대 · 성곽길 중턱" : row.kind,
     hours: row.opening_hours,
     summary: row.summary,
     location: row.kind,

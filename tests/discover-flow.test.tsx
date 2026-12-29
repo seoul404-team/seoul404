@@ -438,7 +438,7 @@ it("남산의 추천과 저장 모양은 실제 개방 기록과 일치하고 �
   router.dispose();
 });
 
-it("추천 시트의 개방 수는 동네로, 열린 숨은 명소는 상세로 연결하고 닫을 때 보던 시트로 돌아온다", async () => {
+it("추천 시트의 개방 수는 동네로, 열린 숨은 명소는 요약으로 연결하고 닫을 때 보던 시트로 돌아온다", async () => {
   localStorage.setItem(key, JSON.stringify({ onboarded:true, best:{ "1-1":1 } }));
   const router = await visit(paths.discover, { mapArea: "namsan" });
   const sheet = () => within(screen.getByLabelText("추천 장소"));
@@ -447,8 +447,8 @@ it("추천 시트의 개방 수는 동네로, 열린 숨은 명소는 상세로 
   fireEvent.click(sheet().getByText("이런 곳 어때요?"));
   await sheet().findByText("남산 하루 코스");
   fireEvent.click(sheet().getByText("잠두봉 포토아일랜드"));
-  const detail = within(await screen.findByLabelText("장소 상세"));
-  expect(detail.getByRole("heading", { name:"잠두봉 포토아일랜드" })).toBeTruthy();
+  const detail = within(await screen.findByLabelText("장소 요약"));
+  expect(detail.getByRole("button", { name:"잠두봉 포토아일랜드" })).toBeTruthy();
   fireEvent.click(detail.getByLabelText("닫기"));
   await screen.findByText("남산 하루 코스");
   fireEvent.click(count());
@@ -686,7 +686,7 @@ it("목멱산방 사진이 늦어도 빈 이미지나 태그가 씌워진 화살
     const arrow = card.getByRole("button", { name: "목멱산방" }).querySelector('[data-icon="chevron-right"]');
     expect(map.getByLabelText("목멱산방").style.left).toBe("215px");
     expect(arrow).toBeTruthy();
-    expect(arrow?.parentElement?.nextElementSibling?.textContent).toBe("먹거리");
+    expect(card.queryByText("먹거리")).toBeNull();
     expect(gallery.querySelector("img:not([src])")).toBeNull();
     expect(gallery.querySelector(".sm-photo-pending")).toBeTruthy();
     await act(async () => finish(new Blob(["photo"], { type: "image/webp" })));
@@ -742,7 +742,7 @@ it("핀 카드에서 그룹을 만들고 이동한 뒤 저장한 곳을 그룹�
   router.dispose();
 });
 
-it("요약을 위로 밀면 상세가 열리고 제목을 아래로 내리면 같은 핀의 요약으로 돌아간다", async () => {
+it("요약을 위로 밀면 상세가 바로 열리고 뒤로 가면 같은 핀의 요약으로 돌아간다", async () => {
   const router = await visit(paths.discover, { mapArea: "namsan" });
   const drag = (element: HTMLElement, from: number, to: number) => {
     element.closest<HTMLElement>("[data-sheet-grip]")!.setPointerCapture = vi.fn();
@@ -753,13 +753,11 @@ it("요약을 위로 밀면 상세가 열리고 제목을 아래로 내리면 �
   };
   fireEvent.click(screen.getByLabelText("N서울타워"));
   drag(await screen.findByText("10:00에 열어요"), 670, 450);
-  const detail = within(await screen.findByLabelText("장소 상세"));
-  expect(detail.getByText("가는 법")).toBeTruthy();
-  expect(detail.queryByText("대표 가격")).toBeNull();
-  drag(detail.getByRole("heading", { name: "N서울타워" }), 140, 360);
+  await screen.findByText("포포의 팁");
+  expect(router.state.location.pathname).toBe("/places/tower/detail");
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   const summary = await screen.findByLabelText("장소 요약");
   expect(summary.textContent).toContain("N서울타워");
-  expect(screen.queryByLabelText("장소 상세")).toBeNull();
   fireEvent.click(within(summary).getByLabelText("닫기"));
   await screen.findByText("이런 곳 어때요?");
   expect(router.state.location.pathname).toBe(paths.discover);
@@ -791,7 +789,7 @@ it("기기 위치를 따라가다가 지도를 옮기면 추적을 해제하고 
   router.dispose();
 });
 
-it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 요약에는 같은 위치에 분류가 나온다", async () => {
+it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 요약에는 분류를 표시하지 않는다", async () => {
   localStorage.setItem(key, JSON.stringify({
     onboarded: true, best: { "1-1": 3, "1-2": 3 }, saved: ["jamdubong"],
   }));
@@ -815,22 +813,14 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
     const pin = await map.findByLabelText(name);
     const card = within(await screen.findByLabelText("장소 요약"));
     const title = card.getByRole("button", { name });
-    expect(title.nextElementSibling?.tagName).toBe("SMALL");
-    expect(title.nextElementSibling?.textContent).toBe(category);
+    expect(title.nextElementSibling).toBeNull();
+    expect(card.queryByText(category)).toBeNull();
     expect(card.queryByText("숨은 명소")).toBeNull();
     expect(card.queryByRole("img", { name: name + " 원화" })).toBeNull();
     expect(pin.querySelectorAll(".sm-focus, .sm-secret")).toHaveLength(1);
     expect(!!pin.querySelector(".sm-focus")).toBe(name === "남산케이블카");
     if (name === "잠두봉 포토아일랜드") {
       expect(pin.querySelector(".sm-saved-badge")).toBeNull();
-      fireEvent.click(title);
-      const detail = within(await screen.findByLabelText("장소 상세"));
-      expect(detail.getByRole("heading", { name }).nextElementSibling?.textContent).toBe(category);
-      expect(detail.queryByText("숨은 명소")).toBeNull();
-      expect(detail.getByText(/노을 질 때/).querySelector(".sm-peek")).toBeTruthy();
-      expect(detail.queryByRole("img", { name: name + " 그림" })).toBeNull();
-      expect(screen.getByLabelText("지도 영역").querySelector(".sm-pin")).toBeNull();
-      fireEvent.click(detail.getByRole("button", { name: "닫기" }));
     }
     fireEvent.click(screen.getByLabelText("닫기"));
     await screen.findByLabelText("추천 장소");
@@ -839,7 +829,7 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
     }
   }
   await act(() => router.navigate(paths.discover, { state: { focus: "jamdubong", reveal: true } }));
-  expect(within(screen.getByLabelText("새로 열린 명소")).getByText("볼거리", { selector: "small" })).toBeTruthy();
+  expect(within(screen.getByLabelText("새로 열린 명소")).queryByText("볼거리")).toBeNull();
   expect(map.getByLabelText("잠두봉 포토아일랜드").querySelector(".sm-mask")).toBeTruthy();
   router.dispose();
 });
@@ -886,7 +876,7 @@ it("클리프 서울의 요약과 확장 갤러리는 실사만 표시하고 드
     expect(preload).toHaveBeenCalledWith("cliff");
     expect(extraPhotos).not.toHaveBeenCalled();
     fireEvent.click(result);
-    for (const label of ["장소 요약", "장소 상세"]) {
+    for (const label of ["장소 요약"]) {
       const sheet = await screen.findByLabelText(label);
       const strip = within(sheet).getByLabelText("장소 이미지");
       await within(strip).findByAltText("클리프 서울 사진");
@@ -910,8 +900,8 @@ it("클리프 서울의 요약과 확장 갤러리는 실사만 표시하고 드
       expect(strip.scrollLeft).toBe(4);
       fireEvent.pointerDown(target, { ...start, pointerType: "touch" });
       fireEvent.pointerUp(target, { ...start, pointerType: "touch", clientY: 40 });
-      expect(screen.getByLabelText(label)).toBe(sheet);
-      if (label === "장소 요약") fireEvent.click(within(sheet).getByLabelText("클리프 서울 장소 정보 펼치기"));
+      await screen.findByText("포포의 팁");
+      expect(router.state.location.pathname).toBe("/places/cliff/detail");
     }
   } finally {
     hero.mockRestore();

@@ -1,40 +1,5 @@
 @use "../../../shared/styles/tokens" as *;
 
-.hotteok-place {
-  .tv-title h1 {
-    margin-left: -1px;
-    letter-spacing: -0.025em;
-  }
-  .hotteok-open {
-    display: grid;
-    place-items: center;
-    background: $ink;
-    width: 43px;
-    height: 28px;
-    border-radius: 14px;
-  }
-  .tv-surface > p {
-    margin: 2px 0 0 -1px;
-    line-height: 20px;
-    letter-spacing: -0.02em;
-  }
-  .tv-facts {
-    margin-top: 14px;
-    img {
-      background: url(/v8/travel/hotteok-circle.svg);
-    }
-    h2 {
-      position: relative;
-      top: -1px;
-    }
-  }
-  .tv-actions {
-    .light {
-      background: $paper;
-      border: none;
-    }
-  }
-}
 .hotteok-item {
   display: flex;
   align-items: center;

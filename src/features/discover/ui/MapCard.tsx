@@ -1,35 +1,29 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { GalleryImages, PlaceFacts, PlaceLockContent, PlacePhoto, title, useSheetDrag, useTravel, type Place } from "../../places";
+import { GalleryImages, PlaceLockContent, PlacePhoto, SaveIcon, title, useSheetDrag, useTravel, type Place } from "../../places";
 import { SaveGroups, Shape } from "./SaveGroups";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
 
 function openingLabel(place: Place, tr: (text: string) => string, hoursText: (text: string) => string) {
   const hours = place.hours;
-  if (!hours) return tr(place.location ?? "");
+  if (!hours) return "";
   if (/^(매일 )?24시간( 개방| 영업)?$/.test(hours)) return tr("24시간 열려요");
   const starts = [...hours.matchAll(/(\d{1,2}:\d{2})\s*[–~-]/g)].map(match => match[1]);
   return starts.length && starts.every(time => time === starts[0]) && !/휴무|휴관|휴일 제외/.test(hours)
     ? tr(starts[0] + "에 열어요") : hoursText(hours);
 }
 
-export function MapCard({ place, detail, reveal, close, expand, collapse, distance, skipSummary = false }: {
-  place: Place; detail: boolean; reveal: boolean; close: () => void; expand: () => void;
-  collapse: () => void; distance?: string; skipSummary?: boolean;
+export function MapCard({ place, reveal, close, expand, distance }: {
+  place: Place; reveal: boolean; close: () => void; expand: () => void; distance?: string;
 }) {
   const { tr, fill, hoursText } = useDiscoveryCopy();
   const { groupFor, saved, locked } = useTravel();
-  const { key, state } = useLocation();
-  const placeState = { fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea };
   const hidden = locked(place);
-  const toSummary = detail && !hidden && !reveal && !skipSummary;
-  const dismiss = toSummary ? collapse : close;
-  const { handleProps, sheetProps } = useSheetDrag(dismiss, detail || hidden ? undefined : expand);
+  const { handleProps, sheetProps } = useSheetDrag(close, hidden ? undefined : expand);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
@@ -42,15 +36,15 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
     return () => clearTimeout(timer);
   }, [message]);
   if (hidden) return <>
-    <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label={tr("지도로 돌아가기")} onClick={dismiss} />
-    <article className="sm-card sm-locked-card tv-lock" data-detail={false} {...sheetProps}
+    <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label={tr("지도로 돌아가기")} onClick={close} />
+    <article className="sm-card sm-locked-card tv-lock" {...sheetProps}
       role="dialog" aria-modal="true" aria-label={tr("잠긴 장소 요약")} onKeyDown={event => {
         if (event.key !== "Escape") return;
         event.stopPropagation();
-        dismiss();
+        close();
       }}>
       <button className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
-      <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={dismiss}><LineIcon name="close" /></button>
+      <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
       <PlaceLockContent place={place} locationShown />
     </article>
   </>;
@@ -70,52 +64,46 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
   }
   const actions = <footer>
     <button className="sm-save" aria-pressed={!!group} aria-haspopup="dialog" onClick={openGroups}>
-      {group ? <Shape shape={group.shape} /> : <img src={mapIcon("save")} alt="" />}
+      {group ? <Shape shape={group.shape} /> : <SaveIcon saved={false} />}
       {tr(group ? "저장됨" : reveal ? "저장하기" : "저장")}
     </button>
     {!reveal && <button aria-label={tr("공유")} onClick={share}><img src={mapIcon("share")} alt="" /></button>}
     {place.visitOnHold ? <button disabled>{tr("방문 보류")}</button> :
       <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">{tr("길찾기")}</a>}
   </footer>;
-  const heading = <div className="sm-card-heading" data-sheet-grip={detail || undefined}>
-    {detail ? <h1>{tr(place.name)}</h1> : <button onClick={expand} data-sheet-grip={!reveal || undefined}>
+  const heading = <div className="sm-card-heading">
+    <button onClick={expand} data-sheet-grip={!reveal || undefined}>
       <span>{tr(place.name)}</span><LineIcon name="chevron-right" size={16} />
-    </button>}
-    <small>{tr(place.category)}</small>
+    </button>
   </div>;
 
   const photo = <PlacePhoto placeId={place.id} alt={fill("{} 사진", tr(place.name))} draggable={false}
     pending={<span className="sm-photo-pending" aria-hidden="true" />} />;
 
   return <>
-    {(detail || reveal) && <button className="sm-shade" aria-label={tr("지도로 돌아가기")} onClick={close} />}
+    {reveal && <button className="sm-shade" aria-label={tr("지도로 돌아가기")} onClick={close} />}
     {reveal ? <article className="sm-found" aria-label={tr("새로 열린 명소")}>
       <button className="sm-found-popo" onClick={expand}><img src={mapIcon("jump")} alt="" /><b>{tr("찾았다냥!")}</b></button>
       {heading}
-      <p>{place.id === "jamdubong" ? tr("남산 · 전망대 · 한양도성 성곽길") : tr(title(place.area) + " · " + place.location)}</p>
+      <p>{tr(title(place.area))}</p>
       <p>{tr("새로 열린 곳이에요. 가는 법도 볼 수 있어요")}</p>
       {actions}
-    </article> : <article className="sm-card" data-detail={detail} {...sheetProps} aria-label={tr(detail ? "장소 상세" : "장소 요약")}>
+    </article> : <article className="sm-card" {...sheetProps} aria-label={tr("장소 요약")}>
       <button className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
-      <button className="sm-close" aria-label={tr("닫기")} onClick={dismiss}><LineIcon name="close" /></button>
-      <div className="sm-card-content" key={String(detail)}>
+      <button className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
+      <div className="sm-card-content">
         <div className="sm-card-intro">
           {heading}
-          <p data-sheet-grip><strong>{openingLabel(place, tr, hoursText)}</strong>{distance && <span> · {tr("여기서")} {distance}</span>}</p>
-          <p data-sheet-grip>
-            {detail && <span className="sm-peek"><img src={mapIcon("peek")} alt="" /></span>}
-            “{tr(caption ?? "")}”
-          </p>
+          <p data-sheet-grip><strong>{openingLabel(place, tr, hoursText)}</strong>{distance && <span>{place.hours && " · "}{tr("여기서")} {distance}</span>}</p>
+          <p data-sheet-grip>“{tr(caption ?? "")}”</p>
         </div>
         <HorizontalScroll className="sm-gallery" role="region" aria-label={tr("장소 이미지")} tabIndex={0} wheel>
-          {detail ? photo : <button className="sm-photo-expand" onClick={expand} aria-label={tr(place.name) + " " + tr("장소 정보 펼치기")}>
+          <button className="sm-photo-expand" onClick={expand} aria-label={tr(place.name) + " " + tr("장소 정보 펼치기")}>
             {photo}
-          </button>}
+          </button>
           <GalleryImages place={place} inline />
         </HorizontalScroll>
-        {detail && <PlaceFacts place={place} compact />}
       </div>
-      {detail && <Link className="sm-detail-link" to={href.placeDetail(place.id)} state={placeState} aria-label={tr(place.name) + " " + tr("상세 보기")}>{tr("상세 보기")}</Link>}
       {actions}
     </article>}
     {saving && <SaveGroups placeId={place.id} close={() => setSaving(false)} done={g => {
@@ -123,7 +111,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
       setChanged(!!g);
       setMessage(g ? tr(g.name) + tr("에 찜했다냥!") : tr("저장을 취소했어요"));
     }} />}
-    {message && !saving && <div className="sm-toast" role="status" data-detail={detail} data-reveal={reveal}>
+    {message && !saving && <div className="sm-toast" role="status" data-reveal={reveal}>
       {changed && group && <Shape shape={group.shape} />}
       <strong>{message}</strong>
       {changed && <button aria-haspopup="dialog" onClick={openGroups}>{tr("그룹 바꾸기")}</button>}

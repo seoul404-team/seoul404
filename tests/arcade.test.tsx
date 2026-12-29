@@ -52,7 +52,10 @@ it("첫 게임의 성공을 카드와 목록에 반영하고 같은 장소의 �
   expect(revealPin.querySelectorAll(".sm-spark")).toHaveLength(3);
   fireEvent.click(found.getByRole("button", { name: "잠두봉 포토아일랜드" }));
   expect(await screen.findByText("가는 법")).toBeTruthy();
-  fireEvent.click(screen.getByLabelText("닫기"));
+  // 돌아오면 개방 효과를 다시 틀지 않고 요약을 보여 준다.
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  expect(await screen.findByLabelText("장소 요약")).toBeTruthy();
+  expect(screen.queryByLabelText("새로 열린 명소")).toBeNull();
   await act(() => router.navigate(href.districtPlaces("namsan")));
   expect(await screen.findByText("열린 곳 24 / 29")).toBeTruthy();
   router.dispose();
@@ -103,6 +106,6 @@ it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방
   expect((await map().findByLabelText("다산성곽길")).getAttribute("data-reveal")).toBe("true");
   fireEvent.click(found.getByRole("button", { name: "다산성곽길" }));
   expect(await screen.findByText("가는 법")).toBeTruthy();
-  expect(screen.getByText("여기서 쓰는 팁")).toBeTruthy();
+  expect(screen.getByText("포포의 팁")).toBeTruthy();
   router.dispose();
 });

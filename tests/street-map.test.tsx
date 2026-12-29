@@ -178,9 +178,8 @@ it.each(["브라우저 뒤로", "지도에서 보기"])("상세에서 %s로 돌�
   const summary = within(await screen.findByLabelText("장소 요약"));
   fireEvent.keyDown(map, { key: "+" });
   fireEvent.keyDown(map, { key: "ArrowRight" });
-  fireEvent.click(summary.getByRole("button", { name: "N서울타워" }));
   const moved = tilePositions(map);
-  fireEvent.click(await screen.findByRole("link", { name: "N서울타워 상세 보기" }));
+  fireEvent.click(summary.getByRole("button", { name: "N서울타워" }));
   const returnToMap = await screen.findByRole("link", { name: "지도에서 보기" });
   if (method === "브라우저 뒤로") await act(() => router.navigate(-1));
   else fireEvent.click(returnToMap);
