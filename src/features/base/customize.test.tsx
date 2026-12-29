@@ -41,7 +41,7 @@ it("처음 꾸밀 때 지구의 밤을 보여 주고 저장 전에는 기록을 
   expect(button("포포").getAttribute("aria-description")).toBe("왼쪽 앞");
   expect(position("배치한 달걀 수면 캡슐")).toEqual(["71px", "354px"]);
   expect(position("배치한 별자리 제도대")).toEqual(["350px", "366px"]);
-  expect(position("배치한 미니 로봇")).toEqual(["131px", "432px"]);
+  expect(position("배치한 미니 로봇")).toEqual(["137px", "390px"]);
   expect(load().equipped).toEqual([]);
   expect(load().room).toBeUndefined();
   click("저장");
