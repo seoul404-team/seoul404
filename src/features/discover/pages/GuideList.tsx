@@ -2,6 +2,7 @@ import { Dialog } from "../../../shared/ui/Dialog";
 import { GuideIcon } from "../ui/GuideIcon";
 import { guideCopy } from "../data/guideCopy";
 import { useGameStore } from "../../progress";
+import { EmergencyButton } from "../../my";
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -78,7 +79,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
     <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>
       <header className="tv-guide-header">
         <h1>{tr("여행 가이드")}</h1>
-        <Link to={paths.emergency} aria-label={tr("긴급 연락처")} />
+        <EmergencyButton label={tr("긴급 연락처")} iconOnly />
       </header>
       <label>
         <LineIcon name="search" />
@@ -112,7 +113,8 @@ export function GuideList({ background = false }: { background?: boolean }) {
           </div>
         </Dialog>
       )}
-      <HorizontalScroll key={area} className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks" role="navigation" aria-label={tr("동네 추천 가이드")}>
+      <HorizontalScroll key={area} className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks"
+        role="navigation" aria-label={tr("동네 추천 가이드")} wheel="gesture">
         {picks.map(([id, label, image, caption]) => (
           <Link key={id} to={href.guide(id)} state={{ guideList }} onClick={event => openGuide(event, id)}>
             <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />

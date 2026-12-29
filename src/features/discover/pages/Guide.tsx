@@ -1,11 +1,12 @@
 import { guideCopy } from "../data/guideCopy";
-import { Link, useLocation, useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import { useEffect, useRef } from "react";
 import { paths } from "../../../shared/navigation/paths";
 import { useBack } from "../../../shared/navigation/useBack";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { useGameStore } from "../../progress";
+import { EmergencyButton } from "../../my";
 import { guides } from "../data/guides";
 import { GuideList } from "./GuideList";
 import styles from "./Guide.module.scss";
@@ -46,7 +47,9 @@ export function Guide() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="guide-title"
-        onKeyDown={(event) => { if (event.key === "Escape") back(); }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !(event.target as Element).closest("dialog")) back();
+        }}
       >
         <header>
           <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)}</p></div>
@@ -80,7 +83,7 @@ export function Guide() {
             </details>
           )}
         </div>
-        {data.type === "긴급" && <Link className="v-btn" to={paths.emergency}>{tr("긴급 연락처")}</Link>}
+        {data.type === "긴급" && <EmergencyButton label={tr("긴급 연락처")} />}
       </div>
     </div>
   );

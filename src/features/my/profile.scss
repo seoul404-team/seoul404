@@ -487,27 +487,13 @@ $line: #d1d1d4;
     }
   }
 }
-.pr-emergency {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  display: flex;
-  align-items: flex-end;
-  .pr-shade {
-    position: absolute;
-    inset: 0;
-    background: #0006;
-  }
-}
-.pr-emergency-sheet {
-  position: relative;
-  width: 100%;
+.rm-dialog > article:has(> .pr-emergency-sheet, > .pr-country) {
   height: min(720px, 91%);
-  overflow: auto;
-  padding: 44px $space-side $space-section;
-  background: white;
-  border-radius: 20px 20px 0 0;
-  .rm-handle {
+  padding: 0;
+  overflow: hidden;
+  > .pr-country { min-height: 0; }
+  &:has(> .pr-country) > .rm-handle { display: none; }
+  > .rm-handle {
     z-index: 1;
     display: grid;
     height: 44px;
@@ -515,6 +501,11 @@ $line: #d1d1d4;
     cursor: pointer;
     touch-action: manipulation;
   }
+}
+.rm-dialog .pr-emergency-sheet {
+  height: 100%;
+  overflow: auto;
+  padding: 44px $space-side $space-section;
   h1 {
     font-size: 20px;
     margin-bottom: 14px;
@@ -550,14 +541,15 @@ $line: #d1d1d4;
     margin: 20px 0 4px;
   }
   .pr-embassy h2 { margin-bottom: 12px; }
-  .pr-embassy a,
+  .pr-embassy :is(a, button),
   p {
     display: flex;
     background: #f2f2f3;
     padding: 12px 16px;
     border-radius: 12px;
   }
-  .pr-embassy a {
+  .pr-embassy :is(a, button) {
+    width: 100%;
     align-items: center;
     gap: 4px;
     font-size: 14px;
@@ -570,6 +562,7 @@ $line: #d1d1d4;
   }
   p {
     margin: 8px 0 20px;
+    color: $ink;
     min-height: 64px;
     flex-direction: column;
     justify-content: center;
@@ -581,7 +574,7 @@ $line: #d1d1d4;
   }
 }
 
-.pr-my, .pr-settings, .pr-emergency, .tv-list[lang] {
+.pr-my, .pr-settings, .pr-emergency-sheet, .tv-list[lang] {
   @include typography.readable;
 }
 .pr-my .pr-options {
