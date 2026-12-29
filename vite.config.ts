@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => {
       react(),
       {
         name: "decode-embedded-fonts",
-        transformIndexHtml(_html, { bundle }) {
+        transformIndexHtml(html, { bundle }) {
           const files: Record<string, string> = {};
           for (const asset of Object.values(bundle ?? {})) {
             if (asset.type !== "asset" || !asset.fileName.endsWith(".css")) continue;
@@ -52,7 +52,8 @@ export default defineConfig(({ mode }) => {
           const locales = Object.fromEntries(Object.entries(common).map(([name, { lang }]) => [name, lang]));
           const args = [files, entryScopes, locales, storageKey].map(value => JSON.stringify(value)).join(",");
           const hint = bundle ? `(${preloadEntryFonts})(${args},${fontScope},${fontFiles},${createFontDelivery});` : "";
-          return [{ tag: "script", children: hint + `(${prepareEmbeddedFonts})()`, injectTo: "head" }];
+          // Run before render-blocking CSS so document and route fonts download together.
+          return html.replace("<!-- font-entry -->", () => `<script>${hint}(${prepareEmbeddedFonts})()</script>`);
         },
       },
       {

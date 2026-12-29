@@ -2401,13 +2401,11 @@
   });
   async function boot() {
     try {
-      await Promise.all([
-        ...assets,
-        document.fonts.load("400 14px Pretendard", "가A1"),
-        ...[400, 500, 600, 700].map(weight => document.fonts.load(weight + ' 16px "Paperlogy"', "가A1밝")),
-        ...[400, 700].map(weight => document.fonts.load(weight + ' 16px "Galmuri11"', "가A1밝")),
-      ]);
-      await document.fonts.ready;
+      // A viewport change during startup can replace the CSS FontFace objects in srcdoc.
+      await Promise.all(assets);
+      do {
+        await Promise.all(Array.from(document.fonts, face => face.load()));
+      } while (Array.from(document.fonts).some(face => face.status !== "loaded"));
       enterStage(games[0]);
       ro.observe($("game"));
       requestAnimationFrame(loop);
