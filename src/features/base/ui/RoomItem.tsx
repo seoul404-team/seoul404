@@ -3,7 +3,7 @@ import { useRef, type PointerEvent } from "react";
 import { asset } from "../../../shared/assets/room";
 import { useLanguage, type Placement, type Room } from "../../progress";
 import { artwork, itemGroup } from "../model/decor";
-import { displayItem, dragTarget, dimensions, directions, modelY, sprites, stage, toolbarCenter } from "../model/room";
+import { displayItem, dragTarget, dimensions, directions, modelY, pixelOffset, sprites, stage, toolbarCenter } from "../model/room";
 
 // 첫 분류(침대) 12개만 원본 PNG 그대로 묶는다. 목록과 방에 같은 이미지를 쓴다.
 const firstFurniture = import.meta.glob<string>("/public/v8/studio/2-{6,7,8,30,31,32,33,34,35,78,79,80}.png", {
@@ -100,12 +100,14 @@ export function RoomItem({
   dress,
   description,
   active,
+  onTalk,
 }: {
   props:Room["props"]; shelf:number; edge?:number;
   children?: React.ReactNode;
   dress?: boolean;
   description?: string;
   active?: boolean;
+  onTalk?: () => void;
   name: string;
   position: Placement;
   editor?: RoomEditor;
@@ -175,15 +177,19 @@ export function RoomItem({
       className={"rm-prop" + (cat?" rm-pet":"")} data-kind={itemGroup(name)}
       data-direction={direction}
       data-below={menu.y > y}
-      style={{ left: x, top: y, width, height, zIndex:z }}
+      style={{
+        left: x, top: y, width, height, zIndex: z,
+        transform: `translate(${pixelOffset(x, width, stage.width / 2)}px, ${pixelOffset(y, height, 391)}px)`,
+      }}
     >
       <button
         type="button"
         aria-label={cat ? copy.t(dress?"turn":"popo") : copy.t("placed", copy.label(name))}
         aria-description={description ?? copy.directions[direction]}
-        aria-pressed={selected}
-        disabled={!editor}
+        aria-pressed={editor ? selected : undefined}
+        disabled={!editor && !onTalk}
         onClick={() => {
+          if (onTalk) { onTalk(); return; }
           if (skipClick.current) { skipClick.current=false; return; }
           if (cat && dress && selected) editor?.turn(name);
           else editor?.select(name);

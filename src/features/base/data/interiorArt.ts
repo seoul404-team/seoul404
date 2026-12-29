@@ -1,5 +1,4 @@
-// Source PNG bounds in room units. Keep an integer number of screen units per dot.
-// A tall shelf miniature uses two units to clear the shelf above.
+// 방에서는 원본 한 칸당 3px. 선반 소품도 21×20칸 이내로 그려 같은 배율을 쓴다.
 const furniture = [
   [111,69], [123,105], [111,54], [114,123], [117,78], [105,63], [108,78], [120,78],
   [120,87], [117,87], [129,78], [120,78], [75,87], [81,102], [75,54], [87,96],
@@ -13,11 +12,11 @@ const furniture = [
   [126,114], [123,114], [117,120], [96,120], [84,108], [126,105], [99,93], [84,120]
 ] as const;
 const objects = [
-  [78,63], [66,57], [81,57], [75,39], [51,54], [42,60], [51,69], [51,60],
-  [63,48], [63,54], [63,69], [63,60], [45,54], [57,45], [57,54], [42,63],
-  [63,51], [51,66], [63,48], [45,42], [51,54], [75,51], [63,48], [51,57],
-  [78,63], [72,69], [69,72], [99,54], [66,72], [51,54], [75,57], [63,60],
-  [63,42], [54,51], [33,45], [60,57], [63,51], [39,57], [75,57], [72,51]
+  [78,63], [66,57], [81,57], [75,39], [51,54], [42,60], [51,60], [51,60],
+  [63,48], [63,54], [63,60], [63,60], [45,54], [57,45], [57,54], [42,60],
+  [63,51], [51,60], [63,48], [45,42], [51,54], [63,51], [63,48], [51,57],
+  [78,63], [72,69], [69,72], [99,54], [63,60], [51,54], [63,51], [63,60],
+  [63,42], [54,51], [33,45], [60,57], [63,51], [39,57], [63,57], [63,48]
 ] as const;
 
 export function illustratedFurniture(index:number) {
@@ -25,8 +24,6 @@ export function illustratedFurniture(index:number) {
   return {src:"/v8/studio/2-"+(index+30)+".png",width,height};
 }
 export function illustratedProp(index:number) {
-  const [w,h]=objects[index];
-  const shelf = index>=4 && (index<24 || index>=28);
-  const dots = shelf && (w>63 || h>60) ? 2 : 3;
-  return {src:"/v8/studio/5-"+(index+40)+".png",width:w/3*dots,height:h/3*dots};
+  const [width,height]=objects[index];
+  return {src:"/v8/studio/5-"+(index+40)+".png",width,height};
 }

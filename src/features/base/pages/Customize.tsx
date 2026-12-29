@@ -13,7 +13,7 @@ import { propGroups } from "../data/cozyProps";
 import { wallpaperArt } from "../data/catalogArt";
 import { roomSetup } from "../model/starterRoom";
 import { equippedIndex, chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
-import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage } from "../model/room";
+import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage, sampleSize } from "../model/room";
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
 import { RoomPopo } from "../ui/RoomPopo";
@@ -24,8 +24,10 @@ const Thumb = memo(function Thumb({name,period,view,material,frame}: {material:n
   const g=slot(name), i=numberOf(name);
   if(g===0||g===10)return <RoomPopo popoLabel="" direction={0} outfit={g===0?name:undefined} coat={g===10?name:undefined} color={0}/>;
   if ([1,2,5].includes(g)) {
-    const [w,h]=dimensions(name);
-    return <span className={styles.sample} style={{width:g===1?Math.min(w*2/3,70):Math.round(w*Math.min(72/w,68/h, g===5?1.4:1)),aspectRatio:w+"/"+h}}><RoomSprite name={name} preview/></span>;
+    const {width, height, src} = sampleSize(name);
+    return <span className={styles.sample} style={{width,height}}>
+      {src ? <img alt="" src={src} width={width} height={height} loading="lazy" draggable={false}/> : <RoomSprite name={name} preview/>}
+    </span>;
   }
   if(g===9 && i===0)return (
     <span className={styles.scenic} data-han={view===0} data-live="true" aria-hidden="true"
@@ -36,7 +38,10 @@ const Thumb = memo(function Thumb({name,period,view,material,frame}: {material:n
   if(g===9)return <span className={styles.scenic} data-han={view===0} style={{backgroundImage:"url("+art(6,view*5+i-1)+")"}}/>;
   if(g===4)return <img alt="" src={art(14,i)}/>;
   if(g===3&&i>=18)return <span className={styles.wallSample} style={{backgroundImage:"url("+wallpaperArt(i-18,true)+")"}}/>;
-  if(g===11)return <span className={styles.frameSample} style={{backgroundImage:"url("+art(13,i)+"),url("+art(6,view*5+period)+")"}}/>;
+  if(g===11)return <span className={styles.frameSample} aria-hidden="true">
+    <span className={styles.previewGlass} style={{backgroundImage:"url("+art(6,view*5+period)+")"}}/>
+    <img alt="" src={art(13,i)}/>
+  </span>;
   if(g===6)return <span className={styles.scenic} data-han={i===0} style={{backgroundImage:"url("+art(6,i*5+period)+")"}}/>;
   if(g===7)return <span className={styles.roomPreview} aria-hidden="true">
     <span className={styles.previewGlass} style={{backgroundImage:"url("+art(6,view*5+period)+")"}}/>
@@ -92,13 +97,16 @@ export function Customize() {
   const afterSave = useAfterLocalSave();
   const { state: incoming } = useLocation();
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
-  const { owned, equipped, starter } = useMemo(() => roomSetup(state, stars, cleared, stamps), [state]);
+  const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps), [state]);
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
-  const [draft, setDraft] = useState(() => {
+  // 첫 편집 전까지는 뒤늦게 도착한 방문 기록도 기지와 같이 반영한다.
+  const initial = useMemo(() => {
     const saved = reward ? equip(equipped,reward) : equipped;
-    return {items:saved.filter(n=>itemGroup(n)>=0),room:arrange(saved,starter ?? state.room)};
-  });
-  type Draft = typeof draft;
+    return {items:saved.filter(n=>itemGroup(n)>=0),room:reward ? arrange(saved,layout) : layout};
+  }, [equipped, reward, layout]);
+  type Draft = typeof initial;
+  const [edited, setDraft] = useState<Draft>();
+  const draft = edited ?? initial;
   const [past,setPast] = useState<Draft[]>([]);
   const [future,setFuture] = useState<Draft[]>([]);
   const [tab,setTab] = useState<number>(() => {
@@ -207,7 +215,7 @@ export function Customize() {
       setDragging(active);
     },
     drop(name){
-      setDraft(d=>{
+      setDraft((d=initial)=>{
         const pos=d.room.props[name];
         if(!pos) return d;
         return {...d,room:{...d.room,props:{...d.room.props,[name]:snap(d.room,name,pos,shelf)}}};
@@ -217,7 +225,7 @@ export function Customize() {
       if(!beforeDrag.current) record(draft);
       else if(beforeDrag.current===draft) record(beforeDrag.current);
       reveal(name,{...room,props:{...room.props,[name]:position}});
-      setDraft(d=>({...d,room:moveInRoom(d.room,name,position,shelf)}));
+      setDraft((d=initial)=>({...d,room:moveInRoom(d.room,name,position,shelf)}));
     },
     turn(name){
       const p=room.props[name];
@@ -335,7 +343,7 @@ export function Customize() {
             {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
             {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}
           </div>
-          <div className={styles.options} data-pairs={[6,7,9,10,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
+          <div className={styles.options} data-pairs={[6,7,9,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
             onClick={event => {
               const button = (event.target as Element).closest<HTMLButtonElement>("button[value]");
               if (button) choose(button.value);
