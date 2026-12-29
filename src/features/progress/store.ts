@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Game } from "../games";
 import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Score, type State } from "./model/types";
-import { load, readChangedState, save, storageKey, watchStoredState } from "./storage/local";
+import { load, readChangedState, readRoom, save, storageKey, watchStoredState, writeRoom } from "./storage/local";
 import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
 
 let committed = load();
@@ -121,6 +121,9 @@ function update(input: Patch) {
     const entries = Object.entries(resolve(shown));
     const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name as keyof State);
     overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
+    if (entries.some(([key]) => key === "room" || key === "equipped")) {
+      writeRoom(true, { equipped: overlay.equipped ?? [], room: overlay.room });
+    }
     if (entries.every(isProgress)) return publish();
     durable = state => Object.fromEntries(Object.entries(resolve(state)).filter(entry => !isProgress(entry)));
   }
@@ -180,7 +183,7 @@ export function seeGuide(code: string) {
 }
 
 export function setOpenAll(value: boolean) {
-  overlay = value ? everythingOpen() : undefined;
+  overlay = value ? { ...everythingOpen(), ...readRoom(true) } : undefined;
   publish();
 }
 
