@@ -288,6 +288,8 @@ const hourText: readonly (readonly [string, Text])[] = [
   ["식당별 상이", ["Varies by restaurant", "飲食店により異なる", "各餐厅不同"]],
   ["포은로 매장", ["Poeun-ro shop", "ポウンロ店", "圃隐路店"]],
   ["주말·공휴일", ["Weekends & holidays", "週末・祝日", "周末及节假日"]],
+  ["공휴일", ["holidays", "祝日", "节假日"]],
+  ["예약제", ["by reservation", "予約制", "需预约"]],
   ["야외 유적", ["Outdoor site", "屋外の史跡", "户外遗迹"]],
   ["야외 상시", ["Outdoors, always open", "屋外・常時開放", "户外全天开放"]],
   ["야외 개방", ["Open outdoors", "屋外開放", "户外开放"]],
