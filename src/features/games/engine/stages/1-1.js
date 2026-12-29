@@ -1,4 +1,8 @@
 Object.assign(IM, {
+  nmDay: img("@media/nmDay.webp@"),
+  nmEve: img("@media/nmEve.webp@"),
+  nmMaple: img("@media/nmMaple.webp@"),
+  nmNight: img("@media/nmNight.webp@"),
   nmOrbit: img("@media/nmOrbit.webp@"),
   nmObj: img("@media/nmObj.webp@"),
 });
@@ -349,53 +353,91 @@ Object.assign(IM, {
     beep(220, 880, 0.6, "triangle", 0.1);
   }
   /* 그리기 */
-  // nmOrbit 앞쪽은 2열로 묶은 215 × 480 풍경 11장, 마지막 96줄은 소품이다.
-  const PANEL = 480;
+  // nmOrbit의 첫 칸은 출발점 표지판, 다음 아홉 칸은 상공부터의 배경이다.
+  const PANEL = 500;
   function sprite(u, v, w, h, cx, cy) {
     snap((z) => {
       const k = DOT * z;
-      x.drawImage(IM.nmOrbit, u, 6 * PANEL + v, w, h,
+      x.drawImage(IM.nmOrbit, u, 5 * PANEL + v, w, h,
         Math.round(cx * z - w * k / 2), Math.round(cy * z - h * k / 2),
         Math.round(w * k), Math.round(h * k));
     });
   }
+  function mountain(m, top) {
+    // 같은 구도의 원본 세 장을 한 좌표에 맞추고, 위에서부터 시간대가 바뀌게 한다.
+    const layer = (image, sky, until) => {
+      if (until <= -up) return;
+      x.save();
+      x.beginPath();
+      x.rect(0, -up - 1, W, until + up + 1);
+      x.clip();
+      x.fillStyle = sky;
+      x.fillRect(0, -up - 1, W, VH + up + 1);
+      snap((z) => x.drawImage(bigOf(image, z), 0, Math.round(top * z)));
+      x.restore();
+    };
+    const edge = (start) => -up + (VH + up) * clamp((m - start) / 88, 0, 1);
+    if (m < 233) layer(IM.nmDay, "#529aeb", VH);
+    if (m < 416) layer(IM.nmEve, "#98abf6", edge(145));
+    layer(IM.nmNight, "#21213b", edge(328));
+
+    // 표지판과 수풀까지만 읽는다. 지면은 drawGround가 충돌 위치에 따로 그린다.
+    if (-s.cam - 82 * DOT < VH) {
+      snap((z) => {
+        const ground = Math.round(-s.cam * z);
+        const height = Math.round(387 * DOT * z);
+        x.drawImage(IM.nmOrbit, 0, 0, 215, 387, 0, ground - height, cv.width, height);
+      });
+    }
+    const climb = -s.cam - (H - 84);
+    if (climb < 520)
+      snap((z) => x.drawImage(bigOf(IM.nmMaple, z), -Math.round(climb * 0.5 * z),
+        Math.round((-up - climb * 0.15) * z)));
+  }
   function scenery() {
-    // 발판과 함께 카메라가 올라간 거리만큼만 스크롤한다. 출발 직후 카메라가 고정된 동안도 같다.
     const m = (-s.cam - (H - 330)) / PX;
-    const zone = zoneAt(m);
-    const from = zone.start || (330 - 84) / PX;
-    const progress = (m - from) / (zone.end - from);
     const height = PANEL * DOT;
-    // 출발점은 성곽이 바닥에 닿게, 이후 구간은 포포 위에 새 풍경이 먼저 보이게 맞춘다.
-    const entry = -250 * DOT;
-    const ground = H - 84 - 348 * DOT;
-    const start = zone.start ? entry : ground;
-    const top = start + (entry + height - start) * progress;
+    const summit = H - 330 - 115 * DOT;
     const panel = (id, y) => {
+      const tile = id - 1;
       snap((z) => {
         const a = Math.round(y * z);
         const b = Math.round((y + height) * z);
-        x.drawImage(IM.nmOrbit, (id % 2) * 215, Math.floor(id / 2) * PANEL,
+        x.drawImage(IM.nmOrbit, (tile % 2) * 215, Math.floor(tile / 2) * PANEL,
           215, PANEL, 0, a, cv.width, b - a);
       });
-      // 장식도 풍경에 붙여서 구간이 바뀌는 순간에 사라지지 않게 한다.
       if (id === 2) sprite(268, 22, 69, 39, (s.t * 24 + 220) % (W + 120) - 60, y + 135 * DOT);
       if (id === 3) sprite(341, 17, 29, 47, 68 + Math.sin(s.t) * 6, y + 170 * DOT);
       if (id === 4 || id === 6) sprite(375, 20, 52, 36, W - 75 + Math.sin(s.t * 0.45) * 22, y + 115 * DOT);
     };
-    // 맞닿은 두 경계를 같은 물리 픽셀로 반올림한다. 반복 구간도 이전 풍경부터 이어 그린다.
-    panel(zone.scene, top);
-    if (top > -up) panel(zoneAt(zone.end).scene, top - height);
+
+    // 정상에서 송신탑 끝과 포포의 높이를 맞추고 그 위로 상공을 잇는다.
+    if (m < GOAL) {
+      const foot = Math.min(VH, H + 68) - 466 * DOT;
+      const from = (330 - 84) / PX;
+      const top = foot + (summit - foot) * clamp((m - from) / (GOAL - from), 0, 1);
+      mountain(m, Math.max(top, Math.min(-s.cam, VH) - 466 * DOT));
+      const sky = summit - (GOAL - m) * 6;
+      if (sky > -up) panel(2, sky - height);
+      return;
+    }
+    const zone = zoneAt(m);
+    const progress = (m - zone.start) / (zone.end - zone.start);
+    const entry = -250 * DOT;
+    const start = zone.start === GOAL ? summit - height : entry;
+    const top = start + (entry + height - start) * progress;
+    // 인접한 구간이 같은 픽셀 경계를 공유하도록 카메라 위치로만 스크롤한다.
     let current = zone;
     for (let y = top + height; y < VH; y += height) {
-      if (!current.start) {
-        x.fillStyle = "#322337";
-        x.fillRect(0, y - 1, W, VH - y + 2);
+      if (current.start === GOAL) {
+        mountain(m, y);
         break;
       }
       current = zoneAt(current.start - 1);
       panel(current.scene, y);
     }
+    panel(zone.scene, top);
+    if (top > -up) panel(zoneAt(zone.end).scene, top - height);
   }
   // 윗돌과 석축을 한 번에 그려 두면 카메라가 움직여도 줄눈과 바닥 사이가 벌어지지 않는다.
   let wall;
