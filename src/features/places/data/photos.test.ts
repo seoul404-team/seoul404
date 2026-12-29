@@ -76,27 +76,21 @@ const packs: PhotoPack[] = [
   })),
 ];
 function visit(pathname: string, saveData = false) {
-  let start!: () => Promise<void>;
   const headers: { href: string; fetchPriority: string }[] = [];
   vi.stubGlobal("window", {});
   vi.stubGlobal("location", { pathname });
   vi.stubGlobal("navigator", { connection: { saveData } });
   vi.stubGlobal("document", {
-    addEventListener: (event: string, fn: () => Promise<void>) => {
-      expect(event).toBe("DOMContentLoaded");
-      start = fn;
-    },
     head: { append: (item: typeof headers[number]) => headers.push(item) },
     createElement: () => ({}),
   });
   const areas = Object.fromEntries(packs.flatMap(p => Object.keys(p.sizes).map(key => [key, p.area])));
   areas["gangnam-03"] = "gangnam";
   startGallery(areas);
-  return { start, headers, gallery: window.placeGallery! };
+  return { headers, gallery: window.placeGallery! };
 }
 
 const tag = "a".repeat(32);
-const backgroundArt = ["/v8/travel/map.webp", "/v8/onboarding/gangnam.webp"];
 const reply = () => new Response("hero", { headers: { "Content-Type": "image/webp", "X-Photo-Tag": tag } });
 
 it.each([403, 404])("공개 경로에서 명시적으로 거절한 사진(%s)은 원본을 요청하지 않는다", async status => {
@@ -158,9 +152,9 @@ function data(url: string) {
 it("첫 표지만 요청하며 동일 사진의 빠른 재선택은 다운로드를 공유한다", async () => {
   const fetch = vi.fn(async (url: string) => data(url));
   vi.stubGlobal("fetch", fetch);
-  const { start, gallery } = visit("/places/gangnam-03/detail", true);
+  const { gallery, headers } = visit("/places/gangnam-03/detail", true);
   await gallery.initial;
-  expect(start).toBeUndefined();
+  expect(headers).toHaveLength(0);
   expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/hero/gangnam-03", "/media/versions"]);
   const next = gallery.request("place-8");
@@ -173,23 +167,26 @@ it("첫 표지만 요청하며 동일 사진의 빠른 재선택은 다운로드
 it("절약 모드에서 시트 사진만 받고 목록 장애 중에도 표시한다", async () => {
   const fetch = vi.fn(async (url: string) => url === "/media/versions" ? new Response(null, { status: 503 }) : reply());
   vi.stubGlobal("fetch", fetch);
-  const { start } = visit("/places/gangnam-03", true);
-  expect(start).toBeUndefined();
+  const { headers } = visit("/places/gangnam-03", true);
+  expect(headers.map(item => item.href)).toEqual(["/v8/onboarding/gangnam.webp"]);
   expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/sheet/gangnam-03", "/media/versions"]);
   expect(download).not.toHaveBeenCalled();
 });
 
-it.each(["/discover", "/", "/onboarding", "/discover/districts/gangnam"])("%s에서 사진을 선택하기 전에 묶음을 내려받지 않는다", async path => {
-  const fetch = vi.fn(async (url: string) => data(url));
+it.each(["/base", "/my", "/discover", "/", "/onboarding", "/discover/districts/gangnam"])("%s 진입 시 사용하지 않는 지도·사진·버전을 받지 않는다", path => {
+  const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
-  const { gallery, start, headers } = visit(path);
-  await gallery.initial;
-  gallery.warmSplash();
-  gallery.finishSplash();
-  await start?.();
-  expect(headers.map(item => item.href)).toEqual(backgroundArt);
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/versions"]);
+  const { gallery, headers } = visit(path);
+  expect(headers).toEqual([]);
+  expect(gallery.initial).toBeUndefined();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("지도 딥링크는 해당 권역 배경만 우선 준비한다", () => {
+  vi.stubGlobal("fetch", vi.fn());
+  const { headers } = visit("/discover/districts/namsan/map");
+  expect(headers).toMatchObject([{ href: "/v8/travel/map.webp", fetchPriority: "high" }]);
 });
 
 it("첫 CDN 응답이 멈추면 3초에 한 번만 원본으로 전환한다", async () => {

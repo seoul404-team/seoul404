@@ -10,6 +10,7 @@ const versions = new Map<string, string | null>();
 const listeners = new Map<string, Set<(removed: boolean) => void>>();
 const failed = new Set<string>();
 let bytes = 0;
+let onPhotoVisible: (() => void) | undefined;
 
 function gallery() {
   return typeof window === "undefined" ? undefined : window.placeGallery;
@@ -34,6 +35,7 @@ export function subscribePhoto(id: string, change: (removed: boolean) => void) {
   const group = listeners.get(id) ?? new Set();
   group.add(change);
   listeners.set(id, group);
+  onPhotoVisible?.();
   return () => {
     group.delete(change);
     if (!group.size) listeners.delete(id);
@@ -202,9 +204,11 @@ export function watchPlacePhotos() {
       checking = false;
     }
   }
-  void refresh(base?.initial);
+  const start = () => { void refresh(); };
+  onPhotoVisible = start;
+  if (base?.initial || listeners.size) void refresh(base?.initial);
   const resume = () => {
-    if (document.hidden) return;
+    if (document.hidden || (!last && !listeners.size)) return;
     for (const id of failed) {
       if (version(id) !== null) listeners.get(id)?.forEach(change => change(false));
     }
@@ -215,6 +219,7 @@ export function watchPlacePhotos() {
   window.addEventListener?.("online", resume);
   return () => {
     stopped = true;
+    if (onPhotoVisible === start) onPhotoVisible = undefined;
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", resume);
     window.removeEventListener?.("online", resume);

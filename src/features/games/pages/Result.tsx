@@ -4,7 +4,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { Unlock } from "../../base";
-import { NearbyChoices, gameSecrets, requiredStars } from "../../places";
+import { NearbyChoices, gameSecrets, requiredStars, usePlaces } from "../../places";
 import { useGameStore } from "../../progress";
 import { gameByCode, games } from "../data/games";
 import { resultTips } from "../data/resultTips";
@@ -53,6 +53,7 @@ function StarGauge({ goals, stars, score, unit }: { goals: number[]; stars: numb
 }
 
 export function Result() {
+  usePlaces();
   const { runId } = useParams();
   const location = useLocation();
   const { state, nextAfter, cleared, completed, pendingChapter } = useGameStore();

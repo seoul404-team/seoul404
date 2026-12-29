@@ -13,20 +13,16 @@ afterEach(() => {
 
 function visit(pathname: string, fetch: typeof globalThis.fetch) {
   const events = new EventTarget();
-  let background!: () => Promise<void>;
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("window", { setInterval, clearInterval });
   vi.stubGlobal("location", { pathname });
   vi.stubGlobal("document", {
-    addEventListener: (name: string, fn: () => Promise<void>) => {
-      if (name === "DOMContentLoaded") background = fn;
-      else events.addEventListener(name, fn);
-    },
+    addEventListener: events.addEventListener.bind(events),
     removeEventListener: events.removeEventListener.bind(events),
     head: { append: () => {} }, createElement: () => ({}),
   });
   startGallery({ "gangnam-03": "gangnam", "gangnam-19": "gangnam" });
-  return { background, gallery: window.placeGallery! };
+  return { gallery: window.placeGallery! };
 }
 
 it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 화면 밖 사진은 기다리지 않는다", async () => {
@@ -37,7 +33,7 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
     if (url === "/pack") return new Response("oldtwo");
     return reply(url.startsWith("/media/photos") ? "new" : "old");
   });
-  const { background, gallery } = visit("/places/gangnam-03/detail", fetch);
+  const { gallery } = visit("/places/gangnam-03/detail", fetch);
   const id = "gangnam-03";
   const refresh = vi.fn(() => getPlacePhoto(id));
   const off = subscribePhoto(id, refresh);
@@ -51,7 +47,6 @@ it("개별 사진을 즉시 받고 같은 경로의 변경분만 갱신하며 �
   await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
   expect(await (await getPlacePhoto(id))?.text()).toBe("new");
   applyPhotoVersions(next);
-  await background();
   expect(gallery.ready.size).toBe(1);
   expect(await cachedPhoto(id)?.text()).toBe("new");
   expect(cachedPhoto("gangnam-19")).toBeUndefined();
@@ -81,7 +76,7 @@ it("선택한 사진의 버전이 교체되면, 이전 요청이 늦어도 최�
   finish(reply("late"));
   await request;
   expect(await cachedPhoto(id)?.text()).toBe("newest");
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it("보이는 탭만 주기적으로 확인하고 서버 오류와 잘못된 버전은 무시한다", async () => {
@@ -92,11 +87,15 @@ it("보이는 탭만 주기적으로 확인하고 서버 오류와 잘못된 버
   gallery.ready.set("gangnam-03", new Blob(["ok"]));
   const stop = watchPlacePhotos();
   await vi.advanceTimersByTimeAsync(300000);
+  expect(fetch).not.toHaveBeenCalled();
+  const off = subscribePhoto("gangnam-03", () => {});
+  await vi.advanceTimersByTimeAsync(300000);
   expect(fetch).toHaveBeenCalledTimes(2);
   applyPhotoVersions({ "gangnam-03": "../../invalid" });
   expect(await cachedPhoto("gangnam-03")?.text()).toBe("ok");
   Object.defineProperty(document, "hidden", { value: true });
   await vi.advanceTimersByTimeAsync(300000);
+  off();
   stop();
   expect(fetch).toHaveBeenCalledTimes(2);
 });

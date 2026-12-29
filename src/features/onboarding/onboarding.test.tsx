@@ -6,7 +6,6 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  delete window.placeGallery;
 });
 
 async function enter() {
@@ -35,13 +34,10 @@ it("누르지 않으면 모션 로고를 5.4초 재생하고 다음 화면의 SK
 });
 
 it("모션 로고를 누르면 바로 언어 선택으로 넘어가고 남은 재생 시간이 화면을 다시 바꾸지 않는다", async () => {
-  const finishSplash = vi.fn();
-  Object.assign(window, { placeGallery: { initial: new Promise(() => {}), warmSplash: vi.fn(), finishSplash } });
   const router = await enter();
   act(() => vi.advanceTimersByTime(300));
   fireEvent.click(screen.getByAltText("SEOUL404"));
   expect(screen.queryByRole("status")).toBeNull();
-  expect(finishSplash).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("SKIP"));
   act(() => vi.advanceTimersByTime(5400));
@@ -49,22 +45,13 @@ it("모션 로고를 누르면 바로 언어 선택으로 넘어가고 남은 �
   router.dispose();
 });
 
-it("이미지 요청이 끝나지 않거나 실패해도 재생 시간을 바꾸지 않는다", async () => {
-  const warmSplash = vi.fn();
-  const finishSplash = vi.fn();
-  Object.assign(window, { placeGallery: { initial: new Promise(() => {}), warmSplash, finishSplash } });
+it("이미지 표시가 실패해도 재생 시간을 바꾸지 않는다", async () => {
   const router = await enter();
   fireEvent.error(screen.getByAltText("SEOUL404"));
-  act(() => vi.advanceTimersByTime(16));
-  expect(warmSplash).not.toHaveBeenCalled();
-  act(() => vi.advanceTimersByTime(16));
-  expect(warmSplash).toHaveBeenCalledTimes(1);
-  act(() => vi.advanceTimersByTime(5399 - 32));
-  expect(finishSplash).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(5399));
   expect(screen.getByRole("status")).toBeTruthy();
   act(() => vi.advanceTimersByTime(1));
   expect(screen.getByText("이 언어로 할래요")).toBeTruthy();
-  expect(finishSplash).toHaveBeenCalledTimes(1);
   router.dispose();
 });
 

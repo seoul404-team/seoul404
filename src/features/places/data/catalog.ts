@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { gameByCode, games, type Game, type GameCode } from "../../games";
 import { fetchDiscoveryRules, type DiscoveryRule } from "../api/discoveryRules";
 import snapshot from "./places.snapshot.json";
@@ -37,16 +37,20 @@ export type Place = {
 
 type PlaceRow = (typeof snapshot)[number];
 
-// 작은 도트는 첫 렌더링에 함께 전달한다. 지도 배경과 실사는 포함하지 않는다.
-const images = import.meta.glob<string>(
-  ["/public/v8/{travel,discover,pixels}/*.webp", "/public/v8/confirmed/place-*.webp", "!/public/v8/travel/map.webp"],
-  { eager: true, query: "?inline", import: "default" },
-);
-export const placeArtSrc = (path: string) => images["/public" + path] ?? path;
+// 지도에서 선택한 핀은 첫 프레임에 바로 보이도록 작은 썸네일을 포함한다.
+const pins = import.meta.glob<string>("/public/v8/pixels/*.webp", {
+  eager: true, query: "?inline", import: "default",
+});
+// 큰 원화는 이름만 조회하고, 실제로 표시할 때 기존 공개 URL을 사용한다.
+const illustrations = new Set(Object.keys(import.meta.glob(
+  ["/public/v8/{travel,discover}/*.webp", "!/public/v8/travel/map.webp"],
+)));
+export const placeArtSrc = (path: string) => pins["/public" + path] ?? path;
 export const placePlaceholder = "/v8/profile/Pin.svg";
 const art = (file: string, folder = "travel") => {
   const path = `/v8/${folder}/${file}.webp`;
-  return images["/public" + path] ? path : undefined;
+  const key = "/public" + path;
+  return Object.hasOwn(pins, key) || illustrations.has(key) ? path : undefined;
 };
 
 // V8에서 이미 사용하던 원화와 썸네일의 파일명이 DB의 장소 ID와 다른 경우를 연결합니다.
@@ -108,7 +112,10 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
-export function usePlaces() {
+export function usePlaces({ refresh = true } = {}) {
+  useEffect(() => {
+    if (refresh) void loadPlaces();
+  }, [refresh]);
   return useSyncExternalStore(subscribe, () => places);
 }
 
