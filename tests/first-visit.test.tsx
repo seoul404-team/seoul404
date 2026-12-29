@@ -303,18 +303,34 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   resumed.dispose();
 });
 
-it("온보딩에서는 확인 전까지 언어를 저장하지 않고 MY 설정에서는 즉시 저장한다", async () => {
-  localStorage.setItem(key, JSON.stringify({ language: "한국어" }));
+it("온보딩과 MY 모두 언어를 선택하는 즉시 저장한다", async () => {
   const router = await throughSplash(() => openBrowser(paths.onboarding, "navigate"));
   const english = screen.getByRole("button", { name: "English" });
   expect(english.closest(".pr-settings")).toBeNull();
   fireEvent.click(english);
   expect(english.getAttribute("aria-pressed")).toBe("true");
-  expect(JSON.parse(localStorage.getItem(key)!).language).toBe("한국어");
+  expect(JSON.parse(localStorage.getItem(key)!).language).toBe("English");
   await act(() => router.navigate(paths.language));
   expect(screen.queryByText("SKIP")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "日本語" }));
   expect(JSON.parse(localStorage.getItem(key)!).language).toBe("日本語");
+  router.dispose();
+});
+
+it.each([
+  ["한국어", "이 언어로 할래요", "게스트로 시작하기"],
+  ["English", "Use English", "Continue as guest"],
+  ["日本語", "日本語で始める", "ゲストで始める"],
+  ["中文", "使用中文", "以游客身份开始"],
+])("%s 선택 화면에 SKIP이 없고 확인하면 마지막 선택으로 게스트 화면을 연다", async (language, confirm, guest) => {
+  const router = await throughSplash(() => openBrowser(paths.onboarding, "navigate"));
+  fireEvent.click(screen.getByRole("button", { name: language === "English" ? "中文" : "English" }));
+  fireEvent.click(screen.getByRole("button", { name: language }));
+  expect(screen.queryByRole("button", { name: "SKIP" })).toBeNull();
+  expect(JSON.parse(localStorage.getItem(key)!).language).toBe(language);
+  fireEvent.click(screen.getByRole("button", { name: confirm }));
+  expect(screen.getByRole("button", { name: guest })).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ language, welcomeStep: "guest" });
   router.dispose();
 });
 
