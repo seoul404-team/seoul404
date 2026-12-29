@@ -1,4 +1,10 @@
 import { defineConfig, loadEnv, type Connect } from "vite";
+import { entryScopes, fontFiles, fontScope } from "./src/shared/i18n/fonts/plan.ts";
+import { createFontDelivery } from "./src/shared/i18n/fonts/stylesheets.ts";
+import { preloadEntryFonts } from "./src/shared/i18n/fonts/entry.ts";
+import { common } from "./src/shared/i18n/index.ts";
+import { storageKey } from "./src/features/progress/storage/key.ts";
+import { prepareEmbeddedFonts } from "./src/shared/i18n/fonts/prepare.ts";
 import react from "@vitejs/plugin-react";
 import { startGallery } from "./src/features/places/data/firstPhoto.ts";
 import snapshot from "./src/features/places/data/places.snapshot.json" with { type: "json" };
@@ -34,6 +40,21 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      {
+        name: "decode-embedded-fonts",
+        transformIndexHtml(_html, { bundle }) {
+          const files: Record<string, string> = {};
+          for (const asset of Object.values(bundle ?? {})) {
+            if (asset.type !== "asset" || !asset.fileName.endsWith(".css")) continue;
+            const name = asset.names.find(name => /^(?:welcome|(?:shared-|profile-|travel-|activity-|map-|room-)?(?:core|ja|zh))\.css$/.test(name));
+            if (name) files[name.slice(0, -4)] = "/" + asset.fileName;
+          }
+          const locales = Object.fromEntries(Object.entries(common).map(([name, { lang }]) => [name, lang]));
+          const args = [files, entryScopes, locales, storageKey].map(value => JSON.stringify(value)).join(",");
+          const hint = bundle ? `(${preloadEntryFonts})(${args},${fontScope},${fontFiles},${createFontDelivery});` : "";
+          return [{ tag: "script", children: hint + `(${prepareEmbeddedFonts})()`, injectTo: "head" }];
+        },
+      },
       {
         name: "onboarding-reload",
         configureServer(server) { server.middlewares.use(markHardReload); },

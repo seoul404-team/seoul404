@@ -1,5 +1,3 @@
-@use "./fonts/ranges";
-@use "./fonts/body-ranges";
 @use "./fonts/shipped-ranges";
 
 @mixin app-font($family, $weight, $name) {
@@ -15,7 +13,7 @@
     font-weight: $weight;
     font-display: block;
     src: url("/v8/fonts/#{$name}.ttf") format("truetype");
-    unicode-range: #{ranges.$extra};
+    unicode-range: if(sass($family == Galmuri11): #{shipped-ranges.$extra-pixel}; else: #{shipped-ranges.$extra-title});
   }
 }
 @each $weight,
@@ -43,7 +41,7 @@
   font-family: Pretendard;
   font-weight: 100 900;
   font-display: block;
-  unicode-range: #{body-ranges.$extra};
+  unicode-range: #{shipped-ranges.$extra-body};
   src: url("../../features/games/engine/media/PretendardVariable.woff2") format("woff2");
 }
 :root {
