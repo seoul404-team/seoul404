@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { gameSecrets } from "../../places";
-import { finish, useGameStore } from "../../progress";
+import { finish, useAfterLocalSave, useGameStore } from "../../progress";
 import { gameByCode } from "../data/games";
 import { GameIntro } from "./GameIntro";
 import { GameEngine } from "../engine/GameEngine";
@@ -18,6 +18,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const game = gameByCode(gameId);
   const { state, canPlay } = useGameStore();
   const navigate = useNavigate();
+  const afterSave = useAfterLocalSave();
   const location = useLocation();
   const [started, setStarted] = useState<string>();
   const [introGone, setIntroGone] = useState<string>();
@@ -48,7 +49,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
         const id = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
         if (!finish(game, id, score)) return;
         const secretPin = gameSecrets(code).find(p => p.id === location.state?.secretPin)?.id;
-        navigate(href.result(id), { replace: true, state: preview || secretPin ? { preview, secretPin } : undefined });
+        afterSave(() => navigate(href.result(id), { replace: true, state: preview || secretPin ? { preview, secretPin } : undefined }));
       }}
     />
   );

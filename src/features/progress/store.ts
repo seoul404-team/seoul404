@@ -1,10 +1,13 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Game } from "../games";
 import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Score, type State } from "./model/types";
 import { load, readChangedState, save, storageKey, watchStoredState } from "./storage/local";
+import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
 
-let current = load();
+let committed = load();
+let journals = readPendingSettings();
+let current = applySettings(committed, journals);
 // "전부 열기"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
@@ -15,7 +18,9 @@ const listeners = new Set<() => void>();
 let stopWatching: (() => void) | undefined;
 
 function publish() {
-  shown = overlay ? { ...current, ...overlay } : current;
+  // 투어는 완료 기록을 쓴 뒤 닫아야 그 직후 다시 열어도 반복되지 않는다.
+  const visible = current.onboarded === committed.onboarded ? current : { ...current, onboarded: committed.onboarded };
+  shown = overlay ? { ...visible, ...overlay } : visible;
   snapshot = undefined;
   listeners.forEach((fn) => fn());
 }
@@ -23,18 +28,27 @@ function publish() {
 type Change = (state: State) => State;
 type Patch = Partial<State> | ((state: State) => Partial<State>);
 const pending: Change[] = [];
+let scheduled: Promise<boolean> | undefined;
 
 function sync() {
   const stored = readChangedState();
-  if (!stored) return;
-  current = pending.reduce((state, change) => change(state), stored);
+  const entries = readPendingSettings();
+  if (!stored && entries.length === journals.length && entries.every((e, i) => e.key === journals[i].key)) return;
+  if (stored) committed = stored;
+  journals = entries;
+  current = pending.reduce((state, change) => change(state), applySettings(committed, entries));
   publish();
+}
+
+function resume() {
+  sync();
+  if (journals.length || pending.length) schedule();
 }
 
 function subscribe(fn: () => void) {
   if (!listeners.size) {
-    stopWatching = watchStoredState(sync);
-    sync();
+    stopWatching = watchStoredState(resume, isPendingSetting);
+    resume();
   }
   listeners.add(fn);
   return () => {
@@ -44,11 +58,48 @@ function subscribe(fn: () => void) {
 }
 
 function flush() {
-  window.removeEventListener("pagehide", flush);
-  if (!pending.length) return;
   sync();
+  if (!journals.length && !pending.length) return;
+  const saved = save(current);
+  const visitChanged = committed.onboarded !== current.onboarded;
+  committed = current;
   pending.length = 0;
-  save(current);
+  if (saved) {
+    clearPendingSettings(journals);
+    journals = [];
+  }
+  if (visitChanged) publish();
+}
+
+function schedule() {
+  if (!navigator.locks) return flush();
+  if (!scheduled) {
+    scheduled = navigator.locks.request(storageKey, () => {
+      scheduled = undefined;
+      flush();
+      return true;
+    }).catch((error: unknown) => {
+      scheduled = undefined;
+      if (error instanceof DOMException && error.name === "SecurityError") {
+        flush();
+        return true;
+      }
+      return false;
+    });
+  }
+  return scheduled;
+}
+
+// 저장에 성공한 다음 화면(게임 결과·저장된 방)으로 이동한다. 화면을 이미 떠났으면 이동을 취소한다.
+export function useAfterLocalSave() {
+  const version = useRef(0);
+  useEffect(() => () => { version.current++; }, []);
+  return (done: () => void) => {
+    const request = ++version.current;
+    const saving = pending.length ? schedule() : undefined;
+    if (saving) void saving.then(completed => { if (completed && version.current === request) done(); });
+    else done();
+  };
 }
 
 function changeStored(change: Change) {
@@ -57,15 +108,7 @@ function changeStored(change: Change) {
   if (next === current) return false;
   current = next;
   pending.push(change);
-  if (pending.length === 1) {
-    // 화면에는 바로 반영하고 다른 탭의 저장이 끝난 최신 상태에 같은 동작을 적용한다.
-    if (navigator.locks) {
-      window.addEventListener("pagehide", flush, { once: true });
-      void navigator.locks.request(storageKey, flush).catch(flush);
-    } else {
-      flush();
-    }
-  }
+  schedule();
   publish();
   return true;
 }
@@ -80,6 +123,11 @@ function update(input: Patch) {
     overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
     if (entries.every(isProgress)) return publish();
     durable = state => Object.fromEntries(Object.entries(resolve(state)).filter(entry => !isProgress(entry)));
+  }
+  sync();
+  if (queueSettings(durable(current), wasOnboarding, journals)) {
+    resume();
+    return;
   }
   changeStored(state => {
     const next = { ...state, ...durable(state) };

@@ -99,9 +99,9 @@ export function readChangedState(): State | undefined {
   }
 }
 
-export function watchStoredState(sync: () => void) {
+export function watchStoredState(sync: () => void, additionalKey: (key: string | null) => boolean) {
   function onStorage(event: StorageEvent) {
-    if (event.key === storageKey) sync();
+    if (event.key === storageKey || additionalKey(event.key)) sync();
   }
   window.addEventListener("storage", onStorage);
   window.addEventListener("pageshow", sync);
@@ -144,7 +144,8 @@ export function save(state: State) {
     const raw = JSON.stringify(state);
     localStorage.setItem(storageKey, raw);
     lastRead = raw;
+    return true;
   } catch {
-    /* 메모리로 계속 진행 */
+    return false;
   }
 }
