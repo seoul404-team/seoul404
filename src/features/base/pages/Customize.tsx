@@ -46,6 +46,42 @@ const Thumb = memo(function Thumb({name,period,view,material,frame}: {material:n
   return <img alt="" src={art(g,i)} />;
 });
 
+type ItemChoicesProps = {
+  options: readonly string[];
+  owned: ReadonlySet<string>;
+  items: readonly string[];
+  label: (name: string) => string;
+  material: number;
+  frame: number;
+  period: number;
+  view: number;
+};
+
+// 방 안의 좌표는 목록의 선택·잠금 상태와 별개다.
+const ItemChoices = memo(function ItemChoices({ options, owned, items, label, material, frame, period, view }: ItemChoicesProps) {
+  return options.map(name => {
+    const group = itemGroup(name);
+    const index = numberOf(name);
+    const locked = !owned.has(name);
+    const checked = items.includes(name) ||
+      (index === 0 && [3, 4, 6, 7, 8, 9, 11].includes(group) && !items.some(item => itemGroup(item) === group));
+    const chapter = locked ? chapterFor(name) : 0;
+    const itemLabel = label(name);
+    return (
+      <button key={name} value={name} aria-label={itemLabel} aria-pressed={checked} data-group={group} data-locked={locked}>
+        <span className={styles.thumb}>
+          <Thumb material={material} frame={frame} name={name} period={period} view={view}/>
+          {locked && <i/>}
+          {checked && <b/>}
+        </span>
+        <span>{itemLabel}</span>
+        {locked && group === 0 && index <= starTiers && <small>★ {index * starsPerItem}</small>}
+        {chapter > 0 && <small>{chapter === 6 ? "100%" : "Ch." + chapter}</small>}
+      </button>
+    );
+  });
+});
+
 export function Customize() {
   const { state, update, cleared, stars, stamps } = useGameStore();
   const copy = baseCopy(state.language);
@@ -297,22 +333,13 @@ export function Customize() {
             {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
             {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}
           </div>
-          <div className={styles.options} data-pairs={[6,7,9,10,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}>
-            {options.map(name=>{
-              const group=itemGroup(name),i=numberOf(name);
-              const locked=!owned.has(name);
-              const checked=items.includes(name) || ([3,4,6,7,8,9,11].includes(group)&&i===0&&!items.some(n=>itemGroup(n)===group));
-              return <button key={name} aria-label={label(name)} aria-pressed={checked} onClick={()=>choose(name)} data-group={group} data-locked={locked}>
-                <span className={styles.thumb}>
-                  <Thumb material={material} frame={frame} name={name} period={period} view={view}/>
-                  {locked && <i/>}
-                  {checked && <b/>}
-                </span>
-                <span>{label(name)}</span>
-                {locked && group===0 && i<=starTiers && <small>★ {i*starsPerItem}</small>}
-                {locked && chapterFor(name)>0 && <small>{chapterFor(name)===6?"100%":"Ch."+chapterFor(name)}</small>}
-              </button>
-            })}
+          <div className={styles.options} data-pairs={[6,7,9,10,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
+            onClick={event => {
+              const button = (event.target as Element).closest<HTMLButtonElement>("button[value]");
+              if (button) choose(button.value);
+            }}>
+            <ItemChoices options={options} owned={owned} items={items} label={label}
+              material={material} frame={frame} period={period} view={view}/>
             {!options.length && <p>{copy.tips[tab]}</p>}
           </div>
 
