@@ -4,6 +4,7 @@ import { settleScreenFonts } from "./useScreenFonts";
 
 afterEach(() => {
   vi.useRealTimers();
+  document.body.replaceChildren();
   Reflect.deleteProperty(document, "fonts");
 });
 
@@ -72,4 +73,71 @@ it("새 화면으로 넘어간 뒤에는 이전 화면의 요청이 완료돼도
   await fonts.ready;
   expect(ready).not.toHaveBeenCalled();
   expect(panel.dataset.fontsPending).toBeUndefined();
+});
+
+function screenWithText() {
+  const shell = document.body.appendChild(document.createElement("div"));
+  const label = shell.appendChild(document.createElement("span"));
+  label.textContent = "기지";
+  label.style.fontWeight = "600";
+  label.style.fontFamily = "Paperlogy";
+  vi.spyOn(label, "getClientRects").mockReturnValue([new DOMRect(0, 0, 40, 16)] as unknown as DOMRectList);
+  return shell;
+}
+
+it("이전 화면의 글꼴 요청이 남아 있어도 기지의 글자가 준비됐으면 바로 표시한다", () => {
+  const check = vi.fn(() => true);
+  Object.defineProperty(document, "fonts", { configurable: true, value: Object.assign([{ family: '"Paperlogy"', status: "loading" }], { status: "loading", check }) });
+  const shell = screenWithText();
+  const ready = vi.fn();
+  settleScreenFonts(shell, false, ready);
+  expect(check).toHaveBeenCalledWith(expect.stringContaining("600"), "기지");
+  expect(ready).toHaveBeenCalledOnce();
+  expect(shell.dataset.fontsPending).toBeUndefined();
+});
+
+it("새 화면이 쓰는 글꼴은 기다리고 준비된 순간 다른 글꼴보다 먼저 표시한다", async () => {
+  vi.useFakeTimers();
+  let finishNeeded!: () => void;
+  let finishUnrelated!: () => void;
+  const needed = new Promise<void>(resolve => { finishNeeded = resolve; });
+  const unrelated = new Promise<void>(resolve => { finishUnrelated = resolve; });
+  const faces = [
+    { family: "Paperlogy", status: "loading", loaded: needed },
+    { family: "Room Extra", status: "loading", loaded: unrelated },
+  ];
+  const check = vi.fn().mockReturnValue(false);
+  Object.defineProperty(document, "fonts", { configurable: true, value: Object.assign(faces, {
+    status: "loading", check, ready: Promise.all([needed, unrelated]),
+  }) });
+  const shell = screenWithText();
+  const ready = vi.fn();
+  settleScreenFonts(shell, false, ready);
+  vi.advanceTimersToNextFrame();
+  expect(shell.dataset.fontsPending).toBe("");
+  expect(ready).not.toHaveBeenCalled();
+  check.mockReturnValue(true);
+  finishNeeded();
+  await needed;
+  expect(shell.dataset.fontsPending).toBeUndefined();
+  finishUnrelated();
+  await unrelated;
+  expect(ready).toHaveBeenCalledOnce();
+});
+
+it("배경 요청만 남았으면 중국어 보조 글꼴까지 기다리지 않는다", () => {
+  const check = vi.fn().mockReturnValue(false);
+  const background = [{ family: "Room JP", status: "loading" }];
+  Object.defineProperty(document, "fonts", { configurable: true, value: Object.assign(background, {
+    status: "loading", check,
+  }) });
+  const shell = screenWithText();
+  const title = shell.querySelector("span")!;
+  title.style.fontFamily = '"Room SC", "Noto Sans SC Variable", sans-serif';
+  title.textContent = "基地";
+  const ready = vi.fn();
+  settleScreenFonts(shell, false, ready);
+  expect(ready).toHaveBeenCalledOnce();
+  expect(check).not.toHaveBeenCalled();
+  expect(shell.dataset.fontsPending).toBeUndefined();
 });
