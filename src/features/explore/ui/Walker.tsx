@@ -1,11 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
-import { popoColors } from "../../../shared/assets/popo";
+import { popoSheet } from "../../../shared/assets/popo";
 import type { GameCode } from "../../games";
 import { roadAt, roadDistance, toMapPosition } from "../data/mapPoints";
-
-// 30 × 26도트 자세 여덟 칸: 0 앉기, 1 눈 감기, 3·4 달리기
-export const popoSheet = (color: number) =>
-  `/v8/explore/popo-${popoColors[color] ? color : 0}.webp`;
 
 // 게임을 하고 돌아오면 마지막에 있던 자리에서 다음 게임까지 걸어간다.
 let lastStop: GameCode | undefined;

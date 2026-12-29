@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createMapMotion, mapHeight } from "../model/mapMotion";
-import { popoSheet } from "./Walker";
+import { popoSheet } from "../../../shared/assets/popo";
 
 async function load(src: string) {
   const image = new Image();

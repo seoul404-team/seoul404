@@ -96,6 +96,15 @@ export function recommendations(area?: string) {
   return cards;
 }
 
+// 첫 장소보다 코스를 잘 보여 주는 사진이 있으면 따로 고른다.
+const covers: Record<string, string> = { gangnam: "coex", "rain/gangnam": "starfield" };
+
+export function courseCover(id: keyof typeof courses, area: string | undefined, isOpen: (p: Place) => boolean) {
+  const stops = courseStops(id, area);
+  const cover = covers[id + "/" + area] ?? covers[id];
+  return stops.find(p => p.id === cover) ?? stops.find(isOpen);
+}
+
 const captions: Record<string, string> = {
   hanok: "볼거리 · 한옥 마당을 걸어요", jamdubong: "볼거리 · 서울 도심을 내려다봐요",
   tower: "볼거리 · 서울을 한눈에 봐요", cable: "볼거리 · 숲 위로 올라가요",
