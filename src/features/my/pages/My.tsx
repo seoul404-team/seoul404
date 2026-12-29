@@ -15,7 +15,7 @@ import { Switch } from "../ui/Switch";
 
 // 첫 진입과 긴급 연락처 직행 모두 같은 원화를 추가 요청 없이 표시한다.
 const myArt = import.meta.glob<string>([
-  "/public/v8/profile/{CallPhone,Mark,Flag,Globe,Sound,Pin,Star,Link}.svg",
+  "/public/v8/profile/{CallPhone,Mark,Flag,Globe,Sound,Pin,Star}.svg",
   "/public/v8/{stamp,empty}-*.webp",
 ], { eager: true, query: "?inline", import: "default" });
 
@@ -30,10 +30,9 @@ export function My({ emergency = false }: { emergency?: boolean }) {
     ["Mark", t.saved, paths.saved, t.count(savedCount)],
     ["Flag", t.country, paths.nationality, countryName(state.country, t.lang) || t.none],
     ["Globe", t.language, paths.language, state.language],
-    ["Sound", t.sound],
-    ["Pin", t.location, paths.location],
+    ["Sound", t.sound, "sound"],
+    ["Pin", t.skip, "location"],
     ["Star", t.recap, paths.recap],
-    ["Link", t.account, paths.account, state.linked],
   ];
   return (
     <>
@@ -81,27 +80,17 @@ export function My({ emergency = false }: { emergency?: boolean }) {
                 {title}
               </>
             );
-            return to ? (
-              <Link key={title} to={to} className={to === paths.emergency ? "pr-emergency-link" : undefined}>
-                {label}
-                {to === paths.location ? (
-                  <span className="pr-switch" data-enabled={state.location} aria-hidden="true" />
-                ) : (
-                  <>
-                    <span>{info}</span>
-                    {to !== paths.emergency && <LineIcon name="chevron-right" size={16} />}
-                  </>
-                )}
-              </Link>
-            ) : (
+            return to === "sound" || to === "location" ? (
               <div key={title}>
                 {label}
-                <Switch
-                  title={title}
-                  checked={state.sound}
-                  toggle={() => update({ sound: !state.sound })}
-                />
+                <Switch title={title} checked={state[to]} toggle={() => update({ [to]: !state[to] })} />
               </div>
+            ) : (
+              <Link key={title} to={to} className={to === paths.emergency ? "pr-emergency-link" : undefined}>
+                {label}
+                <span>{info}</span>
+                {to !== paths.emergency && <LineIcon name="chevron-right" size={16} />}
+              </Link>
             );
           })}
         </section>

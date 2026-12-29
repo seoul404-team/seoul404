@@ -2,6 +2,7 @@ import "../rewards.scss";
 import { Link, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
+import { MoodPopo } from "../../../shared/ui/MoodPopo";
 import { Star } from "../../../shared/ui/Star";
 import { Missing } from "../../../shared/ui/Missing";
 import { chapters, games } from "../../games";
@@ -35,12 +36,12 @@ export function ChapterClear() {
         <div className="ga-chapter-circuit" role="img" aria-label={`챕터 스탬프 ${stamps.length} / ${chapters.length}`}>
           <span style={{ width: `calc(${circuitRatio * 100}% - ${circuitRatio * 36}px)` }} />
           {chapters.map((name, index) => (
-            <Star key={name} size={36} won={stamps.includes(index + 1)} />
+            <Star key={name} size={36} won={index < stamps.length} />
           ))}
         </div>
         <small>{won ? `${area} 데이터를 모두 되찾았어요` : "회로 복구하기"}</small>
       </Link>
-      {won && <img className="ga-celebration-popo" src="/v8/confirmed/result-happy.webp" alt="" />}
+      {won && <MoodPopo className="ga-celebration-popo" color={state.color} mood="happy" />}
       <footer>
         <Link to={paths.my}>마이에서 보기</Link>
         <Link to={won ? href.comic(String(c)) : paths.gameList} state={{ chapter: c }}>

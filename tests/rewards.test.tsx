@@ -121,3 +121,24 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   });
   router.dispose();
 });
+
+it("가운데 동네가 비어 있어도 복구율의 별은 끝낸 동네 수만큼 왼쪽부터 켜진다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish } = await import("../src/features/progress");
+  // 예전 기록이 있으면 3장보다 4장이 먼저 끝나 있을 수 있다.
+  for (const game of games.filter(({ chapter }) => [1, 2, 4].includes(chapter)))
+    finish(game, game.code, { stars: 1, score: 500, unit: "점" });
+  const lit = (box: Element) => {
+    const [first, , , , last, ...rest] = [...box.querySelectorAll("img")].map(image => image.src);
+    expect(rest).toEqual([]);
+    expect(first).not.toBe(last);
+    return [...box.querySelectorAll("img")].map(image => image.src === first);
+  };
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.chapterClear("4")] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
+  render(<RouterProvider router={router} />);
+  expect(lit(await screen.findByRole("img", { name: "챕터 스탬프 3 / 5" }))).toEqual([true, true, true, false, false]);
+  await router.navigate(paths.base);
+  expect(lit(await screen.findByRole("img", { name: "챕터 완료 3 / 5" }))).toEqual([true, true, true, false, false]);
+  router.dispose();
+});

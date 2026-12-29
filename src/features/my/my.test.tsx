@@ -22,6 +22,20 @@ it("새 여권은 스탬프와 저장한 곳이 없고 현재 목록에 있는 �
   router.dispose();
 });
 
+it("내 위치 안내 생략은 다른 화면으로 가지 않고 바로 켜고 끄며, 쓸 수 없는 계정 연결은 보이지 않는다", () => {
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  const { result } = renderHook(useGameStore);
+  render(<RouterProvider router={router} />);
+  const before = result.current.state.location;
+  fireEvent.click(screen.getByRole("switch", { name: "내 위치 안내 생략" }));
+  expect(result.current.state.location).toBe(!before);
+  expect(router.state.location.pathname).toBe("/my");
+  fireEvent.click(screen.getByRole("switch", { name: "내 위치 안내 생략" }));
+  expect(result.current.state.location).toBe(before);
+  expect(screen.queryByText("계정 연결")).toBeNull();
+  router.dispose();
+});
+
 it("프로필과 국적을 저장하고 내 여권에 반영한다", async () => {
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
   render(<RouterProvider router={router} />);
@@ -91,7 +105,7 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   }
   expect(screen.queryByText(/시안용 예시/)).toBeNull();
   const art = container.querySelectorAll(".pr-my img");
-  expect(art).toHaveLength(13);
+  expect(art).toHaveLength(12);
   expect(container.querySelector(".pr-my > header a")).toBeNull();
   expect(container.querySelector(".pr-pass .pr-color-edit")?.closest("a")?.getAttribute("href")).toBe("/my/profile");
   for (const image of art) expect(image.getAttribute("src")).toMatch(/^data:image\//);
