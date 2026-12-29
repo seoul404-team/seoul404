@@ -178,6 +178,14 @@ export function Customize() {
     setSelected("");
     setDraft(next);
   }
+  function previewDefaultRoom() {
+    const starter = roomSetup({ equipped: [] }, stars, cleared, stamps);
+    const worn = items.filter(name => slot(name) === 0 || slot(name) === 10);
+    record(draft);
+    setSelected("");
+    setDraft({ items: [...starter.equipped, ...worn], room: starter.room });
+    setSheet(1);
+  }
   function description(name:string) {
     const game=games.find(g=>g.item===name);
     if(game) return t(owned.has(name)?"reward":"earn",game.code+" "+label(game.name));
@@ -339,6 +347,7 @@ export function Customize() {
           </div>}
           <div className={styles.meta}>
             <strong>{title(tab)} · {options.length}</strong>
+              {tab===2&&<button type="button" className={styles.defaultRoom} onClick={previewDefaultRoom}>{t("defaultRoom")}</button>}
             {tab===9&&<small>{live?t("seoulTime")+" "+clock(now).text+" · ":""}{label(decor[9][period+1])}</small>}
             {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
             {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}

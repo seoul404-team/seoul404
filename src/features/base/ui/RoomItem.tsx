@@ -5,8 +5,8 @@ import { useLanguage, type Placement, type Room } from "../../progress";
 import { artwork, itemGroup } from "../model/decor";
 import { displayItem, dragTarget, dimensions, directions, modelY, pixelOffset, sprites, stage, toolbarCenter } from "../model/room";
 
-// 첫 분류(침대) 12개만 원본 PNG 그대로 묶는다. 목록과 방에 같은 이미지를 쓴다.
-const firstFurniture = import.meta.glob<string>("/public/v8/studio/2-{6,7,8,30,31,32,33,34,35,78,79,80}.png", {
+// 기본 방의 세 점과 첫 분류(침대) 12개는 방과 목록에 같은 PNG를 사용한다.
+const firstFurniture = import.meta.glob<string>("/public/v8/studio/{2-4,2-104,5-29,2-6,2-7,2-8,2-30,2-31,2-32,2-33,2-34,2-35,2-78,2-79,2-80}.png", {
   eager: true, query: "?inline", import: "default",
 });
 
@@ -118,10 +118,18 @@ export function RoomItem({
   const cat = name === "포포";
   const [width,height] = dimensions(name);
   const skipClick = useRef(false);
+  const touch = useRef<{id: number; x: number; y: number} | null>(null);
   const {x,direction}=position;
   const {y,z}=displayItem(name,position,props,shelf,edge);
 
   function start(e: PointerEvent<HTMLButtonElement>) {
+    if (onTalk) {
+      skipClick.current = false;
+      if (e.pointerType === "touch" && e.isPrimary && e.button === 0) {
+        touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      }
+      return;
+    }
     if (!editor || drag.current || e.button !== 0) return;
     const width = e.currentTarget.closest(".rm-stage")!.getBoundingClientRect().width;
     if (!width) return;
@@ -159,6 +167,15 @@ export function RoomItem({
   }
 
   function finish(e: PointerEvent<HTMLButtonElement>) {
+    if (onTalk) {
+      const start = touch.current;
+      if (!start || start.id !== e.pointerId) return;
+      touch.current = null;
+      // 터치는 손을 뗄 때 한 번만 처리한다. 스크롤 취소와 뒤따르는 합성 클릭은 제외한다.
+      skipClick.current = true;
+      if (e.type === "pointerup" && Math.hypot(e.clientX-start.x, e.clientY-start.y) <= 10) onTalk();
+      return;
+    }
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     if (e.type === "pointerup") move(e);
@@ -188,8 +205,12 @@ export function RoomItem({
         aria-description={description ?? copy.directions[direction]}
         aria-pressed={editor ? selected : undefined}
         disabled={!editor && !onTalk}
-        onClick={() => {
-          if (onTalk) { onTalk(); return; }
+        onClick={e => {
+          if (onTalk) {
+            if (!skipClick.current || e.detail === 0) onTalk();
+            skipClick.current = false;
+            return;
+          }
           if (skipClick.current) { skipClick.current=false; return; }
           if (cat && dress && selected) editor?.turn(name);
           else editor?.select(name);

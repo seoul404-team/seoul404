@@ -76,3 +76,31 @@ it("사용자가 저장한 빈 방이나 다른 테마는 열 때 덮어쓰지 �
     expect(next.owned.has("딸기 리본")).toBe(false);
   }
 });
+
+it("직접 꾸미지 않은 이전 저녁 방만 아침 방으로 열고 원본은 보존한다", () => {
+  const at = (x: number, y: number) => ({ x, y, direction: 0 });
+  const props = {
+    "원목 책상": at(374, 372), "대리석 사이드 테이블": at(167, 378), "포포의 캣타워": at(68, 357),
+    담요: at(260, 459), "딸기 우유 방석": at(86, 435), "딸기 케이크": at(175, 329),
+    "구름 모양 주전자": at(392, 326), 토분: at(149, 327), "조개 진주 램프": at(383, 450), 포포: at(278, 399),
+  };
+  const equipped = [
+    "살구 깅엄", "테라조", "월넛 우드", "한강", "저녁", "진열장 없음", "유리 선반",
+    "체크 셔츠", ...Object.keys(props).filter(name => name !== "포포"), "딸기 리본",
+  ];
+  const room = { props, popoDirection: 1 };
+  const saved = { room, equipped };
+  const next = roomSetup(saved, 0, () => false, []);
+  expect(next.room).toEqual(roomSetup({ equipped: [] }, 0, () => false, []).room);
+  expect(next.equipped).toContain("오크 마루");
+  expect(next.equipped.includes("딸기 리본")).toBe(false);
+  expect(saved.equipped).toContain("테라조");
+  expect(saved.room.props.포포).toEqual(at(278, 399));
+  for (const edited of [
+    { ...saved, equipped: equipped.slice(0, -1) },
+    { ...saved, room: { ...room, popoDirection: 2 } },
+    { ...saved, room: { ...room, props: { ...props, 포포: at(281, 399) } } },
+  ]) {
+    expect(roomSetup(edited, 0, () => false, []).equipped).toContain("테라조");
+  }
+});
