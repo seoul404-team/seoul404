@@ -85,6 +85,11 @@
     o.start();
     o.stop(n + t);
   };
+  /* 리캡에 쓰는 이번 판의 횟수. 무엇을 세는지는 게임마다 다르다 */
+  let feats = 0;
+  const feat = (n = 1) => {
+    if (mode === "play") feats += n;
+  };
   let moodT = 0,
     moodP = -1;
   const good = () => {
@@ -251,6 +256,7 @@
     ["분홍", "#ff3ba7", "#b90a6b", "#ffa2d5", "#ffffff", "#1c1c1e", "#ffffff", 28],
     ["라임", "#d4fc4f", "#b5d742", "#1c1c1e", "#ffffff", "#1c1c1e", "#ffffff", 28],
     ["보라", "#893fff", "#5d0ce0", "#ffe44a", "#ffffff", "#1c1c1e", "#ffffff", 28],
+    ["민트", "#00e9a7", "#008962", "#ff9ec4", "#ffffff", "#1c1c1e", "#ffffff", 28],
   ];
   const POPO = {
     cv: document.createElement("canvas"),
@@ -1032,7 +1038,7 @@
       const data = snapshot.toDataURL("image/webp", 0.8);
       if (data.length <= 350000) preview = data;
     } catch {}
-    endFn = () => report("arcade:finish", { stars: sn, score, unit, preview });
+    endFn = () => report("arcade:finish", { stars: sn, score, unit, preview, feats });
     endT = setTimeout(endSkip, OUT * 1000, 1);
   }
   const release = () => {
@@ -1041,6 +1047,7 @@
   };
   let skipArm = false;
   function start() {
+    feats = 0;
     moodT = 0;
     flyS = [];
     fev = 0;

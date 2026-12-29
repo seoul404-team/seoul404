@@ -307,7 +307,10 @@ Object.assign(IM, {
             shake = 1;
             bad();
             pop("미안해요!", 100, y - 70, BAD, MID);
-            if (life <= 0) return end();
+            if (life <= 0) {
+              feat(Math.floor(d / 42));
+              return end();
+            }
           }
         }
       }

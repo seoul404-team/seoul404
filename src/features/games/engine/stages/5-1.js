@@ -120,6 +120,7 @@
       f = k === 0 ? -1 : 1;
       if (st[i + 1] === st[i] + f) {
         i++;
+        feat();
         add(1);
         while (st.length < i + 40) this.more();
         beep(420 + (i % 8) * 50, 520 + (i % 8) * 50, 0.06, "triangle", 0.08);

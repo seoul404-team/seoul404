@@ -249,6 +249,7 @@ Object.assign(IM, {
         } else beep(260, 160, 0.1);
       }
       add(1);
+      feat();
       this.next();
     },
     dead: 0,

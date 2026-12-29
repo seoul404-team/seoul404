@@ -205,6 +205,7 @@ Object.assign(IM, {
         if (streak > 2) pop(streak + "연속 정답!", W / 2, H * 0.72, YEL, MID);
       } else {
         streak = 0;
+        feat();
         life--;
         shake = 1;
         bad();

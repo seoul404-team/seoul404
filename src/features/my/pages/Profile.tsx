@@ -2,7 +2,7 @@ import { LandingSheet } from "../ui/LandingSheet";
 import { myCopy } from "../data/copy";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { popoColors, popoTheme } from "../../../shared/assets/popo";
+import { hiddenColor, popoColors, popoTheme } from "../../../shared/assets/popo";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { displayNickname, useGameStore } from "../../progress";
@@ -75,7 +75,7 @@ export function Profile() {
         </button>
         <h2>{t.color}</h2>
         <div className="pr-colors" style={popoTheme(color)}>
-          {[0, 3, 1, 2, 4].map((i) => (
+          {[0, 3, 1, 2, 4, ...(state.hiddenColor ? [hiddenColor] : [])].map((i) => (
             <button
               key={i}
               type="button"

@@ -1,0 +1,424 @@
+@use "../../shared/styles/tokens" as *;
+
+.rc-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 520px;
+  padding: max(20px, var(--safe-top)) $space-side max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+}
+.rc-top {
+  flex: none;
+  min-height: 48px;
+}
+.rc-bar {
+  display: flex;
+  gap: 6px;
+  i {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.25;
+    &[data-on="true"] { opacity: 1; }
+  }
+}
+.rc-close {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -10px 0 auto;
+}
+.rc-words, .rc-text { flex: none; }
+.rc-words h1 span { display: block; }
+.rc-text {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.rc-art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  > img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+}
+// 그림은 자리에 맞춰 줄어들고 비율은 그대로다.
+.rc-paper {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    &[data-ready="true"] { opacity: 1; }
+  }
+}
+// 여권은 종이 크기에 딱 맞춰, 표지가 왼쪽 제본선을 축으로 넘어가게 한다.
+.rc-page[data-card="passport"] {
+  .rc-art { container-type: size; }
+  .rc-paper {
+    flex: none;
+    width: min(100cqw, 100cqh * 376 / 576);
+    aspect-ratio: 376 / 576;
+    perspective: 1400px;
+  }
+}
+.rc-cover {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: left;
+  transform-style: preserve-3d;
+  img, i {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+  }
+  // 표지 안쪽 면
+  i {
+    border: 10px solid #1d2b5e;
+    border-radius: 18px;
+    background: #fdf6ec;
+    transform: rotateY(180deg);
+  }
+}
+.rc-printer {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  // 종이가 자리에 맞춰 줄면 출력기도 같은 비율로 준다.
+  width: calc(min(100cqw / 1.12, (100cqh - 60px) * var(--ratio)) * 1.015);
+  margin-bottom: -10px;
+  img { display: block; width: 100%; }
+  img + img { width: 112%; height: 16px; margin: -4px -6% 0; }
+}
+// 승차권은 화면 끝에서 들어온다.
+.rc-page[data-card="tickets"] .rc-paper {
+  width: auto;
+  align-self: stretch;
+  margin: 0 (-$space-side);
+}
+.rc-page[data-card="receipt"] .rc-art { container-type: size; }
+.rc-page[data-card="receipt"] .rc-paper {
+  overflow: hidden;
+  canvas { object-position: top; }
+}
+.rc-zone {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  &:focus-visible { outline-offset: -4px; }
+}
+.rc-prev { right: 70%; }
+.rc-next { left: 30%; }
+.rc-page[data-card="box"] .rc-next { left: 0; }
+.rc-foot {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  min-height: 48px;
+  // 버튼이 아닌 곳을 누르면 뒤에 있는 넘기기가 눌린다.
+  pointer-events: none;
+  button { pointer-events: auto; }
+  > div {
+    display: flex;
+    gap: $space-row;
+  }
+}
+.rc-hint, .rc-friend {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.rc-hint { padding: 12px 0; }
+.rc-friend { margin-bottom: 16px; }
+.rc-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+  margin: 0 auto;
+  padding: 0 24px;
+  border-radius: 24px;
+  background: $ink;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  .rc-page[data-card="type"] & { background: #fff; color: $ink; }
+}
+.rc-page .rc-white { background: #fff; color: $ink; }
+.rc-later {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.rc-reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 auto 16px;
+  padding: 0 20px 0 12px;
+  border-radius: 22px;
+  background: $ink;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  i {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #8fb9d6;
+    color: $ink;
+    font-style: normal;
+  }
+}
+.rc-notice {
+  position: absolute;
+  z-index: 4;
+  bottom: 200px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  padding: 12px 20px;
+  border-radius: 20px;
+  background: $ink;
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+  &:empty { display: none; }
+}
+// 히든 컬러의 기계와 캡슐. 조각마다 따로 움직이도록 피그마 위치 그대로 겹쳐 놓는다.
+.rc-scene {
+  position: relative;
+  flex: none;
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  img { position: absolute; image-rendering: pixelated; }
+}
+.rc-machine { position: absolute; inset: 0; }
+.rc-body { inset: 0; width: 100%; }
+.rc-glass, .rc-chute { position: absolute; overflow: hidden; }
+.rc-chute, .rc-drop { visibility: hidden; }
+.rc-settle, .rc-drop { transform-box: fill-box; transform-origin: center; }
+.rc-glass { left: 5.19%; top: 8.57%; width: 74.03%; height: 38.57%; }
+.rc-chute { left: 41.56%; top: 61.43%; width: 31.17%; height: 15.71%; }
+.rc-land { left: 16.67%; top: 27.27%; width: 66.67%; }
+// 빛줄기가 도는 열두 장면을 옆으로 이어 붙인 그림
+.rc-halo {
+  position: absolute;
+  left: 50%;
+  top: 44.5%;
+  width: 148.8%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url("/v8/recap/halo-soft.webp") 0 0 / 1200% 100%;
+  image-rendering: pixelated;
+}
+// 색종이는 화면 전체에 날리되 글자와 버튼 뒤로 지나간다.
+.rc-fanfare {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  i { position: absolute; top: 62%; width: 8px; height: 12px; visibility: hidden; }
+  i:nth-child(3n) { width: 8px; height: 8px; }
+}
+.rc-ball { left: 42.86%; top: 66.43%; width: 57.14%; }
+.rc-lid { left: 20.23%; top: 2.34%; width: 59.53%; }
+.rc-inside { left: 30.23%; top: 29.77%; width: 40.93%; }
+// 꼬리를 뺀 몸이 가운데 오게 한다.
+.rc-new { left: 30.75%; top: 26%; width: 44%; }
+.rc-popo {
+  position: absolute;
+  aspect-ratio: 464 / 493;
+  img, svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+.rc-blink { visibility: hidden; }
+.rc-base { left: 20.23%; top: 56.52%; width: 59.53%; }
+.rc-gift {
+  .rc-art { container-type: size; }
+  .rc-hint { position: relative; }
+  // 빛이 제목과 버튼을 덮지 않게 그림을 글자 뒤에 둔다.
+  isolation: isolate;
+  .rc-art { z-index: -1; }
+  .rc-art[data-art="hidden"] .rc-halo { top: 50%; width: 120%; }
+}
+.rc-colors {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  i {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid #ffffff59;
+    border-radius: 50%;
+    &[data-new="true"] { border-color: #fff; outline: 3px solid #ffffff73; }
+    svg { position: absolute; left: 50%; top: -22px; margin-left: -22px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rc-words { animation: rc-up 400ms ease-out both; }
+  // 유형은 카드가 뒤집힌 다음에 알려 준다.
+  .rc-page[data-card="type"] :is(h1 span:last-child, .rc-text, .rc-friend) { animation: rc-up 400ms 1.15s ease-out both; }
+  .rc-page[data-card="receipt"] .rc-paper canvas[data-ready="true"] { animation: rc-print 1.8s steps(18) both; }
+  // 덮인 채로 작게 있다가 펼쳐지면서 다가온다.
+  .rc-page[data-card="passport"] .rc-paper:has(canvas[data-ready="true"]) { animation: rc-near 1.1s ease-in-out both; }
+  .rc-cover { visibility: visible; }
+  canvas[data-ready="true"] + .rc-cover {
+    animation: rc-cover 1.2s both;
+    // 표지 전체를 흐리게 하면 앞뒤 면 구분이 사라지므로 안쪽 면만 흐려진다.
+    i { animation: rc-fade 150ms 1.05s both; }
+  }
+  // 통 아래 캡슐이 쏙 빠져 출구로 떨어지고, 멈추지 않고 한 번에 굴러 나온다.
+  .rc-machine { animation: rc-up 300ms ease-out both; }
+  .rc-settle { animation: rc-settle 300ms calc(350ms + var(--wait) * 0.4) ease-in both; }
+  .rc-drop { animation: rc-drop 250ms 300ms ease-in both, rc-show 550ms; }
+  .rc-chute { animation: rc-show 250ms 550ms; }
+  .rc-land { animation: rc-land 250ms 550ms ease-in both; }
+  .rc-halo { animation: rc-shine 400ms 300ms ease-out both, rc-turn 1.2s steps(12, jump-none) infinite; }
+  .rc-new { animation: rc-hop 700ms ease-out both; }
+  // 앞 화면의 빛이 그대로 이어진다.
+  .rc-art[data-art="hidden"] .rc-halo { animation: rc-turn 1.2s steps(12, jump-none) infinite; }
+  .rc-fanfare i { animation: rc-paper var(--time) var(--wait) both, rc-flip var(--flip) steps(1) infinite; }
+  // 눌러 보고 싶게 캡슐이 가끔 흔들린다.
+  .rc-ball { animation: rc-roll 900ms 800ms cubic-bezier(0.3, 0.5, 0.4, 1) both, rc-wobble 1.8s 3.1s steps(1) infinite; }
+  .rc-lid { animation: rc-lid 700ms steps(1) both; }
+  // 뚜껑이 열리기 전에는 보이지 않는다.
+  .rc-inside { animation: rc-jump 500ms 250ms ease-out both, rc-hide 250ms steps(1); }
+  .rc-base { animation: rc-rattle 700ms steps(1) both; }
+  // 가끔 한 번, 가끔 두 번 깜빡인다.
+  .rc-blink { animation: rc-blink 4.5s 600ms steps(1) infinite; }
+  .rc-colors svg { animation: rc-nudge 1.8s step-end infinite; }
+  .rc-colors i { animation: rc-pop 300ms calc(300ms + var(--i) * 80ms) ease-out both; }
+}
+@keyframes rc-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes rc-print { from { transform: translateY(-100%); } }
+@keyframes rc-fade { to { opacity: 0; } }
+@keyframes rc-near {
+  0%, 30% { transform: scale(0.86); }
+  100% { transform: none; }
+}
+@keyframes rc-cover {
+  0%, 26% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); }
+  88%, 99% { visibility: visible; transform: rotateY(-178deg); }
+  100% { visibility: hidden; transform: rotateY(-178deg); }
+}
+@keyframes rc-show { from, to { visibility: visible; } }
+// 통이 빈 만큼 한 번에 내려앉는다.
+@keyframes rc-settle { from { transform: translate(var(--x), var(--y)) rotate(var(--turn)); } }
+@keyframes rc-shine { from { scale: 0; } }
+// 게임 결과 화면의 NEW 딱지와 같은 움직임
+@keyframes rc-nudge {
+  0%, 16% { translate: 0 -2px; }
+  8% { translate: 0 -4px; }
+  24%, 100% { translate: 0; }
+}
+@keyframes rc-turn { to { background-position-x: 100%; } }
+@keyframes rc-paper {
+  0% { visibility: hidden; translate: 0 0; animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1); }
+  1% { visibility: visible; }
+  35% { translate: calc(var(--x) * 0.8) var(--y); animation-timing-function: ease-in; }
+  99% { visibility: visible; }
+  100% { visibility: hidden; translate: var(--x) 45cqh; }
+}
+// 종이가 뒤집히며 얇아 보인다.
+@keyframes rc-flip { 50% { scale: 1 0.35; } }
+@keyframes rc-drop {
+  from { transform: rotate(-24deg); }
+  to { transform: translateY(115%) rotate(40deg); }
+}
+@keyframes rc-land {
+  from { transform: translateY(-140%) rotate(-150deg); }
+  to { transform: rotate(-116deg); }
+}
+// 처음 크기와 자리는 출구에 떨어진 캡슐과 같다. 흔들림(transform)과 따로 움직이도록 낱개 속성을 쓴다.
+@keyframes rc-roll {
+  0% { visibility: hidden; translate: -25% -34.1%; scale: 0.364; rotate: -476deg; }
+  1% { visibility: visible; }
+  100% { translate: 0 0; scale: 1; rotate: 0deg; }
+}
+@keyframes rc-wobble {
+  0%, 100% { transform: none; }
+  6%, 18% { transform: rotate(-7deg); }
+  12%, 24% { transform: rotate(7deg); }
+  30% { transform: none; }
+}
+// 닫힌 뚜껑은 제 높이의 1.47배만큼 아래에 있고, 그릇과 테두리가 겹친다.
+@keyframes rc-lid {
+  0% { transform: translate(-2.4%, 147%); }
+  14% { transform: translate(2.4%, 147%); }
+  28% { transform: translate(0, 147%); }
+  38% { transform: translate(0, 85%); }
+  48% { transform: translate(0, 24%); }
+  58% { transform: translate(0, -12%); }
+  76% { transform: translate(0, -6%); }
+  92%, 100% { transform: none; }
+}
+// 뚜껑과 같은 박자로 흔들린다.
+@keyframes rc-rattle {
+  0% { transform: translate(-2.4%, 0); }
+  14% { transform: translate(2.4%, 0); }
+  28%, 100% { transform: none; }
+}
+@keyframes rc-hide { from, to { visibility: hidden; } }
+@keyframes rc-jump {
+  0% { transform: translateY(45%) scale(0.7); }
+  65% { transform: translateY(-14%); }
+  100% { transform: none; }
+}
+@keyframes rc-blink {
+  0%, 38%, 92%, 98.5% { visibility: hidden; }
+  34%, 88%, 95% { visibility: visible; }
+}
+@keyframes rc-hop {
+  0% { transform: translateY(12%) scale(0.85); }
+  40% { transform: translateY(-9%); }
+  70% { transform: none; }
+  85% { transform: translateY(-3%); }
+}
+@keyframes rc-pop { from { opacity: 0; transform: scale(0.7); } }
