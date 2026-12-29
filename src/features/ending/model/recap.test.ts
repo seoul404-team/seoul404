@@ -10,7 +10,7 @@ const state = { ...initialState("서연"), started: new Date(2026, 11, 18, 9).to
 it("게임 16개마다 여행자 유형이 하나씩 있고 짝이 서로 맞는다", () => {
   expect(travelerTypes.map(({ code }) => code).sort()).toEqual([...gameCodes].sort());
   for (const type of travelerTypes)
-    expect(travelerTypes.find(({ name }) => name === type.friend)?.friend).toBe(type.name);
+    expect(travelerTypes.find(({ name }) => name[0] === type.friend[0])?.friend).toBe(type.name);
 });
 
 it("입국일부터 세고, 없거나 아직 안 왔으면 처음 연 날부터 센다", () => {
@@ -41,4 +41,15 @@ it("한 게임이 없으면 영수증과 유형 카드를 건너뛴다", () => {
 it("받침에 맞춰 말끝을 붙인다", () => {
   expect([being("마스터"), being("조각가"), being("호떡 도둑"), being("끝없는 남산", true)])
     .toEqual(["마스터예요", "조각가예요", "호떡 도둑이에요", "끝없는 남산이었어요"]);
+});
+
+it("여행자 유형과 리캡 문구는 다른 언어에서 한국어를 쓰지 않고, 그림에도 같은 언어를 쓴다", () => {
+  for (const language of ["English", "日本語", "中文"]) for (const { code } of travelerTypes) for (const stamps of [[], [1, 2], [1, 2, 3, 4, 5]]) for (const feats of [{}, { [code]: 1540 }]) {
+    const { copy, ...data } = makeRecap({ ...state, language, plays: { [code]: 2 }, feats }, stamps, now);
+    expect(JSON.stringify(data)).not.toMatch(/[가-힣]/);
+    expect(copy.t("refund")).not.toMatch(/[가-힣]/);
+  }
+  const english = makeRecap({ ...state, language: "English", plays: { "1-2": 3 }, feats: { "1-2": 17 } }, [1, 2], now);
+  expect(english.words.type).toEqual({ title: "You’re the\nCutlet Chef of Darkness", text: "Namsan Cutlet · Cutlets burned: 17" });
+  expect(english.words.passport.title).toBe("Neighborhoods\nvisited: 2");
 });

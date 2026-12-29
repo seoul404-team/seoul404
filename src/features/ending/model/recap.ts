@@ -1,5 +1,6 @@
-import { chapters, games } from "../../games";
+import { chapters, gameCopy, games } from "../../games";
 import type { State } from "../../progress";
+import { endingCopy } from "../data/copy";
 import { travelerTypes } from "../data/travelerTypes";
 
 export type Card = "box" | "tickets" | "passport" | "receipt" | "type" | "photos";
@@ -36,8 +37,11 @@ export const countText = (amount: number, unit: string) => unit === "km" ? amoun
 const counted = ["", "한", "두", "세", "네", "다섯"];
 
 export function makeRecap(state: State, stamps: number[], now?: Date) {
+  const copy = endingCopy(state.language);
+  const { t, index } = copy;
+  const { local } = gameCopy(state.language);
   const dates = travelDates(state, now);
-  const rows = games.map(game => ({ code: game.code, name: game.name, plays: state.plays[game.code] ?? 0 })).filter(row => row.plays > 0);
+  const rows = games.map(game => ({ code: game.code, name: local(game.name), plays: state.plays[game.code] ?? 0 })).filter(row => row.plays > 0);
   const total = rows.reduce((sum, row) => sum + row.plays, 0);
   // 가장 많이 한 게임. 같으면 별이 많은 쪽이고, 그것도 같으면 앞 게임이다. 영수증과 유형 카드가 함께 쓴다.
   const top = rows.reduce<(typeof rows)[number] | undefined>((best, row) =>
@@ -45,32 +49,32 @@ export function makeRecap(state: State, stamps: number[], now?: Date) {
   undefined);
   const kind = top && travelerTypes.find(({ code }) => code === top.code);
   const feats = top ? state.feats?.[top.code] ?? 0 : 0;
-  const far = kind?.unit === "m" && feats >= 1000;
+  const far = kind?.unit[0] === "m" && feats >= 1000;
   // 횟수를 세기 전에 한 게임이거나 한 번도 없었으면 판수를 보여 준다.
   const shown = top && kind && {
-    ...kind,
-    ...(feats ? { amount: far ? feats / 1000 : feats, unit: far ? "km" : kind.unit }
-      : { label: "게임을 한 횟수", amount: top.plays, unit: "판" }),
+    no: kind.no, name: kind.name[index], friend: kind.friend[index],
+    ...(feats ? { label: kind.label[index], amount: far ? feats / 1000 : feats, unit: far ? "km" : kind.unit[index] }
+      : { label: t("plays"), amount: top.plays, unit: t("playUnit") }),
   };
   const traveler = shown && { ...shown, count: countText(shown.amount, shown.unit) };
-  const long = dates.days === 1 ? "하루" : dates.days + "일";
+  const long = dates.days === 1 ? t("day") : t("days", dates.days);
   const all = stamps.length === chapters.length;
   const cards: Card[] = ["box", "tickets", "passport", ...(traveler ? ["receipt", "type"] as const : []), "photos"];
   const words: Record<Card, { title: string; text: string }> = {
-    box: { title: "포포가 상자 하나를\n남기고 갔어요", text: `${long} 동안 모은 서울이 들어 있어요` },
-    tickets: {
-      title: `처음 받은 승차권으로\n서울을 ${long} 여행했어요`,
-      text: dates.end ? "이번엔 집에 가는 승차권을 받았어요" : "집에 가는 승차권은 아직 남아 있어요",
-    },
+    box: { title: t("boxTitle"), text: t("boxText", long) },
+    tickets: { title: t("ticketsTitle", long), text: t(dates.end ? "ticketsHome" : "ticketsLeft") },
     passport: stamps.length ? {
-      title: all ? "동네 다섯 곳을\n모두 다녀왔어요" : `동네 ${counted[stamps.length]} 곳을\n다녀왔어요`,
-      text: all ? "포포 여권에 스탬프 5개가 찍혔어요" : "아직 안 간 동네는 회색이에요",
-    } : { title: "포포 여권이\n아직 비어 있어요", text: "동네 게임을 다 깨면 스탬프가 찍혀요" },
-    receipt: { title: `제일 많이 한 건\n${being(top?.name ?? "", true)}`, text: `${top?.plays.toLocaleString() ?? 0}판이나 했어요` },
-    type: { title: `당신은\n${being(traveler?.name ?? "")}`, text: top && traveler ? `${top.name}에서 ${traveler.label} ${traveler.count}${traveler.unit}` : "" },
-    photos: { title: "포포네컷", text: "" },
+      title: all ? t("passportAll") : t("passportSome", index ? stamps.length : counted[stamps.length]),
+      text: t(all ? "passportAllText" : "passportSomeText"),
+    } : { title: t("passportNone"), text: t("passportNoneText") },
+    receipt: { title: t("receiptTitle", index ? top?.name ?? "" : being(top?.name ?? "", true)), text: t("receiptText", top?.plays.toLocaleString() ?? 0) },
+    type: {
+      title: t("typeTitle", index ? traveler?.name ?? "" : being(traveler?.name ?? "")),
+      text: top && traveler ? t("typeText", top.name, traveler.label, traveler.count + traveler.unit) : "",
+    },
+    photos: { title: t("photos"), text: "" },
   };
-  return { dates, stamps, rows, total, traveler, cards, words };
+  return { copy, dates, stamps, rows, total, traveler, cards, words };
 }
 
 export type RecapData = ReturnType<typeof makeRecap>;
