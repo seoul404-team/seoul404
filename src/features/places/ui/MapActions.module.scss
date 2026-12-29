@@ -1,0 +1,29 @@
+@use "../../../shared/styles/tokens" as *;
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 12px $space-side max(20px, var(--safe-bottom));
+  background: white;
+  > * {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 20px;
+    background: #f2f2f3;
+    color: $ink;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  > :last-child { flex-grow: 3; background: $ink; color: white; }
+  > :disabled { opacity: .4; }
+}
+.save[aria-pressed="true"] { background: #d4fc4f; }

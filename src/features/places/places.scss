@@ -1,65 +1,6 @@
 @use "../../shared/styles/tokens" as *;
-@use "./ui/PlacePopo";
 $line: #d1d1d4;
 
-.tv-cover {
-  position: relative;
-  height: 310px;
-  > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    image-rendering: pixelated;
-  }
-  > button,
-  > a {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    top: 50px;
-    width: 40px;
-    height: 40px;
-    border: $border;
-    border-radius: 50%;
-    background: white;
-  }
-  > button:first-of-type {
-    left: $space-side;
-  }
-  > :last-child {
-    right: $space-side;
-  }
-  > [aria-pressed="true"] {
-    background: #d4fc4f;
-  }
-}
-
-.tv-surface {
-  position: relative;
-  padding: 26px $space-side 0;
-  background: white;
-  border-radius: 20px 20px 0 0;
-  > p {
-    font-size: 14px;
-    color: $gray;
-  }
-}
-.tv-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  h1 {
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 36px;
-    margin-right: auto;
-  }
-  > span:not(.tv-badge) {
-    font-size: 15px;
-    color: $gray;
-  }
-}
 .tv-thumb {
   width: 64px;
   height: 64px;
@@ -77,14 +18,6 @@ $line: #d1d1d4;
     opacity: 1;
     padding: 13.25%;
   }
-}
-.tv-badge {
-  flex: none;
-  border-radius: 18px;
-  padding: 6px 11px;
-  background: $paper;
-  line-height: 17px;
-  font-size: 12px;
 }
 .tv-course,
 .tv-guides {
@@ -143,71 +76,6 @@ $line: #d1d1d4;
   grid-template-columns: 1fr 1.53fr;
   gap: $space-card;
   padding: $space-side 0 max(#{$space-section}, env(safe-area-inset-bottom));
-}
-.tv-detail {
-  background: white;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  // 3638:80208 · 정보와 하단 버튼을 먼저 배치하고 남은 높이를 표지에 사용한다.
-  .tv-cover {
-    flex: 0 1 400px;
-    min-height: 120px;
-    > img[data-placeholder="true"]:first-child {
-      padding: 24px;
-    }
-  }
-  .tv-surface {
-    margin-top: -26px;
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-    > p { line-height: 20px; }
-  }
-  .tv-title h1 { overflow-wrap: anywhere; }
-  .tv-actions {
-    margin-top: auto;
-    grid-template-columns: 150px 1fr;
-  }
-}
-.tv-facts-guide {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.tv-facts {
-  p { font: var(--text-body); }
-  margin-top: 16px;
-  padding-top: 19px;
-  border-top: 1px solid #e5e5e7;
-  display: grid;
-  gap: 18px;
-  > div {
-    display: flex;
-    gap: 14px;
-    min-height: 44px;
-  }
-  img {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    background: $paper;
-    padding: 10px;
-    border-radius: 50%;
-  }
-  p,
-  h2 {
-    font-size: 14px;
-    line-height: var(--body-leading, 20px);
-  }
-  p {
-    color: $gray;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
 }
 .tv-overlay {
   min-height: 100%;
@@ -302,7 +170,7 @@ $line: #d1d1d4;
   }
 }
 
-.tv-cover > img, .tv-thumb {
+.tv-thumb {
   &[data-image-kind="photo"] {
     image-rendering: auto;
     object-fit: cover;
@@ -310,11 +178,6 @@ $line: #d1d1d4;
   }
 }
 
-.tv-cover > img[data-image-kind="photo"]:not([src]) {
-  background: $paper;
-}
-
-.tv-cover > img[data-placeholder="true"]:first-child,
 .tv-thumb[data-placeholder="true"] {
   object-fit: contain;
   background: $paper;
@@ -323,10 +186,6 @@ $line: #d1d1d4;
 .tv-thumb[data-placeholder="true"] {
   padding: 16px;
 }
-.tv-cover > img[data-placeholder="true"]:first-child {
-  padding: 100px;
-}
-
 .tv-nearby {
   width: 100%;
   display: grid;

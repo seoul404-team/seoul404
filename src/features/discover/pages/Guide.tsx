@@ -1,11 +1,10 @@
 import { guideCopy } from "../data/guideCopy";
-import { Link, useLocation, useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import { useEffect, useRef } from "react";
-import { href, paths } from "../../../shared/navigation/paths";
+import { paths } from "../../../shared/navigation/paths";
 import { useBack } from "../../../shared/navigation/useBack";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
-import { gameByCode, gameTitle } from "../../games";
 import { useGameStore } from "../../progress";
 import { EmergencyButton } from "../../my";
 import { guides } from "../data/guides";
@@ -30,12 +29,11 @@ export function Guide() {
   const { state } = useLocation();
   const data = guides.find((g) => g.id === guideId);
   const back = useBack(paths.guides);
-  const { canPlay, state: progress } = useGameStore();
+  const { state: progress } = useGameStore();
   const { tr, lang, back: backLabel } = guideCopy(progress.language);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => { dialog.current?.focus({ preventScroll: true }); }, [guideId]);
   if (!data) return <Missing />;
-  const practice = gameByCode(data.practice);
   const moveIn = !!state?.guideList && (data.id === "metro" || data.id === "kiosk");
   return (
     <div lang={lang} className={styles.stage}>
@@ -54,7 +52,7 @@ export function Guide() {
         }}
       >
         <header>
-          <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)} · {data.steps.length}{tr("스텝")}</p></div>
+          <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)}</p></div>
           <button type="button" aria-label={backLabel} onClick={back}><LineIcon name="close" /></button>
         </header>
         <div key={data.id} className={styles.steps}>
@@ -85,15 +83,6 @@ export function Guide() {
             </details>
           )}
         </div>
-        {practice && (
-          <Link className={styles.practice}
-            to={canPlay(practice.code) ? href.tutorial(practice.code) : paths.exploration}
-            state={canPlay(practice.code) ? undefined : { code: practice.code }}>
-            <img src={`/v8/confirmed/guide-${data.id === "metro" ? "subway" : data.id}-2.webp`} width="72" height="72" alt="" />
-            <span><small>{tr("게임으로 연습해 봐요")}</small><strong>{gameTitle(practice).replace(practice.name, tr(practice.name))}</strong></span>
-            <b aria-hidden="true"><LineIcon name="chevron-right" size={16} /></b>
-          </Link>
-        )}
         {data.type === "긴급" && <EmergencyButton label={tr("긴급 연락처")} />}
       </div>
     </div>

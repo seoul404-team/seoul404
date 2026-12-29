@@ -4,7 +4,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { useGameStore } from "../../progress";
 import type { Place } from "../data/catalog";
-import { title, unlock } from "../model/place";
+import { unlock } from "../model/place";
 import { Thumb } from "./Thumb";
 
 export function PlaceLockContent({ place, headingId, locationShown }: {
@@ -20,7 +20,7 @@ export function PlaceLockContent({ place, headingId, locationShown }: {
   return <>
     <Thumb place={place} locked />
     <h1 id={headingId}>{tr(place.hint)}</h1>
-    <p>{tr(place.clue ?? title(place.area) + " · " + place.category)}<br />{unlockText(unlock(place), place.game, place.minStars)}</p>
+    <p>{unlockText(unlock(place), place.game, place.minStars)}</p>
     {available ? (
       <Link className="v-btn" to={href.tutorial(place.game)} state={{ secretPin: place.id, discoveryOrigin }}>{tr("게임으로 열기")}</Link>
     ) : (

@@ -12,15 +12,14 @@ export function usePlaceProse(place?: Place) {
   useEffect(() => { void loadProse(language); }, [language]);
 
   const index = proseIndex(language);
-  const text = (field: "reason" | "tip") => {
-    const value = place?.[field];
+  const tip = () => {
+    const value = place?.tip;
     if (!place || !value || index < 0 || prose === "failed") return value;
     // 받는 동안 한국어가 잠깐 보였다 바뀌지 않게 비워 둔다.
-    return prose ? translateProse(prose, place.id, field, value) : "";
+    return prose ? translateProse(prose, place.id, value) : "";
   };
   return {
-    reason: text("reason"),
-    tip: text("tip"),
+    tip: tip(),
     directions: index < 0 || !place ? place?.directions : translateDirections(place.directions, index as 0 | 1 | 2),
     price: index < 0 || !place?.price ? place?.price : translatePrice(place.price, index as 0 | 1 | 2),
   };
