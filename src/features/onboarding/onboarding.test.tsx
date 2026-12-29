@@ -90,6 +90,22 @@ it("로고를 누르면 관계없는 문서 글꼴이 로딩 중이어도 언어
   }
 });
 
+it.each([
+  ["日本語", "日本語で始める", "カカオで続ける", "Googleで続ける", "Appleで続ける"],
+  ["中文", "使用中文", "使用 Kakao 继续", "使用 Google 继续", "使用 Apple 继续"],
+])("첫 %s 선택과 계정 버튼 표시가 언어 스타일시트를 기다리지 않는다", async (language, confirm, ...providers) => {
+  const router = await enter();
+  fireEvent.click(screen.getByAltText("SEOUL404"));
+  const option = screen.getByRole("button", { name: language });
+  fireEvent.click(option);
+  expect(option.getAttribute("aria-pressed")).toBe("true");
+  expect(document.querySelector('link[rel="stylesheet"]')).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: confirm }));
+  fireEvent.click(screen.getByText("SKIP"));
+  for (const name of providers) expect(screen.getByRole("button", { name })).toBeTruthy();
+  router.dispose();
+});
+
 it("인트로 영상이 끝나면 넘어가고, 재생할 수 없으면 야경을 2.5초 보여 준다", async () => {
   const router = await enter();
   act(() => vi.advanceTimersByTime(5400));

@@ -52,7 +52,7 @@ export function Shell() {
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
     <div className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
-      <LocaleFonts lang={copy.lang} />
+      <LocaleFonts lang={copy.lang} prefetch={ownScene} />
       <main className="viewport" ref={ref} inert={!!tourPage}>
         <Outlet context={state.language} />
       </main>

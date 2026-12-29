@@ -86,6 +86,38 @@ for locale, labels in localized.items():
     extra = "".join(labels)
     characters[locale] += extra if locale != "core" else "".join(c for c in extra if ord(c) < 128 or "가" <= c <= "힣")
 
+# The selection, guest and gift screens share the same copy. Keep their glyphs
+# in the initial stylesheet so choosing a language never suspends the buttons.
+welcome = (features / "onboarding/model/copy.ts").read_text()
+def welcome_strings(language):
+    section = welcome.split(f"  {language}: {{", 1)[1].split("    guide:", 1)[0]
+    return {key: "".join(re.findall(r'"([^"]+)"', value)).replace(r"\n", "")
+            for key, value in re.findall(r"^    (\w+): (.+),$", section, re.M)}
+
+
+korean = welcome_strings("한국어")
+japanese = welcome_strings("日本語")
+chinese = welcome_strings("中文")
+characters["welcome-ko"] = characters["core"] + "".join(korean.values())
+characters["welcome-zh"] = "".join(chinese.values()) + " SKIP"
+for weight, fields in [("400", ["change", "transfer", "or", "from"]),
+                       ("500", ["providers", "ticket"]),
+                       ("600", ["confirm", "receive"]),
+                       ("700", ["question", "welcome", "guest", "gift"])]:
+    characters["welcome-ja-" + weight] = " SKIP" + "".join(japanese[key] for key in fields)
+
+faces = catalog["faces"]
+for face in faces["core"]:
+    if face["family"] == "Pretendard":
+        face["characters"] = "welcome-ko"
+faces["welcome"] = [
+    {**face, "characters": "welcome-ja-" + face["weight"]}
+    for face in faces["ja"] if face["family"] == "Paperlogy"
+] + [
+    {**face, "characters": "welcome-zh"}
+    for face in faces["zh"] if "characters" in face
+]
+
 artifacts = set()
 for locale, faces in catalog["faces"].items():
     rules = []
@@ -114,7 +146,7 @@ for locale, faces in catalog["faces"].items():
                 url = os.path.relpath(PROJECT / face["source"], HERE)
             else:
                 options = subset.Options()
-                options.retain_gids = True
+                options.retain_gids = locale != "welcome"
                 options.glyph_names = True
                 options.recommended_glyphs = True
                 options.notdef_outline = True
@@ -144,6 +176,8 @@ for locale, faces in catalog["faces"].items():
                 artifacts.add(name)
                 url = "./" + name
             alias = "Japanese Screen Title" if locale == "ja" and family == "Paperlogy" else family + " UI"
+            if locale == "welcome":
+                alias = "Welcome JP" if family == "Paperlogy" else "Welcome SC"
             # Intact local families can fall through immediately on missing code points.
             ranged = "unicode-range: " + unicode_ranges(points) + ";" if "characters" in face or locale == "core" else ""
             rules.append(f"""@font-face {{

@@ -79,8 +79,8 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const preparing = !replay && (step === "story" || step === "guest" || step === "gift");
   useEffect(() => {
     if (!preparing) return;
-    prepareDiscovery(state.language);
-  }, [preparing, state.language]);
+    prepareDiscovery();
+  }, [preparing]);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
