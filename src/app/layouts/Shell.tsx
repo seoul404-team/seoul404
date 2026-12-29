@@ -1,7 +1,6 @@
 import { common, languageKey } from "../../shared/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
-import { entryScopes, fontScope } from "../../shared/i18n/fonts/plan";
-import { LocaleFonts } from "../../shared/i18n/LocaleFonts";
+import { ChineseRest } from "../../shared/fonts/ChineseRest";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { UnlockToggle, useGameStore } from "../../features/progress";
@@ -52,7 +51,7 @@ export function Shell() {
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
     <div className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
-      <LocaleFonts lang={copy.lang} scope={fontScope(pathname, entryScopes)} tour={!!tourPage} />
+      <ChineseRest lang={copy.lang} />
       <main className="viewport" ref={ref} inert={!!tourPage}>
         <Outlet context={state.language} />
       </main>
