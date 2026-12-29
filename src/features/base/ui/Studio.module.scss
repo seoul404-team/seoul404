@@ -122,13 +122,15 @@ $lime:#d4fc4f;
 @keyframes nightCycle {from{background-position:0 0}to{background-position:-2916px 0}}
 @media(prefers-reduced-motion:reduce){.night{animation:none}}
 
-.scene:global(.rm-base) :global(.rm-pet) > button {
-  touch-action:pan-y;
+.scene:global(.rm-base) :global(.rm-prop) > button:disabled {pointer-events:none}
+.scene:global(.rm-base) :global(.rm-pet) > button, .scene .speech {
+  pointer-events:auto;
+  touch-action:manipulation;
   cursor:pointer;
 }
 .speech {
   position:absolute;
-  z-index:999;
+  z-index:9999;
   min-height:44px;
   max-width:166px;
   background:white;
@@ -145,8 +147,8 @@ $lime:#d4fc4f;
 .scene :global(.rm-popo-tilt-pose) {visibility:hidden}
 @media (prefers-reduced-motion:no-preference) {
   .scene[data-reaction="curious"] {
-    :global(.rm-popo-neutral) {animation:popoNeutral 5s steps(1,end) infinite}
-    :global(.rm-popo-tilt-pose) {animation:popoTilt 5s steps(1,end) infinite}
+    :global(.rm-popo-neutral) {animation:popoNeutral 1s steps(1,end)}
+    :global(.rm-popo-tilt-pose) {animation:popoTilt 1s steps(1,end)}
   }
   .scene[data-reaction="tilt"] {
     :global(.rm-popo-neutral) {animation:popoNeutral 1.9s steps(1,end)}
@@ -216,7 +218,8 @@ $lime:#d4fc4f;
 .frameSample .previewGlass{position:absolute;inset:calc(100% * 4 / 62);background-size:100% 100%;clip-path:circle(49%)}
 .frameSample img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .scene .frame{position:absolute;width:186px;height:186px;left:122px;top:201px;image-rendering:pixelated}
-.scene .floor{background-repeat:repeat-y;height:max(960px,150cqh)}
+.scene .floor{background-repeat:repeat-y;height:max(960px,150cqh);background-color:#d6c7b5}
+.editor .meta .defaultRoom{padding-inline:10px;min-height:30px;border:1px solid #dedee2;border-radius:16px;color:$ink;font-weight:600}
 .floorMeasure{position:absolute;top:0;width:0;height:calc(100cqh - 108px - var(--safe-bottom));visibility:hidden;pointer-events:none}
 .scene .hull{overflow:visible}
 .scene :global(.rm-stage){overflow:visible}
