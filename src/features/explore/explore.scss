@@ -224,9 +224,6 @@
   clip-path: inset(var(--edge) 0 0);
   mask-image: linear-gradient(transparent var(--edge), black calc(var(--edge) + 32px));
 }
-.ga-lock-notice .line-icon {
-  filter: brightness(0.55);
-}
 .ga-fog {
   position: absolute;
   inset: 0 0 auto;
