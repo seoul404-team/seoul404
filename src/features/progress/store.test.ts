@@ -24,6 +24,38 @@ it("같은 진행 상태를 공유하고 언어 변경과 임시 해금을 각�
   expect(language.result.current).toBe("English");
 });
 
+it("자유 모드에서 꾸미고 게임을 해도 끄면 탐사 방, 옷, 게임 기록이 돌아온다", async () => {
+  const key = "seoul404:local-v9:1";
+  const explore = { equipped: ["노란 우비"], room: { props: {}, popoDirection: 5 } };
+  const free = { equipped: ["딸기 리본"], room: { props: {}, popoDirection: 1 } };
+  localStorage.setItem(key, JSON.stringify({ nickname: "포포", ...explore }));
+  vi.resetModules();
+  const store = await import("./store");
+  const { games } = await import("../games");
+  const { result, unmount } = renderHook(store.useGameStore);
+  try {
+    act(() => { store.finish(games[0], "explore", { stars: 1, score: 300, unit: "m" }); });
+    const before = result.current.state;
+    const raw = localStorage.getItem(key);
+    act(() => store.setOpenAll(true));
+    act(() => {
+      result.current.update(free);
+      store.finish(games[0], "free", { stars: 3, score: 900, unit: "m" });
+    });
+    expect(result.current.state).toMatchObject(free);
+    expect(result.current.state.runs[0].id).toBe("free");
+    act(() => store.setOpenAll(false));
+    expect(result.current.state).toMatchObject(explore);
+    expect(result.current.state).toEqual(before);
+    expect(localStorage.getItem(key)).toBe(raw);
+    act(() => store.setOpenAll(true));
+    expect(result.current.state).toMatchObject(free);
+  } finally {
+    unmount();
+    sessionStorage.removeItem(key + ":room:free");
+  }
+});
+
 it("저장 이벤트보다 먼저 수정해도 두 탭의 설정과 게임 시도를 모두 보존한다", async () => {
   const key = "seoul404:local-v9:1";
   localStorage.setItem(key, JSON.stringify({ onboarded: true, gift: true, nickname: "포포" }));
