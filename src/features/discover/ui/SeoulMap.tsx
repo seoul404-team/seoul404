@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { areas, byId, filterPlaces, filters, photoIntent, places, PlaceVisual, title, useTravel, type Place } from "../../places";
+import { areas, byId, filterPlaces, filters, photoIntent, places, PlaceVisual, title, usePlaceSheet, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
 import { areaAtCenter, districtView, seoulOverview, useDiscoveryPoints } from "../data/discoveryPoints";
 import { courseStops, isWalkingCourse, walkingCourses } from "../data/courses";
@@ -99,7 +99,11 @@ export function SeoulMap({ filter }: { filter: string }) {
   });
   const { focusOn, setView, size } = map;
   const layout = discoveryLayout(size);
-  const sheet = reveal ? layout.reveal : lockOpen ? layout.locked : active ? layout.summary :
+  const card = usePlaceSheet(active?.id);
+  const stepped = active?.game && !reveal ? card : undefined;
+  // 장소 선택 중에는 하단 탭이 없으므로 접힌 제목 높이만 남긴다.
+  const cardTop = card.step === 0 ? layout.collapsed + mapFooter : card.step === 1 ? layout.open : layout.full;
+  const sheet = reveal ? layout.reveal : stepped ? cardTop : lockOpen ? layout.locked : active ? layout.summary :
     savedOnly ? layout.saved : expanded ? layout.open : layout.collapsed;
   const layoutStyle = {
     "--map-footer": `${mapFooter}px`,
@@ -313,7 +317,7 @@ export function SeoulMap({ filter }: { filter: string }) {
           </span>}
           {tr("표시할 수 있는 위치 정보가 없어요")}
         </div>}
-        <MapCard key={active.id} place={active} reveal={reveal}
+        <MapCard key={active.id} place={active} reveal={reveal} steps={stepped}
           close={() => close()} expand={() => openDetail(active)}
           distance={fix && point ? (meters(fix,point)/1000).toFixed(1)+"km" : undefined} />
       </> : savedOnly ?
