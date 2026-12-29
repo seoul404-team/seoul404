@@ -182,7 +182,7 @@ $line: #d1d1d4;
     text-overflow: ellipsis;
     max-width: 53%;
   }
-  .line-icon { margin-left: 8px; opacity: 0.45; }
+  .line-icon { margin-left: 8px; color: $gray; }
 }
 .pr-switch {
   width: 48px;
@@ -452,7 +452,7 @@ $line: #d1d1d4;
       position: absolute;
       left: 14px;
       top: 12px;
-      opacity: 0.35;
+      color: #757575;
       pointer-events: none;
     }
   }

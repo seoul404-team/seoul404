@@ -98,7 +98,7 @@ $line: #d1d1d4;
       position: absolute;
       left: 11px;
       top: 12px;
-      opacity: 0.36;
+      color: #aeaeb2;
       pointer-events: none;
     }
   }
@@ -127,7 +127,7 @@ $line: #d1d1d4;
   min-height: 76px;
   padding-block: 10px;
   > div { flex: 1; min-width: 0; }
-  > .line-icon { opacity: 0.45; }
+  > .line-icon { color: $gray; }
   strong {
     font-family: var(--font-title);
     font-size: 16px;
