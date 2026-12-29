@@ -1,6 +1,8 @@
 import { KeyboardGuide, validControls, type Controls } from "./KeyboardGuide";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ScreenLoadError } from "../../../shared/navigation/screen";
+import { useLanguage } from "../../progress";
+import { gameCopy } from "../data/copy";
 
 type Result = { stars: number; score: number; unit: string; feats?: number; preview?: string };
 
@@ -165,22 +167,23 @@ function Stage({
     return () => observer.disconnect();
   }, [html, failed]);
 
+  const { t, lang } = gameCopy(useLanguage());
   if (loadError) throw loadError;
   if (failed && navigator.onLine === false)
     return (
-      <section className="ga-offline" role="alert">
+      <section className="ga-offline" lang={lang} role="alert">
         <img src="/v8/confirmed/offline.webp" alt="" />
-        <h1>신호가 끊겼냥</h1>
-        <p>연결되면 바로 이어서 할 수 있어요</p>
-        <button className="v-btn" type="button" onClick={onRetry}>다시 시도</button>
+        <h1>{t("offline")}</h1>
+        <p>{t("offlineHint")}</p>
+        <button className="v-btn" type="button" onClick={onRetry}>{t("retry")}</button>
       </section>
     );
   if (failed)
     return (
-      <section role="alert">
-        <p>게임을 불러오지 못했어요.</p>
+      <section lang={lang} role="alert">
+        <p>{t("failed")}</p>
         <button type="button" onClick={onExit}>
-          탐사 맵으로
+          {t("toMap")}
         </button>
       </section>
     );
@@ -190,7 +193,7 @@ function Stage({
         ref={frame}
         onLoad={(e) => sizeStage(e.currentTarget)}
         inert={hold}
-        title={code + " 미니게임"}
+        title={t("frame", code)}
         sandbox="allow-scripts"
         srcDoc={html}
         style={{ display: "block", border: 0, width: "100%", height: "100%" }}
@@ -198,10 +201,10 @@ function Stage({
       {/* 게임이 다 그려질 때까지 빈 틀을 가린다. 흰 로딩 화면은 오래 걸릴 때만 나온다. */}
       <div className="ga-wait" data-done={ready || undefined}>
         {!ready && !hold && (
-          <div role="status" className="ga-loading" data-node-id="3188:14254">
+          <div role="status" lang={lang} className="ga-loading" data-node-id="3188:14254">
             <img src="/v8/confirmed/loading-popo.webp" alt="" />
-            <strong>알고 있었냥?</strong>
-            <p>편의점에서 교통카드를 충전할 수 있어</p>
+            <strong>{t("didYouKnow")}</strong>
+            <p>{t("cardTip")}</p>
           </div>
         )}
       </div>

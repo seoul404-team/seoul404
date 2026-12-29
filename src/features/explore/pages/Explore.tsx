@@ -7,7 +7,7 @@ import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHist
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
-import { chapters, gameByCode, games, gameTitle, maxStars, type Game } from "../../games";
+import { chapters, gameByCode, gameCopy, games, maxStars, type Game } from "../../games";
 import { seeStory, useGameStore } from "../../progress";
 import { ComicStrip, Talk } from "../../story";
 import { bubbleSpot, chapterAt, filmSpots, fogHeight, mapPosition } from "../data/mapPoints";
@@ -17,7 +17,6 @@ import { Walker } from "../ui/Walker";
 import { LockNotice } from "./LockNotice";
 
 // 자동은 기기 시간 6~18시를 낮으로 본다. 게임 원본처럼 새로 열면 자동으로 돌아온다.
-const times = ["자동", "낮", "밤"];
 let savedTime = 0;
 const isNight = (time: number) => {
   if (time) return time === 2;
@@ -64,6 +63,8 @@ export function Explore() {
   const { origin, next: discoveryOrigin, onReturnLink } = useDiscoveryHistory();
   const navigate = useNavigate();
   const { state, stars, next, openChapter, canPlay, cleared, completed } = useGameStore();
+  const { t, title, tip, area: areaName, lang } = gameCopy(state.language);
+  const times = t("times").split("/");
   const current = gameByCode(next)!;
   const requested = gameByCode(request?.code ?? request?.gameId ?? next);
   const [selected, select] = useState(() =>
@@ -139,7 +140,7 @@ export function Explore() {
       void navigate(paths.exploration, { replace: true, state: { code: game.code, discoveryOrigin: origin } });
   }
   return (
-    <section className="ga-explore" data-node-id={panel && panel !== "game" ? "3188:12409" : "3188:12355"}>
+    <section className="ga-explore" lang={lang} data-node-id={panel && panel !== "game" ? "3188:12409" : "3188:12355"}>
       <div
         className="ga-scroll"
         ref={map}
@@ -183,7 +184,7 @@ export function Explore() {
                 <button
                   type="button"
                   key={g.code}
-                  aria-label={gameTitle(g)}
+                  aria-label={title(g)}
                   ref={focused === g ? point : undefined}
                   aria-pressed={selected === g}
                   aria-expanded={!!panel && focused === g}
@@ -211,7 +212,7 @@ export function Explore() {
                 </button>
               );
             })}
-            {chapters.flatMap((area, i) => {
+            {chapters.flatMap((_, i) => {
               const chapter = i + 1;
               if (!games.some((g) => g.chapter === chapter && canPlay(g.code))) return [];
               return (["talk", "comic"] as const).map((kind) => {
@@ -224,7 +225,7 @@ export function Explore() {
                     type="button"
                     className="ga-bubble"
                     key={kind + chapter}
-                    aria-label={area + (kind === "talk" ? " 대사 보기" : " 컷씬 보기")}
+                    aria-label={t(kind, areaName(chapter))}
                     data-new={!seen || undefined}
                     style={style}
                     onClick={(e) => {
@@ -240,7 +241,7 @@ export function Explore() {
                 );
               });
             })}
-            <button type="button" className="ga-film" style={filmSpots.intro} aria-label="인트로 보기"
+            <button type="button" className="ga-film" style={filmSpots.intro} aria-label={t("intro")}
               data-new={!state.films?.includes("intro") || undefined}
               onClick={() => { wakeSound(); navigate(paths.intro); }}>
               <span><img className="ga-peek" src="/v8/explore/film-intro.webp" alt="" /></span>
@@ -248,7 +249,7 @@ export function Explore() {
               <FilmMark seen={state.films?.includes("intro")} />
             </button>
             <button type="button" className="ga-film" style={filmSpots.ending} aria-disabled={!finished}
-              aria-label={finished ? "엔딩 보기" : `엔딩까지 ${games.length - completed}개`}
+              aria-label={finished ? t("ending") : t("toEnding", games.length - completed)}
               data-new={(finished && !state.films?.includes("ending")) || undefined}
               onClick={(e) => {
                 if (finished) {
@@ -261,7 +262,7 @@ export function Explore() {
               }}>
               <span>
                 <img className={finished ? "ga-wave" : undefined} src={`/v8/explore/film-${finished ? "ending" : "locked"}.webp`} alt="" />
-                {!finished && <b>{games.length - completed}개 남음</b>}
+                {!finished && <b>{t("left", games.length - completed)}</b>}
               </span>
               <img src={finished ? filmFrames.open : filmFrames.locked} alt="" />
               {finished && <FilmMark seen={state.films?.includes("ending")} />}
@@ -271,23 +272,23 @@ export function Explore() {
         </div>
       </div>
       <header>
-        <Link to={origin?.path ?? paths.base} aria-label={origin ? "발견으로" : "기지로"}
+        <Link to={origin?.path ?? paths.base} aria-label={t(origin ? "toDiscover" : "toBase")}
           onClick={onReturnLink}>
           <span className="v-back on-art" />
         </Link>
-        <h1 key={zone}>{chapters[zone - 1]}</h1>
+        <h1 key={zone}>{areaName(zone)}</h1>
         <span>
-          <Star size={24} alt="별" />
+          <Star size={24} alt={t("star")} />
           {stars} / {maxStars}
         </span>
-        <Link to={paths.gameList} state={{ chapter: focused.chapter, discoveryOrigin }} aria-label="목록">
+        <Link to={paths.gameList} state={{ chapter: focused.chapter, discoveryOrigin }} aria-label={t("openList")}>
           <img src="/v8/map-list.svg" alt="" />
         </Link>
       </header>
       <div className="ga-map-tools">
         <button
           type="button"
-          aria-label={"맵 시간: " + times[time]}
+          aria-label={t("time", times[time])}
           onClick={() => {
             savedTime = (time + 1) % times.length;
             setTime(savedTime);
@@ -300,18 +301,18 @@ export function Explore() {
         <article className="ga-popup" ref={popup}>
           <p role="status" className="ga-lock-notice">
             <LineIcon name="lock" size={16} />
-            <strong>게임 {games.length}개를 모두 깨면 엔딩을 볼 수 있어요.</strong>
+            <strong>{t("endingLocked", games.length)}</strong>
           </p>
           <button className="v-btn" onClick={() => {
             setEndingHint(false);
             openGame(current);
-          }}>지금 할 게임 보기</button>
+          }}>{t("current")}</button>
         </article>
       )}
       {!panel && !(endingHint && !finished) && (
-        <Link className="ga-book" to={paths.collection} aria-label="도감">
+        <Link className="ga-book" to={paths.collection} aria-label={t("book")}>
           <span>
-            도감
+            {t("book")}
             <Star size={38} />
           </span>
           <i aria-hidden="true" onAnimationEnd={twinkleLater}><b /><b /><b /></i>
@@ -320,18 +321,18 @@ export function Explore() {
       {panel && panel !== "game" && (
         <article className="ga-popup" ref={popup}>
           <LockNotice {...panel} />
-          <button className="v-btn" onClick={() => openGame(current)}>지금 할 게임 보기</button>
+          <button className="v-btn" onClick={() => openGame(current)}>{t("current")}</button>
         </article>
       )}
       {panel === "game" && canPlay(selected.code) && (
         <article className="ga-popup" ref={popup}>
           <h2>
-            {gameTitle(selected)}
-            <Stars count={state.best[selected.code] ?? 0} size={24} />
+            {title(selected)}
+            <Stars count={state.best[selected.code] ?? 0} size={24} label={t("stars", state.best[selected.code] ?? 0)} />
           </h2>
-          <p>{selected.tip}</p>
+          <p>{tip(selected)}</p>
           <Link to={href.tutorial(selected.code)} state={{ from: paths.exploration, discoveryOrigin }} className="v-btn">
-            게임하러 가기
+            {t("go")}
           </Link>
         </article>
       )}
