@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, waitFor, renderHook, screen } from "@t
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { paths } from "../../shared/navigation/paths";
-import { useGameStore } from "../progress";
+import { setOpenAll, useGameStore } from "../progress";
 import { initialState } from "../progress/model/progress";
 import { load } from "../progress/storage/local";
 import { directions } from "./model/room";
@@ -13,6 +13,8 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
+  setOpenAll(false);
+  sessionStorage.clear();
   localStorage.clear();
 });
 
@@ -29,7 +31,7 @@ async function openEditor(newRoom = false) {
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
 
-it("처음 꾸밀 때 아침 방을 보여 주고 저장 전에는 기록을 바꾸지 않는다", async () => {
+it("처음 꾸밀 때 지구의 밤을 보여 주고 저장 전에는 기록을 바꾸지 않는다", async () => {
   const router = await openEditor(true);
   const position = (name: string) => {
     const { left, top } = button(name).parentElement!.style;
@@ -37,9 +39,9 @@ it("처음 꾸밀 때 아침 방을 보여 주고 저장 전에는 기록을 바
   };
   expect(position("포포")).toEqual(["215px", "366px"]);
   expect(button("포포").getAttribute("aria-description")).toBe("왼쪽 앞");
-  expect(position("배치한 포포의 캣타워")).toEqual(["359px", "354px"]);
-  expect(position("배치한 월넛 벽시계")).toEqual(["71px", "120px"]);
-  expect(position("배치한 빈백")).toEqual(["71px", "378px"]);
+  expect(position("배치한 달걀 수면 캡슐")).toEqual(["71px", "354px"]);
+  expect(position("배치한 별자리 제도대")).toEqual(["350px", "366px"]);
+  expect(position("배치한 미니 로봇")).toEqual(["131px", "432px"]);
   expect(load().equipped).toEqual([]);
   expect(load().room).toBeUndefined();
   click("저장");
@@ -49,12 +51,12 @@ it("처음 꾸밀 때 아침 방을 보여 주고 저장 전에는 기록을 바
   expect(button("포포").querySelector(".rm-popo-tilt-pose path")).toBeTruthy();
   expect(button("포포").querySelector('[transform*="rotate"]')).toBeNull();
   expect(load().equipped).toEqual(expect.arrayContaining([
-    "살구 깅엄", "오크 마루", "기본 실버", "한강", "아침", "진열장 없음", "벽시계", "빈백", "포포의 캣타워",
+    "화이트 메탈", "은색 바닥", "미드나잇", "지구", "밤", "진열장 없음", "수면 캡슐", "별빛 접이식 작업대", "행성", "미니 로봇",
   ]));
-  expect(Object.keys(load().room!.props)).toHaveLength(4);
+  expect(Object.keys(load().room!.props)).toHaveLength(5);
   fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
   await screen.findByText("가구");
-  expect(position("배치한 월넛 벽시계")).toEqual(["71px", "120px"]);
+  expect(position("배치한 별자리 제도대")).toEqual(["350px", "366px"]);
   click("포포 옷장");
   click("액세서리");
   click("갓");
@@ -66,7 +68,7 @@ it("처음 꾸밀 때 아침 방을 보여 주고 저장 전에는 기록을 바
   router.dispose();
 });
 
-it("기지 첫 진입과 꾸미기 취소 직후에 같은 아침 방과 하단 링크를 표시한다", async () => {
+it("기지 첫 진입과 꾸미기 취소 직후에 같은 지구의 밤과 하단 링크를 표시한다", async () => {
   const { result } = renderHook(useGameStore);
   act(() => result.current.update({ ...initialState(), room: undefined, equipped: ["갓"] }));
   const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
@@ -79,17 +81,37 @@ it("기지 첫 진입과 꾸미기 취소 직후에 같은 아침 방과 하단 
     expect(screen.getByRole("link", { name: /게임하기/ })).toBeTruthy();
     expect(button("포포").getAttribute("aria-description")).toBe("갓 · 왼쪽 앞");
     expect(button("포포").querySelector('[transform*="rotate"]')).toBeNull();
-    expect(button("배치한 포포의 캣타워")).toBeTruthy();
-    expect(document.querySelector(".rm-scene")?.getAttribute("data-period")).toBe("1");
+    expect(button("배치한 달걀 수면 캡슐")).toBeTruthy();
+    expect(document.querySelector(".rm-scene")?.getAttribute("data-period")).toBe("4");
     return edit;
   };
   fireEvent.click(await checkBase());
   await screen.findByRole("button", { name: "가구" });
-  expect(button("배치한 월넛 벽시계")).toBeTruthy();
+  expect(button("배치한 별자리 제도대")).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: "취소" }));
   await checkBase();
   expect(load().room).toBeUndefined();
   expect(load().equipped).toEqual(["갓"]);
+  router.dispose();
+});
+
+it("자유 모드는 한강 노을과 리본을 쓰고 탐사 편집 기록과 섞이지 않는다", async () => {
+  const router = await openEditor(true);
+  click("빈백");
+  act(() => setOpenAll(true));
+  expect(document.querySelector(".rm-scene")?.getAttribute("data-period")).toBe("3");
+  expect(button("포포").getAttribute("aria-description")).toContain("딸기 리본");
+  expect(button("배치한 포포의 캣타워")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "배치한 빈백" })).toBeNull();
+  click("바닥");
+  click("오크 마루");
+  click("저장");
+  await screen.findByRole("link", { name: "꾸미기" });
+  act(() => setOpenAll(false));
+  expect(document.querySelector(".rm-scene [data-view]")?.getAttribute("data-view")).toBe("6");
+  expect(document.querySelector(".rm-scene [data-floor]")?.getAttribute("data-floor")).toBe("0");
+  act(() => setOpenAll(true));
+  expect(document.querySelector(".rm-scene [data-floor]")?.getAttribute("data-floor")).toBe("3");
   router.dispose();
 });
 
@@ -103,15 +125,16 @@ it("포포와 말풍선을 번갈아 누르면 동작과 대사가 함께 바뀌
   const scene = document.querySelector(".rm-scene")!;
   const lines = new Set<string>();
   const motions = new Set<string>();
-  for (let i = 0; i < 6; i++) {
+  const firstLine = button("포포와 대화").textContent;
+  for (let i = 0; i < 54; i++) {
     lines.add(button("포포와 대화").textContent!);
     motions.add(scene.getAttribute("data-reaction")!);
     click(i % 2 ? "포포와 대화" : "포포");
     expect(button("포포").getAttribute("aria-description")).toContain("노란 우비");
   }
-  expect(lines.size).toBe(6);
+  expect(lines.size).toBe(54);
   expect(motions.size).toBe(6);
-  expect(button("포포와 대화").textContent).toBe("뭐하냥?");
+  expect(button("포포와 대화").textContent).toBe(firstLine);
   expect(result.current.state).toEqual(before);
   fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
   await screen.findByRole("button", { name: "가구" });
@@ -148,9 +171,9 @@ it("말풍선은 마지막 클릭부터 2.5초 뒤에 사라지고 포포를 다
 it("기본 방 미리보기는 되돌리거나 취소할 수 있으며 저장해야만 바뀐다", async () => {
   const router = await openEditor();
   click("기본 방");
-  expect(button("배치한 월넛 벽시계")).toBeTruthy();
+  expect(button("배치한 별자리 제도대")).toBeTruthy();
   click("되돌리기");
-  expect(screen.queryByRole("button", { name: "배치한 월넛 벽시계" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "배치한 별자리 제도대" })).toBeNull();
   click("기본 방");
   fireEvent.click(screen.getByRole("link", { name: "취소" }));
   const edit = await screen.findByRole("link", { name: "꾸미기" });
@@ -160,8 +183,8 @@ it("기본 방 미리보기는 되돌리거나 취소할 수 있으며 저장해
   click("기본 방");
   click("저장");
   await screen.findByRole("link", { name: "꾸미기" });
-  expect(load().equipped).toContain("오크 마루");
-  expect(load().room!.props.벽시계).toEqual({ x: 71, y: 120, direction: 0 });
+  expect(load().equipped).toContain("지구");
+  expect(load().room!.props["별빛 접이식 작업대"]).toEqual({ x: 350, y: 366, direction: 0 });
   router.dispose();
 });
 
@@ -175,6 +198,7 @@ it("바닥을 연달아 바꾸거나 다시 눌러도 체크와 방의 재질이
     expect(floor().dataset.floor).toBe(String(index));
     return floor().style.backgroundImage;
   }
+  click("오크 마루");
   const oak = check("오크 마루", 3);
   click("자작나무 헤링본");
   const birch = check("자작나무 헤링본", 5);
@@ -199,13 +223,13 @@ it("바닥을 연달아 바꾸거나 다시 눌러도 체크와 방의 재질이
 it("편집 전에 방문 정보가 갱신되면 즉시 기본 방을 표시하고 편집 중인 배치는 유지한다", async () => {
   const router = await openEditor();
   const { result } = renderHook(useGameStore);
-  expect(screen.queryByRole("button", { name: "배치한 포포의 캣타워" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "배치한 달걀 수면 캡슐" })).toBeNull();
   act(() => result.current.update({ room: undefined, equipped: ["벤치", "flip:벤치"] }));
-  expect(button("배치한 포포의 캣타워")).toBeTruthy();
+  expect(button("배치한 달걀 수면 캡슐")).toBeTruthy();
   click("별밤 천체망원경");
   act(() => result.current.update({ sound: false }));
   expect(button("배치한 별밤 천체망원경")).toBeTruthy();
-  expect(button("배치한 포포의 캣타워")).toBeTruthy();
+  expect(button("배치한 달걀 수면 캡슐")).toBeTruthy();
   expect(load().equipped).toEqual(["벤치", "flip:벤치"]);
   router.dispose();
 });
@@ -233,7 +257,7 @@ it("첫 가구는 요청 없이 원본을 표시하고 나머지는 스크롤에
   expect(thumbnails).toHaveLength(98);
   for (const [i, img] of thumbnails.entries()) {
     const name = img.closest("button")!.value;
-    const bundled = i < 12 || name === "빈백" || name === "포포의 캣타워";
+    const bundled = i < 12 || ["포포의 캣타워", "별빛 접이식 작업대", "원목 책상", "대리석 사이드 테이블"].includes(name);
     expect(img.getAttribute("loading")).toBe(bundled ? "eager" : "lazy");
     expect(img.src).toMatch(bundled ? /^data:image\/png;base64,/ : /\/v8\/studio\/2-\d+\.png$/);
   }
