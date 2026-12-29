@@ -248,3 +248,10 @@ it("리캡 횟수를 다시 불러오고 잘못된 값은 버린다", () => {
   localStorage.setItem(key, JSON.stringify({ feats: { "1-1": 0 } }));
   expect(load().feats).toBeUndefined();
 });
+
+it.each([false, true])("구버전 인트로 단계만 정리하고 기존 기록을 보존한다 (완료 %s)", onboarded => {
+  const profile = { nickname: "포포", nicknameEdited: true, onboarded, color: 2, saved: ["tower"], films: ["intro"] };
+  localStorage.setItem(key, JSON.stringify({ ...profile, welcomeStep: "story" }));
+  expect(load().welcomeStep).toBe(onboarded ? undefined : "guest");
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(onboarded ? profile : { ...profile, welcomeStep: "guest" });
+});
