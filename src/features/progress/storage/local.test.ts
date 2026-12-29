@@ -241,3 +241,10 @@ it("저장 실패 시 탐사 세션을 남겨 두고 다음 로드에서 다시 
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(explore);
   expect(sessionStorage.getItem(exploreKey)).toBeNull();
 });
+
+it("리캡 횟수를 다시 불러오고 잘못된 값은 버린다", () => {
+  localStorage.setItem(key, JSON.stringify({ feats: { "1-1": 7, "1-2": -1, "1-3": 1.5, "2-1": "9", invalid: 4 } }));
+  expect(load().feats).toEqual({ "1-1": 7 });
+  localStorage.setItem(key, JSON.stringify({ feats: { "1-1": 0 } }));
+  expect(load().feats).toBeUndefined();
+});

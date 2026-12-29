@@ -149,6 +149,7 @@ Object.assign(IM, {
         o.turn = 0;
         o.y = WY();
         blocked++;
+        feat();
         add(100 + lv * 10);
         good();
         pop(

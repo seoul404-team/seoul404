@@ -10,7 +10,11 @@ export const popoColors = [
   { name: "분홍", chip: "#ff3ba7", pencil: "#ffffff", body: "#ff3ba7", ears: "#ffa2d5", feet: "#b90a6b", ink: "#8b004e", mark: "#ff3ba7", marked: "#000000", soft: "#ffb1dc", glow: "#ff3ba7", onGlow: "#000000", glowSide: "#b90a6b" },
   { name: "라임", chip: "#d4fc4f", pencil: "#000000", body: "#d4fc4f", ears: "#1c1c1e", feet: "#b5d742", ink: "#425b00", mark: "#1c1c1e", marked: "#d4fc4f", soft: "#eefeb9", glow: "#d4fc4f", onGlow: "#1c1c1e", glowSide: "#8cb31e" },
   { name: "보라", chip: "#893fff", pencil: "#ffffff", body: "#893fff", ears: "#ffe44a", feet: "#5d0ce0", ink: "#4f00ad", mark: "#893fff", marked: "#ffffff", soft: "#d0b2ff", glow: "#893fff", onGlow: "#ffffff", glowSide: "#5d0ce0" },
+  { name: "민트", chip: "#00e9a7", pencil: "#000000", body: "#00e9a7", ears: "#ff9ec4", feet: "#008962", ink: "#005c42", mark: "#00e9a7", marked: "#000000", soft: "#b0f7e1", glow: "#00e9a7", onGlow: "#000000", glowSide: "#008962" },
 ];
+
+// 포포네컷을 공유한 사람만 고를 수 있는 색.
+export const hiddenColor = 5;
 
 // 30 × 26도트 자세 여덟 칸: 0 앉기, 1 눈 감기, 3·4 달리기
 export const popoSheet = (color: number) =>

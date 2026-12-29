@@ -528,7 +528,10 @@
           shake = 1;
           bad();
           pop(crack >= 3 ? "와장창!" : "너무 빨라서 금이 갔어!", W / 2, CY() - 60, BAD, MID);
-          if (crack >= 3) end();
+          if (crack >= 3) {
+            feat();
+            end();
+          }
           return;
         }
       }
@@ -582,6 +585,7 @@
         bad();
         pop(crack >= 3 ? "와장창!" : "금이 갔어!", W / 2, CY() - 60, BAD, MID);
         if (crack >= 3) {
+          feat();
           end();
           return;
         }

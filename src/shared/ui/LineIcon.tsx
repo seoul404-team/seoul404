@@ -21,6 +21,8 @@ const bounds = {
   plus: frame,
   minus: frame,
   undo: frame,
+  external: frame,
+  download: frame,
   "chevrons-left": frame,
   "chevrons-right": frame,
 } as const;

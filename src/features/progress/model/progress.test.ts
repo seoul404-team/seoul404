@@ -95,3 +95,14 @@ it("어느 동네든 모두 깨면 도장을 주고, 방금 한 게임 다음의
   expect(progress(state).pendingChapter).toBeUndefined();
   expect(viewChapter(state, 2)).toBe(state);
 });
+
+it("리캡 횟수는 게임별로 더하고 판 기록에는 남기지 않는다", () => {
+  const game = games[0];
+  const result = { stars: 0, score: 120, unit: "m" };
+  let state = recordRun(initialState(), game, "a", result);
+  expect(state.feats).toBeUndefined();
+  state = recordRun(state, game, "b", { ...result, feats: 3 });
+  state = recordRun(state, game, "c", { ...result, feats: 4 });
+  expect(state.feats).toEqual({ [game.code]: 7 });
+  expect(state.runs[0]).not.toHaveProperty("feats");
+});

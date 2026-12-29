@@ -205,6 +205,7 @@ Object.assign(IM, {
         } else if (s.vy > 0 && s.y < by + 26) {
           b.hit = true;
           /* 위에서 밟기는 넉넉하게 */ s.vy = -960;
+          feat();
           s.sq = 1;
           s.fish = Math.min(5, s.fish + 1);
           burst(b.x, by, "#b9c2dd", 14);

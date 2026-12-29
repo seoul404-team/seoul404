@@ -1,6 +1,8 @@
 import type { GameCode } from "../../games";
 
 export type Score = { stars: number; score: number; unit: string };
+// feats: 리캡에 쓰는 횟수(밟은 비둘기 등). 판마다 남기지 않고 게임별로 더하기만 한다.
+export type Outcome = Score & { feats?: number };
 
 export type Placement = { x: number; y: number; direction: number };
 export type Room = { popoDirection: number; props: Record<string, Placement> };
@@ -35,10 +37,13 @@ export type State = {
   best: Record<string, number>;
   plays: Record<string, number>;
   highs: Record<string, number>;
+  feats?: Record<string, number>;
   saved: string[];
   nickname: string;
   nicknameEdited?: boolean;
   color: number;
+  // 포포네컷을 공유하고 히든 컬러를 받았는지
+  hiddenColor?: boolean;
   // 프로필 배경 id 또는 이 기기에서 줄인 사진. 없으면 흰색이다.
   background?: string;
   language: string;

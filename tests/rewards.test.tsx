@@ -95,11 +95,8 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
   fireEvent.click(await screen.findByText("SKIP"));
   fireEvent.click(screen.getByText("내 기록 돌아보기"));
-  await screen.findByText("내 서울 탐사 기록");
+  await screen.findByText(/포포가 상자 하나를/);
   expect(router.state.location.pathname).toBe(paths.recap);
-  expect(screen.getByText("48")).toBeTruthy();
-  fireEvent.click(screen.getByRole("link", { name: /모은 물건/ }));
-  expect(await screen.findByText("31 / 31")).toBeTruthy();
   router.dispose();
 });
 

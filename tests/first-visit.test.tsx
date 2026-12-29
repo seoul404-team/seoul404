@@ -196,10 +196,10 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   expect(reopened.state.historyAction).toBe("REPLACE");
   expect(screen.queryByLabelText("포포의 첫 안내")).toBeNull();
   fireEvent.click(screen.getByText("MY"));
-  fireEvent.click(await screen.findByText("시작 이야기 다시 보기"));
-  expect(await screen.findByLabelText("서울에 도착한 포포")).toBeTruthy();
-  expect(reopened.state.location.pathname).toBe(paths.intro);
-  fireEvent.click(screen.getByText("SKIP"));
+  fireEvent.click(await screen.findByText("내 서울 돌아보기"));
+  expect(await screen.findByText(/포포가 상자 하나를/)).toBeTruthy();
+  expect(reopened.state.location.pathname).toBe(paths.recap);
+  fireEvent.click(screen.getByLabelText("닫기"));
   await screen.findByText("마이");
   expect(reopened.state.location.pathname).toBe(paths.my);
   reopened.dispose();

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Game } from "../games";
 import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
-import { type Film, type Score, type State } from "./model/types";
+import { type Film, type Outcome, type State } from "./model/types";
 import { load, readChangedState, readRoom, save, storageKey, watchStoredState, writeRoom } from "./storage/local";
 import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
 
@@ -11,7 +11,7 @@ let current = applySettings(committed, journals);
 // "자유 모드"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
-const progressKeys: (keyof State)[] = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
+const progressKeys: (keyof State)[] = ["best", "plays", "highs", "feats", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
 
@@ -158,7 +158,7 @@ export function resetVisitPreferences() {
   update({ language, country });
 }
 
-export function finish(game: Game, id: string, result: Score) {
+export function finish(game: Game, id: string, result: Outcome) {
   return changeProgress(state => recordRun(state, game, id, result));
 }
 

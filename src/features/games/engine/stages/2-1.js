@@ -244,6 +244,7 @@ Object.assign(IM, {
       if (i < 0 || cards[i].ok || sel.includes(i)) return;
       cards[i].up = true;
       sel.push(i);
+      feat();
       beep(500, 650, 0.06);
       if (sel.length === 2) {
         const [p, q] = sel.map((j) => cards[j]);

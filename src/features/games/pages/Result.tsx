@@ -13,7 +13,7 @@ import { validPreview } from "../engine/GameEngine";
 import { MoodPopo } from "../../../shared/ui/MoodPopo";
 import { gameTitle, pointsToNextStar, starGoals } from "../model/game";
 import { DotTitle } from "../ui/DotTitle";
-import { NewBadge } from "../ui/NewBadge";
+import { NewBadge } from "../../../shared/ui/NewBadge";
 import styles from "./Result.module.scss";
 
 const graphic = (name: string) => "/v8/confirmed/" + name + ".webp";

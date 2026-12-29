@@ -32,7 +32,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
     ["Globe", t.language, paths.language, state.language],
     ["Sound", t.sound, "sound"],
     ["Pin", t.skip, "location"],
-    ["Star", t.replay, paths.intro],
+    ["Star", t.recap, paths.recap],
   ];
   return (
     <>

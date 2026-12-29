@@ -43,6 +43,7 @@ export const paths = {
 
   ending: "/ending",
   recap: "/ending/recap",
+  share: "/ending/share",
 } as const;
 
 export type Page = keyof typeof paths;

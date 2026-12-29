@@ -385,6 +385,7 @@ Object.assign(IM, {
           const p = this.at(k);
           lf.push({ ty: s.ty, st: BURN, x: p[0] / DOT, y: p[1] / DOT, d: 0, t: 0 });
           burst(p[0], p[1], ["#222", "#555"], 18);
+          feat();
           this.hurt(p[0], p[1], "탔어요!");
           s.t = -1;
           this.fresh(s);
