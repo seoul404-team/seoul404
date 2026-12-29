@@ -22,10 +22,10 @@ $line: #d1d1d4;
 }
 
 // 언어 선택은 이미 받은 글자로 바로 그린다. 나머지 언어 파일은 다음 화면용이다.
-:is(.pr-welcome, .pr-film) :lang(ja) {
+:is(.pr-welcome, .pr-film, .pr-settings.pr-lang) :lang(ja) {
   --locale-font: "Welcome JP", "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif;
 }
-:is(.pr-welcome, .pr-film) :lang(zh) {
+:is(.pr-welcome, .pr-film, .pr-settings.pr-lang) :lang(zh) {
   --locale-font: "Welcome SC", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
 }
 

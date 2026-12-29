@@ -3,6 +3,7 @@ import { useLocation, useRouteError } from "react-router";
 import { useGameStore } from "../../features/progress";
 import { common, languageKey } from "../../shared/i18n";
 import { ScreenLoadError } from "../../shared/navigation/screen";
+import { LocaleFonts } from "../../shared/i18n/LocaleFonts";
 import { ErrorScreen } from "../../shared/ui/Missing";
 
 function entryScript(page: Document) {
@@ -88,6 +89,7 @@ export function RouteError({ recovered }: { recovered?: string }) {
   // 루트 오류 경계에서는 Shell도 교체되므로 앱의 공통 프레임을 유지한다.
   return (
     <div className="app-shell" lang={common[language].lang}>
+      <LocaleFonts lang={common[language].lang} />
       <main className="viewport">
         {checking
           ? <div role="status" aria-busy="true" />

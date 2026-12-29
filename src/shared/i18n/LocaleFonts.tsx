@@ -1,14 +1,25 @@
-import { preload } from "react-dom";
-import "./fonts/first/core.css";
-import "./fonts/first/welcome.css";
-import ja from "./fonts/first/ja.css?url";
-import zh from "./fonts/first/zh.css?url";
+import { use, useEffect } from "react";
+import "./fonts/first/universal.css";
+import { fontFiles, type FontScope } from "./fonts/plan";
+import { fontDelivery } from "./fonts/stylesheets";
 
-export function LocaleFonts({ lang, prefetch = false }: { lang: string; prefetch?: boolean }) {
-  const href = lang === "ja" ? ja : lang.startsWith("zh") ? zh : undefined;
-  if (prefetch && href) {
-    preload(href, { as: "style", fetchPriority: "low" });
-    return null;
-  }
-  return href ? <link rel="stylesheet" href={href} precedence="seoul404-locale-fonts" /> : null;
+const modules = import.meta.glob<string>(["./fonts/first/*.css", "!./fonts/first/universal.css"], { eager: true, query: "?url", import: "default" });
+function asset(name: string) {
+  return modules[`./fonts/first/${name}.css`];
+}
+
+export function LocaleFonts({ lang, scope = "status", tour = false }: { lang: string; scope?: FontScope; tour?: boolean }) {
+  const urls = fontFiles(lang, scope, tour).map(asset);
+  const supported = typeof document.fonts?.forEach === "function";
+  useEffect(() => {
+    if (supported && scope === "picker" && (lang === "ja" || lang.startsWith("zh"))) {
+      fontDelivery().prepare(asset(lang === "ja" ? "ja" : "zh"));
+    }
+    return () => window.seoulFontDelivery?.forgetFailures();
+  }, [lang, scope, supported]);
+
+  if (!supported) return urls.map(href => <link key={href} rel="stylesheet" href={href} precedence="fonts" />);
+  const pending = urls.map(fontDelivery().prepare).find(sheet => !sheet.ready);
+  if (pending) use(pending.pending);
+  return null;
 }
