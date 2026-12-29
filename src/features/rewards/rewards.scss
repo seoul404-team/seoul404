@@ -88,6 +88,9 @@
     grid-template-columns: 130px 1fr;
     a {
       height: 56px;
+      // 영어 게임 이름이 두 줄이 되어도 화살표가 버튼 안에 남는다.
+      padding-inline: 12px;
+      line-height: 1.2;
       border: 2px solid #14152f;
       box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
       &:last-child { box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d; color: #14152f; }
