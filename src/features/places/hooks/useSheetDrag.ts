@@ -1,6 +1,6 @@
 import { useRef, type HTMLAttributes, type PointerEvent } from "react";
 
-type Drag = { id: number; x: number; y: number; scale: number; sheet: HTMLElement; handle: boolean };
+type Drag = { id: number; x: number; y: number; scale: number; sheet: HTMLElement; grip: boolean; anywhere: boolean; strip: boolean; captured?: boolean };
 
 export function useSheetDrag(close: () => void, expand?: () => void) {
   const start = useRef<Drag | null>(null);
@@ -18,7 +18,7 @@ export function useSheetDrag(close: () => void, expand?: () => void) {
     const dx = Math.abs(event.clientX - drag.x) / drag.scale;
     const dy = (event.clientY - drag.y) / drag.scale;
     if (Math.max(dx, Math.abs(dy)) > 8) moved.current = true;
-    if (Math.abs(dy) <= dx || (dy > 0 && !drag.handle) || (dy < 0 && !expand)) return 0;
+    if (Math.abs(dy) <= dx || (dy > 0 && !drag.grip && !drag.anywhere) || (dy < 0 && !expand)) return 0;
     return dy;
   }
 
@@ -26,23 +26,28 @@ export function useSheetDrag(close: () => void, expand?: () => void) {
     onPointerDown(event) {
       if (!event.isPrimary || event.button !== 0) return;
       const target = event.target as HTMLElement;
-      // 가로 목록의 이미지와 간격에서 시작한 입력도 목록이 끝까지 받는다.
-      if (target.closest(".horizontal-scroll")) return;
       const handle = target.closest<HTMLElement>(".tv-handle, [data-sheet-grip]");
-      // 본문에서는 시안에 연결된 시트만 위로 펼친다. 태그, 링크와 버튼은 제외한다.
-      if (!handle && (!expand || target.closest("a, button, .tv-badge"))) return;
+      // 펼칠 수 있는 시트는 사진과 버튼을 포함해 어디를 잡아도 끌 수 있다.
+      if (!handle && !expand) return;
       const sheet = event.currentTarget;
       moved.current = false;
       const scale = sheet.getBoundingClientRect().width / sheet.offsetWidth || 1;
-      start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, scale, sheet, handle: !!handle };
-      (handle ?? sheet).setPointerCapture?.(event.pointerId);
+      start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, scale, sheet, grip: !!handle, anywhere: !!expand, strip: !!target.closest(".horizontal-scroll") };
+      // 버튼과 사진은 눌렀을 때의 클릭이 남도록, 끌기로 확인된 뒤에 포인터를 잡는다.
+      handle?.setPointerCapture?.(event.pointerId);
     },
     onPointerMove(event) {
+      const drag = start.current;
       const dy = distance(event);
-      if (dy !== undefined) {
-        const shift = Math.max(-48, Math.min(96, dy));
-        event.currentTarget.style.setProperty("--sheet-drag", shift + "px");
+      if (!drag || dy === undefined || !moved.current) return;
+      // 사진 목록은 처음 움직인 방향으로 가로 넘기기와 시트 끌기를 가른다.
+      if (drag.strip && !drag.captured && !dy) return reset(event);
+      if (dy && !drag.grip && !drag.captured) {
+        drag.captured = true;
+        event.currentTarget.setPointerCapture?.(event.pointerId);
       }
+      const shift = Math.max(expand ? -360 : -48, Math.min(96, dy));
+      event.currentTarget.style.setProperty("--sheet-drag", shift + "px");
     },
     onPointerUp(event) {
       const dy = distance(event);
@@ -52,7 +57,17 @@ export function useSheetDrag(close: () => void, expand?: () => void) {
       if (dy <= -40) expand?.();
     },
     onPointerCancel: reset,
-    onLostPointerCapture: reset,
+    onLostPointerCapture(event) {
+      if (event.target === event.currentTarget || !start.current?.captured) reset(event);
+    },
+    onDragStart: event => event.preventDefault(),
+    onClickCapture(event) {
+      // 끌고 난 뒤 손을 뗀 자리의 버튼이나 링크가 눌리지 않게 한다.
+      if (event.detail === 0 || !moved.current) return;
+      moved.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
   };
 
   const handleProps: HTMLAttributes<HTMLButtonElement> = {

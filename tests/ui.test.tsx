@@ -43,8 +43,7 @@ it("장소 상세에서 뒤로 가면 목록의 필터가 복원되고 주소에
   fireEvent.click(screen.getByText("먹거리"));
   fireEvent.click(await screen.findByText("101번지 남산돈까스"));
   fireEvent.click(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "101번지 남산돈까스" }));
-  fireEvent.click(await screen.findByLabelText("101번지 남산돈까스 상세 보기"));
-  await screen.findByText("왜 좋은지");
+  await screen.findByText("포포의 팁");
   expect(router.state.location).toMatchObject({ pathname: href.placeDetail("tonkatsu"), search: "" });
   await act(() => router.navigate(-1));
   expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { focus: "tonkatsu" } });

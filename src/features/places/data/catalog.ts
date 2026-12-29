@@ -20,11 +20,9 @@ export type Place = {
   directions: string;
   game?: GameCode;
   minStars?: number;
-  clue?: string;
   hours?: string;
   summary?: string;
   location?: string;
-  reason?: string;
   tip?: string;
   guide?: string;
   price?: string;
@@ -70,11 +68,9 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     lockedThumb: art(row.id + "-locked"),
     directions: row.directions,
     game,
-    clue: row.id === "jamdubong" ? "남산 · 전망대 · 성곽길 중턱" : row.kind,
     hours: row.opening_hours,
     summary: row.summary,
     location: row.kind,
-    reason: row.reason,
     tip: row.tip,
     price: row.representative_price,
     mapUrl: row.map_url,
@@ -110,7 +106,7 @@ type Page = {
 };
 const query = `query TravelCatalogue($cursor: Cursor) {
   placesCollection(first: 100, after: $cursor, orderBy: [{area_id: AscNullsLast}, {sort_order: AscNullsLast}]) {
-    edges { node { id area_id sort_order name kind opening_hours directions representative_price summary reason tip lock_hint unlock_game_code map_url } }
+    edges { node { id area_id sort_order name kind opening_hours directions representative_price summary tip lock_hint unlock_game_code map_url } }
     pageInfo { hasNextPage endCursor }
   }
 }`;

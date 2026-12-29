@@ -34,14 +34,13 @@ type Props = {
   expanded: boolean;
   layout: ReturnType<typeof discoveryLayout>;
   sheet: number;
-  detail: boolean;
   blocked: boolean;
   choose: (place: Place) => void;
   showList: (places: Place[]) => void;
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, layout, sheet, detail, blocked, choose, showList, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, layout, sheet, blocked, choose, showList, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
   const { view, size, controls, panned, panTo } = map;
   const { saved, locked } = useTravel();
@@ -63,7 +62,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
-  const pins = detail || coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size, headerOffset, translate: tr });
+  const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size, headerOffset, translate: tr });
   const name = (p: Place) => tr(locked(p) ? hiddenPinLabel : p.name);
 
   return <>
@@ -76,13 +75,13 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
         <Tiles view={view} size={size} />
         <BuildingLayer view={view} size={size} />
       </div>
-      {!detail && following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
-      {!detail && position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
+      {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
+      {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
         aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
         {following ? <><i style={{width:diameter,height:diameter}}/><img src={walkingPopo} alt="" /><b>{tr("같이 걷자냥!")}</b></> :
           <img src={mapIcon("ears")} alt=""/>}
       </div>}
-      {!detail && coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
+      {coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
         separate={size.height < 520} pinBounds={{ top: 162 + headerOffset, bottom }}
         renderPin={({ place, number, label, style, className }) => style.top >= 162 + headerOffset && style.top <= bottom &&
           style.left >= 10 && style.left <= size.width - 10 && <button key={place.id} type="button"

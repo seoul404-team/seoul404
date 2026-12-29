@@ -112,10 +112,11 @@ it("목록에서 연 장소 카드는 닫으면 목록으로 돌아가고 다른
   await row();
   expect(router.state.location.pathname).toBe(href.districtPlaces("gangnam"));
   fireEvent.click(await row());
-  // 상세까지 펼쳤다가 닫아도 목록으로 돌아간다.
+  // 상세까지 보고 돌아와 닫아도 목록으로 돌아간다.
   fireEvent.click(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "코엑스" }));
-  await screen.findByLabelText("장소 상세");
-  fireEvent.click(screen.getByRole("button", { name: "지도로 돌아가기" }));
+  await screen.findByText("포포의 팁");
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  fireEvent.click(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "닫기" }));
   await row();
   expect(router.state.location.pathname).toBe(href.districtPlaces("gangnam"));
   // 다른 핀을 고르면 더는 목록에 묶이지 않는다.

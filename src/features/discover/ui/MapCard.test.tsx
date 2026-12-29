@@ -8,40 +8,33 @@ import { MapCard } from "./MapCard";
 
 afterEach(cleanup);
 
-function renderDetail(id: string, detail = true) {
+function renderCard(id: string) {
   const close = vi.fn();
-  const collapse = vi.fn();
+  const expand = vi.fn();
   const mapKey = vi.fn();
   render(
     <MemoryRouter>
       <div onKeyDown={mapKey}>
-        <MapCard place={byId(id)!} detail={detail} reveal={false} close={close} collapse={collapse} expand={vi.fn()} />
+        <MapCard place={byId(id)!} reveal={false} close={close} expand={expand} />
       </div>
     </MemoryRouter>,
   );
-  return { close, collapse, mapKey };
+  return { close, expand, mapKey };
 }
 
-it.each(["장소 정보 닫기", "닫기"])(
-  "유명 장소 상세에서 %s를 누르면 같은 곳의 요약으로 돌아간다",
-  name => {
-    const { close, collapse } = renderDetail("tower");
-    fireEvent.click(screen.getByRole("button", { name }));
-    expect(collapse).toHaveBeenCalledOnce();
-    expect(close).not.toHaveBeenCalled();
-  },
-);
-
-it("상세 배경을 누르면 요약을 다시 열지 않고 지도까지 닫는다", () => {
-  const { close, collapse } = renderDetail("tower");
-  fireEvent.click(screen.getByRole("button", { name: "지도로 돌아가기" }));
+it.each(["장소 정보 닫기", "닫기"])("요약에서 %s를 누르면 닫고, 이름이나 사진을 누르면 상세를 연다", name => {
+  const { close, expand } = renderCard("tower");
+  fireEvent.click(screen.getByRole("button", { name }));
   expect(close).toHaveBeenCalledOnce();
-  expect(collapse).not.toHaveBeenCalled();
+  expect(expand).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "N서울타워" }));
+  fireEvent.click(screen.getByRole("button", { name: "N서울타워 장소 정보 펼치기" }));
+  expect(expand).toHaveBeenCalledTimes(2);
 });
 
 it("잠금 시트에서 실제 해제 조건과 도전할 게임을 바로 확인한다", () => {
   const place = byId("cliff")!;
-  const { close, collapse } = renderDetail(place.id, false);
+  const { close, expand } = renderCard(place.id);
   const sheet = screen.getByRole("dialog", { name: "잠긴 장소 요약" });
   const content = within(sheet);
   expect(content.getByRole("heading", { name: place.hint })).toBeTruthy();
@@ -53,20 +46,20 @@ it("잠금 시트에서 실제 해제 조건과 도전할 게임을 바로 확�
   expect(sheet.querySelector("[data-image-kind='photo']")).toBeNull();
   fireEvent.click(content.getByRole("button", { name: "닫기" }));
   expect(close).toHaveBeenCalledOnce();
-  expect(collapse).not.toHaveBeenCalled();
+  expect(expand).not.toHaveBeenCalled();
 });
 
 it("같은 게임이라도 장소별 필요 별 개수를 표시하고 바로 게임 안내로 연결한다", () => {
-  renderDetail("ilmi", false);
+  renderCard("ilmi");
   const sheet = within(screen.getByRole("dialog", { name: "잠긴 장소 요약" }));
   expect(sheet.getByText(/별 3개를 받으면 열려요/)).toBeTruthy();
   expect(sheet.getByRole("link", { name: "게임으로 열기" }).getAttribute("href")).toBe(href.tutorial("1-1"));
 });
 
-it("상세에서 저장과 새 그룹을 열고 닫아도 보던 상세를 유지한다", () => {
-  const { close, collapse, mapKey } = renderDetail("tower");
+it("요약에서 저장과 새 그룹을 열고 닫아도 보던 요약을 유지한다", () => {
+  const { close, expand, mapKey } = renderCard("tower");
   fireEvent.click(screen.getByRole("button", { name: "저장" }));
-  expect(collapse).not.toHaveBeenCalled();
+  expect(expand).not.toHaveBeenCalled();
   screen.getByRole("dialog").querySelector(".sm-group-list")!.scrollTop = 120;
   fireEvent.click(screen.getByRole("button", { name: "새 그룹 추가" }));
   fireEvent.keyDown(screen.getByLabelText("그룹 이름"), { key: "Escape" });
@@ -77,6 +70,6 @@ it("상세에서 저장과 새 그룹을 열고 닫아도 보던 상세를 유�
   fireEvent.click(within(picker).getByRole("button", { name: "닫기" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(close).not.toHaveBeenCalled();
-  expect(collapse).not.toHaveBeenCalled();
-  expect(screen.getByLabelText("장소 상세")).toBeTruthy();
+  expect(expand).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("장소 요약")).toBeTruthy();
 });

@@ -144,7 +144,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
           </span>
           <div>
             <strong>{tr(g.label)}</strong>
-            <p><span>{tr(summaries[g.id] ?? g.steps[0][1])}</span> · {g.steps.length}{tr("스텝")}</p>
+            <p>{tr(summaries[g.id] ?? g.steps[0][1])}</p>
           </div>
           <LineIcon name="chevron-right" size={16} />
         </Link>

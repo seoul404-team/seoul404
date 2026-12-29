@@ -9,7 +9,7 @@ export { PlacePhoto, PlaceVisual } from "./ui/PlacePhoto";
 export { useUnlockedPhotos } from "./hooks/useUnlockedPhotos";
 export { canPrefetch, photoIntent, previewIntent } from "./data/photoIntent";
 export { preparePhoto } from "./data/preparePhoto";
-export { PlaceFacts } from "./ui/PlaceFacts";
+export { SaveIcon } from "./ui/SaveIcon";
 export { useSheetDrag } from "./hooks/useSheetDrag";
 export { GalleryImages } from "./ui/GalleryImages";
 export { PlaceLockContent } from "./ui/PlaceLockContent";

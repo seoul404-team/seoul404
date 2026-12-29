@@ -2,21 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { galleryPaths } from "../data/galleryImages";
 import { evictPhoto, galleryPhoto } from "../data/photos";
 import type { Place } from "../data/catalog";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import styles from "./GalleryImages.module.scss";
 
-export function GalleryImages({ place, inline = false }: { place: Place; inline?: boolean }) {
-  return <PlaceGallery key={place.id} place={place} inline={inline} />;
+type Props = { place: Place; inline?: boolean; open?: (index: number) => void };
+
+export function GalleryImages(props: Props) {
+  return <PlaceGallery key={props.place.id} {...props} />;
 }
 
-function PlaceGallery({ place, inline }: { place: Place; inline: boolean }) {
-  const { tr, fill } = useDiscoveryCopy();
+export function useGalleryPaths(id: string) {
   const [paths, setPaths] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
     const load = () => {
-      void galleryPaths(place.id).then(result => {
+      void galleryPaths(id).then(result => {
         if (active) setPaths(result);
       }).catch(() => { /* 연결 복구 시 목록을 다시 조회한다. */ });
     };
@@ -26,16 +28,23 @@ function PlaceGallery({ place, inline }: { place: Place; inline: boolean }) {
       active = false;
       window.removeEventListener("online", load);
     };
-  }, [place.id]);
+  }, [id]);
+  return paths;
+}
+
+function PlaceGallery({ place, inline = false, open }: Props) {
+  const { tr, fill } = useDiscoveryCopy();
+  const paths = useGalleryPaths(place.id);
 
   if (!paths.length) return null;
   const photos = paths.map((path, index) =>
-    <GalleryPhoto key={path} path={path} alt={fill("{} 사진", tr(place.name)) + " " + (index + 2)} eager={index < 2} />
+    <GalleryPhoto key={path} path={path} alt={fill("{} 사진", tr(place.name)) + " " + (index + 2)} eager={index < 2}
+      open={open && (() => open(index + 1))} />
   );
-  return inline ? <>{photos}</> : <div className={styles.gallery} role="region" aria-label={tr("장소 사진")}>{photos}</div>;
+  return inline ? <>{photos}</> : <HorizontalScroll className={styles.gallery} role="region" aria-label={tr("장소 사진")}>{photos}</HorizontalScroll>;
 }
 
-function GalleryPhoto({ path, alt, eager }: { path: string; alt: string; eager: boolean }) {
+export function GalleryPhoto({ path, alt, eager, open }: { path: string; alt: string; eager: boolean; open?: () => void }) {
   const slot = useRef<HTMLSpanElement>(null);
   const [started, setStarted] = useState(eager);
   const [src, setSrc] = useState<string | null>();
@@ -82,8 +91,9 @@ function GalleryPhoto({ path, alt, eager }: { path: string; alt: string; eager: 
 
   if (src === null) return null;
   if (!src) return <span className={styles.pending} data-gallery-pending ref={slot} aria-hidden="true" />;
-  return <img src={src} decoding="async" draggable={false} data-image-kind="photo" alt={alt} onError={() => {
+  const image = <img src={src} decoding="async" draggable={false} data-image-kind="photo" alt={alt} onError={() => {
     evictPhoto(path);
     setSrc(null);
   }} />;
+  return open ? <button type="button" aria-haspopup="dialog" onClick={open}>{image}</button> : image;
 }

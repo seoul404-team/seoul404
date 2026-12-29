@@ -21,7 +21,9 @@ export function fontFiles(lang: string, section: Section): string[] {
       ["paperlogy-" + weight + "-shared", ...areas.map(area => "paperlogy-" + weight + "-ja-" + area)])];
   }
   return areas.flatMap(area => ["pretendard-" + area, "paperlogy-600-" + area])
-    .concat("paperlogy-500-shared", section === "activity" ? "galmuri-shared" : "paperlogy-700-shared");
+    .concat("paperlogy-500-shared", section === "activity" ? "galmuri-shared" : "paperlogy-700-shared")
+    // 장소 이름은 얇은 굵기(500)로 쓴다.
+    .concat(section === "travel" ? "paperlogy-500-travel" : []);
 }
 
 export const pickerPaths = [paths.onboarding, paths.intro, paths.language].map(path => path.toLowerCase());

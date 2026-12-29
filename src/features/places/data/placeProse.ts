@@ -1,7 +1,7 @@
 import snapshot from "./places.snapshot.json";
 import { languageKey, languages } from "../../../shared/i18n";
 
-type Prose = Record<string, [reason: string, tip: string]>;
+type Prose = Record<string, string>;
 type Code = "en" | "ja" | "zh";
 
 // 고른 언어의 파일만 받는다. 한국어 화면에서는 번역문을 내려받지 않는다.
@@ -10,7 +10,7 @@ const files: Record<Code, () => Promise<{ default: unknown }>> = {
   ja: () => import("./prose/ja.json"),
   zh: () => import("./prose/zh.json"),
 };
-const originals = new Map(snapshot.map(place => [place.id, place]));
+const originals = new Map(snapshot.map(place => [place.id, place.tip]));
 const loaded: Partial<Record<Code, Prose | "failed">> = {};
 const pending: Partial<Record<Code, Promise<void>>> = {};
 const listeners = new Set<() => void>();
@@ -40,6 +40,6 @@ export function proseFor(language: string) {
 }
 
 // 서버의 원문이 바뀌면 예전 번역 대신 바뀐 한국어를 보여 준다.
-export function translateProse(prose: Prose, id: string, field: "reason" | "tip", text: string) {
-  return originals.get(id)?.[field] === text ? prose[id]?.[field === "reason" ? 0 : 1] ?? text : text;
+export function translateProse(prose: Prose, id: string, text: string) {
+  return originals.get(id) === text ? prose[id] ?? text : text;
 }
