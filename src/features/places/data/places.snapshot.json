@@ -84,7 +84,7 @@
     "directions": "녹사평역 2번출구 · 도보 23분 / 해방촌오거리 · 용산02",
     "representative_price": "무료",
     "summary": "오래된 시장 골목에 들어선 작은 가게들",
-    "tip": "녹사평역에서 걸으면 오르막이 길어요. 해방촌오거리에서 내려 골목으로 들어가세요. (주문 별도)",
+    "tip": "녹사평역에서 걸으면 오르막이 길어요. 해방촌오거리에서 내려 골목으로 들어가세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/해방촌 신흥시장"
@@ -444,7 +444,7 @@
     "directions": "망원역 2번출구 · 도보 5분",
     "representative_price": "무료",
     "summary": "간식을 골라 먹는 동네 장터",
-    "tip": "입구에서 바로 사기보다 시장을 한 바퀴 돌며 먹고 싶은 가게를 골라 보세요. (음식별 상이)",
+    "tip": "입구에서 바로 사기보다 시장을 한 바퀴 돌며 먹고 싶은 가게를 골라 보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/망원시장"
@@ -459,7 +459,7 @@
     "directions": "망원역 2번출구 · 도보 22분",
     "representative_price": "무료",
     "summary": "돗자리 위에서 바라보는 한강 노을",
-    "tip": "역에서 강까지 꽤 걸어요. 시장에서 간식을 샀다면 녹는 메뉴부터 드세요. (대여 별도)",
+    "tip": "역에서 강까지 꽤 걸어요. 시장에서 간식을 샀다면 녹는 메뉴부터 드세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/망원한강공원"
@@ -489,7 +489,7 @@
     "directions": "망원역 2번출구 · 도보 7분",
     "representative_price": "무료",
     "summary": "동네 식탁이 보이는 전통시장",
-    "tip": "망원시장과 다른 시장이에요. 지도에서 망원동월드컵시장으로 검색하세요. (음식별 상이)",
+    "tip": "망원시장과 다른 시장이에요. 지도에서 망원동월드컵시장으로 검색하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/망원동 월드컵시장"
@@ -534,7 +534,7 @@
     "directions": "망원역 2번출구 · 도보 7분",
     "representative_price": "상품별 상이",
     "summary": "동물과 자연을 그린 일러스트 쇼룸",
-    "tip": "포은로 94 건물 2층이에요. 큰 포스터는 말아서 포장할 수 있는지 물어보세요.",
+    "tip": "건물 2층에 있어요. 큰 포스터는 말아서 포장할 수 있는지 물어보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/망원동 웜그레이테일"
@@ -759,7 +759,7 @@
     "directions": "월드컵파크3단지정문 정류장 · 271",
     "representative_price": "무료",
     "summary": "연못과 풀밭이 어우러진 넓은 쉼터",
-    "tip": "난지한강공원과 난지천공원에 잔디밭이 있어요. 출발 전 광장 위치를 확인하세요. (행사 별도)",
+    "tip": "난지한강공원과 난지천공원에 잔디밭이 있어요. 출발 전 광장 위치를 확인하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/난지천공원 잔디광장"
@@ -909,7 +909,7 @@
     "directions": "봉은사역 1번출구 · 도보 2분",
     "representative_price": "무료",
     "summary": "빌딩 숲 사이에서 만나는 산사",
-    "tip": "법당에 들어갈 땐 신발을 벗고 기도하는 사람은 촬영하지 마세요. (체험 별도)",
+    "tip": "법당에 들어갈 땐 신발을 벗고 기도하는 사람은 촬영하지 마세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/봉은사"
@@ -924,7 +924,7 @@
     "directions": "강남역 8번출구 · 도보 1분",
     "representative_price": "무료",
     "summary": "지하철과 이어진 패션 상점 골목",
-    "tip": "비슷한 길이 많아요. 다시 찾을 가게는 점포 번호와 가까운 출구를 찍어 두세요. (상품별 상이)",
+    "tip": "비슷한 길이 많아요. 다시 찾을 가게는 점포 번호와 가까운 출구를 찍어 두세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/강남역 지하쇼핑센터"
@@ -1239,7 +1239,7 @@
     "directions": "선릉역 6번출구 · 도보 2분",
     "representative_price": "도서·행사별 상이",
     "summary": "추천 문장을 따라 책을 고르는 서점",
-    "tip": "선릉로 521 건물 4층이에요. 강연에 참여하려면 신청 여부를 먼저 확인하세요.",
+    "tip": "건물 4층에 있어요. 강연에 참여하려면 신청 여부를 먼저 확인하세요.",
     "lock_hint": "엘리베이터를 타고 올라가 추천 글로 책을 골라요",
     "unlock_game_code": "3-2",
     "map_url": "https://map.naver.com/p/search/최인아책방 선릉점"
@@ -1269,7 +1269,7 @@
     "directions": "성수역 3번출구 · 도보 3분",
     "representative_price": "무료",
     "summary": "공장 사이로 팝업이 열리는 거리",
-    "tip": "같은 건물에서도 행사가 자주 바뀌어요. 행사 종료일과 예약 방식을 확인하세요. (행사별 상이)",
+    "tip": "같은 건물에서도 행사가 자주 바뀌어요. 행사 종료일과 예약 방식을 확인하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/성수 연무장길"
@@ -1284,7 +1284,7 @@
     "directions": "성수역 1번출구 · 도보 1분",
     "representative_price": "무료",
     "summary": "구두 한 켤레가 만들어지는 거리",
-    "tip": "작업 중인 공방이 많아요. 안으로 들어가거나 만드는 과정을 찍기 전에 물어보세요. (제작비 별도)",
+    "tip": "작업 중인 공방이 많아요. 안으로 들어가거나 만드는 과정을 찍기 전에 물어보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/성수동 수제화거리"
@@ -1314,7 +1314,7 @@
     "directions": "건대입구역 6번출구 · 도보 12분",
     "representative_price": "무료",
     "summary": "중정을 사이에 둔 작은 상점과 전시",
-    "tip": "여러 층을 볼 계획이면 3층부터 시작하세요. 2층 숍보다 일찍 닫아요. (매장별 상이)",
+    "tip": "여러 층을 볼 계획이면 3층부터 시작하세요. 2층 숍보다 일찍 닫아요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/LCDC SEOUL"
@@ -1554,7 +1554,7 @@
     "directions": "서울숲역 3번출구 · 도보 1분",
     "representative_price": "무료",
     "summary": "컨테이너 사이를 누비는 문화 거리",
-    "tip": "같은 단지 안에서도 동이 달라요. 방문할 행사나 매장의 호수를 저장해 두세요. (행사별 상이)",
+    "tip": "같은 단지 안에서도 동이 달라요. 방문할 행사나 매장의 호수를 저장해 두세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/언더스탠드에비뉴"
@@ -1719,7 +1719,7 @@
     "directions": "종로3가역 12번출구 · 도보 약 4분",
     "representative_price": "무료",
     "summary": "전자 부품 가게가 모인 세운상가",
-    "tip": "청계천 북쪽 청계천로 159에서 시작하세요. 부품 구매 전 규격을 보여 주세요.",
+    "tip": "청계천 북쪽에서 시작하세요. 부품을 사기 전에 규격을 보여 주세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/13304079"
@@ -1749,7 +1749,7 @@
     "directions": "을지로3가역 4번출구 · 도보 약 2분",
     "representative_price": "무료",
     "summary": "말린 명태 안주로 이름난 골목",
-    "tip": "을지로13길 15 일대예요. 야외 좌석은 날씨에 따라 달라져요.",
+    "tip": "야외 좌석은 날씨에 따라 달라져요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/928876731"
@@ -1779,7 +1779,7 @@
     "directions": "을지로4가역 6번출구 · 도보 약 3분",
     "representative_price": "무료",
     "summary": "포장 재료와 제과 도구가 모인 시장",
-    "tip": "을지로33길 18-1 일대예요. 낱개로 살 수 있는지 먼저 물어보세요.",
+    "tip": "낱개로 살 수 있는지 먼저 물어보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/11856375"
@@ -1809,7 +1809,7 @@
     "directions": "을지로3가역 12번출구 · 도보 약 8분",
     "representative_price": "무료",
     "summary": "명동 언덕에 선 붉은 벽돌 성당",
-    "tip": "명동길 74예요. 미사 중에는 바깥에서 둘러보고 기도하는 분은 촬영하지 마세요.",
+    "tip": "미사 중에는 바깥에서 둘러보고 기도하는 분은 촬영하지 마세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/11781308"
@@ -1824,7 +1824,7 @@
     "directions": "을지로4가역 3번출구 · 도보 약 5분",
     "representative_price": "무료",
     "summary": "청계상가에서 만나는 철학책",
-    "tip": "청계천로 160 청계상가 3층 바열 309–310호예요. 도서는 별도 구매해요.",
+    "tip": "청계상가 3층 바열 309–310호예요. 도서는 별도 구매해요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/search/소요서가"
@@ -1839,7 +1839,7 @@
     "directions": "을지로4가역 1번출구 · 도보 약 3분",
     "representative_price": "전시별 확인",
     "summary": "골목 안에서 만나는 동시대 미술",
-    "tip": "지도에는 엔에이로 등록돼 있어요. 창경궁로5길 27로 가기 전 전시 기간을 확인하세요.",
+    "tip": "지도에는 엔에이로 등록돼 있어요. 가기 전에 전시 기간을 확인하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1101721854"
@@ -1869,7 +1869,7 @@
     "directions": "종로3가역 5번출구 · 도보 약 4분",
     "representative_price": "냉면 15,000원",
     "summary": "종로에서 이어 가는 을지로 냉면",
-    "tip": "현재 주소는 종로구 삼일대로30길 12예요. 점심 주문은 14:30까지예요.",
+    "tip": "을지로가 아니라 종로구에 있어요. 점심 주문은 14:30까지예요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1707416833"
@@ -1884,7 +1884,7 @@
     "directions": "을지로3가역 6번출구 · 도보 약 1분",
     "representative_price": "양념소갈비 250g 43,000원",
     "summary": "불향을 입힌 양념 소갈비",
-    "tip": "을지로15길 6-5 안쪽이에요. 주문 전에 몇 인분부터 가능한지 물어보세요.",
+    "tip": "골목 안쪽에 있어요. 주문 전에 몇 인분부터 가능한지 물어보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/11679461"
@@ -1929,7 +1929,7 @@
     "directions": "을지로3가역 9번출구 · 도보 약 4분",
     "representative_price": "다락오므라이스 17,000원",
     "summary": "골목 4층에서 먹는 오므라이스",
-    "tip": "수표로10길 19 건물 4층이에요. 매운맛에 민감하다면 볶음밥 양념을 먼저 물어보세요.",
+    "tip": "건물 4층에 있어요. 매운맛에 민감하다면 볶음밥 양념을 먼저 물어보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1444910504"
@@ -1944,7 +1944,7 @@
     "directions": "명동역 8번출구 · 도보 약 1분",
     "representative_price": "칼국수 12,000원",
     "summary": "진한 국물에 풀어 먹는 칼국수",
-    "tip": "네이버지도 본점 등록 주소는 퇴계로 129예요. 일행과 지점 핀을 공유하세요.",
+    "tip": "여기는 본점이에요. 일행과 지도에서 같은 지점인지 확인하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/11592650"
@@ -1959,7 +1959,7 @@
     "directions": "을지로입구역 5번출구 · 도보 약 4분",
     "representative_price": "평일 점심 19,900원",
     "summary": "회전대에서 재료를 고르는 훠궈",
-    "tip": "명동3길 12 2·3층이에요. 평일 15시부터와 주말·공휴일은 23,900원이에요.",
+    "tip": "건물 2·3층에 있어요. 평일 15시부터와 주말·공휴일은 23,900원이에요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1818576119"
@@ -1974,7 +1974,7 @@
     "directions": "을지로3가역 2번출구 · 도보 약 1분",
     "representative_price": "짜장면 8,000원",
     "summary": "을지로에서 맛보는 한국식 중화요리",
-    "tip": "수표로 60이에요. 토요일은 저녁 마감이 평일보다 한 시간 빨라요.",
+    "tip": "토요일은 저녁 마감이 평일보다 한 시간 빨라요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/11728195"
@@ -1989,7 +1989,7 @@
     "directions": "을지로3가역 6번출구 · 도보 약 5분",
     "representative_price": "꿀꺽 330ml 7,500원",
     "summary": "대림상가 3층의 수제 맥주",
-    "tip": "을지로 157 대림상가 3층이에요. 주문 전 도수와 잔 크기를 함께 확인하세요.",
+    "tip": "대림상가 3층에 있어요. 주문 전 도수와 잔 크기를 함께 확인하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1987256089"
@@ -2004,7 +2004,7 @@
     "directions": "명동역 6번출구 · 도보 약 6분",
     "representative_price": "돼지곰탕 중 11,000원",
     "summary": "명동 골목에서 먹는 돼지곰탕",
-    "tip": "명동8길 8-23이에요. 열곰탕은 매운 메뉴라 담백한 맛을 원하면 돼지곰탕을 고르세요.",
+    "tip": "열곰탕은 매운 메뉴예요. 담백한 맛을 원하면 돼지곰탕을 고르세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1604370045"
@@ -2049,7 +2049,7 @@
     "directions": "을지로3가역 1번출구 · 도보 약 3분",
     "representative_price": "수정과인가베 7,000원",
     "summary": "한약방을 닮은 골목 커피집",
-    "tip": "삼일대로12길 16-6 좁은 골목 안이에요. 주문은 1층 마감 한 시간 전까지예요.",
+    "tip": "좁은 골목 안에 있어요. 주문은 1층 마감 한 시간 전까지예요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/1614417324"
@@ -2064,7 +2064,7 @@
     "directions": "을지로3가역 1번출구 · 도보 약 3분",
     "representative_price": "무스 오미자 8,000원",
     "summary": "오미자를 무스로 맛보는 제과점",
-    "tip": "삼일대로12길 16-9예요. 커피한약방과 마주한 골목에서 간판을 확인하세요.",
+    "tip": "커피한약방과 마주한 골목에서 간판을 확인하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/86196000"
@@ -2109,7 +2109,7 @@
     "directions": "을지로3가역 10번출구 · 도보 약 1분",
     "representative_price": "쌍화차 6,000원",
     "summary": "아침부터 문을 여는 옛 다방",
-    "tip": "을지로 124-1 2층이에요. 달걀을 먹지 않는다면 주문 전에 들어가는지 물어보세요.",
+    "tip": "건물 2층에 있어요. 달걀을 먹지 않는다면 주문 전에 들어가는지 물어보세요.",
     "lock_hint": null,
     "unlock_game_code": null,
     "map_url": "https://map.naver.com/p/entry/place/20927082"
@@ -2154,7 +2154,7 @@
     "directions": "을지로4가역 1번출구 · 도보 약 4분",
     "representative_price": "무료",
     "summary": "금속을 깎고 구부리는 작업 골목",
-    "tip": "창경궁로5길 일대예요. 불꽃이 튀는 작업장과 화물 운반 동선에서 떨어져 걸어요.",
+    "tip": "불꽃이 튀는 작업장과 화물 운반 동선에서 떨어져 걸으세요.",
     "lock_hint": "망치 소리와 금속 간판이 길을 알려줘요.",
     "unlock_game_code": "5-4",
     "map_url": "https://map.naver.com/p/search/중구 창경궁로5길"
@@ -2169,7 +2169,7 @@
     "directions": "을지로4가역 1번출구 · 도보 약 4분",
     "representative_price": "전시별 확인",
     "summary": "철공소 골목의 현대미술 전시장",
-    "tip": "옛 을지예술센터예요. 창경궁로5다길 18 3층으로 가기 전 PS CENTER 전시 공지를 보세요.",
+    "tip": "옛 을지예술센터예요. 3층으로 올라가기 전에 PS CENTER 전시 공지를 보세요.",
     "lock_hint": "공구 상점 사이 3층에 작품이 기다려요.",
     "unlock_game_code": "5-2",
     "map_url": "https://map.naver.com/p/search/피에스센터 창경궁로5다길 18"
@@ -2184,7 +2184,7 @@
     "directions": "혜화역 2번출구 · 도보 약 12분",
     "representative_price": "전시별 확인",
     "summary": "혜화에서 이어지는 독립 전시 공간",
-    "tip": "현재 종로구 이화장1길 10 2층이에요. 을지로 도보 코스와 분리해 대학로 일정에 넣으세요.",
+    "tip": "을지로가 아니라 혜화에 있어요. 대학로 일정에 넣으세요.",
     "lock_hint": "대학로 쪽으로 옮겨 간 작은 전시장이에요.",
     "unlock_game_code": "5-2",
     "map_url": "https://map.naver.com/p/entry/place/1683378014"
@@ -2199,7 +2199,7 @@
     "directions": "종로3가역 4번출구 · 도보 약 3분",
     "representative_price": "대추차 9,500원",
     "summary": "익선동 한옥에서 쉬어 가는 찻집",
-    "tip": "수표로28길 17-35예요. 임시 휴무는 매장 인스타그램에 공지해요.",
+    "tip": "임시 휴무는 매장 인스타그램에 공지해요.",
     "lock_hint": "한옥 안에서 달콤한 대추 향을 찾아보세요.",
     "unlock_game_code": "5-2",
     "map_url": "https://map.naver.com/p/entry/place/13060964"

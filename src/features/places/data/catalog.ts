@@ -51,6 +51,9 @@ const secondaryTags: Record<string, string> = {
   hanok: "산책", cable: "산책", stair: "산책", jamdubong: "산책",
 };
 
+// 팁은 번역과 한 벌이라 앱의 문구를 쓴다. 앱에 없는 장소만 DB 문구를 보여 준다.
+const tips = new Map(snapshot.map(row => [row.id, row.tip]));
+
 function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
   const category = row.kind.split(" · ")[0];
   const game = gameByCode(row.unlock_game_code)?.code;
@@ -71,7 +74,7 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     hours: row.opening_hours,
     summary: row.summary,
     location: row.kind,
-    tip: row.tip,
+    tip: tips.get(row.id) ?? row.tip,
     price: row.representative_price,
     mapUrl: row.map_url,
     visitOnHold: row.opening_hours === "현재 영업 여부 미확인",

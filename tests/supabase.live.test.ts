@@ -46,7 +46,8 @@ it.runIf(import.meta.env.MODE === "supabase")(
     const { fetchPlaceRows } = await import("../src/features/places/data/catalog");
     const { default: snapshot } = await import("../src/features/places/data/places.snapshot.json");
     const rows = await fetchPlaceRows();
-    for (const expected of snapshot) expect(rows.find((r) => r.id === expected.id)).toEqual(expected);
+    // 팁은 앱에서 관리하므로 DB 문구와 달라도 된다.
+    for (const { tip: _tip, ...expected } of snapshot) expect(rows.find((r) => r.id === expected.id)).toMatchObject(expected);
     expect(rows.length).toBeGreaterThanOrEqual(snapshot.length);
   },
   90_000,
