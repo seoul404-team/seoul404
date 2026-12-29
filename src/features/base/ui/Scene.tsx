@@ -9,7 +9,7 @@ import {RoomPopo} from "./RoomPopo";
 import styles from "./Studio.module.scss";
 
 // 첫 화면과 바닥 24종을 기지 번들에 포함한다. 바닥 선택은 별도 이미지 요청을 기다리지 않는다.
-const roomArt = import.meta.glob<string>("/public/v8/studio/{3-21,4-*,6-1,13-0}.png", {
+const roomArt = import.meta.glob<string>("/public/v8/studio/{3-15,3-21,4-*,6-3,6-34,13-1,13-3}.png", {
   eager: true, query: "?inline", import: "default",
 });
 function sceneArt(group: number, index: number) {
@@ -39,26 +39,24 @@ export function BaseScene({ items, draft }: { items: string[]; draft?: Room }) {
 
 type SceneProps={period:number;items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;editor?:RoomEditor;layout?:{scale:number;edge:number}};
 // 대사와 동작은 한 번의 상태 변경으로 같이 전환한다. 방의 저장 상태와 분리한다.
-const reactions = [
-  ["chat", "curious"], ["stroll", "tilt"], ["hello", "hop"],
-  ["purr", "purr"], ["cheer", "bounce"], ["peek", "peek"],
-] as const;
+const motions = ["curious", "tilt", "hop", "purr", "bounce", "peek"] as const;
 export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps){
- const {state}=useGameStore();
- const {t,label,directions}=baseCopy(state.language);
+ const {state,openAll}=useGameStore();
+ const {t,label,directions,dialogue}=baseCopy(state.language);
  const {props,popoDirection}=useMemo(()=>draft??arrange(items,state.room),[draft,items,state.room]);
  const active=(g:number)=>items.find(n=>slot(n)===g);
  const index=(group:number)=>equippedIndex(items, group);
  const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
  const measure=useRef<HTMLDivElement>(null);
  const [base,setBase]=useState({scale:1,edge:stage.height});
- const [turn,setTurn]=useState(0);
+ // 첫 묶음만 임의로 고르고, 모든 대사를 한 번씩 보여 준 뒤 순환한다.
+ const [turn,setTurn]=useState(()=>Math.floor(Math.random()*dialogue.length/motions.length)*motions.length);
  const [speaking,setSpeaking]=useState(true);
  const talk=()=>{
    setTurn(previous=>previous+1);
    setSpeaking(true);
  };
- const [line,motion]=reactions[turn%reactions.length];
+ const motion=motions[turn%motions.length];
  useLayoutEffect(()=>{
    if(mode!=="base")return;
    const timer=window.setTimeout(()=>setSpeaking(false),2500);
@@ -86,7 +84,7 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const catPosition=props.포포??{x:215,y:363,direction:0};
  const catScreen=displayItem("포포",catPosition,props,shelf,edge);
  const bubbleLeft=catPosition.x>stage.width/2;
- const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
+ const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={openAll?3:state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
  return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
  data-reaction={mode==="base"&&speaking?motion:undefined}
  style={mode==="base"?{minHeight:Math.ceil(depth*scale)}:undefined}
@@ -115,7 +113,7 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
      aria-label={t("talk")} onClick={talk}
      style={{left:bubbleLeft?undefined:catPosition.x+30,right:bubbleLeft?stage.width-catPosition.x+30:undefined,
        top:catScreen.y-100}}>
-     <span aria-live="polite" aria-atomic="true">{t(line)}</span>
+     <span aria-live="polite" aria-atomic="true">{dialogue[turn%dialogue.length]}</span>
      <img src="/v8/confirmed/bubble-tail.webp" alt=""/>
    </button>}
    {Object.entries(props).filter(([n])=>n!=="포포").map(([n,p])=><RoomItem props={props} shelf={shelf} edge={edge} name={n} position={p} key={n} editor={dress?undefined:editor}/>)}

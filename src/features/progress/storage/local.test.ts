@@ -2,12 +2,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { games } from "../../games";
 import { initialState, progress, recordRun } from "../model/progress";
-import { load, save } from "./local";
+import { load, readRoom, save, writeRoom } from "./local";
 
 const key = "seoul404:local-v9:1";
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 it("프로필 배경은 정해진 색과 줄인 사진만 복원하고 기존 기록은 그대로 둔다", () => {
@@ -23,7 +24,7 @@ it("프로필 배경은 정해진 색과 줄인 사진만 복원하고 기존 �
     expect(restored(value)).toBeUndefined();
 });
 
-it("저장된 프로필, 기지, 저장 장소와 게임 기록을 이어 쓴다", () => {
+it("종전 꾸미기만 비우고 프로필, 저장 장소와 게임 기록을 이어 쓴다", () => {
   const existing = {
     nickname: "포포",
     saved: ["tonkatsu"],
@@ -51,7 +52,7 @@ it("저장된 프로필, 기지, 저장 장소와 게임 기록을 이어 쓴다
   };
   localStorage.setItem(key, JSON.stringify(existing));
   const state = load();
-  expect(state).toMatchObject(existing);
+  expect(state).toMatchObject({ ...existing, equipped: [] });
   expect(progress(state)).toMatchObject({ stars: 2, completed: 1, next: "1-2" });
   save(recordRun(state, games[0], "new", { stars: 3, score: 720, unit: "m" }));
   const updated = load();
@@ -181,4 +182,22 @@ it("새 저장 칸이 있으면 예전 저장 칸은 보지 않는다", () => {
   save(recordRun(initialState("포포"), games[0], "new", { stars: 1, score: 300, unit: "m" }));
   localStorage.setItem("seoul404:local-v8:1", JSON.stringify({ nickname: "옛이름", best: { "5-1": 3 } }));
   expect(load()).toMatchObject({ nickname: "포포", best: { "1-1": 1 } });
+});
+
+it("모드별 방은 탭에만 남고 새 세션에도 프로필과 게임 기록은 남는다", () => {
+  const state = { ...initialState(), best: { "1-1": 2 }, equipped: ["빈백"], room: { props: {}, popoDirection: 5 } };
+  save(state);
+  writeRoom(true, { equipped: ["딸기 리본"], room: { props: {}, popoDirection: 1 } });
+  expect(readRoom(true).equipped).toEqual(["딸기 리본"]);
+  expect(load().room).toEqual(state.room);
+  expect(load().equipped).toEqual(["빈백"]);
+  const durable = JSON.parse(localStorage.getItem(key)!);
+  expect(durable.room).toBeUndefined();
+  expect(durable.equipped).toEqual([]);
+  sessionStorage.clear();
+  expect(readRoom(true).equipped).toEqual([]);
+  expect(load().equipped).toEqual([]);
+  expect(load().room).toBeUndefined();
+  expect(load().best).toEqual(state.best);
+  expect(load().nickname).toBe(state.nickname);
 });
