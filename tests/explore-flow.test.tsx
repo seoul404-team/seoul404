@@ -407,3 +407,13 @@ it("맵에서 인트로를 다시 보고 돌아오며, 엔딩은 모두 깬 뒤�
   await setOpenAll(false);
   router.dispose();
 });
+
+it("자유 모드에서도 기지 포포는 프로필에서 선택한 색을 유지한다", async () => {
+  localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ color: 2, onboarded: true, gift: true }));
+  const router = await visit(paths.base);
+  await setOpenAll(true);
+  expect(document.querySelector(".rm-popo-neutral")?.closest("svg")?.getAttribute("color")).toBe("#ff3ba7");
+  await setOpenAll(false);
+  expect(document.querySelector(".rm-popo-neutral")?.closest("svg")?.getAttribute("color")).toBe("#ff3ba7");
+  router.dispose();
+});

@@ -53,6 +53,8 @@ function restore(raw: Partial<State>): State {
   const nickname = hasName ? raw.nickname : undefined;
   const defaults = initialState(nickname && !raw.nicknameEdited ? migrateGuestName(nickname) : nickname);
   const state = { ...defaults, ...raw, nickname: defaults.nickname };
+  // 이전 버전에서 영상 도중 종료한 경우 계정 선택부터 이어간다.
+  if (state.welcomeStep === "story") state.welcomeStep = state.onboarded || state.gift ? undefined : "guest";
   state.saved = strings(raw.saved);
   state.saveGroups = Array.isArray(raw.saveGroups) ? raw.saveGroups.filter(g =>
     g && typeof g.id === "string" && typeof g.name === "string" && g.name.trim() &&
@@ -164,10 +166,11 @@ export function load(): State {
       state.room = legacy.room;
       if (!state.equipped.length) state.equipped = legacy.equipped;
     }
-    if (raw && !legacy?.room && state.nickname === stored.nickname) return state;
+    if (raw && !legacy?.room && state.nickname === stored.nickname && stored.welcomeStep !== "story") return state;
 
     // 부분 저장본은 이름과 옮긴 방만 갱신하고 나머지 필드를 그대로 둔다.
     const next = raw ? { ...stored, nickname: state.nickname } : state;
+    if (stored?.welcomeStep === "story") next.welcomeStep = state.welcomeStep;
     if (legacy?.room) Object.assign(next, { room: state.room, equipped: state.equipped });
     if (save(next)) {
       try {
