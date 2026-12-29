@@ -176,3 +176,20 @@ it("프로필 이름을 편집하는 동안 다른 탭이 바꾼 색을 보존�
   expect(result.current.state).toMatchObject({ nickname: "내가 바꾼 이름", color });
   router.dispose();
 });
+
+it("강조색 위 글자는 어떤 포포를 골라도 읽을 수 있다", () => {
+  const light = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a: string, b: string) => {
+    const [low, high] = [light(a), light(b)].sort((x, y) => x - y);
+    return (high + 0.05) / (low + 0.05);
+  };
+  for (const { mark, marked, glow, onGlow, soft } of popoColors) {
+    expect(ratio(mark, marked)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(glow, onGlow)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(soft, "#1c1c1e")).toBeGreaterThanOrEqual(4.5);
+    // 어두운 카드 위에서도 강조 도형이 보인다.
+    expect(ratio(glow, "#1c1c1e")).toBeGreaterThanOrEqual(3);
+  }
+});

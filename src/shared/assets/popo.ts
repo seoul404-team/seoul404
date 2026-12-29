@@ -1,13 +1,15 @@
 import type { CSSProperties } from "react";
 
 // 저장된 색 번호 순서. 프로필의 색상 칩과 원화의 몸통, 귀, 발 그림자는 서로 다르다.
-// mark와 marked는 드래그한 글자의 바탕색과 글자색이다. 검정과 라임은 서로 뒤집고, 대비는 4.5:1 이상으로 고른다.
+// 앱의 강조색은 라임을 직접 쓰지 않고 아래 값으로 고른 포포를 따라간다.
+// soft는 연한 바탕, glow는 어두운 바탕 위의 강조색, onGlow는 그 위의 글자색, glowSide는 도트 버튼의 옆면이다.
+// mark와 marked는 드래그한 글자와 저장 버튼의 바탕색과 글자색이다. 검정과 라임은 서로 뒤집고, 대비는 4.5:1 이상으로 고른다.
 export const popoColors = [
-  { name: "검정", chip: "#272729", pencil: "#ffffff", body: "#000000", ears: "#d4fc4f", feet: "#383737", ink: "#1c1c1e", mark: "#d4fc4f", marked: "#1c1c1e" },
-  { name: "주황", chip: "#ff6f00", pencil: "#ffffff", body: "#ff6e00", ears: "#ffe44a", feet: "#d95015", ink: "#853400", mark: "#ff6f00", marked: "#000000" },
-  { name: "분홍", chip: "#ff3ba7", pencil: "#ffffff", body: "#ff3ba7", ears: "#ffa2d5", feet: "#b90a6b", ink: "#8b004e", mark: "#ff3ba7", marked: "#000000" },
-  { name: "라임", chip: "#d4fc4f", pencil: "#000000", body: "#d4fc4f", ears: "#1c1c1e", feet: "#b5d742", ink: "#425b00", mark: "#1c1c1e", marked: "#d4fc4f" },
-  { name: "보라", chip: "#893fff", pencil: "#ffffff", body: "#893fff", ears: "#ffe44a", feet: "#5d0ce0", ink: "#4f00ad", mark: "#893fff", marked: "#ffffff" },
+  { name: "검정", chip: "#272729", pencil: "#ffffff", body: "#000000", ears: "#d4fc4f", feet: "#383737", ink: "#1c1c1e", mark: "#d4fc4f", marked: "#1c1c1e", soft: "#eefeb9", glow: "#d4fc4f", onGlow: "#1c1c1e", glowSide: "#8cb31e" },
+  { name: "주황", chip: "#ff6f00", pencil: "#ffffff", body: "#ff6e00", ears: "#ffe44a", feet: "#d95015", ink: "#853400", mark: "#ff6f00", marked: "#000000", soft: "#ffc599", glow: "#ff6f00", onGlow: "#000000", glowSide: "#d95015" },
+  { name: "분홍", chip: "#ff3ba7", pencil: "#ffffff", body: "#ff3ba7", ears: "#ffa2d5", feet: "#b90a6b", ink: "#8b004e", mark: "#ff3ba7", marked: "#000000", soft: "#ffb1dc", glow: "#ff3ba7", onGlow: "#000000", glowSide: "#b90a6b" },
+  { name: "라임", chip: "#d4fc4f", pencil: "#000000", body: "#d4fc4f", ears: "#1c1c1e", feet: "#b5d742", ink: "#425b00", mark: "#1c1c1e", marked: "#d4fc4f", soft: "#eefeb9", glow: "#d4fc4f", onGlow: "#1c1c1e", glowSide: "#8cb31e" },
+  { name: "보라", chip: "#893fff", pencil: "#ffffff", body: "#893fff", ears: "#ffe44a", feet: "#5d0ce0", ink: "#4f00ad", mark: "#893fff", marked: "#ffffff", soft: "#d0b2ff", glow: "#893fff", onGlow: "#ffffff", glowSide: "#5d0ce0" },
 ];
 
 // 30 × 26도트 자세 여덟 칸: 0 앉기, 1 눈 감기, 3·4 달리기
@@ -15,13 +17,16 @@ export const popoSheet = (color: number) =>
   `/v8/explore/popo-${popoColors[color] ? color : 0}.webp`;
 
 export function popoTheme(index: number) {
-  const { chip, pencil, ink, mark, marked } = popoColors[index] ?? popoColors[0];
+  const { chip, pencil, ink, mark, marked, soft, glow, onGlow } = popoColors[index] ?? popoColors[0];
   return {
     "--popo-accent": chip,
     "--popo-ink": ink,
     "--popo-pencil": pencil,
     "--popo-mark": mark,
     "--popo-marked": marked,
+    "--popo-soft": soft,
+    "--popo-glow": glow,
+    "--popo-on-glow": onGlow,
   } as CSSProperties & Record<`--popo-${string}`, string>;
 }
 

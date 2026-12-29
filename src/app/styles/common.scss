@@ -104,7 +104,7 @@ a:active {
 // 테두리가 놓이는 주변 배경에 맞춰 포커스 색상을 상속한다.
 .pr-splash, .pr-film, .st-talk, .st-comic, .ga-intro,
 .rm-farewell, .rm-ending, .ga-explore header, .ga-explore:has(.ga-fog[data-night]) {
-  --focus-ring: var(--interaction-lime);
+  --focus-ring: var(--popo-glow, var(--interaction-lime));
 }
 .v-tabs, .st-box, .ga-list, .rm-dialog, .pr-bubble {
   --focus-ring: #000;

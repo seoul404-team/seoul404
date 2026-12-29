@@ -20,10 +20,11 @@ it("장소 상세에는 포포의 팁과 발바닥 저장 버튼이 나오고 �
   await screen.findByText("포포의 팁");
   expect(screen.queryByText("볼거리 · 전망대")).toBeNull();
   const save = screen.getByRole("button", { name: "저장하기" });
-  const outline = save.querySelector("img")!.src;
+  const outline = save.querySelector("i")!.style.maskImage;
+  expect(outline).toContain("data:image/svg+xml");
   fireEvent.click(save);
   expect(save.getAttribute("aria-pressed")).toBe("true");
-  expect(save.querySelector("img")!.src).not.toBe(outline);
+  expect(save.querySelector("i")!.style.maskImage).not.toBe(outline);
   expect(screen.queryByRole("button", { name: "장소 정보 닫기" })).toBeNull();
   router.dispose();
 });

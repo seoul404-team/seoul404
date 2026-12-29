@@ -39,7 +39,7 @@
   }
 
   &[aria-pressed="true"] > span {
-    outline: 2px solid $lime;
+    outline: 2px solid var(--popo-glow);
     outline-offset: 2px;
   }
 }

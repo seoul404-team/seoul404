@@ -49,13 +49,13 @@
 .save {
   position:absolute; top:0; right:0; width:44px; height:44px; display:grid; place-items:center;
   &::before { content:""; position:absolute; width:32px; height:32px; border-radius:50%; background:white; }
-  img { position:relative; width:16px; height:16px; }
+  > * { position:relative; width:16px; height:16px; }
 }
 .game {
   display:block; padding:22px 20px 20px; border-radius:20px; background:$ink; color:white;
   strong { display:block; @include title(18px, 25px); }
   small { display:block; margin-top:4px; font-size:14px; line-height:20px; color:#c7c7cc; }
-  b { display:grid; place-items:center; height:48px; border-radius:14px; background:#d4fc4f; color:#1c1c1e; font-size:15px; font-weight:600; }
+  b { display:grid; place-items:center; height:48px; border-radius:14px; background:var(--popo-glow); color:var(--popo-on-glow); font-size:15px; font-weight:600; }
 }
 .secrets {
   display:flex; gap:8px; margin:18px 0;

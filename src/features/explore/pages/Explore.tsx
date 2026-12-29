@@ -199,9 +199,9 @@ export function Explore() {
                     openGame(g);
                   }}
                 >
-                  <img src={stagePicture(g.code, kind)} alt="" />
+                  <img src={stagePicture(g.code, kind, false, state.color)} alt="" />
                   {selected === g && (
-                    <img className="ga-ring" src={stagePicture(g.code, kind, true)} alt="" />
+                    <img className="ga-ring" src={stagePicture(g.code, kind, true, state.color)} alt="" />
                   )}
                   {!blocked && (
                     <span className="ga-stage-stars">
