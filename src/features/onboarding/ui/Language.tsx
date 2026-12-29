@@ -20,7 +20,7 @@ export function Language({ next, covered }: Props) {
       className={next ? "pr-welcome pr-lang" : "pr-settings pr-lang"}
       data-node-id={next ? "3188:16021" : "3188:14049"}
     >
-      <LocaleFonts lang={copy.lang} />
+      {!next && <LocaleFonts lang={copy.lang} />}
       {next ? (
         <>
           <button className="pr-skip" onClick={next}>

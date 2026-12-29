@@ -21,6 +21,14 @@ $line: #d1d1d4;
   h1, h2, h3 { font-family: "Paperlogy Welcome", var(--font-title); }
 }
 
+// 언어 선택은 이미 받은 글자로 바로 그린다. 나머지 언어 파일은 다음 화면용이다.
+:is(.pr-welcome, .pr-film) :lang(ja) {
+  --locale-font: "Welcome JP", "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif;
+}
+:is(.pr-welcome, .pr-film) :lang(zh) {
+  --locale-font: "Welcome SC", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
+}
+
 // 프로토타입의 등장·선물 동작을 복원하고 야경은 3732:85100의 자동 전환에 맞춘다.
 @media (prefers-reduced-motion: no-preference) {
   .pr-gift > img { animation: pr-hop 1.25s ease-in-out infinite; }

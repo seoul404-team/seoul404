@@ -17,13 +17,12 @@ import { Entry } from "./Entry";
 
 const night = "/v8/onboarding/intro-night.webp";
 const stretch = "/v8/profile/stretch.svg";
-const guestArt = [stretch, "/v8/profile/Kakao.svg", "/v8/profile/Google.svg", "/v8/profile/Apple.svg"];
 const dance = "/v8/profile/dance.svg";
 const ticket = "/v8/room/ticket.webp";
 
 function preloadWelcome(step?: string) {
   if (step !== "guest") {
-    for (const src of guestArt) preload(src, { as: "image", fetchPriority: "low" });
+    preload(stretch, { as: "image", fetchPriority: "low" });
   }
   preload(dance, { as: "image", fetchPriority: "low" });
   preload(ticket, { as: "image", fetchPriority: "low" });
@@ -79,8 +78,8 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const preparing = !replay && (step === "story" || step === "guest" || step === "gift");
   useEffect(() => {
     if (!preparing) return;
-    prepareDiscovery(state.language);
-  }, [preparing, state.language]);
+    prepareDiscovery();
+  }, [preparing]);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
