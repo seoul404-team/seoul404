@@ -63,6 +63,7 @@ function restore(raw: Partial<State>): State {
     return typeof group === "string" ? [[id, group]] : [];
   }));
   state.equipped = strings(raw.equipped);
+  if (raw.hiddenColor !== true) delete state.hiddenColor;
   if (!isPopoBackground(raw.background)) delete state.background;
 
   const viewable = (chapter: unknown) =>
@@ -86,12 +87,17 @@ function restore(raw: Partial<State>): State {
   // 게임은 어떤 순서로도 할 수 있으므로 건너뛴 기록도 그대로 둔다.
   state.plays = {};
   state.highs = {};
+  const feats: Record<string, number> = {};
   for (const code of gameCodes) {
     const plays = raw.plays?.[code];
     const high = raw.highs?.[code];
     if (plays !== undefined && Number.isSafeInteger(plays) && plays >= 0) state.plays[code] = plays;
     if (high !== undefined && Number.isSafeInteger(high) && high >= 0) state.highs[code] = high;
+    const count = raw.feats?.[code];
+    if (count !== undefined && Number.isSafeInteger(count) && count > 0) feats[code] = count;
   }
+  if (Object.keys(feats).length) state.feats = feats;
+  else delete state.feats;
   state.runs = Array.isArray(raw.runs)
     ? raw.runs
         .filter(
@@ -115,7 +121,7 @@ function restore(raw: Partial<State>): State {
 }
 
 function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<State> {
-  const { best, plays, highs, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
+  const { best, plays, highs, feats, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
   return profile;
 }
 

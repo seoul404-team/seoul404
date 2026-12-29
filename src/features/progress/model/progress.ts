@@ -1,6 +1,6 @@
 import { guestName } from "./guestName";
 import { chapters, gameByCode, games, type Game } from "../../games";
-import { type Run, type Score, type State } from "./types";
+import { type Outcome, type Run, type State } from "./types";
 
 export const defaultPreferences = { language: "한국어", country: "" };
 
@@ -65,7 +65,7 @@ export function viewChapter(state: State, chapter: number): State {
   return { ...state, viewedChapters: [...(state.viewedChapters ?? []), chapter] };
 }
 
-export function recordRun(state: State, game: Game, id: string, result: Score): State {
+export function recordRun(state: State, game: Game, id: string, { feats = 0, ...result }: Outcome): State {
   if (!gameByCode(game.code) || state.runs.some((r) => r.id === id)) return state;
   if (
     !Number.isInteger(result.stars) ||
@@ -84,6 +84,7 @@ export function recordRun(state: State, game: Game, id: string, result: Score): 
     best: { ...state.best, [code]: (state.best[code] ?? 0) + delta },
     plays: { ...state.plays, [code]: (state.plays[code] ?? 0) + 1 },
     highs: { ...state.highs, [code]: Math.max(result.score, state.highs[code] ?? 0) },
+    ...(feats > 0 ? { feats: { ...state.feats, [code]: (state.feats?.[code] ?? 0) + feats } } : {}),
   };
   const { stars, stamps, completed } = progress(updated);
   const run: Run = {

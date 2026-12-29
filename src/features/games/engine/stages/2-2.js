@@ -158,6 +158,7 @@ Object.assign(IM, {
         if (i >= seq.length) {
           add(150);
           bowl++;
+          feat();
           msg = 1.5;
           mood.t = 1.5;
           pop("한 그릇 완성!", W / 2, H * 0.3, YEL, TALL);

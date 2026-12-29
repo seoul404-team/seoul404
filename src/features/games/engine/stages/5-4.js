@@ -367,6 +367,7 @@ Object.assign(IM, {
       ph = "fly";
       tt = 0;
       cn++;
+      feat();
       co = { x0: W / 2, y0: VH - 50, x1: ax, y1: wb() - (wb() - wy()) * pw };
       beep(700, 1300, 0.3, "triangle", 0.08);
     },

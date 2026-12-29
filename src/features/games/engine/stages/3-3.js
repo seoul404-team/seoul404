@@ -554,7 +554,10 @@ Object.assign(IM, {
           shake = 1;
           bad();
           pop("아야!", 80, gy() - 100, BAD);
-          if (life <= 0) return end();
+          if (life <= 0) {
+            feat();
+            return end();
+          }
         }
       }
       ob = ob.filter((b) => b.x > -60 && !b.dead && !(b.f > 1.2));

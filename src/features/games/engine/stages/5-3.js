@@ -248,6 +248,7 @@
             if (life <= 0) return end();
           } else {
             combo++;
+            feat();
             hun = Math.min(100, hun + 11);
             const tw = o.k === today ? 2 : 1,
               m = (1 + Math.min(4, Math.floor(combo / 5))) * tw;

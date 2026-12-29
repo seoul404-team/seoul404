@@ -15,7 +15,7 @@ export function isPendingSetting(key: string | null): key is string {
 function valid(field: Field, value: unknown) {
   switch (field) {
     case "sound": case "location": case "nicknameEdited": return typeof value === "boolean";
-    case "color": return Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 4;
+    case "color": return Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 5;
     case "background": return value === null || isPopoBackground(value);
     case "trip": return value === null || (!!value && typeof value === "object" &&
       "start" in value && typeof value.start === "string" && "end" in value && typeof value.end === "string");

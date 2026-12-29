@@ -373,7 +373,10 @@ Object.assign(IM, {
         else if (P.h < 0.25) return this.die("풍덩!");
         if (P.x < -10 || P.x > W + 10) this.die("풍덩!");
       } else if (o.t === "road" && P.h < 0.5 && o.c.some((c) => Math.abs(c.x - P.x) < c.w / 2 + 11))
-        this.die("빵빵!");
+        {
+          if (!(dead > 0 || inv > 0)) feat();
+          this.die("빵빵!");
+        }
     },
     draw() {
       const s = cv.width / W,

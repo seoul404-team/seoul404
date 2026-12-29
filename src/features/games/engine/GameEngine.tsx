@@ -2,12 +2,16 @@ import { KeyboardGuide, validControls, type Controls } from "./KeyboardGuide";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ScreenLoadError } from "../../../shared/navigation/screen";
 
-type Result = { stars: number; score: number; unit: string; preview?: string };
+type Result = { stars: number; score: number; unit: string; feats?: number; preview?: string };
 
 export function validPreview(value: unknown): value is string {
   return typeof value === "string" && value.length <= 350000 &&
     /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
+
+// 한 판에서 셀 수 있는 값을 넘으면 잘못된 값으로 보고 버린다.
+export const validFeats = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && Number(value) > 0 && Number(value) <= 100_000;
 
 type GameEngineProps = {
   code: string;
@@ -106,7 +110,7 @@ function Stage({
         if (!validResult(message)) return fail();
         const { stars, score, unit } = message;
         closed = true;
-        finish({ stars, score, unit, ...(validPreview(message.preview) ? { preview: message.preview } : {}) });
+        finish({ stars, score, unit, ...(validFeats(message.feats) ? { feats: message.feats } : {}), ...(validPreview(message.preview) ? { preview: message.preview } : {}) });
       } else if (message.type === "arcade:controls") {
         setReady(true);
         if (validControls(message)) setControls(message);
@@ -127,7 +131,7 @@ function Stage({
           hold: held,
           safeTop: safeTop(),
           colorIndex:
-            Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex <= 4 ? colorIndex : 0,
+            Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex <= 5 ? colorIndex : 0,
           sound,
           bestScore: Number.isSafeInteger(bestScore) ? bestScore : 0,
         }),

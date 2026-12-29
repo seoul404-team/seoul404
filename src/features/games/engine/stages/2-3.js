@@ -258,6 +258,7 @@ Object.assign(IM, {
     press() {
       if (dead) return;
       this.go = 1;
+      feat();
       vy = -330;
       beep(600, 800, 0.05, "triangle", 0.06);
     },

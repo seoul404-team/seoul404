@@ -126,6 +126,7 @@ Object.assign(IM, {
             inv = HITT;
             shake = 1;
             bad();
+            feat();
             pop("쿵!", px, cy - 50, BAD, MID);
             if (life <= 0) return end();
           }
