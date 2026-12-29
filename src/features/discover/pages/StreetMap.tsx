@@ -78,7 +78,7 @@ export function StreetMap() {
     <section lang={lang} className="osm-map" aria-label={tr("실제 지도")}>
       {selected && !points && !failed ? (
         <header>
-          <button aria-label={backText} onClick={back}><LineIcon name="chevron-right" size={20} /></button>
+          <button aria-label={backText} onClick={back}><LineIcon name="chevron-left" /></button>
           <h1>{tr(selected.name)}</h1>
           <span role="status">{tr("위치 확인 중")}</span>
         </header>
@@ -88,7 +88,7 @@ export function StreetMap() {
       {failed && (
         <div className="osm-issue" role="alert">
           {tr("장소 위치를 불러오지 못했어요")}
-          <button onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>{tr("위치 다시 시도")}</button>
+          <button className="v-retry" onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>{tr("위치 다시 시도")}</button>
         </div>
       )}
     </section>
@@ -186,7 +186,7 @@ function MapView({ selected, center, points, history }: {
         )}
       </div>
       <header inert={modal}>
-        <button aria-label={backText} onClick={back}><LineIcon name="chevron-right" size={20} /></button>
+        <button aria-label={backText} onClick={back}><LineIcon name="chevron-left" /></button>
         <div>
           <h1>{tr(center && selected ? selected.name : "실제 지도")}</h1>
           {selected && points && !center && !fix && (
@@ -209,8 +209,8 @@ function MapView({ selected, center, points, history }: {
           {tr(center ? "장소로 돌아가기" : "서울 중심")}
         </button>
         <div>
-          <button aria-label={tr("확대")} disabled={view.zoom === maxZoom} onClick={() => zoom(1)}>+</button>
-          <button aria-label={tr("축소")} disabled={view.zoom <= minZoomFor(size)} onClick={() => zoom(-1)}>−</button>
+          <button aria-label={tr("확대")} disabled={view.zoom === maxZoom} onClick={() => zoom(1)}><LineIcon name="plus" /></button>
+          <button aria-label={tr("축소")} disabled={view.zoom <= minZoomFor(size)} onClick={() => zoom(-1)}><LineIcon name="minus" /></button>
           <button aria-label={tr("내 위치")} aria-haspopup="dialog" onClick={() => { choose(); setFix(undefined); setOutside(false); setAsking(true); }}>
             <LineIcon name="locate-fixed" />
           </button>

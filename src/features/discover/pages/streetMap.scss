@@ -3,7 +3,7 @@
   height: 100%;
   overflow: hidden;
   background: #fff;
-  .osm-actions button, > header, .osm-issue, .osm-issue button {
+  .osm-actions button, > header, .osm-issue {
     background: white;
     border-radius: 14px;
     box-shadow: 0 2px 8px #16181d18, inset 0 0 0 1px #0002;
@@ -24,7 +24,6 @@
       place-items: center;
       width: 44px;
       height: 44px;
-      transform: rotate(180deg);
       box-shadow: none;
     }
     > span { margin-left: auto; font-size: 13px; color: #535359; }
@@ -89,9 +88,9 @@
     font-size: 14px;
     font-weight: 600;
     pointer-events: auto;
-    &:disabled { color: #aaa; }
+    &:disabled { color: #aaa; .line-icon { opacity: .35; } }
   }
-  div button { width: 46px; padding: 0; font-size: 24px; }
+  div button { width: 46px; padding: 0; }
 }
 .osm-issue {
   position: absolute;
@@ -102,7 +101,6 @@
   align-items: center;
   padding: 6px 8px 6px 16px;
   font-size: 14px;
-  button { padding: 12px; font-weight: 600; }
   &[role="alert"] { inset: auto 24px 308px; }
 }
 

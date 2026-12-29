@@ -624,6 +624,8 @@
       x.fillStyle = "#8fb8e0";
       x.fillRect(0, 0, W, VH);
       const sc = (t) => {
+        /* 그림보다 위는 그림 맨 윗줄을 이어 그림 */
+        if (BG.naturalWidth) x.drawImage(BG, t * 215, 0, 215, 1, 0, (cy - 332) * DOT, W, 61 * DOT);
         spr(BG, t * 215, 215, 162, 0, cy - 272);
         spr(TB, t * 215, 215, 380, 0, cy - 110);
       };

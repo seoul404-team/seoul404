@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { groupShapes, type SaveGroup, useGameStore } from "../../progress";
@@ -49,7 +50,7 @@ export function SaveGroups({ placeId, close, done }: {
             <button key={g.id} aria-pressed={!!current && current.id === g.id} onClick={() => choose(g)}>
               <Shape shape={g.shape} />
               <span><strong>{tr(g.name)}</strong>{" "}<small>{state.saved.filter(id => saved(id) && groupFor(id).id === g.id).length}{tr("곳")}</small></span>
-              <b aria-hidden="true">{current && current.id === g.id ? "✓" : "+"}</b>
+              <b aria-hidden="true"><LineIcon name={current && current.id === g.id ? "check" : "plus"} /></b>
             </button>
           ))}
         </div>
@@ -64,12 +65,12 @@ export function SaveGroups({ placeId, close, done }: {
       }}>
         <h2>{tr("새 그룹")}</h2>
         <button type="button" className="sm-close" aria-label={tr("그룹 목록으로")} onClick={dismiss}>
-          <img src={mapIcon("close")} alt="" />
+          <LineIcon name="close" />
         </button>
         <Shape shape={shape} />
         <label>
           <input autoFocus aria-label={tr("그룹 이름")} placeholder={tr("그룹 이름")} value={name} maxLength={20} required onChange={e => setName(e.target.value)} />
-          {name && <button type="button" aria-label={tr("이름 지우기")} onClick={() => setName("")}>×</button>}
+          {name && <button type="button" aria-label={tr("이름 지우기")} onClick={() => setName("")}><LineIcon name="close" size={16} /></button>}
           {name.length}/20
         </label>
         {duplicate && <small role="alert">{tr("같은 이름의 그룹이 있어요")}</small>}

@@ -5,7 +5,7 @@ import { type Film, type Score, type State } from "./model/types";
 import { completedVisit, load, save, watchCompletedVisit } from "./storage/local";
 
 let current = load();
-// "전부 열기"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
+// "자유 모드"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
 const progressKeys = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
@@ -92,6 +92,12 @@ export function seeStory(kind: "talked" | "watched", chapter: number) {
 export function seeFilm(film: Film) {
   const seen = shown.films ?? [];
   if (!seen.includes(film)) update({ films: [...seen, film] });
+}
+
+// 진행이 아니라 안내를 봤는지만 남기므로 "자유 모드"를 켠 동안에도 저장한다.
+export function seeGuide(code: string) {
+  const seen = shown.guided ?? [];
+  if (!seen.includes(code)) update({ guided: [...seen, code] });
 }
 
 export function setOpenAll(value: boolean) {

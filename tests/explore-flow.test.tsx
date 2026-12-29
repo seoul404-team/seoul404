@@ -130,12 +130,12 @@ it("처음에는 남산만 열리고, 남산을 모두 깨면 망원동 안개�
   router.dispose();
 });
 
-it("전부 열기를 켜면 모두 열리고, 끄면 저장한 기록 그대로 돌아온다", async () => {
+it("자유 모드를 켜면 모두 열리고, 끄면 저장한 기록 그대로 돌아온다", async () => {
   const { finish, useGameStore } = await import("../src/features/progress");
   finish(games[0], "mine", { stars: 2, score: 500, unit: "m" });
   const router = await visit(paths.exploration);
   const before = saved();
-  const toggle = screen.getByRole("switch", { name: "전부 열기", checked: false });
+  const toggle = screen.getByRole("switch", { name: "자유 모드", checked: false });
   fireEvent.click(getPoint(6));
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-checked")).toBe("true");
@@ -163,7 +163,7 @@ it("전부 열기를 켜면 모두 열리고, 끄면 저장한 기록 그대로 
   router.dispose();
 });
 
-it("맵에서 전부 열기를 끄면 고른 게임도 열린 동네로 돌아온다", async () => {
+it("맵에서 자유 모드를 끄면 고른 게임도 열린 동네로 돌아온다", async () => {
   await setOpenAll(true);
   const router = await visit(paths.exploration, { code: "5-4" });
   expect(getPoint(15).getAttribute("aria-pressed")).toBe("true");
@@ -213,7 +213,7 @@ it.each([href.tutorial("2-1"), href.play("2-3"), href.play("5-4"), paths.explora
   },
 );
 
-it("전부 열기를 켜면 앞 게임을 깨지 않아도 뒤쪽 게임으로 바로 들어간다", async () => {
+it("자유 모드를 켜면 앞 게임을 깨지 않아도 뒤쪽 게임으로 바로 들어간다", async () => {
   await setOpenAll(true);
   const router = await visit(href.tutorial("5-4"));
   await act(async () => {});

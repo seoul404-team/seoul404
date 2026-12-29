@@ -3,7 +3,7 @@
 }
 // 마우스를 쓰고, 게임 화면 오른쪽에 안내판이 다 들어갈 만큼 넓을 때만 보인다.
 @media (hover: hover) and (pointer: fine) and (min-width: 62rem) {
-  // 화면 가운데에 두고, 창이 낮으면 위쪽의 "전부 열기" 상자(높이 약 125px) 바로 아래에서 시작한다.
+  // 화면 가운데에 두고, 창이 낮으면 위쪽의 "자유 모드" 상자(높이 약 125px) 바로 아래에서 시작한다.
   .ga-keys {
     --below-toggle: calc(50% - var(--app-height) / 2 + 180px);
     display: flex;

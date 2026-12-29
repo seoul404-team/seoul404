@@ -71,7 +71,7 @@ export function Collection() {
   return (
     <div lang={lang} className="rm-page rm-collection" data-node-id={showCards ? completed ? "3188:13524" : "3645:19926" : "3673:23342"}>
       <h1>
-        <button aria-label={backLabel} className="rm-book-back" onClick={back}><LineIcon name="chevron-right" size={20} /></button>
+        <button aria-label={backLabel} className="rm-book-back" onClick={back}><LineIcon name="chevron-left" /></button>
         {showCards ? t("explore") : t("book")}
         <small>{count} / {showCards ? cardCount : awards.length}</small>
       </h1>

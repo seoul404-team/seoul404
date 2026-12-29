@@ -88,18 +88,6 @@
     background: inherit;
     padding-bottom: $space-card;
   }
-  .v-header {
-    h1 {
-      margin-left: -2px;
-    }
-    button span {
-      width: 24px;
-      height: 24px;
-      border: 0;
-      transform: none;
-      background: url("/v8/travel/seoul-back.svg");
-    }
-  }
   .tv-filters {
     gap: 4px;
     > a {
@@ -119,14 +107,6 @@
     overflow: hidden;
     > img[data-art="/v8/travel/market.webp"] {
       object-position: center -372px;
-    }
-    > button,
-    > a {
-      border: none;
-      background: url("/v8/travel/district-button.svg");
-    }
-    > button img {
-      content: url("/v8/travel/seoul-back.svg");
     }
   }
   .tv-surface {

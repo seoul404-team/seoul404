@@ -108,3 +108,21 @@ it("게임이 보낸 조작 안내를 화면 틀 바깥에 보여주고 게임�
   unmount();
   expect(screen.queryByLabelText("키보드 안내")).toBeNull();
 });
+
+it("안내를 다 보면 바깥에 알리고, 본 기록이 바뀌어도 하던 판을 다시 불러오지 않는다", async () => {
+  const guided = vi.fn();
+  const props = { code: "1-1", onFinish: vi.fn(), onExit: vi.fn(), onGuided: guided };
+  const { rerender } = render(<GameEngine {...props} showTutorial />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-1 미니게임");
+  const doc = frame.srcdoc;
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { code: "1-1", type: "arcade:guided" }, origin: "null", source: frame.contentWindow,
+    }));
+  });
+  expect(guided).toHaveBeenCalledOnce();
+  rerender(<GameEngine {...props} showTutorial={false} />);
+  await act(() => new Promise((done) => setTimeout(done, 50)));
+  expect(screen.getByTitle<HTMLIFrameElement>("1-1 미니게임")).toBe(frame);
+  expect(frame.srcdoc).toBe(doc);
+});

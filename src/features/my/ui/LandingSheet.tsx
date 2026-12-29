@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useState } from "react";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { popoTheme } from "../../../shared/assets/popo";
@@ -36,11 +37,11 @@ export function LandingSheet({ copy, start, color, select, close }: {
           <button type="button" onClick={() => pick("")} disabled={!picked}>{clear}</button>
         </header>
         <div className="pr-month">
-          <button type="button" disabled={offset < 12} aria-label={prevYear} onClick={() => move(-12)}>«</button>
-          <button type="button" disabled={!offset} aria-label={prevMonth} onClick={() => move(-1)}>‹</button>
+          <button type="button" disabled={offset < 12} aria-label={prevYear} onClick={() => move(-12)}><LineIcon name="chevrons-left" /></button>
+          <button type="button" disabled={!offset} aria-label={prevMonth} onClick={() => move(-1)}><LineIcon name="chevron-left" /></button>
           <strong aria-live="polite">{month.toLocaleDateString(copy.lang, { year: "numeric", month: "long" })}</strong>
-          <button type="button" disabled={offset === 9999 * 12 - 1} aria-label={nextMonth} onClick={() => move(1)}>›</button>
-          <button type="button" disabled={month.getFullYear() === 9999} aria-label={nextYear} onClick={() => move(12)}>»</button>
+          <button type="button" disabled={offset === 9999 * 12 - 1} aria-label={nextMonth} onClick={() => move(1)}><LineIcon name="chevron-right" /></button>
+          <button type="button" disabled={month.getFullYear() === 9999} aria-label={nextYear} onClick={() => move(12)}><LineIcon name="chevrons-right" /></button>
         </div>
         <div className="pr-days">
           {Array.from({ length: 7 }, (_, i) => <small key={i}>{weekday.format(new Date(2024, 0, 7 + i))}</small>)}

@@ -93,6 +93,7 @@
 .stars {
   position: relative;
   align-self: flex-start;
+  gap: 4px;
   padding: 6px 12px;
   border-radius: 16px;
   box-shadow: 0 2px 8px #20222826;
@@ -112,16 +113,15 @@
 .title, .title > * { letter-spacing: var(--tracking-title); }
 .title { font-family: var(--font-title); display: flex; align-items: center; justify-content: space-between; font-weight: 500; strong { font-size: 20px; line-height: 1; font-weight: 600; } }
 .milestones {
-  height: 22px;
+  height: 24px;
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  &::before, > span { position: absolute; content: ""; height: 3px; top: 10px; left: 11px; z-index: -1; }
-  &::before { right: 11px; background: #e5e5e7; }
-  > span { background: #f2c94c; max-width: calc(100% - 22px); }
-  img { width: 22px; height: 22px; image-rendering: pixelated; }
+  &::before, > span { position: absolute; content: ""; height: 3px; top: 11px; left: 12px; z-index: -1; }
+  &::before { right: 12px; background: #e5e5e7; }
+  > span { background: #f2c94c; max-width: calc(100% - 24px); }
 }
 .play {
   position: relative;
@@ -135,8 +135,9 @@
   gap: 10px;
   align-items: center;
   justify-content: space-between;
-  strong { font-size: 20px; font-weight: 600; }
-  span { flex-shrink: 1; background: white; color: #1c1c1e; font-size: 12px; padding: 4px 9px; border-radius: 9px; text-align: right; }
+  strong { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; }
+  strong :global(.line-icon) { filter: brightness(0) invert(1); }
+  > span { display: flex; align-items: center; gap: 2px; flex-shrink: 1; background: white; color: #1c1c1e; font-size: 12px; padding: 4px 9px; border-radius: 9px; text-align: right; }
 }
 
 @container (max-width: 23rem) {

@@ -15,20 +15,6 @@
     box-shadow: 0 0 0 200vmax rgb(0 0 0 / 60%);
   }
 
-  .pr-skip {
-    top: calc(max(48px, var(--safe-top)) + 12px);
-    right: 16px;
-    width: 84px;
-    height: 36px;
-    border-radius: 18px;
-    background: white;
-    box-shadow: inset 0 -3px 0 #e5e5e7;
-    padding-bottom: 3px;
-    color: #1c1c1e;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
   .pr-bubble:lang(ko) { word-break: keep-all; }
   .pr-bubble {
     top: auto;

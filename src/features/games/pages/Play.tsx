@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
 import { gameSecrets } from "../../places";
-import { finish, useGameStore } from "../../progress";
+import { finish, seeGuide, useGameStore } from "../../progress";
 import { gameByCode } from "../data/games";
 import { GameIntro } from "./GameIntro";
 import { GameEngine } from "../engine/GameEngine";
@@ -34,8 +34,9 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
     <GameEngine
       key={code + String(tutorial)}
       code={code}
-      // 안내는 한 판을 끝내기 전까지만 자동으로 띄운다. 그 뒤에는 일시정지의 '하는 법'으로 다시 본다.
-      showTutorial={tutorial && !state.plays[code]}
+      // 안내를 끝까지 보거나 건너뛰면 다시 띄우지 않는다. 그 뒤에는 일시정지의 물음표로 다시 본다.
+      showTutorial={tutorial && !state.plays[code] && !state.guided?.includes(code)}
+      onGuided={() => seeGuide(code)}
       colorIndex={state.color}
       sound={state.sound}
       bestScore={state.highs[code] ?? 0}

@@ -7,25 +7,10 @@
   .v-header {
     margin: 0 -24px;
   }
-  .v-header h1 {
-    left: 60px;
-    transform: none;
-  }
 }
 .rm-recovery {
   background: #303032;
   color: white;
-  .v-header {
-    padding: 58px 24px 0 18px;
-    h1 { font-size: 24px; }
-    > button span {
-      width: 24px;
-      height: 24px;
-      transform: none;
-      border: none;
-      background: url("./ui/icons/back.svg") center no-repeat;
-    }
-  }
   > strong {
     display: block;
     margin: $space-side 0 6px;

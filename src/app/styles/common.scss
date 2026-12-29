@@ -247,37 +247,76 @@ a:active {
   align-items: center;
   justify-content: space-between;
   height: 108px;
-  padding: max(44px, var(--safe-top)) 24px 0 12px;
+  padding: max(58px, var(--safe-top)) 24px 0 18px;
   flex: none;
   h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0 8px 0 -2px;
     font-weight: 700;
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1.4;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
     white-space: nowrap;
-    max-width: 72%;
     text-overflow: ellipsis;
     overflow: hidden;
   }
   > button {
+    flex: none;
     display: grid;
     width: 44px;
     height: 44px;
     place-items: center;
   }
-  > button span {
-    width: 14px;
-    height: 14px;
-    transform: rotate(-45deg);
-    border: solid currentColor;
-    border-width: 2.5px 0 0 2.5px;
-  }
   > div {
+    flex: none;
     font-size: 14px;
     font-weight: 600;
   }
+}
+// 뒤로가기 화살표. 어두운 화면에서도 글자와 같은 색이 되게 모양만 가져온다. 게임 안(games/engine/frame.html의 #gback)은 on-art와 같은 모양
+.v-back {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("../../shared/ui/icons/chevron-left.svg") center / contain no-repeat;
+  mask: url("../../shared/ui/icons/chevron-left.svg") center / contain no-repeat;
+}
+// 그림 위에서는 묻히지 않게 같은 모양을 굵게 쓴다.
+.v-back.on-art {
+  -webkit-mask-image: url("../../shared/ui/icons/chevron-left-bold.svg");
+  mask-image: url("../../shared/ui/icons/chevron-left-bold.svg");
+}
+// 안내, 컷씬, 대사, 영상의 SKIP. 게임 안 가이드(games/engine/frame.html의 #cskip)와 같은 모양과 자리
+.v-skip {
+  position: absolute;
+  z-index: 2;
+  top: max(21px, var(--safe-top));
+  right: 16px;
+  width: 84px;
+  height: 36px;
+  padding: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #1c1c1e;
+  // 흰 화면 위에서도 버튼이 보이게 옅은 테두리와 그림자를 둔다.
+  box-shadow: 0 0 0 1px #0000001a, 0 2px #0002;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: normal;
+  &::after { content: ""; position: absolute; inset: -6px -8px; }
+}
+// 화면 일부만 불러오지 못했을 때의 작은 "다시 시도". 화면 전체 오류에는 v-btn을 쓴다.
+.v-retry {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #1c1c1e;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
 }
 // V8 도형 컴포넌트 · 하단 내비 확정 (4046:142773).
 .v-tabs, .pr-tour .pr-tab-frame {

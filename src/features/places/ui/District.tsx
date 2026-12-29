@@ -1,8 +1,8 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
-import backIcon from "./icons/back.svg?inline";
 import { href, paths } from "../../../shared/navigation/paths";
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { areas, places } from "../data/catalog";
@@ -35,7 +35,7 @@ export function District({ area, fromPin = false, courseLink }: { area: string; 
   return (
     <article lang={lang} className={mangwon ? "tv-district seoul-mangwon" : "tv-district"} data-pin-district={compact || undefined}>
       {compact ? <header className="tv-pin-header">
-        <button aria-label={backText} onClick={back}><img src={backIcon} width={24} height={24} alt="" /></button>
+        <button aria-label={backText} onClick={back}><LineIcon name="chevron-left" /></button>
         <h1>{tr(title(area))}</h1>
         <Link to={href.districtPlaces(area)}>{count}</Link>
       </header> : <Cover area={area} />}

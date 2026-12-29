@@ -20,7 +20,7 @@ Object.assign(IM, {
           R = Math.round,
           t = R(b * k),
           e = R((b + h) * k);
-        if (e < 0 || t > cv.height) return;
+        if (e < -300 || t > cv.height) return; /* 화면 위쪽 빈자리에도 보인다 */
         x.globalAlpha = al;
         x.imageSmoothingEnabled = false;
         x.drawImage(im, u, v, 215, h, 0, t, cv.width, e - t);

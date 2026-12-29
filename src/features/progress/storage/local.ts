@@ -42,6 +42,7 @@ function restore(raw: Partial<State>): State {
       ? [...new Set(raw[seen].filter((c) => Number.isInteger(c) && c >= 1 && c <= chapters.length))]
       : [];
   if (raw.films) state.films = (["intro", "ending"] as const).filter((film) => strings(raw.films).includes(film));
+  if (raw.guided) state.guided = gameCodes.filter((code) => strings(raw.guided).includes(code));
   state.best = {};
   for (const code of gameCodes) {
     const stars = raw.best?.[code];

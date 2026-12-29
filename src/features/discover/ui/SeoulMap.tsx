@@ -275,7 +275,7 @@ export function SeoulMap({ filter }: { filter: string }) {
         <input type="search" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
           onFocus={startSearch} onClick={startSearch}
           onChange={e => { startSearch(); setQuery(e.target.value); }} />
-        {searching && <button aria-label={tr("검색 닫기")} onClick={resetSearch}>×</button>}
+        {searching && <button aria-label={tr("검색 닫기")} onClick={resetSearch}><LineIcon name="close" /></button>}
       </label>
       <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")}>
         {chips.map(f => <button key={f} aria-pressed={filter === f} disabled={reveal || !!state?.detail || lockOpen} onClick={e => {

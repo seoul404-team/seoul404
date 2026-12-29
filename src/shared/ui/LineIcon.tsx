@@ -9,18 +9,31 @@ const icons = import.meta.glob<string>("./icons/*.svg", {
 const frame = [24, 24] as const;
 const bounds = {
   search: [19.5, 19.5],
+  "chevron-left": frame,
   "chevron-right": frame,
   "locate-fixed": [21.5, 21.5],
   "map-pin": [17.5, 21.5],
   lock: frame,
   "lock-open": frame,
   list: frame,
+  close: frame,
+  check: frame,
+  plus: frame,
+  minus: frame,
+  undo: frame,
+  external: frame,
+  download: frame,
+  "chevrons-left": frame,
+  "chevrons-right": frame,
 } as const;
 
-export function LineIcon({ name, size = 24 }: { name: keyof typeof bounds; size?: number }) {
-  const [width, height] = bounds[name];
-  const scale = size / 24;
-  const src = icons[`./icons/${name}.svg`];
+// 크기는 24와 16 두 가지다. 줄이면 선이 얇아지므로 16은 같은 굵기(1.5)로 따로 그린 "-16" 그림을 쓴다.
+type Small = "chevron-right" | "chevron-down" | "play" | "map-pin" | "locate-fixed" | "lock" | "close" | "rotate" | "external";
+type Props = { name: keyof typeof bounds; size?: 24 } | { name: Small; size: 16 };
+
+export function LineIcon({ name, size = 24 }: Props) {
+  const [width, height] = size === 16 ? [16, 16] : bounds[name as keyof typeof bounds];
+  const src = icons[`./icons/${name}${size === 16 ? "-16" : ""}.svg`];
   return (
     <span
       aria-hidden="true"
@@ -32,8 +45,8 @@ export function LineIcon({ name, size = 24 }: { name: keyof typeof bounds; size?
         display: "inline-block",
         flexShrink: 0,
         backgroundImage: `url("${src}")`,
-        backgroundSize: `${width * scale}px ${height * scale}px`,
-        backgroundPosition: `center ${((24 - height) / 2) * scale}px`,
+        backgroundSize: `${width}px ${height}px`,
+        backgroundPosition: `center ${(size - height) / 2}px`,
         backgroundRepeat: "no-repeat",
       }}
     />

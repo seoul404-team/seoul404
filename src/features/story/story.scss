@@ -3,25 +3,11 @@
   z-index: 3;
   inset: 0;
 }
-.st-skip, .st-auto {
-  position: absolute;
-  z-index: 1;
-  top: max(21px, env(safe-area-inset-top));
-  height: 36px;
-  border-radius: 18px;
-  background: #fff;
-  color: #1c1c1e;
-  // 흰 컷씬 위에서도 버튼이 보이게 옅은 테두리와 그림자를 둔다.
-  box-shadow: 0 0 0 1px #0000001a, 0 2px #0002;
-  // 게임 가이드, 첫 안내의 SKIP과 같은 모양
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 700;
-  &::after { content: ""; position: absolute; inset: -6px -8px; }
-}
-.st-skip { right: 16px; width: 84px; padding: 0; }
-.st-auto {
+// 자동 넘기기는 SKIP(v-skip)과 같은 모양으로 왼쪽에 둔다.
+.v-skip.st-auto {
   left: 16px;
+  right: auto;
+  width: auto;
   padding: 0 15px;
   &[aria-pressed="true"] { background: #893fff; color: #fff; }
 }

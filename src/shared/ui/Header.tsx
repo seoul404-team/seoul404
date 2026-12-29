@@ -6,7 +6,7 @@ export function Header({ title, back, right, backLabel = "뒤로" }: { backLabel
   return (
     <header className="v-header">
       <button type="button" aria-label={backLabel} onClick={goBack}>
-        <span />
+        <span className="v-back" aria-hidden="true" />
       </button>
       <h1>{title}</h1>
       <div>{right}</div>

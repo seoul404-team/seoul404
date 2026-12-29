@@ -20,17 +20,6 @@
 .rm-farewell {
   // 영상이 뜨기 전에 마지막 장면이 먼저 보이지 않게 한다.
   > img:first-child { opacity: 0; }
-  button {
-    position: absolute;
-    top: 38px;
-    right: 10px;
-    z-index: 1;
-    padding: 14px;
-    font-size: 14px;
-    font-weight: 600;
-    // 흰 장면에서도 보이게 한다.
-    text-shadow: 0 0 3px #000c, 0 1px 4px #000c;
-  }
 }
 .rm-ending {
   justify-content: flex-end;
@@ -42,9 +31,8 @@
   > button {
     position: absolute;
     top: 38px;
-    left: 10px;
+    left: 18px;
     padding: 10px;
-    img { display: block; width: 24px; height: 24px; }
   }
   header {
     position: absolute;
@@ -189,10 +177,8 @@
     b {
       display: grid;
       place-items: center;
-      width: 32px;
-      height: 32px;
-      font-size: 19px;
-      font-weight: 400;
+      width: 36px;
+      height: 36px;
       border: 1px solid $gray;
       border-radius: 50%;
     }
