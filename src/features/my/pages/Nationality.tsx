@@ -8,7 +8,7 @@ import { useGameStore } from "../../progress";
 import { countryGroups, countryName } from "../data/countryNames";
 import { flagOffset } from "../data/countries";
 
-export function Nationality() {
+export function Nationality({ onClose }: { onClose?: () => void }) {
   const { state, update } = useGameStore();
   const t = myCopy(state.language);
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export function Nationality() {
     .filter((group) => group.names.length);
   return (
     <div lang={t.lang} className="pr-settings pr-country">
-      <Header backLabel={t.back} title={t.country} back={back} />
+      <Header backLabel={t.back} title={t.country} back={back} onBack={onClose} />
       <p>{t.countryHint}</p>
       <label>
         <LineIcon name="search" />
@@ -65,7 +65,8 @@ export function Nationality() {
         disabled={!selected}
         onClick={() => {
           update({ country: selected });
-          if (window.history.state?.idx > 0) navigate(-1);
+          if (onClose) onClose();
+          else if (window.history.state?.idx > 0) navigate(-1);
           else navigate(back, { replace: true });
         }}
       >
