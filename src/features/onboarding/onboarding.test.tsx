@@ -81,7 +81,7 @@ it("게스트 시작부터 첫 선물을 받고 발견 투어로 진입한다", 
   router.dispose();
 });
 
-it("로고를 바로 눌러도 언어 선택의 글꼴이 준비될 때까지 로고를 유지한다", async () => {
+it("로고를 누르면 관계없는 문서 글꼴이 로딩 중이어도 언어 선택을 조작한다", async () => {
   let loaded!: () => void;
   const fonts = { ready: new Promise<void>(resolve => { loaded = resolve; }), status: "loading" };
   Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
@@ -91,14 +91,12 @@ it("로고를 바로 눌러도 언어 선택의 글꼴이 준비될 때까지 �
     expect(choices.hasAttribute("inert")).toBe(true);
     expect(screen.queryByRole("button")).toBeNull();
     fireEvent.click(screen.getByAltText("SEOUL404"));
-    act(() => vi.advanceTimersByTime(500));
-    expect(screen.getByRole("status")).toBeTruthy();
-    expect(choices.hasAttribute("data-fonts-pending")).toBe(true);
-    await act(async () => { loaded(); await fonts.ready; });
+
     expect(screen.queryByRole("status")).toBeNull();
     expect(choices.hasAttribute("inert")).toBe(false);
     expect(choices.hasAttribute("data-fonts-pending")).toBe(false);
     expect(screen.getByRole("button", { name: "日本語" })).toBeTruthy();
+    await act(async () => { loaded(); await fonts.ready; });
     router.dispose();
   } finally {
     Reflect.deleteProperty(document, "fonts");

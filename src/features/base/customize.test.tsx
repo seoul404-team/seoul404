@@ -61,29 +61,19 @@ it("처음 꾸밀 때 노을 방을 보여 주고 저장 전에는 기록을 바
   router.dispose();
 });
 
-it("기지에서 현재 선택한 언어에 필요한 꾸미기 글꼴만 미리 준비한다", async () => {
-  const { result } = renderHook(useGameStore);
-  act(() => result.current.update({ ...initialState(), language: "English" }));
-  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
-  const loadFont = vi.fn().mockResolvedValue([]);
-  const fonts = { ready: Promise.resolve(), load: loadFont };
-  Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+it("글꼴 요청이 멈춰도 기지에서 꾸미기를 열고 X로 돌아갈 수 있다", async () => {
+  Object.defineProperty(document, "fonts", {
+    configurable: true,
+    value: { ready: new Promise(() => {}), load: vi.fn(() => new Promise(() => {})) },
+  });
   try {
-    render(<RouterProvider router={router} />);
-    await act(async () => { await fonts.ready; });
-    expect(loadFont).not.toHaveBeenCalled();
-    for (const [language, expected] of [
-      ["한국어", ['600 14px "Room Extra"']],
-      ["日本語", ['600 15px "Room JP"', '700 14px "Room JP"']],
-      ["中文", []], // 중국어 가변 글꼴은 기지와 꾸미기에서 같은 파일을 쓴다.
-    ] as const) {
-      loadFont.mockClear();
-      await act(async () => { result.current.update({ language }); });
-      expect(loadFont.mock.calls.flat()).toEqual(expected);
-    }
+    const router = await openEditor();
+    const close = document.querySelector<HTMLAnchorElement>('.rm-tools a[href="/base"]')!;
+    fireEvent.click(close);
+    expect(await screen.findByRole("heading", { name: "Ch.1 남산" })).toBeTruthy();
+    router.dispose();
   } finally {
     Reflect.deleteProperty(document, "fonts");
-    router.dispose();
   }
 });
 
