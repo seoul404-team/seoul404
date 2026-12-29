@@ -67,7 +67,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
     } });
   }
   const search = (patch: { area?: string; query?: string; type?: string }) => {
-    navigate(paths.guides, { replace: true, state: { area, type, query, ...patch } });
+    navigate(paths.guides, { replace: true, state: { area, type, query, discoveryOrigin: state?.discoveryOrigin, ...patch } });
   };
   const list = guides.filter(
     (g) =>

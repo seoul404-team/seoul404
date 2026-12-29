@@ -3,6 +3,7 @@ import { type AnimationEvent, type CSSProperties, useEffect, useLayoutEffect, us
 import { Link, useLocation, useNavigate } from "react-router";
 import { wakeSound } from "../../../shared/audio/sound";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
@@ -60,6 +61,7 @@ function FilmMark({ seen }: { seen?: boolean }) {
 
 export function Explore() {
   const { state: request } = useLocation();
+  const { origin, next: discoveryOrigin, onReturnLink } = useDiscoveryHistory();
   const navigate = useNavigate();
   const { state, stars, next, openChapter, canPlay, cleared, completed } = useGameStore();
   const current = gameByCode(next)!;
@@ -134,7 +136,7 @@ export function Explore() {
     setPanel("game");
     // 게임에서 뒤로 오면 방금 선택한 지점으로 돌아간다. 지점마다 방문 기록을 쌓지 않는다.
     if (request?.code !== game.code || request?.placeId || request?.gameId)
-      void navigate(paths.exploration, { replace: true, state: { code: game.code } });
+      void navigate(paths.exploration, { replace: true, state: { code: game.code, discoveryOrigin: origin } });
   }
   return (
     <section className="ga-explore" data-node-id={panel && panel !== "game" ? "3188:12409" : "3188:12355"}>
@@ -269,7 +271,8 @@ export function Explore() {
         </div>
       </div>
       <header>
-        <Link to={paths.base} aria-label="기지로">
+        <Link to={origin?.path ?? paths.base} aria-label={origin ? "발견으로" : "기지로"}
+          onClick={onReturnLink}>
           <span className="v-back on-art" />
         </Link>
         <h1 key={zone}>{chapters[zone - 1]}</h1>
@@ -277,7 +280,7 @@ export function Explore() {
           <Star size={24} alt="별" />
           {stars} / {maxStars}
         </span>
-        <Link to={paths.gameList} state={{ chapter: focused.chapter }} aria-label="목록">
+        <Link to={paths.gameList} state={{ chapter: focused.chapter, discoveryOrigin }} aria-label="목록">
           <img src="/v8/map-list.svg" alt="" />
         </Link>
       </header>
@@ -327,7 +330,7 @@ export function Explore() {
             <Stars count={state.best[selected.code] ?? 0} size={24} />
           </h2>
           <p>{selected.tip}</p>
-          <Link to={href.tutorial(selected.code)} state={{ from: paths.exploration }} className="v-btn">
+          <Link to={href.tutorial(selected.code)} state={{ from: paths.exploration, discoveryOrigin }} className="v-btn">
             게임하러 가기
           </Link>
         </article>

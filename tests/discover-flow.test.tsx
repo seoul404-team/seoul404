@@ -157,6 +157,19 @@ it("검색의 다섯 동네와 장소를 선택하면 같은 발견 지도에서
   router.dispose();
 });
 
+it("발견의 장소 태그 위에서 휠을 굴리면 선택을 바꾸지 않고 태그 줄만 가로로 이동한다", async () => {
+  const router = await visit(paths.discover);
+  const strip = await screen.findByLabelText("장소 필터");
+  const tag = within(strip).getByRole("button", { name: "먹거리" });
+  expect(fireEvent.wheel(tag, { deltaY: 80 })).toBe(false);
+  expect(strip.scrollLeft).toBe(80);
+  fireEvent.wheel(tag, { deltaY: -40 });
+  expect(strip.scrollLeft).toBe(40);
+  expect(tag.getAttribute("aria-pressed")).toBe("false");
+  expect(router.state.location.pathname).toBe(paths.discover);
+  router.dispose();
+});
+
 it("발견은 원형 아이콘을 강조하고 동네 필터는 2-13의 픽셀 그림과 선택 캡션을 사용한다", async () => {
   const router = await visit(paths.discover);
   fireEvent.click(search("남산").getByRole("button", { name: "남산 동네 보기" }));

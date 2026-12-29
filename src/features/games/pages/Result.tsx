@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { Unlock } from "../../base";
@@ -56,6 +57,7 @@ export function Result() {
   usePlaces();
   const { runId } = useParams();
   const location = useLocation();
+  const { origin: discoveryOrigin, onReturnLink } = useDiscoveryHistory();
   const { state, nextAfter, cleared, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
@@ -76,7 +78,7 @@ export function Result() {
   const nextGame = gameByCode(next)!;
   const secrets = gameSecrets(code);
   const requested = secrets.find(p => p.id === location.state?.secretPin);
-  const target = requested && { secretPin: requested.id };
+  const target = { secretPin: requested?.id, discoveryOrigin };
   const earned = secrets.filter(p =>
     requiredStars(p) > run.stars - run.delta && requiredStars(p) <= run.stars
   );
@@ -97,7 +99,9 @@ export function Result() {
     >
       {preview && <img className={styles.background} src={preview} alt="" />}
       <header className={styles.header}>
-        <Link to={paths.exploration} state={{ code }} replace aria-label="탐사 맵으로">
+        <Link to={discoveryOrigin?.path ?? paths.exploration} state={{ code }} replace
+          aria-label={discoveryOrigin ? "발견으로 돌아가기" : "탐사 맵으로"}
+          onClick={onReturnLink}>
           <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">
             <path d="M16.5 4.5 8 13l8.5 8.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </svg>
@@ -123,7 +127,7 @@ export function Result() {
         {win ? (
           <>
             <Link to={href.play(code)} state={target} replace>다시 플레이</Link>
-            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : run.first ? target : undefined} replace className={styles.primary} aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
+            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : run.first ? target : { discoveryOrigin }} replace className={styles.primary} aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
               {run.first && <NewBadge className={styles.badge} />}
               {primary.sub && <small>{primary.sub}</small>}
               {primary.next ? <span className={styles.next}>{primary.label}</span> : primary.label}
