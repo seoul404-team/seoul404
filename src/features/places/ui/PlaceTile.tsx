@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import type { Place } from "../data/catalog";
@@ -41,10 +41,11 @@ export function CardPhoto({ place, className = "", pixel = false }: { place: Pla
 }
 
 export function PlaceTile({ place, filter, showArea = false }: { place: Place; filter?: string; showArea?: boolean }) {
+  const { key } = useLocation();
   const { tr, unlockText } = useDiscoveryCopy();
   const { locked } = useTravel();
   const hidden = locked(place);
-  return <Link className={styles.tile} to={href.place(place.id)} state={{ filter }} data-place={place.id} data-locked={hidden}
+  return <Link className={styles.tile} to={href.place(place.id)} state={{ filter, listKey: hidden ? key : undefined }} data-place={place.id} data-locked={hidden}
     {...previewIntent(place, hidden)}>
     {hidden ? <span className={styles.locked}><Thumb place={place} locked /><i><LineIcon name="lock" size={16} /></i></span> :
       <CardPhoto place={place} className={styles.square} />}
