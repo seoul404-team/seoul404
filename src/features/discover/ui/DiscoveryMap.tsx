@@ -30,19 +30,19 @@ type Props = {
   illustrated: boolean;
   eligible: Set<string>;
   selected?: Place;
+  selectedGroup?: Place[];
   reveal: boolean;
   expanded: boolean;
   layout: ReturnType<typeof discoveryLayout>;
   sheet: number;
   blocked: boolean;
-  choose: (place: Place) => void;
-  showList: (places: Place[]) => void;
+  choose: (place: Place, pinGroup?: string[]) => void;
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, reveal, expanded, layout, sheet, blocked, choose, showList, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
-  const { view, size, controls, panned, panTo } = map;
+  const { view, size, controls, panned } = map;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
   const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
@@ -87,21 +87,17 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
           style.left >= 10 && style.left <= size.width - 10 && <button key={place.id} type="button"
           className={className} style={style} aria-label={label} aria-pressed={selected?.id === place.id}
           onClick={() => choose(place)}><span>{number}</span></button>} />}
-      {pins.map(({ places, left, top, label, icon }) => {
-        const place = places[0];
+      {pins.map(({ places: cluster, left, top, label, icon }) => {
+        const place = cluster[0];
         const current = selected?.id === place.id;
-        const needsList = !reveal && (places.length > 1 || !!place.game);
+        // 선택 표시가 커지면서 인접한 핀을 더 포함해도 숫자는 열린 카드 수에 맞춘다.
+        const places = current && selectedGroup ? selectedGroup : cluster;
+        const grouped = !reveal && places.length > 1;
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
           label={label} illustrated={illustrated} compact={!place.game && icon.width === 28} scale={place.game && !current ? icon.width / 40 : undefined} selected={current} reveal={reveal && current} locked={locked(place)}
           count={places.length}
-          groupHint={needsList ? fill("{} 목록", places.map(name).join(", ")) : undefined}
-          inactive={reveal && !current} choose={() => {
-            if (!needsList) return choose(place);
-            gps.stop();
-            const point = points.get(place.id);
-            if (point) panTo(point);
-            showList(places);
-          }} />;
+          groupHint={grouped ? fill("{} 목록", places.map(name).join(", ")) : undefined}
+          inactive={reveal && !current} choose={() => choose(place, grouped ? places.map(p => p.id) : undefined)} />;
       })}
     </div>
     {showContext && <div className="sm-map-context">

@@ -46,7 +46,7 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, com
   return (
     <button className="sm-pin" inert={inactive} style={{ left, top, "--pin-scale": scale } as CSSProperties} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
       data-illustrated={illustrated} data-pin-category={category}
-      aria-haspopup={groupHint ? "dialog" : undefined} aria-description={groupHint ?? (group ? tr("저장됨") : undefined)}
+      aria-haspopup={groupHint || locked ? "dialog" : undefined} aria-description={groupHint ?? (group ? tr("저장됨") : undefined)}
       data-active={activeCategory}
       data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · " + tr("잠김") : name}
       aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id, { gallery: count === 1 })}>

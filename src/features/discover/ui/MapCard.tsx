@@ -17,8 +17,9 @@ function openingLabel(place: Place, tr: (text: string) => string, hoursText: (te
     ? tr(starts[0] + "에 열어요") : hoursText(hours);
 }
 
-export function MapCard({ place, reveal, close, expand, distance, steps }: {
+export function MapCard({ place, reveal, close, expand, distance, steps, inline }: {
   place: Place; reveal: boolean; close: () => void; expand: () => void; distance?: string;
+  inline?: boolean;
   steps?: ReturnType<typeof usePlaceSheet>;
 }) {
   const { tr, fill, hoursText } = useDiscoveryCopy();
@@ -42,6 +43,9 @@ export function MapCard({ place, reveal, close, expand, distance, steps }: {
     const timer = setTimeout(() => setMessage(""), 4000);
     return () => clearTimeout(timer);
   }, [message]);
+  if (hidden && inline) return <article className="tv-lock" aria-label={label}>
+    <PlaceLockContent place={place} locationShown />
+  </article>;
   if (hidden) return <>
     <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label={tr("지도로 돌아가기")} onClick={close} />
     <article className="sm-card sm-locked-card tv-lock" data-step={steps?.step} {...sheetProps}
@@ -79,7 +83,7 @@ export function MapCard({ place, reveal, close, expand, distance, steps }: {
       <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">{tr("길찾기")}</a>}
   </footer>;
   const heading = <div className="sm-card-heading">
-    <button onClick={expand} data-sheet-grip={!reveal || undefined}>
+    <button onClick={expand} data-sheet-grip={!inline && !reveal || undefined}>
       <span>{tr(place.name)}</span><LineIcon name="chevron-right" size={16} />
     </button>
   </div>;
@@ -95,14 +99,17 @@ export function MapCard({ place, reveal, close, expand, distance, steps }: {
       <p>{tr(title(place.area))}</p>
       <p>{tr("새로 열린 곳이에요. 가는 법도 볼 수 있어요")}</p>
       {actions}
-    </article> : <article className="sm-card" data-step={steps?.step} {...sheetProps} aria-label={tr("장소 요약")}>
-      {grip}
-      <button className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
+    </article> : <article className={inline ? "sm-stack-card" : "sm-card"} data-step={steps?.step}
+      {...(inline ? {} : sheetProps)} aria-label={inline ? label : tr("장소 요약")}>
+      {!inline && <>
+        {grip}
+        <button className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
+      </>}
       <div className="sm-card-content" hidden={collapsed}>
         <div className="sm-card-intro">
           {heading}
-          <p data-sheet-grip><strong>{openingLabel(place, tr, hoursText)}</strong>{distance && <span>{place.hours && " · "}{tr("여기서")} {distance}</span>}</p>
-          <p data-sheet-grip>“{tr(caption ?? "")}”</p>
+          <p data-sheet-grip={!inline || undefined}><strong>{openingLabel(place, tr, hoursText)}</strong>{distance && <span>{place.hours && " · "}{tr("여기서")} {distance}</span>}</p>
+          <p data-sheet-grip={!inline || undefined}>“{tr(caption ?? "")}”</p>
         </div>
         <HorizontalScroll className="sm-gallery" role="region" aria-label={tr("장소 이미지")} tabIndex={0} wheel>
           <button className="sm-photo-expand" onClick={expand} aria-label={tr(place.name) + " " + tr("장소 정보 펼치기")}>
