@@ -109,9 +109,6 @@
       border-top: $border;
     }
   }
-  .v-btn + .v-btn {
-    margin-top: 12px;
-  }
 }
 .rm-loot {
   display: block;
@@ -146,46 +143,5 @@
     width: 10cqw;
     height: 44px;
     object-fit: contain;
-  }
-}
-.rm-share {
-  text-align: center;
-  > img {
-    width: min(300px, 84%);
-    border: $border;
-    border-radius: 20px;
-  }
-  > div {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 10.5%;
-    margin-top: 40px;
-    a,
-    button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      width: 29%;
-      aspect-ratio: 1;
-      border: $border;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      gap: 8px;
-    }
-    b {
-      display: grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      border: 1px solid $gray;
-      border-radius: 50%;
-    }
-  }
-  p {
-    font-size: 13px;
-    color: $gray;
-    padding: 18px;
   }
 }

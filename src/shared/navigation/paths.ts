@@ -39,13 +39,10 @@ export const paths = {
   emergency: "/my/emergency",
   nationality: "/my/nationality",
   language: "/my/language",
-  location: "/my/location",
-  account: "/my/account",
   intro: "/my/intro",
 
   ending: "/ending",
   recap: "/ending/recap",
-  share: "/ending/share",
 } as const;
 
 export type Page = keyof typeof paths;

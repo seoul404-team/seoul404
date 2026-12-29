@@ -14,7 +14,7 @@ import styles from "./Base.module.scss";
 export function Base() {
   const { state, stars, cleared, stamps, openAll } = useGameStore();
   const { copy, percent, hint, action, name, resume, finished } = useRecovery();
-  const { t, label } = copy;
+  const { t } = copy;
   const actions = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const { equipped, room } = roomSetup(state, stars, cleared, stamps, openAll);
@@ -60,9 +60,10 @@ export function Base() {
         <div className={styles.actions} ref={actions}>
           <Link className={styles.recovery} data-tour="recovery" to={paths.recovery}>
             <div className={styles.title}><span>{t("rate")}</span><strong>{percent}%</strong></div>
-            <div className={styles.milestones} aria-label={`${t("chapters")} ${stamps.length} / ${chapters.length}`}>
+            <div className={styles.milestones} role="img" aria-label={`${t("chapters")} ${stamps.length} / ${chapters.length}`}>
               <span style={{ transform: `scaleX(${progress})` }} />
-              {chapters.map((area, index) => <Star key={area} size={24} won={stamps.includes(index + 1)} alt={label(area) + " " + t(stamps.includes(index + 1) ? "done" : "todo")} />)}
+              {/* 어느 동네인지가 아니라 끝낸 동네 수다. 순서와 상관없이 왼쪽부터 켠다. */}
+              {chapters.map((area, index) => <Star key={area} size={24} won={index < stamps.length} />)}
             </div>
             <small>{hint}</small>
           </Link>

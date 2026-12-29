@@ -256,8 +256,7 @@ it("첫 안내에서 여행 날짜를 유지하고 기지에서 남산 기록을
   expect(await screen.findByText("서울 데이터 복구율")).toBeTruthy();
   expect(JSON.parse(localStorage.getItem(key)!).trip.start).toBe("2026-12-24");
   expect(screen.getByText("25%")).toBeTruthy();
-  expect(screen.getByLabelText("챕터 완료 1 / 5")).toBeTruthy();
-  expect(screen.getByAltText("남산 완료")).toBeTruthy();
+  expect(screen.getByRole("img", { name: "챕터 완료 1 / 5" })).toBeTruthy();
   await tour(...baseTour);
   await screen.findByText("4 / 4");
   expect(router.state.location.pathname).toBe(paths.my);

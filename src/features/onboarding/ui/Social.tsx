@@ -1,4 +1,3 @@
-import { common, languageKey } from "../../../shared/i18n";
 import { useGameStore } from "../../progress";
 import { welcomeCopy } from "../model/copy";
 
@@ -12,15 +11,15 @@ const providers = [
   { name: "Apple", icon: apple },
 ] as const;
 
-export function Social({ onContinue }: { onContinue?: () => void }) {
+export function Social({ onContinue }: { onContinue: () => void }) {
   const { state } = useGameStore();
   const copy = welcomeCopy(state.language);
   return (
-    <section className="pr-social" lang={onContinue && copy.lang}>
+    <section className="pr-social" lang={copy.lang}>
       {providers.map(({ name, icon }, index) => (
-        <button key={name} className="v-btn light" onClick={onContinue} disabled={!onContinue}>
+        <button key={name} className="v-btn light" onClick={onContinue}>
           <img width="20" height="20" alt="" src={icon} />
-          {onContinue ? copy.providers[index] : common[languageKey(state.language)].connect(name)}
+          {copy.providers[index]}
         </button>
       ))}
     </section>

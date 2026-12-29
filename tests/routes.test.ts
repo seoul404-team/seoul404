@@ -41,18 +41,15 @@ const entries: Record<Page, string> = {
   emergency: "/my/emergency",
   nationality: "/my/nationality",
   language: "/my/language",
-  location: "/my/location",
-  account: "/my/account",
   intro: "/my/intro",
   ending: "/ending",
   recap: "/ending/recap",
-  share: "/ending/share",
 };
 
 describe("V8 라우터", () => {
-  it("39개 경로를 각각 한 번만 등록한다", () => {
+  it("36개 경로를 각각 한 번만 등록한다", () => {
     const registered = routes[0].children!.map((r) => r.path).filter((p) => p && p !== "*");
-    expect(new Set(registered).size).toBe(39);
+    expect(new Set(registered).size).toBe(36);
     expect(registered.sort()).toEqual(Object.values(paths).sort());
   });
 

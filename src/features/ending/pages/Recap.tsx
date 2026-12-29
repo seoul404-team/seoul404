@@ -54,9 +54,6 @@ export function Recap() {
         ))}
         <span>{stamps.length} / 5</span>
       </Link>
-      <Link to={paths.share} className="v-btn">
-        이미지 카드로 만들기
-      </Link>
       <Link to={paths.base} className="v-btn light">
         기지로 돌아가기
       </Link>

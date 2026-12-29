@@ -10,7 +10,7 @@ import { useGameStore } from "../../progress";
 import { gameByCode, games } from "../data/games";
 import { resultTips } from "../data/resultTips";
 import { validPreview } from "../engine/GameEngine";
-import popo from "../engine/media/pause-popo.webp";
+import { MoodPopo } from "../../../shared/ui/MoodPopo";
 import { gameTitle, pointsToNextStar, starGoals } from "../model/game";
 import { DotTitle } from "../ui/DotTitle";
 import { NewBadge } from "../ui/NewBadge";
@@ -113,7 +113,7 @@ export function Result() {
       {win
         ? <img className={styles.rainbow} src={graphic("result-rainbow")} alt="" />
         : <div className={styles.rain}><img src={graphic("result-clouds")} alt="" /></div>}
-      <img className={styles.popo} src={win && run.stars < 3 ? popo : graphic(win ? "result-happy" : "result-sad")} alt={win ? "" : "속상한 포포"} />
+      <MoodPopo className={styles.popo} color={state.color} mood={!win ? "sad" : run.stars === 3 ? "happy" : "calm"} label={win ? undefined : "속상한 포포"} />
       <DotTitle className={styles.heading} word={win ? "CLEAR!" : "FAILED"} />
       <StarGauge goals={starGoals(code)} stars={run.stars} score={run.score} unit={run.unit} />
       <p className={styles.hint}>{recordHint}</p>

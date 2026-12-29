@@ -200,8 +200,7 @@ $line: #d1d1d4;
     background: white;
     transition: transform 0.2s;
   }
-  &[aria-checked="true"],
-  &[data-enabled="true"] {
+  &[aria-checked="true"] {
     background: $ink;
     &::after {
       transform: translateX(20px);
@@ -370,42 +369,6 @@ $line: #d1d1d4;
     margin-top: auto;
     font-size: 14px;
   }
-}
-.pr-location,
-.pr-status {
-  border: 1.5px solid $line;
-  padding: $space-inner;
-  border-radius: 20px;
-  display: grid;
-  gap: 4px;
-  align-content: center;
-}
-.pr-location {
-  margin-top: $space-side;
-  min-height: 76px;
-  .pr-switch {
-    grid-area: 1 / 2 / 3 / 3;
-    align-self: center;
-  }
-}
-.pr-status {
-  margin: $space-side 0 20px;
-  min-height: 96px;
-}
-.pr-account {
-  strong {
-    font-size: 15px;
-  }
-  p {
-    font-size: 13px;
-  }
-  .pr-social button {
-    font-size: 14px;
-    font-weight: 700;
-  }
-}
-.pr-position strong {
-  font-size: 14px;
 }
 .pr-social {
   display: grid;
