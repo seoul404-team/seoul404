@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { chapters, games, starsPerItem } from "../../games";
-import { useGameStore } from "../../progress";
+import { useAfterLocalSave, useGameStore } from "../../progress";
 import { baseCopy } from "../data/copy";
 import { art, shipArt } from "../data/studio";
 import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } from "../data/catalog";
@@ -51,6 +51,7 @@ export function Customize() {
   const copy = baseCopy(state.language);
   const { t, label } = copy;
   const nav = useNavigate();
+  const afterSave = useAfterLocalSave();
   const { state: incoming } = useLocation();
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
   const { owned, equipped, starter } = useMemo(() => roomSetup(state, stars, cleared, stamps), [state]);
@@ -217,7 +218,7 @@ export function Customize() {
           <button aria-pressed={!closet} onClick={()=>{if(closet)go(2)}}>{t("roomMode")}</button>
           <button aria-pressed={closet} onClick={()=>{if(!closet)go(10)}}>{t("closet")}</button>
           </div>
-          <button aria-label={copy.save} onClick={()=>{update({equipped:items,room});nav(paths.base,{replace:true})}}><span>{copy.save}</span></button>
+          <button aria-label={copy.save} onClick={()=>{update({equipped:items,room});afterSave(()=>nav(paths.base,{replace:true}))}}><span>{copy.save}</span></button>
         </div>
 
       </div>

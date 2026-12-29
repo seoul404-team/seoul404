@@ -24,15 +24,17 @@ export function useTravel() {
   const groups = [...defaultGroups, ...(state.saveGroups ?? [])];
   const groupFor = (id: string) => groups.find(g => g.id === state.savedIn?.[id]) ?? defaultGroups[0];
   function saveIn(id: string, group?: SaveGroup) {
-    const rest = state.saved.filter(key => key !== id);
-    const savedIn = { ...state.savedIn };
-    if (group) savedIn[id] = group.id;
-    else delete savedIn[id];
-    update({
-      saved: group ? [...rest, id] : rest,
-      savedIn,
-      ...(group && !groups.some(g => g.id === group.id)
-        ? { saveGroups: [...(state.saveGroups ?? []), group] } : {}),
+    update(latest => {
+      const rest = latest.saved.filter(key => key !== id);
+      const savedIn = { ...latest.savedIn };
+      if (group) savedIn[id] = group.id;
+      else delete savedIn[id];
+      const known = group && [...defaultGroups, ...(latest.saveGroups ?? [])].some(g => g.id === group.id);
+      return {
+        saved: group ? [...rest, id] : rest,
+        savedIn,
+        ...(group && !known ? { saveGroups: [...(latest.saveGroups ?? []), group] } : {}),
+      };
     });
   }
   const toggle = (id: string) => saveIn(id, saved(id) ? undefined : defaultGroups[0]);

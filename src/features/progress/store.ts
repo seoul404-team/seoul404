@@ -1,37 +1,54 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Game } from "../games";
 import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Score, type State } from "./model/types";
-import { completedVisit, load, save, watchCompletedVisit } from "./storage/local";
+import { load, readChangedState, save, storageKey, watchStoredState } from "./storage/local";
+import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
 
-let current = load();
+let committed = load();
+let journals = readPendingSettings();
+let current = applySettings(committed, journals);
 // "전부 열기"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
-const progressKeys = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
+const progressKeys: (keyof State)[] = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
 
 let stopWatching: (() => void) | undefined;
 
 function publish() {
-  shown = overlay ? { ...current, ...overlay } : current;
+  // 투어는 완료 기록을 쓴 뒤 닫아야 그 직후 다시 열어도 반복되지 않는다.
+  const visible = current.onboarded === committed.onboarded ? current : { ...current, onboarded: committed.onboarded };
+  shown = overlay ? { ...visible, ...overlay } : visible;
   snapshot = undefined;
   listeners.forEach((fn) => fn());
 }
 
-function syncVisit() {
-  if (current.onboarded) return;
-  const completed = completedVisit();
-  if (!completed) return;
-  current = completed;
+type Change = (state: State) => State;
+type Patch = Partial<State> | ((state: State) => Partial<State>);
+const pending: Change[] = [];
+let scheduled: Promise<boolean> | undefined;
+
+function sync() {
+  const stored = readChangedState();
+  const entries = readPendingSettings();
+  if (!stored && entries.length === journals.length && entries.every((e, i) => e.key === journals[i].key)) return;
+  if (stored) committed = stored;
+  journals = entries;
+  current = pending.reduce((state, change) => change(state), applySettings(committed, entries));
   publish();
+}
+
+function resume() {
+  sync();
+  if (journals.length || pending.length) schedule();
 }
 
 function subscribe(fn: () => void) {
   if (!listeners.size) {
-    stopWatching = watchCompletedVisit(syncVisit);
-    syncVisit();
+    stopWatching = watchStoredState(resume, isPendingSetting);
+    resume();
   }
   listeners.add(fn);
   return () => {
@@ -40,30 +57,96 @@ function subscribe(fn: () => void) {
   };
 }
 
-function update(patch: Partial<State>) {
-  if (overlay) {
-    // 이름, 저장한 장소 같은 설정은 켠 동안에도 그대로 저장한다.
-    const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name);
-    const entries = Object.entries(patch);
-    overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
-    patch = Object.fromEntries(entries.filter((entry) => !isProgress(entry)));
+function flush() {
+  sync();
+  if (!journals.length && !pending.length) return;
+  const saved = save(current);
+  const visitChanged = committed.onboarded !== current.onboarded;
+  committed = current;
+  pending.length = 0;
+  if (saved) {
+    clearPendingSettings(journals);
+    journals = [];
   }
-  // storage 이벤트가 도착하기 전에 예전 탭이 먼저 저장할 수도 있다.
-  const completed = !current.onboarded && completedVisit();
-  if (completed) {
-    current = {
-      ...completed,
-      ...patch,
-      onboarded: true,
-      gift: completed.gift,
-      language: completed.language,
-      welcomeStep: undefined,
-    };
-  } else {
-    current = { ...current, ...patch };
+  if (visitChanged) publish();
+}
+
+function schedule() {
+  if (!navigator.locks) return flush();
+  if (!scheduled) {
+    scheduled = navigator.locks.request(storageKey, () => {
+      scheduled = undefined;
+      flush();
+      return true;
+    }).catch((error: unknown) => {
+      scheduled = undefined;
+      if (error instanceof DOMException && error.name === "SecurityError") {
+        flush();
+        return true;
+      }
+      return false;
+    });
   }
-  save(current);
+  return scheduled;
+}
+
+// 저장에 성공한 다음 화면(게임 결과·저장된 방)으로 이동한다. 화면을 이미 떠났으면 이동을 취소한다.
+export function useAfterLocalSave() {
+  const version = useRef(0);
+  useEffect(() => () => { version.current++; }, []);
+  return (done: () => void) => {
+    const request = ++version.current;
+    const saving = pending.length ? schedule() : undefined;
+    if (saving) void saving.then(completed => { if (completed && version.current === request) done(); });
+    else done();
+  };
+}
+
+function changeStored(change: Change) {
+  sync();
+  const next = change(current);
+  if (next === current) return false;
+  current = next;
+  pending.push(change);
+  schedule();
   publish();
+  return true;
+}
+
+function update(input: Patch) {
+  const wasOnboarding = !current.onboarded;
+  const resolve = (state: State) => typeof input === "function" ? input(state) : input;
+  let durable = resolve;
+  if (overlay) {
+    const entries = Object.entries(resolve(shown));
+    const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name as keyof State);
+    overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
+    if (entries.every(isProgress)) return publish();
+    durable = state => Object.fromEntries(Object.entries(resolve(state)).filter(entry => !isProgress(entry)));
+  }
+  sync();
+  if (queueSettings(durable(current), wasOnboarding, journals)) {
+    resume();
+    return;
+  }
+  changeStored(state => {
+    const next = { ...state, ...durable(state) };
+    if (wasOnboarding && state.onboarded) {
+      return { ...next, onboarded: true, gift: state.gift, language: state.language, welcomeStep: undefined };
+    }
+    return next;
+  });
+}
+
+function changeProgress(change: Change) {
+  if (!overlay) return changeStored(change);
+  const next = change(shown);
+  if (next === shown) return false;
+  for (const key of progressKeys) {
+    if (next[key] !== shown[key]) Object.assign(overlay, { [key]: next[key] });
+  }
+  publish();
+  return true;
 }
 
 export function resetVisitPreferences() {
@@ -73,25 +156,22 @@ export function resetVisitPreferences() {
 }
 
 export function finish(game: Game, id: string, result: Score) {
-  const updated = recordRun(shown, game, id, result);
-  if (updated === shown) return false;
-  update(updated);
-  return true;
+  return changeProgress(state => recordRun(state, game, id, result));
 }
 
 export function finishComic(chapter: number) {
-  const updated = viewChapter(shown, chapter);
-  if (updated !== shown) update(updated);
+  changeProgress(state => viewChapter(state, chapter));
 }
 
 export function seeStory(kind: "talked" | "watched", chapter: number) {
-  const seen = shown[kind] ?? [];
-  if (!seen.includes(chapter)) update({ [kind]: [...seen, chapter] });
+  changeProgress(state => {
+    const seen = state[kind] ?? [];
+    return seen.includes(chapter) ? state : { ...state, [kind]: [...seen, chapter] };
+  });
 }
 
 export function seeFilm(film: Film) {
-  const seen = shown.films ?? [];
-  if (!seen.includes(film)) update({ films: [...seen, film] });
+  changeProgress(state => state.films?.includes(film) ? state : { ...state, films: [...(state.films ?? []), film] });
 }
 
 export function setOpenAll(value: boolean) {
