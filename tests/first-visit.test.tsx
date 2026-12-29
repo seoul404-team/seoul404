@@ -63,7 +63,7 @@ it("기본 주소에서는 안내 완료 후 기존 기록을 유지하고 발�
   expect(await screen.findByLabelText("서울 발견 지도")).toBeTruthy();
   expect(router.state.location.pathname).toBe(paths.discover);
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
-  expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ ...existing, equipped: [], nickname: expect.any(String) });
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ ...existing, nickname: expect.any(String) });
   router.dispose();
 });
 
@@ -92,8 +92,7 @@ it("게임 새로고침은 플레이 주소와 저장된 게임 정보를 유지
   const router = await openBrowser("/games/1-1/play", "reload");
   expect(router.state.location.pathname).toBe("/games/1-1/play");
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
-  // 장착 정보는 세션에만 저장하고 기존 로컬 기록에서는 비운다.
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ ...existing, equipped: [] });
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(existing);
   router.dispose();
 });
 

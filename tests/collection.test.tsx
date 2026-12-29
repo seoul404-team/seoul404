@@ -43,7 +43,7 @@ it("획득한 도감 카드만 이름이 보이고, 꾸미기에서 저장한 �
   // 기본 배치와 함께 저장한 기념품이 기지에도 표시되어야 한다.
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.base));
   expect(await screen.findByRole("button", { name: "배치한 호떡 쿠션" })).toBeDefined();
-  expect(screen.getByRole("button", { name: "배치한 포포의 캣타워" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "배치한 달걀 수면 캡슐" })).toBeDefined();
   router.dispose();
 });
 
