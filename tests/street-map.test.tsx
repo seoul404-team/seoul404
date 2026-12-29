@@ -144,8 +144,8 @@ it("축소 배율의 묶음은 확대 없이 목록을 열고 선택한 장소�
   const router = visit(paths.discover);
   expect(document.querySelector("canvas.osm-tile[data-tile]")).toBeTruthy();
   expect(screen.queryByRole("link", { name: /OpenMapTiles|OpenStreetMap/ })).toBeNull();
-  fireEvent.click(screen.getByText("이런 곳 어때요?"));
-  fireEvent.click(await screen.findByRole("link", { name: "실제 지도" }));
+  fireEvent.focus(screen.getByLabelText("장소 검색"));
+  fireEvent.click(await screen.findByRole("button", { name: "실제 지도" }));
   const map = await screen.findByLabelText("OpenStreetMap 지도 영역");
   fireEvent.click(screen.getByLabelText("축소"));
   const pose = () => map.querySelector(".osm-tile-layer")?.getAttribute("style");
@@ -427,8 +427,8 @@ it("잠긴 장소의 위치를 노출하거나 핀을 빌리지 않는다", () =
 it("내 위치를 표시하고 이동할 때에도 좌표를 라우터에 저장하지 않으며 앞으로 가기에서 다시 요청하지 않는다", async () => {
   const get = mockLocation();
   const router = visit(paths.discover);
-  fireEvent.click(screen.getByText("이런 곳 어때요?"));
-  fireEvent.click(await screen.findByRole("link", { name: "실제 지도" }));
+  fireEvent.focus(screen.getByLabelText("장소 검색"));
+  fireEvent.click(await screen.findByRole("button", { name: "실제 지도" }));
   fireEvent.click(await screen.findByLabelText("내 위치"));
   fireEvent.click(await screen.findByText("다음부터 안내 생략하고 확인"));
   const pin = await screen.findByLabelText("포포 · 내 위치");

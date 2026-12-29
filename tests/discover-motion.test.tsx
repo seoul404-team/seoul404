@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
 import { href, paths } from "../src/shared/navigation/paths";
 
@@ -60,6 +60,66 @@ it("추천 시트를 접는 도중에는 목록을 조작할 수 없고 다시 �
   await act(async () => finish());
   expect(panel.querySelector(".sm-content")?.hasAttribute("inert")).toBe(false);
   router.dispose();
+});
+
+it("끝까지 올려 목록을 내린 뒤 클릭으로 줄여도 뱃지와 제목이 제자리로 돌아온다", async () => {
+  const router = visit(paths.discover);
+  const panel = await screen.findByLabelText("추천 장소");
+  const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
+  const state = () => router.state.location.state;
+  fireEvent.click(handle);
+  await waitFor(() => expect(state()).toMatchObject({ expanded: true, full: false }));
+  fireEvent.click(handle);
+  await waitFor(() => expect(state()).toMatchObject({ expanded: true, full: true }));
+  const list = panel.querySelector(".sm-content")!;
+  list.scrollTop = 300;
+  fireEvent.scroll(list);
+  expect(panel.style.getPropertyValue("--sm-scroll")).toBe("80px");
+  expect(panel.hasAttribute("data-scrolled")).toBe(true);
+  fireEvent.click(handle);
+  await waitFor(() => expect(state()).toMatchObject({ expanded: false, full: false }));
+  expect(panel.style.getPropertyValue("--sm-scroll")).toBe("0px");
+  expect(panel.hasAttribute("data-scrolled")).toBe(false);
+  expect(handle.textContent).toBe("강남이런 곳 어때요?");
+  router.dispose();
+});
+
+it("시트는 스크롤 한 번에 한 단계씩 움직이고 끝까지 올린 뒤에는 목록이 스크롤된다", async () => {
+  const router = visit(paths.discover);
+  const panel = await screen.findByLabelText("추천 장소");
+  const state = () => router.state.location.state;
+  let time = 0;
+  const roll = (deltaY: number, gap = 1000) => {
+    const event = new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true });
+    Object.defineProperty(event, "timeStamp", { value: time += gap });
+    return !fireEvent(panel, event);
+  };
+  expect(roll(40)).toBe(true);
+  await waitFor(() => expect(state()).toMatchObject({ expanded: true, full: false }));
+  expect(roll(40, 20)).toBe(true);
+  expect(state()).toMatchObject({ full: false });
+  roll(40);
+  await waitFor(() => expect(state()).toMatchObject({ full: true }));
+  expect(roll(40)).toBe(false);
+  panel.querySelector(".sm-content")!.scrollTop = 0;
+  roll(-40);
+  await waitFor(() => expect(state()).toMatchObject({ expanded: true, full: false }));
+  router.dispose();
+});
+
+it("걷던 포포는 시트를 올리면 멈추고 프로필에서 고른 색을 따른다", async () => {
+  localStorage.setItem("seoul404:local-v9:1", JSON.stringify({ onboarded: true, color: 2 }));
+  vi.resetModules();
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.discover] });
+  render(<RouterProvider router={router} />);
+  const panel = await screen.findByLabelText("추천 장소");
+  const popo = panel.querySelector('img[src="/v8/explore/popo-2.webp"]')!.parentElement!.parentElement!;
+  expect(popo.dataset.still).toBeUndefined();
+  fireEvent.click(screen.getByRole("button", { name: "이런 곳 어때요?" }));
+  await waitFor(() => expect(popo.dataset.still).toBe("true"));
+  router.dispose();
+  localStorage.clear();
 });
 
 it("가이드 목록에서 교통카드와 키오스크에 진입할 때만 모달 전환을 적용한다", async () => {
