@@ -397,6 +397,41 @@ Object.assign(IM, {
       panel(current.scene, y);
     }
   }
+  // 윗돌과 석축을 한 번에 그려 두면 카메라가 움직여도 줄눈과 바닥 사이가 벌어지지 않는다.
+  let wall;
+  function drawGround(y) {
+    if (y >= s.cam + VH) return;
+    snap((z) => {
+      const top = Math.round(y * z);
+      const depth = Math.ceil((s.cam + VH) * z) - top + 1;
+      if (!wall || wall.width !== cv.width || wall.height < depth) {
+        const [u, w, h] = NB.wall;
+        const k = DOT * z;
+        const edge = Math.round(h * k);
+        wall = document.createElement("canvas");
+        wall.width = cv.width;
+        wall.height = Math.max(depth, edge);
+        const g = wall.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        g.drawImage(IM.nmObj, u, 0, w, h, 0, 0, wall.width, edge);
+
+        // 마지막 두 줄의 돌을 두 배 크기로 쌓고 줄눈을 엇갈리게 배치한다.
+        const rows = Math.max(1, Math.round(20 * k));
+        const width = Math.ceil(w / 2);
+        for (let a = edge, i = 0; a < wall.height; a += rows, i++) {
+          const offset = (i * 37) % (w - width);
+          g.drawImage(IM.nmObj, u + offset, h - 10, width, 10, 0, a, wall.width, rows);
+        }
+        const shade = g.createLinearGradient(0, edge, 0, edge + 110 * k);
+        shade.addColorStop(0, "#1b193c88");
+        shade.addColorStop(0.12, "#29244255");
+        shade.addColorStop(1, "#17132fd9");
+        g.fillStyle = shade;
+        g.fillRect(0, edge, wall.width, wall.height - edge);
+      }
+      x.drawImage(wall, 0, top);
+    });
+  }
   function platform(p, a) {
     if (p.k === "fragile") {
       const y = p.y + (p.gone || 0) * 160;
@@ -447,7 +482,7 @@ Object.assign(IM, {
     if (s.hadBest) line(s.hadBest, "최고 기록 " + s.hadBest + "m", "#8bf0e0");
     for (const p of s.P) {
       if (p.k === "ground") {
-        nob("wall", W / 2, 14 * DOT);
+        drawGround(p.y);
         continue;
       }
       platform(p, p.x + p.w / 2);
