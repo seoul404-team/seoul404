@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { welcomeCopy } from "../../onboarding";
-import { useGameStore } from "../../progress";
+import { displayNickname, useGameStore } from "../../progress";
 
 export function Ticket() {
   const { state } = useGameStore();
@@ -30,7 +30,7 @@ export function Ticket() {
           <div className="rm-ticket-detail">
             <img src="/v8/room/ticket.webp" alt="" />
             <h2 lang={lang}>{ticket}</h2>
-            <p>{t("ticket", state.nickname)}</p>
+            <p>{t("ticket", displayNickname(state))}</p>
             <Link className="v-btn" to={paths.exploration}>
               {t("withPopo")}
             </Link>

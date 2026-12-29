@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { popoColors, popoTheme } from "../../../shared/assets/popo";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
-import { useGameStore } from "../../progress";
+import { displayNickname, useGameStore } from "../../progress";
 import { landing } from "../model/landing";
 import { Avatar } from "../ui/Avatar";
 import { BackgroundSheet } from "../ui/BackgroundSheet";
@@ -15,7 +15,10 @@ export function Profile() {
   const { state, update } = useGameStore();
   const t = myCopy(state.language);
   const navigate = useNavigate();
-  const [nickname, rename] = useState(state.nickname);
+  const original = displayNickname(state);
+  const [draft, rename] = useState<string>();
+  const nickname = draft ?? original;
+  const changed = nickname.trim() !== original;
   const [color, select] = useState(state.color);
   const [background, setBackground] = useState(state.background ?? "white");
   const [start, land] = useState(state.trip?.start ?? "");
@@ -33,12 +36,11 @@ export function Profile() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!nickname.trim()) return;
+          if (!nickname.trim() || (changed && nickname.length > 12)) return;
           // 여행 종료일은 착륙일보다 빠르지 않을 때만 이어 쓴다.
           const end = state.trip?.end && state.trip.end >= start ? state.trip.end : "";
           update({
-            nickname: nickname.trim(),
-            nicknameEdited: true,
+            ...(changed ? { nickname: nickname.trim(), nicknameEdited: true } : {}),
             color,
             background,
             trip: start || end ? { start, end } : undefined,
@@ -54,9 +56,10 @@ export function Profile() {
             value={nickname}
             required
             maxLength={12}
+            onFocus={e => { if (!state.nicknameEdited && !changed) e.currentTarget.select(); }}
             onChange={(e) => rename(e.target.value)}
           />
-          <span>{nickname.length} / 12</span>
+          {(changed || nickname.length <= 12) && <span>{nickname.length} / 12</span>}
         </div>
         <label htmlFor="pr-landing">{t.landingDate}</label>
         <button type="button" id="pr-landing" className="pr-name pr-date" aria-haspopup="dialog" onClick={() => showCalendar(true)}>
@@ -80,7 +83,7 @@ export function Profile() {
           ))}
         </div>
         <p>{t.hint}</p>
-        <button className="v-btn" type="submit" disabled={!nickname.trim()}>
+        <button className="v-btn" type="submit" disabled={!nickname.trim() || (changed && nickname.length > 12)}>
           {t.save}
         </button>
       </form>

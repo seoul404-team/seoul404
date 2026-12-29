@@ -7,7 +7,7 @@ import { countryName } from "../data/countryNames";
 import { landing } from "../model/landing";
 import { chapters } from "../../games";
 import { useTravel } from "../../places";
-import { useGameStore } from "../../progress";
+import { displayNickname, useGameStore } from "../../progress";
 import { Emergency } from "../ui/Emergency";
 import { Avatar } from "../ui/Avatar";
 import { Switch } from "../ui/Switch";
@@ -40,12 +40,12 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <header>
           <h1>{t.my}</h1>
         </header>
-        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${state.nickname} · ${t.profile} · ${t.color}`}>
+        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${displayNickname(state)} · ${t.profile} · ${t.color}`}>
           <Avatar color={state.color} background={state.background}>
             <EditIcon />
           </Avatar>
           <div>
-            <strong>{state.nickname}</strong>
+            <strong>{displayNickname(state)}</strong>
             <small>{landed ? `${t.landed} ${landed.date}` : t.setLanding}</small>
           </div>
           {landed && <b>{landed.dday}</b>}
