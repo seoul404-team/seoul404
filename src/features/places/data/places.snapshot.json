@@ -1734,10 +1734,10 @@
     "directions": "을지로3가역 1번출구 · 도보 약 5분",
     "representative_price": "무료",
     "summary": "수표교 아래로 내려가는 물길",
-    "tip": "수표교를 만남의 기준으로 정하세요. 다리 위에서 만나 함께 산책로로 내려가세요.",
+    "tip": "만남 장소는 ‘청계천 수표교’로 적으세요. 장충단공원에 있는 옛 수표교와 달라요.",
     "lock_hint": null,
     "unlock_game_code": null,
-    "map_url": "https://map.naver.com/p/search/청계천 수표교"
+    "map_url": "https://naver.me/FK5viboB"
   },
   {
     "id": "euljiro-03",
@@ -1767,7 +1767,7 @@
     "tip": "을지로 남쪽 인현동 방면을 기준으로 잡았어요. 작업장 안은 허락을 받고 촬영하세요.",
     "lock_hint": null,
     "unlock_game_code": null,
-    "map_url": "https://map.naver.com/p/search/인현동 인쇄골목"
+    "map_url": "https://naver.me/FbVDDrNC"
   },
   {
     "id": "euljiro-05",
@@ -1797,7 +1797,7 @@
     "tip": "대림상가 앞에서 을지로3가 방향으로 걸어요. 조명은 매장 영업 중에 보기 좋아요.",
     "lock_hint": null,
     "unlock_game_code": null,
-    "map_url": "https://map.naver.com/p/search/을지로 조명거리"
+    "map_url": "https://map.naver.com/p/search/을지로 조명"
   },
   {
     "id": "euljiro-07",
@@ -1835,7 +1835,7 @@
     "sort_order": 9,
     "name": "N/A 갤러리",
     "kind": "볼거리 · 갤러리",
-    "opening_hours": "목–토 12:00–19:00 · 일 14:00–19:00 / 월–수 휴무",
+    "opening_hours": "목–토 12:00–19:00 · 일 14:00–19:00 / 수 예약제 · 월·화 휴무",
     "directions": "을지로4가역 1번출구 · 도보 약 3분",
     "representative_price": "전시별 확인",
     "summary": "골목 안에서 만나는 동시대 미술",
@@ -1895,7 +1895,7 @@
     "sort_order": 13,
     "name": "산수갑산",
     "kind": "먹거리 · 순대국밥",
-    "opening_hours": "월–토 11:00–21:30 · 휴식 15:00–17:00",
+    "opening_hours": "월–토 11:30–21:30 · 휴식 15:00–17:00 / 일 휴무",
     "directions": "을지로3가역 7번출구 · 도보 약 4분",
     "representative_price": "순대국밥 보통 10,000원",
     "summary": "순대와 내장을 담은 뜨거운 국밥",
@@ -1910,7 +1910,7 @@
     "sort_order": 14,
     "name": "은주정",
     "kind": "먹거리 · 김치찌개",
-    "opening_hours": "월–토 10:30–22:00 · 주문 마감 21:30",
+    "opening_hours": "월–토 11:30–22:00 · 주문 마감 21:30",
     "directions": "을지로4가역 4번출구 · 도보 약 4분",
     "representative_price": "점심 김치찌개 13,000원",
     "summary": "쌈 채소에 싸 먹는 김치찌개",
@@ -1925,7 +1925,7 @@
     "sort_order": 15,
     "name": "을지다락",
     "kind": "먹거리 · 양식",
-    "opening_hours": "11:00–21:00 · 주문 마감 20:00",
+    "opening_hours": "평일 11:00–21:00 · 주말 11:00–20:30 / 주문 마감 20:00",
     "directions": "을지로3가역 9번출구 · 도보 약 4분",
     "representative_price": "다락오므라이스 17,000원",
     "summary": "골목 4층에서 먹는 오므라이스",
@@ -2015,7 +2015,7 @@
     "sort_order": 21,
     "name": "호랑이",
     "kind": "카페/바 · 커피",
-    "opening_hours": "화–토 11:00–18:00 · 주문 마감 17:30",
+    "opening_hours": "화–토 11:00–18:00 · 주문 마감 17:30 / 일·월 휴무",
     "directions": "을지로4가역 1번출구 · 도보 약 4분",
     "representative_price": "호랑이싱글라떼 5,500원",
     "summary": "대림상가 바깥 복도의 라떼",
@@ -2045,7 +2045,7 @@
     "sort_order": 23,
     "name": "커피한약방",
     "kind": "카페/바 · 커피",
-    "opening_hours": "평일 10–22시 · 토 11–22시 · 일 11–20시 / 2층 30분 일찍 마감",
+    "opening_hours": "평일 10–22시 · 토 11–22시 · 일 11–20시",
     "directions": "을지로3가역 1번출구 · 도보 약 3분",
     "representative_price": "수정과인가베 7,000원",
     "summary": "한약방을 닮은 골목 커피집",
@@ -2127,7 +2127,7 @@
     "tip": "도보 시간은 상가 입구까지예요. 옥상까지 올라가는 시간은 별도로 잡으세요.",
     "lock_hint": "상가 옥상에서 바라보는 종묘",
     "unlock_game_code": "5-4",
-    "map_url": "https://map.naver.com/p/search/세운상가 옥상"
+    "map_url": "https://naver.me/GpCzev3b"
   },
   {
     "id": "euljiro-29",
@@ -2165,9 +2165,9 @@
     "sort_order": 32,
     "name": "PS CENTER (구 을지예술센터)",
     "kind": "볼거리 · 현대미술",
-    "opening_hours": "전시별 일정 확인 · 일·월 휴관 안내",
+    "opening_hours": "화–토 11:00–18:00 · 일·월·공휴일 휴관",
     "directions": "을지로4가역 1번출구 · 도보 약 4분",
-    "representative_price": "전시별 확인",
+    "representative_price": "무료",
     "summary": "철공소 골목의 현대미술 전시장",
     "tip": "옛 을지예술센터예요. 3층으로 올라가기 전에 PS CENTER 전시 공지를 보세요.",
     "lock_hint": "공구 골목 3층의 미술 공간",

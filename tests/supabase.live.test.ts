@@ -41,13 +41,17 @@ it.runIf(import.meta.env.MODE === "supabase")(
 );
 
 it.runIf(import.meta.env.MODE === "supabase")(
-  "실제 Supabase 장소 147곳의 해금 번호를 현행 기준으로 맞춘 뒤 모든 필드를 비교한다",
+  "실제 Supabase 장소 147곳의 해금 번호와 DB 관리 필드를 비교한다",
   async () => {
     const { fetchPlaceRows } = await import("../src/features/places/data/catalog");
     const { default: snapshot } = await import("../src/features/places/data/places.snapshot.json");
     const rows = await fetchPlaceRows();
-    // 팁은 앱에서 관리하므로 DB 문구와 달라도 된다.
-    for (const { tip: _tip, ...expected } of snapshot) expect(rows.find((r) => r.id === expected.id)).toMatchObject(expected);
+    // 팁과 잠금 힌트는 앱에서 번역과 함께 관리한다. 힌트의 유무는 DB와 일치해야 한다.
+    for (const { tip: _tip, lock_hint, ...expected } of snapshot) {
+      const row = rows.find((r) => r.id === expected.id);
+      expect(row).toMatchObject(expected);
+      expect(Boolean(row?.lock_hint)).toBe(Boolean(lock_hint));
+    }
     expect(rows.length).toBeGreaterThanOrEqual(snapshot.length);
   },
   90_000,
