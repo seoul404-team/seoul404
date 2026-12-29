@@ -1,62 +1,31 @@
-import { useCallback } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { Dialog } from "../../../shared/ui/Dialog";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { photoIntent, PlaceVisual, usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
+import { useSheetDrag, type usePlaceSheet, type Place } from "../../places";
+import { MapCard } from "./MapCard";
 import "./mapPlaceList.scss";
 
-export function MapPlaceList({ places, choose, close }: {
+export function MapPlaceList({ places, steps, expand, close, distance }: {
   places: readonly Place[];
-  choose: (place: Place) => void;
+  steps: ReturnType<typeof usePlaceSheet>;
+  expand: (place: Place) => void;
   close: () => void;
+  distance: (place: Place) => string | undefined;
 }) {
   const { tr } = useDiscoveryCopy();
-  const { locked } = useTravel();
-  const title = places.length === 1 && places[0].game ? "숨은 명소" : "주변 장소";
-  const { step, cycle } = usePlaceSheet();
-  const { handleProps, sheetProps } = useSheetDrag(close, undefined, cycle);
-  const show = useCallback((node: HTMLDialogElement | null) => {
-    if (!node) return;
-    if (node.showModal) node.showModal();
-    else node.open = true;
-    return () => node.close?.();
-  }, []);
-  const list = (
-    <ul>
-      {places.map(place => {
-        const hidden = locked(place);
-        return <li key={place.id}>
-          <button type="button" onClick={() => choose(place)} {...photoIntent(hidden ? undefined : place.id, { gallery: true })}>
-            <PlaceVisual place={place} src={hidden ? place.lockedThumb : undefined} alt="" />
-            <span><strong>{tr(hidden ? place.hint : place.name)}</strong>
-              <small>{tr(hidden ? "잠김" : place.category)}</small></span>
-            <LineIcon name="chevron-right" size={16} />
-          </button>
-        </li>;
-      })}
-    </ul>
-  );
-  if (!places.some(p => p.game)) return (
-    <div onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}>
-      <Dialog label={tr(title)} closeLabel={tr("닫기")} close={close}>
-        <div className="map-place-list"><h2>{tr(title)}</h2>{list}</div>
-      </Dialog>
-    </div>
-  );
-
+  const title = tr(places.every(p => p.game) ? "숨은 명소" : "주변 장소");
+  const { handleProps, sheetProps } = useSheetDrag(close, undefined, steps.cycle);
+  const collapsed = steps.step === 0;
+  const label = title + " · " + places.length;
   return (
-    <dialog className="rm-dialog rm-sheet map-hidden-list" aria-label={tr(title)}
-      ref={show}
-      onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
-      onCancel={event => { event.preventDefault(); close(); }}
-      onClick={event => { if (event.target === event.currentTarget) close(); }}>
-      <article className="map-place-list" data-step={step} {...sheetProps}>
-        <h2><button type="button" className="sm-handle" data-sheet-grip aria-expanded={step > 0} {...handleProps}>
-          <span>{tr(title)}</span>
-        </button></h2>
-        <button type="button" className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
-        {step > 0 && list}
-      </article>
-    </dialog>
+    <section className="sm-card sm-card-stack" role="dialog" aria-label={title} data-step={steps.step} {...sheetProps}>
+      <button autoFocus className="tv-handle" aria-expanded={!collapsed} aria-label={label} {...handleProps}>
+        {collapsed && <span>{label}</span>}
+      </button>
+      <button className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
+      <div className="sm-stack-scroll" data-restore-scroll="pin-cards" hidden={collapsed}>
+        {places.map(place => <MapCard key={place.id} inline place={place} reveal={false}
+          close={close} expand={() => expand(place)} distance={distance(place)} />)}
+      </div>
+    </section>
   );
 }
