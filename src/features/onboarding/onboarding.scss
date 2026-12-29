@@ -64,27 +64,6 @@ $line: #d1d1d4;
     height: 100%;
     object-fit: contain;
   }
-  .pr-skip {
-    width: auto;
-    height: auto;
-    top: 38px;
-    right: 10px;
-    padding: 14px;
-    font-size: 14px;
-    text-shadow: 0 0 3px #000c, 0 1px 4px #000c;
-  }
-}
-.pr-skip {
-  position: absolute;
-  top: 56px;
-  right: 4px;
-  width: 80px;
-  height: 36px;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  &:not(:lang(ko)) { letter-spacing: normal; }
-  z-index: 2;
 }
 // 화면 밖으로 밀거나 display:none을 쓰면 레이아웃·글꼴 요청이 늦어진다.
 .pr-welcome.pr-lang[inert] {
@@ -181,14 +160,6 @@ $line: #d1d1d4;
     font-size: 18px;
     font-weight: 600;
   }
-  .pr-skip {
-    right: 24px;
-    top: 58px;
-    width: 66px;
-    height: 30px;
-    color: #000a;
-    font-weight: 700;
-  }
   &.pr-lang {
     .pr-choices {
       position: absolute;
@@ -198,7 +169,6 @@ $line: #d1d1d4;
       margin: 0;
       gap: 8px;
     }
-    .pr-skip { right: 20px; }
     h1:not(:lang(ko)) { letter-spacing: 0; }
     header {
       padding-right: 88px;
@@ -458,7 +428,6 @@ $line: #d1d1d4;
     > header { padding-right: 0; }
     h1 { font-size: clamp(24px, 7cqw, 32px); line-height: 1.2; }
     > .v-btn { flex: none; min-height: 56px; }
-    .pr-skip { top: max(16px, var(--safe-top)); }
   }
   .pr-welcome.pr-lang {
     header { padding-right: clamp(56px, 20%, 88px); }

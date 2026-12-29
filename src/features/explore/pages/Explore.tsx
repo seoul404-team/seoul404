@@ -90,7 +90,7 @@ export function Explore() {
   const [time, setTime] = useState(savedTime);
   const night = isNight(time);
   const [zone, setZone] = useState(selected.chapter);
-  // 맵을 보는 중에 "전부 열기"를 켜고 끄면 고른 게임도 열린 동네에 맞춘다.
+  // 맵을 보는 중에 "자유 모드"를 켜고 끄면 고른 게임도 열린 동네에 맞춘다.
   useLayoutEffect(() => {
     if (story && story.chapter > openChapter) setStory(null);
     if (selected.chapter > openChapter) {
@@ -270,7 +270,7 @@ export function Explore() {
       </div>
       <header>
         <Link to={paths.base} aria-label="기지로">
-          <img src="/v8/map-back.svg" alt="" />
+          <span className="v-back on-art" />
         </Link>
         <h1 key={zone}>{chapters[zone - 1]}</h1>
         <span>
@@ -296,7 +296,7 @@ export function Explore() {
       {endingHint && !finished && (
         <article className="ga-popup" ref={popup}>
           <p role="status" className="ga-lock-notice">
-            <LineIcon name="lock" size={18} />
+            <LineIcon name="lock" size={16} />
             <strong>게임 {games.length}개를 모두 깨면 엔딩을 볼 수 있어요.</strong>
           </p>
           <button className="v-btn" onClick={() => {

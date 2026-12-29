@@ -59,7 +59,7 @@ export function Rewards() {
         state={showOnMap ? reveal : destinationPlace ? undefined : { tab: 1, item: game.item }}
       >
         {unlocked ? "숨은 명소가 열렸어요!" : place ? "지도에서 보기" : "방에 놓기"}
-        <LineIcon name="chevron-right" size={18} />
+        <LineIcon name="chevron-right" size={16} />
       </Link>
       <footer>
         <Link to={href.play(game.code)} replace>다시 플레이</Link>

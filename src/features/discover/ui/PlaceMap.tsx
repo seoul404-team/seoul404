@@ -107,7 +107,7 @@ export function PlaceMap({ area, filter, placeId, groupId, directions, onLocate 
             to={group ? href.districtMap(area) : paths.discover}
             state={{ filter: current }}
           >
-            <LineIcon name="chevron-right" size={20} />
+            <LineIcon name="chevron-left" />
           </Link>
           {group ? (
             <strong>{tr(group.name)}</strong>

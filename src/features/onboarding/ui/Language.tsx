@@ -21,7 +21,7 @@ export function Language({ next, covered }: Props) {
     >
       {next ? (
         <>
-          <button className="pr-skip" onClick={next}>
+          <button className="v-skip" onClick={next}>
             SKIP
           </button>
           <header>

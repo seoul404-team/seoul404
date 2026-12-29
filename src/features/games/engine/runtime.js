@@ -10,6 +10,10 @@
     posted = true;
     parent.postMessage({ type, code: options.code, ...result }, options.parentOrigin);
   }
+  /* 안내를 끝까지 봤거나 건너뛰었다. 결과가 아니라 여러 번 보내도 된다 */
+  function guideSeen() {
+    parent.postMessage({ type: "arcade:guided", code: options.code }, options.parentOrigin);
+  }
   function menu() {
     if (mode === "over") {
       endSkip(1);
@@ -183,8 +187,6 @@
     }
     x.fillStyle = c;
     x.fillText(t, a, b);
-    /* 한 번 더 그려 그림자를 진하게 */
-    if (o.st) x.fillText(t, a, b);
     x.shadowColor = "transparent";
     x.shadowBlur = x.shadowOffsetY = 0;
   };
@@ -831,34 +833,49 @@
     goalT = 0,
     armed = false;
   const themeOf = (g) => CH.find((c) => c[1].some((v) => v[1] === g.id))?.[0];
-  /* 게임 위쪽 빈자리(시간과 배터리 자리). 바로 아래 배경을 뒤집어 이어 그려서 그림이 맨 위까지 찬다 */
-  const sky = $("sky"),
-    sx = sky.getContext("2d");
+  /* 게임 위쪽 빈자리(시간과 배터리 자리)까지 캔버스를 넓혀 y < 0인 그림도 보여 준다. lift: 빈자리 높이(픽셀), up: 게임 단위 */
+  let lift = 0,
+    up = 0;
+  const edge = document.createElement("canvas"),
+    ex = edge.getContext("2d"),
+    fillRect = x.fillRect.bind(x);
+  /* 맨 위부터 화면 폭을 다 칠하는 배경과 어둡게 하기는 빈자리의 그림에도 똑같이 칠한다 */
+  x.fillRect = (a, b, w, h) => {
+    fillRect(a, b, w, h);
+    if (!up || a > 0 || b || w < W) return;
+    const mix = x.globalCompositeOperation;
+    x.globalCompositeOperation = "source-atop";
+    fillRect(a, -up - 1, w, up + 1);
+    x.globalCompositeOperation = mix;
+  };
+  /* 배경 그림이 y = 0에서 끝나는 게임은 맨 윗줄의 색으로 빈자리를 채운다 */
+  function fillUp() {
+    if (!lift) return;
+    const w = cv.width;
+    ex.drawImage(cv, 0, lift + 2, w, 1, 0, 0, w, 1);
+    x.save();
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = "destination-over";
+    x.drawImage(edge, 0, 0, w, 1, 0, 0, w, lift + 1);
+    x.restore();
+  }
+  /* 빈자리를 뺀 게임 화면의 자리 */
+  const area = () => {
+    const r = cv.getBoundingClientRect(),
+      t = (lift * r.height) / cv.height;
+    return { left: r.left, right: r.right, width: r.width, top: r.top + t, bottom: r.bottom, height: r.height - t };
+  };
   let unit = 1; /* 게임 1칸의 화면 픽셀 */
   /* 탐사 맵 머리말과 같은 그늘: 화면 위 32px 밖에서 시작해 100.5px에서 사라진다 */
   function shade(c, w, h, top, px) {
     const g = c.createLinearGradient(0, (-32 - top) * px, 0, (100.5 - top) * px);
-    g.addColorStop(0, "rgb(12 8 32/.75)");
+    g.addColorStop(0, "rgb(12 8 32/.5)");
     g.addColorStop(1, "rgb(12 8 32/0)");
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
   }
   function hudShade() {
-    const w = sky.width,
-      h = sky.height,
-      top = sky.clientHeight;
-    if (h) {
-      sx.setTransform(1, 0, 0, -1, 0, h);
-      sx.drawImage(cv, 0, 0, w, h, 0, 0, w, h);
-      sx.setTransform(1, 0, 0, 1, 0, 0);
-      shade(sx, w, h, 0, h / top);
-    }
-    shade(x, W, VH, top, 1 / unit);
-  }
-  /* 게임 화면을 어둡게 할 때 위쪽 빈자리도 같이 */
-  function skyDim(c) {
-    sx.fillStyle = c;
-    sx.fillRect(0, 0, sky.width, sky.height);
+    shade(x, W, VH, up * unit, 1 / unit);
   }
   function hud() {
     hudShade();
@@ -886,7 +903,6 @@
       y = H * 0.5 - 46,
       k = 1 + 0.03 * Math.sin(performance.now() / 160);
     dim(0.35);
-    skyDim("rgb(8 8 34/.35)");
     talkBox(24, y, W - 48, h);
     rr(44, y - 14, 50, 24, 8, EDGE);
     txt("포포", 69, y + 3, 14, "#c6f36b", { dot: 1 });
@@ -895,7 +911,7 @@
     at(
       W / 2,
       y + h + 42,
-      () => pill("눌러서 시작", 0, 0, 16),
+      () => pill("시작하기", 0, 0, 16),
       k,
       k,
     );
@@ -1115,7 +1131,7 @@
   function opening() {
     if (options.showTutorial && G.coach) coachStart();
     else if (options.showTutorial) tutStart();
-    // 소개 화면에서 이미 시작하기를 눌렀으면 '눌러서 시작'을 또 띄우지 않는다.
+    // 소개 화면에서 이미 시작하기를 눌렀으면 조작 설명 카드를 또 띄우지 않는다.
     else begin(!!options.hold);
   }
   function hit(i) {
@@ -1229,8 +1245,9 @@
   function draw() {
     if (!G) return;
     const sc = cv.width / W;
-    x.setTransform(sc, 0, 0, sc, 0, 0);
+    x.setTransform(sc, 0, 0, sc, 0, lift);
     x.imageSmoothingEnabled = false;
+    x.clearRect(0, -up - 1, W, up + 1);
     x.fillStyle = G.bg;
     x.fillRect(0, 0, W, VH);
     const ou = outU();
@@ -1244,6 +1261,7 @@
     if (shake) x.translate(Math.sin(T * 70) * 5 * shake, 0);
     G.draw();
     x.restore();
+    fillUp();
     overlayFx();
     if (holding) return hudShade();
     hud();
@@ -1255,7 +1273,6 @@
     if (ou && !endWin) {
       x.fillStyle = `rgb(12 8 32/${0.6 * ou * ou})`;
       x.fillRect(0, 0, W, VH);
-      skyDim(x.fillStyle);
     }
     $("pad").style.visibility = mode === "play" || !$("coach").hidden ? "" : "hidden";
   }
@@ -1280,12 +1297,13 @@
     cv.width = Math.round(r.width * d);
     cv.height = Math.round(r.height * d);
     unit = r.width / W;
-    sky.style.width = r.width + "px";
-    sky.width = cv.width;
-    sky.height = Math.round(pt * d);
+    lift = Math.round(pt * d);
+    up = (lift * W) / cv.width;
+    edge.width = cv.width;
+    edge.height = 1;
     H = H0;
     /* 캔버스 실제 픽셀로 계산: 소수점 때문에 맨 아래 한 줄이 안 그려져 전 화면이 비치던 것 막기 */ VH =
-      Math.max(H0, ((cv.height + 1) * W) / cv.width);
+      Math.max(H0, ((cv.height - lift + 1) * W) / cv.width);
     if (mode === "ready" && $("tut").hidden && $("coach").hidden && $("over").hidden) start();
     draw();
   }
@@ -1315,7 +1333,7 @@
 
   /* 조작 */
   const pos = (e) => {
-    const r = cv.getBoundingClientRect();
+    const r = area();
     return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * VH) / r.height];
   };
   for (const [ev, fn] of [
@@ -1675,7 +1693,7 @@
       armed = false;
       return;
     }
-    const r = cv.getBoundingClientRect(),
+    const r = area(),
       l = e.clientX < r.left + r.width / 2;
     if (G.side) {
       key[0] = l;
@@ -1837,6 +1855,7 @@
   function tutDone() {
     $("tut").hidden = true;
     G._first = 1;
+    guideSeen();
     begin(true);
   }
   function el(tag, cls, txt) {
@@ -2005,7 +2024,7 @@
   /* 밝힐 자리를 화면 좌표로. 포포나 바늘이 움직이면 따라간다 */
   function coachHoles() {
     const box = $("coach").getBoundingClientRect(),
-      r = cv.getBoundingClientRect(),
+      r = area(),
       k = r.width / W;
     return coStep()
       .holes(coReview)
@@ -2070,7 +2089,10 @@
     if (coReview) {
       mode = "pause";
       play();
-    } else begin(true);
+    } else {
+      guideSeen();
+      begin(true);
+    }
   }
   function coachAct(k) {
     if (coWait > 0) return;
@@ -2155,7 +2177,7 @@
     if (hintT <= 0 || mode !== "play" || armed) return;
     x.globalAlpha = Math.min(1, hintT);
     const pr = $("pad").getBoundingClientRect(),
-      cr = cv.getBoundingClientRect(),
+      cr = area(),
       y =
         pr.height && pr.top < cr.bottom
           ? Math.min(VH - 82, ((pr.top - cr.top) * VH) / cr.height - 58)

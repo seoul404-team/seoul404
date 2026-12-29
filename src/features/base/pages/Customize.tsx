@@ -1,3 +1,5 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { Star } from "../../../shared/ui/Star";
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
@@ -80,7 +82,7 @@ const ItemChoices = memo(function ItemChoices({ options, owned, items, label, ma
           {checked && <b/>}
         </span>
         <span>{itemLabel}</span>
-        {locked && group === 0 && index <= starTiers && <small>★ {index * starsPerItem}</small>}
+        {locked && group === 0 && index <= starTiers && <small className={styles.need}><Star size={16} alt="★" /> {index * starsPerItem}</small>}
         {chapter > 0 && <small>{chapter === 6 ? "100%" : "Ch." + chapter}</small>}
       </button>
     );
@@ -269,7 +271,7 @@ export function Customize() {
       <section ref={drawer} className={styles.drawer} data-sliding={dragHeight!==null} style={{height:dragHeight??stops[sheet]}}>
         <div className={styles.history} data-empty={!past.length&&!future.length}>
           {[true,false].map(undo=><button key={String(undo)} disabled={!(undo?past:future).length} aria-label={t(undo?"undo":"redo")} onClick={()=>history(undo)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{transform:undo?"":"scaleX(-1)"}}><path d="M9 4L3 10L9 16M4 10H14Q21 10 21 17V19"/></svg>
+            <span style={{display:"grid",transform:undo?"":"scaleX(-1)"}}><LineIcon name="undo" /></span>
           </button>)}
         </div>
         <button className={styles.handle} aria-label={t(collapsed?"expand":"collapse")} aria-expanded={!collapsed}
@@ -294,7 +296,7 @@ export function Customize() {
             }
           }}
           onClick={e=>{if(e.detail===0)setSheet(fold?1:0)}}><i/></button>
-        {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}><span className={styles.turnSymbol}>↻</span> {t("rotate")}</button>}
+        {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}><LineIcon name="rotate" size={16} />{t("rotate")}</button>}
         {!closet&&room.props.포포&&<button className={styles.recenter} onClick={()=>{record(draft);const props={...room.props};delete props.포포;setDraft({items,room:{...room,props}});setSelected("")}}>{t("central")}</button>}
         <div className={styles.chips} key={String(closet)}
           onPointerDown={e=>{

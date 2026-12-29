@@ -855,10 +855,10 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
   const card = await screen.findByLabelText("장소 요약");
   expect(pin.querySelector<HTMLElement>(".sm-focus")?.style.backgroundImage).toContain("data:image/svg+xml");
   expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
-  const icons = map.querySelectorAll(".sm-pin img, .sm-close img, .sm-card footer img");
-  expect(icons.length + expectInlineCategories()).toBeGreaterThanOrEqual(map.querySelectorAll(".sm-pin").length + 3);
+  const icons = map.querySelectorAll(".sm-pin img, .sm-card footer img");
+  expect(icons.length + expectInlineCategories()).toBeGreaterThanOrEqual(map.querySelectorAll(".sm-pin").length + 2);
   for (const img of icons) expect(img.getAttribute("src")).toMatch(/^data:image\//);
-  expect(card.querySelector(".sm-close img")).toBeTruthy();
+  expect(card.querySelector<HTMLElement>(".sm-close .line-icon")?.style.backgroundImage).toContain("data:image/svg+xml");
   router.dispose();
 });
 

@@ -1,15 +1,6 @@
 @use "../../../shared/styles/tokens" as *;
 
 .hotteok-place {
-  .tv-cover {
-    > button {
-      border: none;
-      background: url(/v8/travel/district-button.svg);
-      &[aria-pressed="true"] {
-        background: $lime;
-      }
-    }
-  }
   .tv-title h1 {
     margin-left: -1px;
     letter-spacing: -0.025em;

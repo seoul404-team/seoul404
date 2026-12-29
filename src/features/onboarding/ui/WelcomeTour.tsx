@@ -65,7 +65,7 @@ function ActiveTour({ page }: { page: TourPage }) {
       </div>
       <button
         type="button"
-        className="pr-skip"
+        className="v-skip"
         onClick={(event) => {
           event.stopPropagation();
           finish();

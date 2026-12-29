@@ -155,7 +155,7 @@ export function ComicStrip({ chapter, sound, lastHint, onDone }: Props) {
       </button>
       <button
         type="button"
-        className="st-auto"
+        className="v-skip st-auto"
         aria-pressed={auto}
         onClick={() => {
           savedAuto = !auto;
@@ -164,7 +164,7 @@ export function ComicStrip({ chapter, sound, lastHint, onDone }: Props) {
       >
         자동
       </button>
-      <button type="button" className="st-skip" onClick={onDone}>SKIP</button>
+      <button type="button" className="v-skip" onClick={onDone}>SKIP</button>
       <p ref={hint}>{last ? lastHint : "화면을 누르면 넘어가요"}</p>
     </div>
   );

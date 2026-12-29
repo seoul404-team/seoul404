@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { chapters, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
@@ -27,6 +28,7 @@ export function Base() {
   const { equipped, room } = roomSetup(state, stars, cleared, stamps);
   // 다 깬 뒤에도 게임은 계속할 수 있다. 엔딩은 복구율 카드를 누르면 나오는 회로 화면에서 본다.
   const play = finished ? { to: paths.exploration } : resume;
+  const progress = Math.max(0, stamps.length - 1) / (chapters.length - 1);
   return (
     <div className={styles.viewport}>
       <div lang={copy.lang} className={styles.page} data-node-id="3710:23747">
@@ -39,20 +41,26 @@ export function Base() {
           <img src="/v8/confirmed/sofa.webp" alt="" /> {t("decorate")}
         </Link>
         <Link className={styles.stars} data-tour="stars" to={paths.customize} state={{ tab: 0 }}>
-          <Star size={16} won /> {stars} · {stars >= starTiers * starsPerItem ? t("all") : t("next", starsPerItem - (stars % starsPerItem))}
+          <Star size={16} alt="★" /> {stars} · {stars >= starTiers * starsPerItem ? t("all") : t("next", starsPerItem - (stars % starsPerItem))}
         </Link>
         <div className={styles.actions} ref={actions}>
           <Link className={styles.recovery} data-tour="recovery" to={paths.recovery}>
             <div className={styles.title}><span>{t("rate")}</span><strong>{percent}%</strong></div>
             <div className={styles.milestones} aria-label={`${t("chapters")} ${stamps.length} / ${chapters.length}`}>
-              <span style={{ width: `${Math.min(100, Math.max(0, (stamps.length - 1) / (chapters.length - 1) * 100))}%` }} />
-              {chapters.map((area, index) => <Star key={area} size={22} won={stamps.includes(index + 1)} alt={label(area) + " " + t(stamps.includes(index + 1) ? "done" : "todo")} />)}
+              <span style={{ transform: `scaleX(${progress})` }} />
+              {chapters.map((area, index) => <Star key={area} size={24} won={stamps.includes(index + 1)} alt={label(area) + " " + t(stamps.includes(index + 1) ? "done" : "todo")} />)}
             </div>
             <small>{hint}</small>
           </Link>
           <Link className={styles.play} data-tour="play" {...play}>
-            <strong>{(!finished && action) || t("play")}</strong>
-            <span>{name + " ›"}</span>
+            <strong>
+              <LineIcon name="play" size={16} />
+              {(!finished && action) || t("play")}
+            </strong>
+            <span>
+              {name}
+              <LineIcon name="chevron-right" size={16} />
+            </span>
           </Link>
         </div>
       </div>

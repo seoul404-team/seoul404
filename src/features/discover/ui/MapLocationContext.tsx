@@ -17,7 +17,7 @@ export function MapLocationContext({ area, overview, location }: Props) {
   return <div className={styles.context} role="group" aria-label={tr("지도 위치 정보")}>
     <p role="status">{tr("탐색 중")} <strong>{tr(region)}</strong></p>
     {location && <p className={styles.position} role="status">
-      <LineIcon name="locate-fixed" size={14} />
+      <LineIcon name="locate-fixed" size={16} />
       {tr("내 위치")} <strong>{tr(locationText[location])}</strong>
     </p>}
   </div>;

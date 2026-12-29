@@ -1,10 +1,10 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { placePlaceholder, type Place } from "../data/catalog";
 import { useTravel } from "../hooks/useTravel";
 import { asset } from "../model/place";
-import backIcon from "./icons/back.svg?inline";
 import bookmarkIcon from "./icons/mark.svg?inline";
 import { PlaceImage } from "./PlaceImage";
 import { PlacePhoto } from "./PlacePhoto";
@@ -38,7 +38,7 @@ export function Cover({ place, area }: { place?: Place; area: string }) {
       )}
       {place && <PlacePopo key={place.id} id={place.id} />}
       <button aria-label={backText} onClick={back}>
-        <img src={backIcon} alt="" />
+        <LineIcon name="chevron-left" />
       </button>
       {place ? (
         <button

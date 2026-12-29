@@ -104,16 +104,24 @@
   strong { font-size: 20px; line-height: 1; font-weight: 600; }
 }
 .milestones {
-  height: 22px;
+  --star-size: 24px;
+  height: var(--star-size);
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  &::before, > span { position: absolute; content: ""; height: 3px; top: 10px; left: 11px; z-index: -1; }
-  &::before { right: 11px; background: #e5e5e7; }
-  > span { background: #f2c94c; max-width: calc(100% - 22px); }
-  img { width: 22px; height: 22px; image-rendering: pixelated; }
+  &::before, > span {
+    position: absolute;
+    content: "";
+    height: 3px;
+    top: calc(50% - 1.5px);
+    left: calc(var(--star-size) / 2);
+    z-index: -1;
+  }
+  &::before { right: calc(var(--star-size) / 2); background: #e5e5e7; }
+  > span { background: #f2c94c; width: calc(100% - var(--star-size)); transform-origin: left; }
+  img { width: var(--star-size); height: var(--star-size); image-rendering: pixelated; }
 }
 .play {
   min-height: 64px;
@@ -126,15 +134,11 @@
   align-items: center;
   justify-content: space-between;
   strong { display: flex; align-items: center; gap: 10px; font: 600 18px/1.3 var(--font-title); }
-  strong::before {
-    content: "";
-    width: 0;
-    height: 0;
-    border: solid transparent;
-    border-width: 7px 0 7px 11px;
-    border-left-color: $lime;
-  }
-  span {
+  strong :global(.line-icon) { filter: brightness(0) invert(1); }
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     max-width: 54%;
     background: #ffffff20;
     font-size: 12px;
@@ -155,7 +159,7 @@
   .title { font-size:12px; }
   .title strong { font-size:16px; }
   .recovery small { grid-column:1 / -1; }
-  .milestones img { width:18px; height:18px; }
+  .milestones { --star-size: 18px; }
 }
 @container (max-width: 368px) {
   .stars, .edit { font-size:12px; padding-inline:10px; gap:4px; }

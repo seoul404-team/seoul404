@@ -195,7 +195,8 @@
       #stage {
         position: relative;
         margin: 0 auto;
-        overflow: hidden;
+        /* 게임 화면이 위쪽 빈자리까지 올라간다 */
+        overflow: clip visible;
         background: #16233f;
       }
       canvas {
@@ -210,23 +211,18 @@
       #game.hold #pad {
         visibility: hidden !important;
       }
-      #game > #sky {
-        inset: 0 auto auto 50%;
-        height: var(--top);
-        transform: translateX(-50%);
-      }
       #stage > #c {
         inset: auto;
         left: -1px;
-        top: -1px;
+        top: calc(-1px - var(--top));
         width: calc(100% + 2px);
-        height: calc(100% + 2px);
+        height: calc(100% + 2px + var(--top));
       }
       #pz,
       #gback {
         position: absolute;
         top: 0;
-        right: 0;
+        right: calc(var(--u) * 14);
         width: calc(var(--u) * 42);
         height: calc(var(--u) * 40);
         padding: 0;
@@ -237,21 +233,18 @@
       }
       #gback {
         right: auto;
-        left: 0;
+        left: calc(var(--u) * 14);
       }
-      /* 밝은 배경에서도 보이게 제목 글자처럼 진한 테두리 */
+      /* 밝은 배경에서도 보이게 제목 글자처럼 옅은 그림자 */
       #gback svg,
       #pz i {
-        filter: drop-shadow(0 1px 2px #0c0820cc);
+        width: calc(var(--u) * 21);
+        height: calc(var(--u) * 21);
+        filter: drop-shadow(0 1px 2px #0c0820a6);
       }
-      /* 뒤로 가기는 탐사 맵과 같은 화살표, 일시정지도 같은 굵기와 크기의 흰 선 */
-      #gback svg {
-        width: 26px;
-      }
+      /* 뒤로 가기는 탐사 맵의 v-back.on-art와 같은 화살표와 자리, 일시정지도 같은 굵기와 크기의 흰 선 */
       #pz i {
-        width: 26px;
-        height: 26px;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M8.5 5v16M17.5 5v16'/%3E%3C/svg%3E") center / contain no-repeat;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M9 6v12M15 6v12'/%3E%3C/svg%3E") center / contain no-repeat;
       }
       /* 난이도 선택과 일시정지 */
       #over {
@@ -1207,12 +1200,11 @@
     <div id="phone">
       <div id="scr">
         <div id="game" hidden>
-          <canvas id="sky" aria-hidden="true"></canvas>
           <div id="stage">
             <canvas id="c" aria-label="게임 화면"></canvas>
             <button id="gback" aria-label="탐사 맵으로">
-              <svg viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16.5 4.5 8 13l8.5 8.5" stroke="#fff" stroke-width="3.5" />
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18 9 12l6-6" stroke="#fff" stroke-width="2.5" />
               </svg>
             </button>
             <button id="pz" aria-label="일시정지"><i></i></button>

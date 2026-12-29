@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { GalleryImages } from "../ui/GalleryImages";
 import { useLocation } from "react-router";
@@ -25,7 +26,7 @@ function ReceivedItem({ place }: { place: Place }) {
         <span>
           <img src="/v8/travel/hotteok-cushion.svg" alt="" />
         </span>
-        {tr("같이 받은 물건 카드")}: {tr(game.item)} <span aria-hidden="true">›</span>
+        {tr("같이 받은 물건 카드")}: {tr(game.item)} <LineIcon name="chevron-right" size={16} />
       </button>
       {modal}
     </>

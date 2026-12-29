@@ -81,7 +81,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
     <div lang={lang} className="tv-summary" data-place={p.id} data-area={p.area}>
       <button className="tv-map-back" onClick={back} aria-label={tr("닫기")}>
         <span>
-          <LineIcon name="map-pin" size={20} />
+          <LineIcon name="map-pin" size={16} />
           {tr(title(p.area))} · {tr(p.name)}
         </span>
       </button>
@@ -124,7 +124,7 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
         <p>
           {guide ? (
             <Link to={href.guide(guide.id)}>
-              {guideCopy(profile.language).tr(guide.title)} <LineIcon name="chevron-right" size={14} />
+              {guideCopy(profile.language).tr(guide.title)} <LineIcon name="chevron-right" size={16} />
             </Link>
           ) : p.tip ? <span lang={proseLang(prose.tip ?? "")}>{prose.tip}</span> : tr(p.summary ?? "")}
         </p>

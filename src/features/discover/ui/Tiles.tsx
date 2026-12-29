@@ -104,7 +104,7 @@ export function Tiles({ view, size, preview = false }: { view: View; size: MapSi
       {hasError && !preview && (
         <div className="osm-issue" role="status">
           {tr("지도 일부를 불러오지 못했어요")}
-          <button onClick={() => setFailed(new Set())}>{tr("다시 시도")}</button>
+          <button className="v-retry" onClick={() => setFailed(new Set())}>{tr("다시 시도")}</button>
         </div>
       )}
     </>

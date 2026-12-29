@@ -8,7 +8,7 @@ import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, r
 let committed = load();
 let journals = readPendingSettings();
 let current = applySettings(committed, journals);
-// "전부 열기"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
+// "자유 모드"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
 const progressKeys: (keyof State)[] = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
@@ -172,6 +172,11 @@ export function seeStory(kind: "talked" | "watched", chapter: number) {
 
 export function seeFilm(film: Film) {
   changeProgress(state => state.films?.includes(film) ? state : { ...state, films: [...(state.films ?? []), film] });
+}
+
+// 진행이 아니라 안내를 봤는지만 남기므로 "자유 모드"를 켠 동안에도 저장한다.
+export function seeGuide(code: string) {
+  if (!shown.guided?.includes(code)) update(state => ({ guided: [...new Set([...(state.guided ?? []), code])] }));
 }
 
 export function setOpenAll(value: boolean) {
