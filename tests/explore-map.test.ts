@@ -27,3 +27,9 @@ it("버튼 그림은 번호, 상태, 선택 여부에 따라 달라진다", () =
   ];
   expect(new Set(pictures).size).toBe(pictures.length);
 });
+
+it("완료한 게임 버튼만 고른 포포의 색을 따라간다", () => {
+  expect(stagePicture("1-1", "done", false, 4)).toContain("893fff");
+  expect(stagePicture("1-1", "done", false, 0)).toContain("d4fc4f");
+  expect(stagePicture("1-1", "open", false, 4)).toBe(stagePicture("1-1", "open", false, 0));
+});

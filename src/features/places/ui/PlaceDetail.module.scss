@@ -82,7 +82,7 @@
     min-width: 0;
     padding: 12px 16px;
     border-radius: 16px;
-    background: #eefeb9;
+    background: var(--popo-soft);
   }
   h2 { font-size: 13px; font-weight: 600; line-height: 18px; }
   p { margin-top: 4px; font-size: 14px; line-height: var(--body-leading, 20px); overflow-wrap: anywhere; }

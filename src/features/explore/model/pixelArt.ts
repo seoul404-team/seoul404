@@ -1,3 +1,4 @@
+import { popoColors } from "../../../shared/assets/popo";
 import { roadAt, roadLength } from "../data/mapPoints";
 
 type Paint = (x: number, y: number, color: string, width?: number, height?: number) => void;
@@ -37,11 +38,10 @@ const digits: Record<string, string[]> = {
 };
 const lock = ["..####..", ".#....#.", ".#....#.", "########", "########", "###..###", "###..###", "########"];
 const faces = {
-  done: { face: "#d4fc4f", light: "#f1ffb8", side: "#8cb31e", line: ink },
   open: { face: "#ffffff", light: "#ffffff", side: "#b4b4bd", line: ink },
   locked: { face: "#9a9aa4", light: "#b8b8c0", side: "#62626c", line: "#34343c" },
 };
-export type StageKind = keyof typeof faces;
+export type StageKind = keyof typeof faces | "done";
 
 const stamp = (paint: Paint, rows: string[], x: number, y: number, color: (cell: string) => string) =>
   rows.forEach((row, b) => [...row].forEach((cell, a) => {
@@ -50,11 +50,13 @@ const stamp = (paint: Paint, rows: string[], x: number, y: number, color: (cell:
 
 const pictures = new Map<string, string>();
 // 게임 버튼 그림(34 × 42도트). 둥근 버튼 아래 자리에는 화면에서 별 세 개를 겹친다.
-export function stagePicture(number: string, kind: StageKind, ring = false) {
-  const key = [number, kind, ring].join();
+export function stagePicture(number: string, kind: StageKind, ring = false, popo = 0) {
+  const key = [number, kind, ring, kind === "done" && popo].join();
   const saved = pictures.get(key);
   if (saved) return saved;
-  const { face, light, side, line } = faces[kind];
+  // 완료한 버튼은 고른 포포의 색으로 칠한다.
+  const { glow, soft, glowSide } = popoColors[popo] ?? popoColors[0];
+  const { face, light, side, line } = kind === "done" ? { face: glow, light: soft, side: glowSide, line: ink } : faces[kind];
   const picture = pixelArt(34, 42, (paint) => {
     const oval = (cy: number, rx: number, ry: number, color: string) => {
       for (let b = -ry; b <= ry; b++) {

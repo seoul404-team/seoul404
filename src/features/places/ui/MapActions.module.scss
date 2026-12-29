@@ -26,4 +26,4 @@
   > :last-child { flex-grow: 3; background: $ink; color: white; }
   > :disabled { opacity: .4; }
 }
-.save[aria-pressed="true"] { background: #d4fc4f; }
+.save[aria-pressed="true"] { background: var(--popo-mark); color: var(--popo-marked); }

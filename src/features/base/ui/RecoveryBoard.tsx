@@ -3,7 +3,9 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { chapters, games } from "../../games";
+import { portraitSrc } from "../../my";
 import { useGameStore } from "../../progress";
+import { popoColors } from "../../../shared/assets/popo";
 import { nodes, traces } from "../data/recovery";
 
 const chips = [
@@ -13,11 +15,14 @@ const chips = [
   [159, 390],
   [20, 318],
 ];
-const color = (lit: boolean, active: boolean) => (lit ? "#d4fc4f" : active ? "#fff" : "#545457");
+const glow = "var(--popo-glow)";
+const color = (lit: boolean, active: boolean) => (lit ? glow : active ? "#fff" : "#545457");
 
 export function RecoveryBoard() {
   const { state, completed, cleared, next, pendingChapter } = useGameStore();
   const { t, label } = baseCopy(state.language);
+  // 몸과 같은 색 위에서는 포포가 묻힌다. 검정과 라임은 서로 뒤집고, 나머지는 연한 색을 깐다.
+  const ground = ["검정", "라임"].includes(popoColors[state.color]?.name ?? "검정") ? "var(--popo-mark)" : "var(--popo-soft)";
   const active = completed === games.length || pendingChapter ? undefined : next;
   return (
     <div className="rm-board" role="group" aria-label={t("board")}>
@@ -36,9 +41,10 @@ export function RecoveryBoard() {
         </text>
         {games.map(({ code }, i) => {
           const [x, y] = nodes[i];
-          const fill = color(cleared(code), active === code);
+          const lit = cleared(code);
+          const fill = lit ? "currentColor" : color(false, active === code);
           return (
-            <g key={code}>
+            <g key={code} style={{ color: glow }}>
               <path d={traces[i]} stroke={fill} strokeWidth="3.5" fill="none" />
               <rect x={x - 4} y={y - 4} width="8" height="8" fill="#1c1c1e" />
               <path
@@ -50,7 +56,7 @@ export function RecoveryBoard() {
             </g>
           );
         })}
-        <g fill="#d4fc4f">
+        <g style={{ fill: glow }}>
           {Array.from({ length: 10 }, (_, i) => (
             <g key={i}>
               <rect x={143 + i * 10} y="158" width="5" height="130" />
@@ -59,10 +65,10 @@ export function RecoveryBoard() {
           ))}
           <rect x="131" y="165" width="120" height="120" />
           <rect x="137" y="171" width="108" height="108" fill="#1c1c1e" />
-          <rect x="141" y="175" width="100" height="100" />
+          <rect x="141" y="175" width="100" height="100" style={{ fill: ground }} />
         </g>
         <image
-          href="/v8/profile/cat.svg"
+          href={portraitSrc(state.color)}
           x="159"
           y="192"
           width="64"

@@ -1,5 +1,5 @@
 .page {
-  --focus-ring: var(--interaction-lime);
+  --focus-ring: var(--popo-glow, var(--interaction-lime));
   position: relative;
   isolation: isolate;
   display: flex;

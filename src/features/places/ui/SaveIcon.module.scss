@@ -1,0 +1,9 @@
+// 버튼의 글자색을 따라가도록 그림 대신 마스크로 칠한다.
+.icon {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
