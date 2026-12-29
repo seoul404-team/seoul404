@@ -4,7 +4,8 @@ import { migrateGuestName } from "../model/guestName";
 import { initialState } from "../model/progress";
 import { groupShapes, type State } from "../model/types";
 
-export const storageKey = "seoul404:local-v9:1";
+import { storageKey } from "./key";
+export { storageKey };
 let lastRead: string | null = null;
 // 게임 번호를 바꾸기 전의 저장 칸. 게임 기록은 읽지 않고 이름·저장 장소·설정만 한 번 옮긴 뒤 지운다.
 const retiredKey = "seoul404:local-v8:1";
@@ -43,6 +44,7 @@ function restore(raw: Partial<State>): State {
       ? [...new Set(raw[seen].filter((c) => Number.isInteger(c) && c >= 1 && c <= chapters.length))]
       : [];
   if (raw.films) state.films = (["intro", "ending"] as const).filter((film) => strings(raw.films).includes(film));
+  if (raw.guided) state.guided = gameCodes.filter((code) => strings(raw.guided).includes(code));
   state.best = {};
   for (const code of gameCodes) {
     const stars = raw.best?.[code];

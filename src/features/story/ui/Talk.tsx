@@ -62,7 +62,7 @@ export function Talk({ chapter, color, sound, onDone }: Props) {
         if (e.key === "Escape") onDone();
       }}
     >
-      <button type="button" className="st-skip" onClick={onDone}>SKIP</button>
+      <button type="button" className="v-skip" onClick={onDone}>SKIP</button>
       <div className="st-cast" aria-hidden="true">
         {cast.map(({ id, image, frames, on }) => (
           <span key={id} className="st-actor" data-who={id} data-off={!on || undefined}>

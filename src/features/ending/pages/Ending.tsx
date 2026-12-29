@@ -31,12 +31,12 @@ function Farewell() {
         <>
           <Film src="/v8/story/ending" still={lastScene} label="우주선에 돌아온 포포" onEnd={finish}
             sounds={state.sound ? endingSounds : undefined} />
-          <button onClick={finish}>SKIP</button>
+          <button className="v-skip" onClick={finish}>SKIP</button>
         </>
       ) : (
         <>
           <button onClick={goBack} aria-label="뒤로">
-            <img src="/v8/map-back.svg" alt="" />
+            <span className="v-back" />
           </button>
           <header>
             <ClosingLogo />

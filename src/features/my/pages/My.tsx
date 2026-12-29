@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { EditIcon } from "../ui/EditIcon";
 import { popoTheme } from "../../../shared/assets/popo";
 import { myCopy } from "../data/copy";
@@ -88,7 +89,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
                 ) : (
                   <>
                     <span>{info}</span>
-                    {to !== paths.emergency && <i>›</i>}
+                    {to !== paths.emergency && <LineIcon name="chevron-right" size={16} />}
                   </>
                 )}
               </Link>

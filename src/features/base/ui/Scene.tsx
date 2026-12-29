@@ -8,6 +8,20 @@ import {RoomItem,type RoomEditor} from "./RoomItem";
 import {RoomPopo} from "./RoomPopo";
 import styles from "./Studio.module.scss";
 
+// 첫 화면과 바닥 24종을 기지 번들에 포함한다. 바닥 선택은 별도 이미지 요청을 기다리지 않는다.
+const roomArt = import.meta.glob<string>("/public/v8/studio/{3-21,4-*,6-1,13-0}.png", {
+  eager: true, query: "?inline", import: "default",
+});
+function sceneArt(group: number, index: number) {
+  const path = art(group, index);
+  return roomArt["/public" + path] ?? path;
+}
+
+function Floor({ index }: { index: number }) {
+  return <div className={styles.floor} data-floor={index}
+    style={{ backgroundImage: "url(" + sceneArt(4, index) + ")" }} />;
+}
+
 export function useSeoulClock(){
  const [now,setNow]=useState(()=>new Date());
  useLayoutEffect(()=>{
@@ -24,6 +38,11 @@ export function BaseScene({ items, draft }: { items: string[]; draft?: Room }) {
 }
 
 type SceneProps={period:number;items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;editor?:RoomEditor;layout?:{scale:number;edge:number}};
+// 대사와 동작은 한 번의 상태 변경으로 같이 전환한다. 방의 저장 상태와 분리한다.
+const reactions = [
+  ["chat", "curious"], ["stroll", "tilt"], ["hello", "hop"],
+  ["purr", "purr"], ["cheer", "bounce"], ["peek", "peek"],
+] as const;
 export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps){
  const {state}=useGameStore();
  const {t,label,directions}=baseCopy(state.language);
@@ -33,6 +52,18 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
  const measure=useRef<HTMLDivElement>(null);
  const [base,setBase]=useState({scale:1,edge:stage.height});
+ const [turn,setTurn]=useState(0);
+ const [speaking,setSpeaking]=useState(true);
+ const talk=()=>{
+   setTurn(previous=>previous+1);
+   setSpeaking(true);
+ };
+ const [line,motion]=reactions[turn%reactions.length];
+ useLayoutEffect(()=>{
+   if(mode!=="base")return;
+   const timer=window.setTimeout(()=>setSpeaking(false),2500);
+   return ()=>window.clearTimeout(timer);
+ },[turn,mode]);
  const {scale,edge}=layout??base;
  useLayoutEffect(()=>{
   const el=ref.current!;
@@ -54,10 +85,11 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const shown=(i:number)=>!shelf||shelf===i+1;
  const catPosition=props.포포??{x:215,y:363,direction:0};
  const catScreen=displayItem("포포",catPosition,props,shelf,edge);
- const bubbleLeft=catPosition.x>285;
+ const bubbleLeft=catPosition.x>stage.width/2;
  const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
  return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
- style={mode==="base"&&depth>500?{minHeight:Math.ceil(depth*scale)}:undefined}
+ data-reaction={mode==="base"&&speaking?motion:undefined}
+ style={mode==="base"?{minHeight:Math.ceil(depth*scale)}:undefined}
  onClick={e=>{if(e.target===e.currentTarget&&!dress)editor?.select("")}}>
  <span className={styles.roomCount} role="status">{t("count",items.filter(i=>itemGroup(i)>=0).length)}</span>
  {mode==="base"&&<div className={styles.floorMeasure} ref={measure} aria-hidden="true"/>}
@@ -66,20 +98,26 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
    <div className={styles.ship} style={{backgroundImage:"url("+shipArt+")"}}/>
    {!wall&&active(4)&&<div className={styles.seam} style={{backgroundImage:"url("+shipArt+")"}}/>}
    {[0,1].map(i=>!shown(i)&&<div className={styles.empty} key={i} data-side={i} style={{backgroundImage:"url("+shipArt+")",height:active(4)?300:348}}/>)}
-   {!!wall&&<div className={styles.wall} style={{backgroundImage:"url("+art(3,wall)+")"}}/>}
-   <div key={view+"-"+period} className={styles.window} data-view={view} style={{backgroundImage:"url("+art(6,5*view+period)+")"}}>
+   {!!wall&&<div className={styles.wall} style={{backgroundImage:"url("+sceneArt(3,wall)+")"}}/>}
+   <div key={view+"-"+period} className={styles.window} data-view={view} style={{backgroundImage:"url("+sceneArt(6,5*view+period)+")"}}>
     <i aria-hidden="true" className={styles.night} style={{backgroundImage:"url("+ (period===4?art(12,view):art(15,view*4+period)) +")"}}/>
    </div>
-   <img className={styles.frame} alt="" src={art(13,frame)}/>
-   <div className={styles.floor} style={{backgroundImage:"url("+art(4,floor)+")"}}/>
+   <img className={styles.frame} alt="" src={sceneArt(13,frame)}/>
+   <Floor index={floor}/>
    {[0,1].map(i=>shown(i)&&<img alt="" key={i} className={styles.shelf} data-side={i} src={art(8,mat+i*4)}/>)}
 
   </div>
   <div className="rm-stage" style={{top:0,width:stage.width,height:depth}}>
-   <RoomItem props={props} shelf={shelf} edge={edge} name="포포" position={{x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection}} dress={dress} active={dress || editor?.selected==="포포"} editor={editor} description={[coat,outfit].filter(Boolean).map(n=>label(n!)).concat(directions[popoDirection]).join(" · ")}>
+   <RoomItem props={props} shelf={shelf} edge={edge} name="포포" onTalk={mode==="base"?talk:undefined} position={{x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection}} dress={dress} active={dress || editor?.selected==="포포"} editor={editor} description={[coat,outfit].filter(Boolean).map(n=>label(n!)).concat(directions[popoDirection]).join(" · ")}>
     {cat}
    </RoomItem>
-   {mode==="base"&&<span className={styles.speech} data-left={bubbleLeft} style={{left:bubbleLeft?catPosition.x-126:catPosition.x+35,top:catScreen.y-65}}>{t("chat")}<img src="/v8/confirmed/bubble-tail.webp" alt=""/></span>}
+   {mode==="base"&&speaking&&<button type="button" className={styles.speech} data-left={bubbleLeft}
+     aria-label={t("talk")} onClick={talk}
+     style={{left:bubbleLeft?undefined:catPosition.x+30,right:bubbleLeft?stage.width-catPosition.x+30:undefined,
+       top:catScreen.y-100}}>
+     <span aria-live="polite" aria-atomic="true">{t(line)}</span>
+     <img src="/v8/confirmed/bubble-tail.webp" alt=""/>
+   </button>}
    {Object.entries(props).filter(([n])=>n!=="포포").map(([n,p])=><RoomItem props={props} shelf={shelf} edge={edge} name={n} position={p} key={n} editor={dress?undefined:editor}/>)}
   </div>
  </div>

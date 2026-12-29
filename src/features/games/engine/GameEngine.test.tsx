@@ -24,6 +24,9 @@ it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만
     const bodyFont = html.match(/font-family: Pretendard;[^}]*?base64,([^)]*)/);
     expect(bodyFont).not.toBeNull();
     expect(bodyFont![1].length).toBeLessThan(300_000);
+    const decodeFaces = html.indexOf("Array.from(document.fonts, face => face.load())");
+    expect(decodeFaces).toBeGreaterThan(-1);
+    expect(html.indexOf("enterStage(games[0])")).toBeGreaterThan(decodeFaces);
     expect(html).toContain('layout: "paused"');
     expect(html).toContain('id="pause-title" hidden src="data:image/webp;base64,');
     expect(html).toContain('id="pause-popo" hidden src="data:image/webp;base64,');
@@ -109,4 +112,22 @@ it("게임이 보낸 조작 안내를 화면 틀 바깥에 보여주고 게임�
   expect(screen.getByTitle("3-1 미니게임")).toBe(frame);
   unmount();
   expect(screen.queryByLabelText("키보드 안내")).toBeNull();
+});
+
+it("안내를 다 보면 바깥에 알리고, 본 기록이 바뀌어도 하던 판을 다시 불러오지 않는다", async () => {
+  const guided = vi.fn();
+  const props = { code: "1-1", onFinish: vi.fn(), onExit: vi.fn(), onGuided: guided };
+  const { rerender } = render(<GameEngine {...props} showTutorial />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-1 미니게임");
+  const doc = frame.srcdoc;
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { code: "1-1", type: "arcade:guided" }, origin: "null", source: frame.contentWindow,
+    }));
+  });
+  expect(guided).toHaveBeenCalledOnce();
+  rerender(<GameEngine {...props} showTutorial={false} />);
+  await act(() => new Promise((done) => setTimeout(done, 50)));
+  expect(screen.getByTitle<HTMLIFrameElement>("1-1 미니게임")).toBe(frame);
+  expect(frame.srcdoc).toBe(doc);
 });

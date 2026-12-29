@@ -67,7 +67,7 @@ export function Profile() {
         </div>
         <label htmlFor="pr-landing">{t.landingDate}</label>
         <button type="button" id="pr-landing" className="pr-name pr-date" aria-haspopup="dialog" onClick={() => showCalendar(true)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
             <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18" />
           </svg>
           {landing(start)?.date ?? t.setLanding}

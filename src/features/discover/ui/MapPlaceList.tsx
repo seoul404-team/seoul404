@@ -25,7 +25,7 @@ export function MapPlaceList({ places, choose, close }: {
                   <PlaceVisual place={place} src={hidden ? place.lockedThumb : undefined} alt="" />
                   <span><strong>{tr(hidden ? place.hint : place.name)}</strong>
                     <small>{tr(hidden ? "잠김" : place.category)}</small></span>
-                  <LineIcon name="chevron-right" size={18} />
+                  <LineIcon name="chevron-right" size={16} />
                 </button>
               </li>;
             })}

@@ -38,7 +38,7 @@ export function PlaceFacts({ place, compact = false }: { place: Place; compact?:
         ) : null,
       )}
       {guide && <Link className="tv-facts-guide" to={href.guide(guide.id)}>
-        {guideCopy(state.language).tr(guide.title)} <LineIcon name="chevron-right" size={14} />
+        {guideCopy(state.language).tr(guide.title)} <LineIcon name="chevron-right" size={16} />
       </Link>}
     </div>
   );

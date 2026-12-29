@@ -2,7 +2,7 @@ import "../explore.scss";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { useBack } from "../../../shared/navigation/useBack";
+import { Header } from "../../../shared/ui/Header";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
 import { chapters, gameByCode, games, gameTitle, maxStars } from "../../games";
@@ -17,7 +17,6 @@ const districts = chapters.map((name, i) => ({
 
 export function GameList() {
   const { state: request } = useLocation();
-  const back = useBack(paths.exploration);
   const { state, next, stars, stamps, canPlay, pendingChapter, completed } = useGameStore();
   const current = gameByCode(next)!;
   const finished = completed === games.length;
@@ -78,15 +77,8 @@ export function GameList() {
 
   return (
     <div className="ga-list" data-node-id="3188:14674">
-      <header>
-        <button type="button" aria-label="뒤로" onClick={back}>
-          <img src="/v8/travel/seoul-back.svg" width="24" alt="" />
-        </button>
-        <h1>게임 목록</h1>
-        <span>
-          <Star size={22} detailed alt="별" /> {stars} / {maxStars}
-        </span>
-      </header>
+      <Header title="게임 목록" back={paths.exploration}
+        right={<><Star size={22} detailed alt="별" /> {stars} / {maxStars}</>} />
       <div className="ga-groups">
         {available.map(group)}
         {locked.length > 0 && (

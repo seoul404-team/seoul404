@@ -635,6 +635,9 @@ Object.assign(IM, {
       R(123, p + 17, 2, 1, "#d8ffb0");
       snap((z) => {
         x.imageSmoothingEnabled = false;
+        /* 화면 위쪽 빈자리 : 24줄마다 되풀이되는 벽돌을 위로 이어 붙임 */
+        for (const b of [-24, -48])
+          x.drawImage(BGK, 0, 0, 215, 24, 0, Math.round(b * z * DOT), Math.round(215 * z * DOT), Math.round((b + 24) * z * DOT) - Math.round(b * z * DOT));
         x.drawImage(O, 0, 0, Math.round(215 * z * DOT), Math.round(NH * z * DOT));
       });
       for (const [s, X, Y] of lab) {

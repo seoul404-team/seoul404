@@ -11,6 +11,7 @@ import { baseRoutes } from "./routes";
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -28,36 +29,184 @@ async function openEditor(newRoom = false) {
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
 
-it("처음 꾸밀 때 노을 방을 보여 주고 저장 전에는 기록을 바꾸지 않는다", async () => {
+it("처음 꾸밀 때 아침 방을 보여 주고 저장 전에는 기록을 바꾸지 않는다", async () => {
   const router = await openEditor(true);
   const position = (name: string) => {
     const { left, top } = button(name).parentElement!.style;
     return [left, top];
   };
-  expect(position("포포")).toEqual(["278px", "399px"]);
-  expect(button("포포").getAttribute("aria-description")).toBe("체크 셔츠 · 딸기 리본 · 왼쪽 앞");
-  expect(position("배치한 포포의 캣타워")).toEqual(["68px", "357px"]);
-  expect(position("배치한 딸기 케이크")).toEqual(["175px", "329px"]);
-  expect(position("배치한 조개 진주 램프")).toEqual(["383px", "450px"]);
+  expect(position("포포")).toEqual(["215px", "366px"]);
+  expect(button("포포").getAttribute("aria-description")).toBe("왼쪽 앞");
+  expect(position("배치한 포포의 캣타워")).toEqual(["359px", "354px"]);
+  expect(position("배치한 월넛 벽시계")).toEqual(["71px", "120px"]);
+  expect(position("배치한 빈백")).toEqual(["71px", "378px"]);
   expect(load().equipped).toEqual([]);
   expect(load().room).toBeUndefined();
   click("저장");
-  await screen.findByRole("heading", { name: "Ch.1 남산" });
-  expect(button("포포").getAttribute("aria-description")).toBe("체크 셔츠 · 딸기 리본 · 왼쪽 앞");
+  await screen.findByRole("link", { name: "꾸미기" });
+  expect(button("포포").getAttribute("aria-description")).toBe("왼쪽 앞");
+  expect(button("포포").querySelector(".rm-popo-neutral path")).toBeTruthy();
+  expect(button("포포").querySelector(".rm-popo-tilt-pose path")).toBeTruthy();
+  expect(button("포포").querySelector('[transform*="rotate"]')).toBeNull();
   expect(load().equipped).toEqual(expect.arrayContaining([
-    "살구 깅엄", "테라조", "월넛 우드", "한강", "저녁", "진열장 없음", "체크 셔츠", "딸기 리본",
+    "살구 깅엄", "오크 마루", "기본 실버", "한강", "아침", "진열장 없음", "벽시계", "빈백", "포포의 캣타워",
   ]));
-  expect(Object.keys(load().room!.props)).toHaveLength(10);
+  expect(Object.keys(load().room!.props)).toHaveLength(4);
   fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
   await screen.findByText("가구");
-  expect(position("배치한 딸기 케이크")).toEqual(["175px", "329px"]);
+  expect(position("배치한 월넛 벽시계")).toEqual(["71px", "120px"]);
   click("포포 옷장");
   click("액세서리");
+  click("갓");
   click("벗기기");
   click("저장");
-  await screen.findByRole("heading", { name: "Ch.1 남산" });
-  expect(button("포포").getAttribute("aria-description")).toBe("체크 셔츠 · 왼쪽 앞");
+  await screen.findByRole("link", { name: "꾸미기" });
+  expect(button("포포").getAttribute("aria-description")).toBe("왼쪽 앞");
   expect(load().equipped).not.toContain("딸기 리본");
+  router.dispose();
+});
+
+it("기지 첫 진입과 꾸미기 취소 직후에 같은 아침 방과 하단 링크를 표시한다", async () => {
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ ...initialState(), room: undefined, equipped: ["갓"] }));
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  render(<RouterProvider router={router} />);
+  const checkBase = async () => {
+    const edit = await screen.findByRole("link", { name: "꾸미기" });
+    expect(screen.queryByRole("heading", { name: /Ch\./ })).toBeNull();
+    expect(screen.getByRole("link", { name: /다음 아이템까지/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /서울 데이터 복구율/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /게임하기/ })).toBeTruthy();
+    expect(button("포포").getAttribute("aria-description")).toBe("갓 · 왼쪽 앞");
+    expect(button("포포").querySelector('[transform*="rotate"]')).toBeNull();
+    expect(button("배치한 포포의 캣타워")).toBeTruthy();
+    expect(document.querySelector(".rm-scene")?.getAttribute("data-period")).toBe("1");
+    return edit;
+  };
+  fireEvent.click(await checkBase());
+  await screen.findByRole("button", { name: "가구" });
+  expect(button("배치한 월넛 벽시계")).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: "취소" }));
+  await checkBase();
+  expect(load().room).toBeUndefined();
+  expect(load().equipped).toEqual(["갓"]);
+  router.dispose();
+});
+
+it("포포와 말풍선을 번갈아 누르면 동작과 대사가 함께 바뀌고 편집 상태는 그대로다", async () => {
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ ...initialState(), room: undefined, equipped: ["노란 우비"] }));
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  render(<RouterProvider router={router} />);
+  await screen.findByRole("button", { name: "포포와 대화" });
+  const before = result.current.state;
+  const scene = document.querySelector(".rm-scene")!;
+  const lines = new Set<string>();
+  const motions = new Set<string>();
+  for (let i = 0; i < 6; i++) {
+    lines.add(button("포포와 대화").textContent!);
+    motions.add(scene.getAttribute("data-reaction")!);
+    click(i % 2 ? "포포와 대화" : "포포");
+    expect(button("포포").getAttribute("aria-description")).toContain("노란 우비");
+  }
+  expect(lines.size).toBe(6);
+  expect(motions.size).toBe(6);
+  expect(button("포포와 대화").textContent).toBe("뭐하냥?");
+  expect(result.current.state).toEqual(before);
+  fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
+  await screen.findByRole("button", { name: "가구" });
+  expect(screen.queryByRole("button", { name: "포포와 대화" })).toBeNull();
+  router.dispose();
+});
+
+it("말풍선은 마지막 클릭부터 2.5초 뒤에 사라지고 포포를 다시 누르면 다음 대사를 한다", async () => {
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  render(<RouterProvider router={router} />);
+  await screen.findByRole("button", { name: "포포" });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const scene = document.querySelector(".rm-scene")!;
+  const pet = button("포포");
+  const tap = { pointerType: "touch", pointerId: 7, isPrimary: true, button: 0, clientX: 95, clientY: 90 };
+  fireEvent.pointerDown(pet, tap);
+  fireEvent.pointerUp(pet, tap);
+  expect(scene.getAttribute("data-reaction")).toBe("tilt");
+  fireEvent.click(pet, { detail: 1 });
+  expect(scene.getAttribute("data-reaction")).toBe("tilt");
+  act(() => vi.advanceTimersByTime(2000));
+  click("포포와 대화");
+  const second = button("포포와 대화").textContent;
+  act(() => vi.advanceTimersByTime(2499));
+  expect(button("포포와 대화").textContent).toBe(second);
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.queryByRole("button", { name: "포포와 대화" })).toBeNull();
+  expect(scene.hasAttribute("data-reaction")).toBe(false);
+  click("포포");
+  expect(button("포포와 대화").textContent).not.toBe(second);
+  router.dispose();
+});
+
+it("기본 방 미리보기는 되돌리거나 취소할 수 있으며 저장해야만 바뀐다", async () => {
+  const router = await openEditor();
+  click("기본 방");
+  expect(button("배치한 월넛 벽시계")).toBeTruthy();
+  click("되돌리기");
+  expect(screen.queryByRole("button", { name: "배치한 월넛 벽시계" })).toBeNull();
+  click("기본 방");
+  fireEvent.click(screen.getByRole("link", { name: "취소" }));
+  const edit = await screen.findByRole("link", { name: "꾸미기" });
+  expect(load().equipped).toEqual([]);
+  fireEvent.click(edit);
+  await screen.findByRole("button", { name: "기본 방" });
+  click("기본 방");
+  click("저장");
+  await screen.findByRole("link", { name: "꾸미기" });
+  expect(load().equipped).toContain("오크 마루");
+  expect(load().room!.props.벽시계).toEqual({ x: 71, y: 120, direction: 0 });
+  router.dispose();
+});
+
+it("바닥을 연달아 바꾸거나 다시 눌러도 체크와 방의 재질이 즉시 일치한다", async () => {
+  const router = await openEditor(true);
+  click("바닥");
+  const floor = () => document.querySelector<HTMLElement>(".rm-scene [data-floor]")!;
+  function check(name: string, index: number) {
+    expect(button(name).getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelectorAll('button[data-group="4"][aria-pressed="true"]')).toHaveLength(1);
+    expect(floor().dataset.floor).toBe(String(index));
+    return floor().style.backgroundImage;
+  }
+  const oak = check("오크 마루", 3);
+  click("자작나무 헤링본");
+  const birch = check("자작나무 헤링본", 5);
+  click("밀크티 테라조");
+  const terrazzo = check("밀크티 테라조", 8);
+  const parquet = "쪽매 모자이크 마루";
+  click(parquet);
+  const mosaic = check(parquet, 16);
+  expect(new Set([oak, birch, terrazzo, mosaic]).size).toBe(4);
+  click(parquet);
+  expect(check(parquet, 16)).toBe(mosaic);
+  click("되돌리기");
+  expect(check("밀크티 테라조", 8)).toBe(terrazzo);
+  click(parquet);
+  click("저장");
+  await screen.findByRole("link", { name: "꾸미기" });
+  expect(floor().style.backgroundImage).toBe(mosaic);
+  expect(load().equipped).toContain(parquet);
+  router.dispose();
+});
+
+it("편집 전에 방문 정보가 갱신되면 즉시 기본 방을 표시하고 편집 중인 배치는 유지한다", async () => {
+  const router = await openEditor();
+  const { result } = renderHook(useGameStore);
+  expect(screen.queryByRole("button", { name: "배치한 포포의 캣타워" })).toBeNull();
+  act(() => result.current.update({ room: undefined, equipped: ["벤치", "flip:벤치"] }));
+  expect(button("배치한 포포의 캣타워")).toBeTruthy();
+  click("별밤 천체망원경");
+  act(() => result.current.update({ sound: false }));
+  expect(button("배치한 별밤 천체망원경")).toBeTruthy();
+  expect(button("배치한 포포의 캣타워")).toBeTruthy();
+  expect(load().equipped).toEqual(["벤치", "flip:벤치"]);
   router.dispose();
 });
 
@@ -70,7 +219,8 @@ it("글꼴 요청이 멈춰도 기지에서 꾸미기를 열고 X로 돌아갈 �
     const router = await openEditor();
     const close = document.querySelector<HTMLAnchorElement>('.rm-tools a[href="/base"]')!;
     fireEvent.click(close);
-    expect(await screen.findByRole("heading", { name: "Ch.1 남산" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "꾸미기" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: /Ch\./ })).toBeNull();
     router.dispose();
   } finally {
     Reflect.deleteProperty(document, "fonts");
@@ -82,8 +232,10 @@ it("첫 가구는 요청 없이 원본을 표시하고 나머지는 스크롤에
   const thumbnails = [...document.querySelectorAll<HTMLImageElement>('button[data-group="2"] img')];
   expect(thumbnails).toHaveLength(98);
   for (const [i, img] of thumbnails.entries()) {
-    expect(img.getAttribute("loading")).toBe(i < 12 ? "eager" : "lazy");
-    expect(img.src).toMatch(i < 12 ? /^data:image\/png;base64,/ : /\/v8\/studio\/2-\d+\.png$/);
+    const name = img.closest("button")!.value;
+    const bundled = i < 12 || name === "빈백" || name === "포포의 캣타워";
+    expect(img.getAttribute("loading")).toBe(bundled ? "eager" : "lazy");
+    expect(img.src).toMatch(bundled ? /^data:image\/png;base64,/ : /\/v8\/studio\/2-\d+\.png$/);
   }
   fireEvent.click(thumbnails[0]);
   expect(document.querySelector<HTMLImageElement>('.rm-prop[data-kind="2"] img')?.src).toBe(thumbnails[0].src);
@@ -111,7 +263,7 @@ it("방에서 다시 누르면 편집할 수 있고 목록에서 다시 누르�
   click("갓");
   expect(button("포포 돌리기").getAttribute("aria-description")).toBe("정면");
   click("저장");
-  await screen.findByRole("heading", { name: "Ch.1 남산" });
+  await screen.findByRole("link", { name: "꾸미기" });
   expect(load().equipped).toEqual(["빈백"]);
   expect(Object.keys(load().room!.props)).toEqual(["빈백"]);
   fireEvent.click(screen.getByRole("link", { name: /다음 아이템까지/ }));
@@ -190,7 +342,7 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
   expect(screen.queryByRole("button", { name: "배치한 별밤 천체망원경" })).toBeNull();
   expect(load().equipped).toEqual([]);
   click("저장");
-  await screen.findByRole("heading", { name: "Ch.1 남산" });
+  await screen.findByRole("link", { name: "꾸미기" });
   expect(load().room?.props).toEqual({ 빈백: { x: targetX, y: targetY, direction: 4 } });
   expect(button("배치한 빈백").parentElement?.style.left).toBe(targetX + "px");
   fireEvent.click(screen.getByRole("link", { name: "꾸미기" }));
@@ -200,7 +352,7 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
   expect(button("배치한 빈백").parentElement?.style.left).toBe(targetX + 3 + "px");
   click("빼기");
   fireEvent.click(screen.getByRole("link", { name: "취소" }));
-  await screen.findByRole("heading", { name: "Ch.1 남산" });
+  await screen.findByRole("link", { name: "꾸미기" });
   expect(button("배치한 빈백").parentElement?.style.left).toBe(targetX + "px");
   router.dispose();
 });
@@ -232,7 +384,7 @@ it("포포의 여덟 방향과 착용 상태는 함께 저장되고, 잠긴 옷�
   click("액세서리");
   click("갓");
   click("저장");
-  await screen.findByRole("heading", { name: "Ch.1 남산" });
+  await screen.findByRole("link", { name: "꾸미기" });
   expect(load().equipped).toEqual(["갓"]);
   expect(load().room?.popoDirection).toBe(1);
   expect(button("포포").getAttribute("aria-description")).toBe("갓 · 왼쪽 앞");

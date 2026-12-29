@@ -90,7 +90,7 @@ it("위치 추적은 동의 후에만 시작하며 잠긴 장소의 이름을 �
   const router = await visit(paths.discover);
   const head = screen.getByRole("button", { name: "내 위치" });
   const pin = head.querySelector<HTMLElement>('.line-icon[data-icon="locate-fixed"]');
-  expect(pin?.style.backgroundImage).toContain("data:image/svg+xml");
+  expect(pin?.style.maskImage).toContain("data:image/svg+xml");
   fireEvent.click(head);
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
   expect(await screen.findByLabelText("포포 · 내 위치")).toBeTruthy();
@@ -859,10 +859,10 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
   const card = await screen.findByLabelText("장소 요약");
   expect(pin.querySelector<HTMLElement>(".sm-focus")?.style.backgroundImage).toContain("data:image/svg+xml");
   expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
-  const icons = map.querySelectorAll(".sm-pin img, .sm-close img, .sm-card footer img");
-  expect(icons.length + expectInlineCategories()).toBeGreaterThanOrEqual(map.querySelectorAll(".sm-pin").length + 3);
+  const icons = map.querySelectorAll(".sm-pin img, .sm-card footer img");
+  expect(icons.length + expectInlineCategories()).toBeGreaterThanOrEqual(map.querySelectorAll(".sm-pin").length + 2);
   for (const img of icons) expect(img.getAttribute("src")).toMatch(/^data:image\//);
-  expect(card.querySelector(".sm-close img")).toBeTruthy();
+  expect(card.querySelector<HTMLElement>(".sm-close .line-icon")?.style.maskImage).toContain("data:image/svg+xml");
   router.dispose();
 });
 

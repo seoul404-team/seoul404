@@ -10,7 +10,6 @@
   :global(.v-header) {
     padding: 56px $space-side 0 18px;
     h1 { position: static; transform: none; margin-right: auto; font-weight: 600; }
-    button span { width: 9px; height: 9px; border-width: 1.5px 0 0 1.5px; }
     > div { color: $gray; font-weight: 400; }
   }
   :global(.tv-filters) { margin: 16px 0 0; > * { border: 0; background: $paper; padding: 0 16px; } > [aria-current="true"] { background: $ink; } }
@@ -44,5 +43,4 @@
     box-shadow: 0 6px 20px #00000033;
     pointer-events: auto;
   }
-  :global(.line-icon) { filter: invert(1); }
 }

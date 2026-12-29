@@ -175,11 +175,7 @@
     font-size: 12px;
     color: $gray;
   }
-  span:last-child {
-    margin-left: auto;
-    font-size: 20px;
-    color: $gray;
-  }
+  .line-icon { margin-left: auto; color: $gray; }
 }
 .rm-ticket-detail {
   text-align: center;
@@ -191,12 +187,11 @@
   }
 }
 .rm-book-back {
-  width: 36px;
+  width: 44px;
   height: 44px;
-  margin-left: -12px;
+  margin: 0 -2px 0 -6px;
   display: grid;
   place-items: center;
-  transform: rotate(180deg);
 }
 
 .rm-collection {

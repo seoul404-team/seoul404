@@ -178,7 +178,7 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   await tour(...discoverTour);
   expect(await screen.findByText("0%")).toBeTruthy();
   expect(screen.getByText("서울 데이터 복구율")).toBeTruthy();
-  expect(screen.getByText("1-1 끝없는 남산 ›")).toBeTruthy();
+  expect(screen.getByText("1-1 끝없는 남산")).toBeTruthy();
   expect(screen.queryByText(/^D-/)).toBeNull();
   expect(document.querySelectorAll('[data-earned="true"]')).toHaveLength(0);
   await tour(...baseTour);

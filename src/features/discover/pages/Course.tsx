@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -125,7 +126,8 @@ export function Course() {
       {schedule && <p className="walking-finish">{tr(schedule.finish)}</p>}
       {near && (
         <Link className="tv-near" {...stopLink(near)}>
-          {tr("코스 근처 숨은 명소")} · {tr(locked(near) ? near.hint : near.name)}　›
+          {tr("코스 근처 숨은 명소")} · {tr(locked(near) ? near.hint : near.name)}
+          <LineIcon name="chevron-right" size={16} />
         </Link>
       )}
       {actions}

@@ -71,7 +71,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
       </div>
       <footer className={styles.map}>
         <Link to={paths.discover} state={mapState}>
-          <LineIcon name="map-pin" size={18} />{savedOnly ? t.map : tr("지도에서 보기")}
+          <LineIcon name="map-pin" size={16} />{savedOnly ? t.map : tr("지도에서 보기")}
         </Link>
       </footer>
     </article>

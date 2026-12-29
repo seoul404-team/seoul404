@@ -27,7 +27,7 @@ export function initialState(nickname = guestName()): State {
   };
 }
 
-// "전부 열기"를 켠 동안 내 기록 위에 덮어 보여 줄 값. 저장하지 않는다.
+// "자유 모드"를 켠 동안 내 기록 위에 덮어 보여 줄 값. 저장하지 않는다.
 export const everythingOpen = (): Partial<State> => ({
   best: Object.fromEntries(games.map((game) => [game.code, 3])),
   viewedChapters: chapters.slice(1).map((_, i) => i + 1),

@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import "../ending.scss";
 import { useEffect, useState } from "react";
 import { paths } from "../../../shared/navigation/paths";
@@ -44,13 +45,13 @@ export function Share() {
           <img src={image} alt={count + " " + stats} />
           <div>
             <button onClick={() => action(true)}>
-              <b>↗</b>스토리
+              <b><LineIcon name="external" /></b>스토리
             </button>
             <a href={image} download="서울404.png">
-              <b>↓</b>저장
+              <b><LineIcon name="download" /></b>저장
             </a>
             <button onClick={() => action(false)}>
-              <b>↗</b>링크
+              <b><LineIcon name="external" /></b>링크
             </button>
           </div>
         </>

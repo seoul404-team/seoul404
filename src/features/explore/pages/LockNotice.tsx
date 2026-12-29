@@ -4,7 +4,7 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 export function LockNotice({ target, fromPlace }: { target: Game; fromPlace?: boolean }) {
   return (
     <p role="status" className="ga-lock-notice">
-      <LineIcon name="lock" size={18} />
+      <LineIcon name="lock" size={16} />
       <span>
         <strong>
           {fromPlace

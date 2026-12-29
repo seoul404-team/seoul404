@@ -369,7 +369,7 @@ Object.assign(IM, {
         x.drawImage(
           bigOf(IM.nmMaple, z),
           -Math.round(climb * 0.5 * z),
-          Math.round((Math.max(0, b0) - climb * 0.15) * z),
+          Math.round((Math.max(-up, b0) - climb * 0.15) * z),
         ),
       );
 

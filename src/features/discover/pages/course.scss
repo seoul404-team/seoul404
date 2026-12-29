@@ -31,18 +31,9 @@
   .v-header {
     height: auto;
     min-height: 108px;
-    padding-top: 48px;
     h1 {
       overflow-wrap: anywhere;
       white-space: normal;
-      margin-left: -2px;
-    }
-    button span {
-      border: 0;
-      width: 24px;
-      height: 24px;
-      transform: none;
-      background: url("/v8/travel/seoul-back.svg");
     }
   }
   h2 {
@@ -81,8 +72,6 @@
     background: url("/v8/travel/course-number.svg");
   }
   .tv-near {
-    display: grid;
-    place-items: center;
     min-height: 52px;
     margin-top: 16px;
     color: #48484a;

@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useEffect, useState } from "react";
 import { embassyPhone, fetchEmbassyPhone, hasFreshEmbassyPhone } from "../api/embassyContacts";
 import { myCopy } from "../data/copy";
@@ -42,7 +43,7 @@ export function Emergency() {
         <div className="pr-embassy">
           <h2>{domestic ? t.advice : t.myEmbassy}</h2>
           <Link to={paths.nationality} state={{ from: paths.emergency }}>
-            {t.country}: {countryName(state.country, t.lang) || t.none} ▾
+            {t.country}: {countryName(state.country, t.lang) || t.none} <LineIcon name="chevron-down" size={16} />
           </Link>
         </div>
         {domestic ? (
@@ -74,7 +75,7 @@ function Embassy({ code, country, copy }: { code: string; country: string; copy:
   const error = failed && (
     <p>
       {copy.embassyError}
-      <button type="button" onClick={() => {
+      <button type="button" className="v-retry" onClick={() => {
         setFailed(false);
         retry(value => value + 1);
       }}>{copy.retry}</button>

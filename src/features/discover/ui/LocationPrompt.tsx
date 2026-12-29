@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
@@ -120,7 +121,7 @@ export function LocationPrompt({ close, locate, resume, preview, locateOnce, onF
           {tr(help ? "권한 다시 선택하기" : "설정 안내 열기")}
         </button>
         <button className="dm-location-close" aria-label={tr("지도에서 직접 보기")} onClick={close}>
-          <img src={mapIcon("close")} alt="" />
+          <LineIcon name="close" />
         </button>
       </section> : <section>
         <div className="dm-location-popo"><img src={locationPopo.ask} alt="" /></div>

@@ -10,7 +10,6 @@ import { previewIntent } from "../data/photoIntent";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useTravel } from "../hooks/useTravel";
 import { title, unlock } from "../model/place";
-import backIcon from "./icons/back.svg?inline";
 import { PlacePhoto } from "./PlacePhoto";
 import { CardPhoto, PlaceTile } from "./PlaceTile";
 import { Thumb } from "./Thumb";
@@ -36,7 +35,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
   return (
     <article lang={lang} className={"tv-district " + styles.page}>
       <nav className={styles.bar} data-scrolled={scrolled || undefined}>
-        <button type="button" aria-label={backText} onClick={back}><img src={backIcon} alt="" /></button>
+        <button type="button" aria-label={backText} onClick={back}><LineIcon name="chevron-left" /></button>
         {scrolled && <span aria-hidden="true">{tr(title(area))}</span>}
       </nav>
       <div className={styles.scroll} data-restore-scroll="district" key={area}
@@ -52,7 +51,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
           {course && <Link className={styles.course} to={href.course(course.id)}>
             {course.cover && <CardPhoto place={course.cover} className={styles.thumb} />}
             <span><strong>{tr(course.name)}</strong><small>{fill("{}곳을 걸어서 돌아봐요", course.count)}</small></span>
-            <LineIcon name="chevron-right" size={20} />
+            <LineIcon name="chevron-right" size={16} />
           </Link>}
           <section>
             <div className={styles.head}>
@@ -75,7 +74,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
                   <strong>{closed ? lang === "ko" && hiddenTitles[p.id] || tr(p.hint) : tr(p.name)}</strong>
                   {closed && <small>{unlockText(unlock(p), p.game, p.minStars)}</small>}
                 </span>
-                <LineIcon name={closed ? "lock" : "chevron-right"} size={18} />
+                <LineIcon name={closed ? "lock" : "chevron-right"} size={16} />
               </Link>;
             })}
             <Link className={styles.play} to={paths.gameList} state={{ chapter: areas.indexOf(area) + 1 }}>

@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { bookCopy } from "../data/copy";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -23,7 +24,7 @@ export function Ticket() {
           <b lang={lang}>{ticket}</b>
           <small>{t("gift")}</small>
         </span>
-        <span aria-hidden="true">›</span>
+        <LineIcon name="chevron-right" size={16} />
       </button>
       {open && (
         <Dialog closeLabel={t("close")} label={ticket} close={() => setOpen(false)}>

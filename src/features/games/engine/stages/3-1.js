@@ -389,7 +389,7 @@ Object.assign(IM, {
         for (let k = Math.floor(((cam - (VH - H) - 90) / DOT + 18) / SEG); ; k++) {
           const tp = sy(U(k, 0)),
             bt = sy(U(k, SEG));
-          if (bt < -2) break;
+          if (bt < -90) break; /* 화면 위쪽 빈자리에도 보인다 */
           if (tp > VH) continue;
           snap((z) => {
             const a = Math.round(tp * z),

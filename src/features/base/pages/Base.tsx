@@ -1,5 +1,7 @@
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { chapters, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
@@ -11,37 +13,71 @@ import styles from "./Base.module.scss";
 
 export function Base() {
   const { state, stars, cleared, stamps } = useGameStore();
-  const { copy, game, percent, hint, action, name, resume, finished, pendingChapter } = useRecovery();
+  const { copy, percent, hint, action, name, resume, finished } = useRecovery();
   const { t, label } = copy;
-  const { equipped, starter } = roomSetup(state, stars, cleared, stamps);
+  const actions = useRef<HTMLDivElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const { equipped, room } = roomSetup(state, stars, cleared, stamps);
+  useLayoutEffect(() => {
+    const node = actions.current!;
+    const pane = scroll.current!;
+    const scene = pane.querySelector(".rm-scene");
+    // 짧은 화면에서도 첫 탭부터 포포에게 닿도록 방만 스크롤한다.
+    // 저장 좌표와 하단 링크는 그대로 두고, 사용자가 스크롤할 때는 개입하지 않는다.
+    const measure = () => {
+      node.parentElement?.style.setProperty("--dock-height", node.offsetHeight + "px");
+      const pet = scene?.querySelector(".rm-pet")?.getBoundingClientRect();
+      if (!pet || !pane.clientHeight) return;
+      const scale = pane.getBoundingClientRect().height / pane.clientHeight || 1;
+      const overlap = (pet.bottom - node.getBoundingClientRect().top) / scale + 12;
+      pane.scrollTop = Math.max(0, Math.ceil(pane.scrollTop + overlap));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    observer.observe(pane);
+    if (scene) observer.observe(scene);
+    return () => observer.disconnect();
+  }, [room.props.포포?.y]);
   // 다 깬 뒤에도 게임은 계속할 수 있다. 엔딩은 복구율 카드를 누르면 나오는 회로 화면에서 본다.
   const play = finished ? { to: paths.exploration } : resume;
-  const chapter = pendingChapter ?? game.chapter;
-  const chapterLabel = finished ? t("complete") : `Ch.${chapter} ${label(chapters[chapter - 1])}`;
+  const progress = Math.max(0, stamps.length - 1) / (chapters.length - 1);
   return (
     <div className={styles.viewport}>
-    <div lang={copy.lang} className={styles.page} data-node-id="3710:23747">
-      <BaseScene items={equipped} draft={starter} />
-      <h1 className={styles.chapter}>{chapterLabel}</h1>
-      <Link className={styles.edit} data-tour="customize" to={paths.customize}>
-        <img src="/v8/confirmed/sofa.webp" alt="" /> {t("decorate")}
-      </Link>
-      <Link className={styles.stars} data-tour="stars" to={paths.customize} state={{ tab: 0 }}>
-        ★ {stars} · {stars >= starTiers * starsPerItem ? t("all") : t("next", starsPerItem - (stars % starsPerItem))}
-      </Link>
-      <Link className={styles.recovery} data-tour="recovery" to={paths.recovery}>
-        <div className={styles.title}><span>{t("rate")}</span><strong>{percent}%</strong></div>
-        <div className={styles.milestones} aria-label={`${t("chapters")} ${stamps.length} / ${chapters.length}`}>
-          <span style={{ width: `${Math.min(100, Math.max(0, (stamps.length - 1) / (chapters.length - 1) * 100))}%` }} />
-          {chapters.map((area, index) => <Star key={area} size={22} won={stamps.includes(index + 1)} alt={label(area) + " " + t(stamps.includes(index + 1) ? "done" : "todo")} />)}
+      <div lang={copy.lang} className={styles.page} data-node-id="3710:23747">
+        <div className={styles.roomScroll} ref={scroll}>
+          <div className={styles.roomTrack}>
+            <BaseScene items={equipped} draft={room} />
+          </div>
         </div>
-        <small>{hint}</small>
-      </Link>
-      <Link className={styles.play} data-tour="play" {...play}>
-        <strong>▸ {(!finished && action) || t("play")}</strong>
-        <span>{name + " ›"}</span>
-      </Link>
-    </div>
+        <Link className={styles.edit} data-tour="customize" to={paths.customize}>
+          <img src="/v8/confirmed/sofa.webp" alt="" /> {t("decorate")}
+        </Link>
+        <Link className={styles.stars} data-tour="stars" to={paths.customize} state={{ tab: 0 }}>
+          <Star size={16} alt="★" /> {stars} · {stars >= starTiers * starsPerItem ? t("all") : t("next", starsPerItem - (stars % starsPerItem))}
+        </Link>
+        <div className={styles.actions} ref={actions}>
+          <Link className={styles.recovery} data-tour="recovery" to={paths.recovery}>
+            <div className={styles.title}><span>{t("rate")}</span><strong>{percent}%</strong></div>
+            <div className={styles.milestones} aria-label={`${t("chapters")} ${stamps.length} / ${chapters.length}`}>
+              <span style={{ transform: `scaleX(${progress})` }} />
+              {chapters.map((area, index) => <Star key={area} size={24} won={stamps.includes(index + 1)} alt={label(area) + " " + t(stamps.includes(index + 1) ? "done" : "todo")} />)}
+            </div>
+            <small>{hint}</small>
+          </Link>
+          <Link className={styles.play} data-tour="play" {...play}>
+            <strong>
+              <LineIcon name="play" size={16} />
+              {(!finished && action) || t("play")}
+            </strong>
+            <span>
+              {name}
+              <LineIcon name="chevron-right" size={16} />
+            </span>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

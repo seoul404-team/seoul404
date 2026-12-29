@@ -30,6 +30,8 @@ export type State = {
   talked?: number[];
   watched?: number[];
   films?: Film[];
+  // 끝까지 보거나 건너뛴 게임 안내. 다시 들어가도 자동으로 띄우지 않는다.
+  guided?: string[];
   best: Record<string, number>;
   plays: Record<string, number>;
   highs: Record<string, number>;

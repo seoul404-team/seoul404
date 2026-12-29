@@ -21,6 +21,8 @@ type GameEngineProps = {
   sound?: boolean;
   bestScore?: number;
   showTutorial?: boolean;
+  // 안내를 끝까지 봤거나 건너뛰었을 때 부른다.
+  onGuided?: () => void;
 };
 
 function validResult(value: Result) {
@@ -61,6 +63,7 @@ function Stage({
   bestScore = 0,
   sound = true,
   showTutorial = true,
+  onGuided,
 }: GameEngineProps & { onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState("");
@@ -71,7 +74,10 @@ function Stage({
   const exit = useEffectEvent(onExit);
   const finish = useEffectEvent(onFinish);
   const failing = useEffectEvent(() => onFail?.());
+  const guided = useEffectEvent(() => onGuided?.());
   const [held] = useState(hold);
+  // 안내를 본 기록이 바뀌어도 하고 있는 판은 다시 불러오지 않는다.
+  const [guide] = useState(showTutorial);
 
   useEffect(() => {
     let closed = false;
@@ -104,6 +110,8 @@ function Stage({
       } else if (message.type === "arcade:controls") {
         setReady(true);
         if (validControls(message)) setControls(message);
+      } else if (message.type === "arcade:guided") {
+        guided();
       } else if (message.type === "arcade:error") {
         fail();
       }
@@ -115,7 +123,7 @@ function Stage({
         stageDocument({
           code,
           parentOrigin: window.location.origin,
-          showTutorial,
+          showTutorial: guide,
           hold: held,
           safeTop: safeTop(),
           colorIndex:
@@ -136,7 +144,7 @@ function Stage({
       closed = true;
       window.removeEventListener("message", receive);
     };
-  }, [code, colorIndex, sound, showTutorial, bestScore, held]);
+  }, [code, colorIndex, sound, guide, bestScore, held]);
 
   useEffect(() => {
     const el = frame.current;

@@ -12,29 +12,29 @@
     inset: -32px 0 auto;
     height: 141px;
     display: flex;
-    gap: 8px;
     align-items: center;
-    padding: 0 4px;
+    // 화살표는 다른 화면의 v-header와 같은 자리, 목록은 그 반대쪽
+    padding: 0 18px;
     color: white;
-    background: linear-gradient(#0c0820bf, transparent 94%);
+    background: linear-gradient(#0c082080, transparent 94%);
     font-weight: 700;
     pointer-events: none;
     // 게임 안 상단(games/engine/frame.html)과 같은 흰 아이콘과 옅은 그림자
-    text-shadow: 0 1px 4px #0c0820;
-    a img { filter: drop-shadow(0 1px 2px #0c0820cc); }
+    text-shadow: 0 1px 4px #0c0820a6;
     h1 {
       // 지금 보고 있는 동네 이름과 별을 가운데에 나란히 둔다.
       font-size: 16px;
-      margin: 0 4px 0 auto;
+      margin: 0 12px 0 auto;
     }
     a {
       display: grid;
       place-items: center;
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       pointer-events: auto;
+      filter: drop-shadow(0 1px 2px #0c0820a6);
     }
-    span {
+    > span {
       display: flex;
       align-items: center;
       gap: 4px;
@@ -224,9 +224,6 @@
   clip-path: inset(var(--edge) 0 0);
   mask-image: linear-gradient(transparent var(--edge), black calc(var(--edge) + 32px));
 }
-.ga-lock-notice .line-icon {
-  filter: brightness(0.55);
-}
 .ga-fog {
   position: absolute;
   inset: 0 0 auto;
@@ -389,32 +386,18 @@
 .ga-list {
   height: 100%;
   display: grid;
-  grid-template-rows: 80px minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background: white;
   color: $ink;
   font: var(--text-body);
   &:not(:lang(ko)) { letter-spacing: normal; }
 
-  header {
+  .v-header > div {
     display: flex;
+    gap: 6px;
     align-items: center;
-    padding: 0 24px 0 18px;
-
-    button {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      margin: 6px -2px 0 0;
-    }
-    h1 { font-size: 24px; }
-    span {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-left: auto;
-      font-weight: 700;
-    }
+    font-size: 16px;
+    font-weight: 700;
   }
   .ga-lock-notice {
     padding: 10px 12px;

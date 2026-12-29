@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import type { GameCode } from "../../games";
@@ -19,7 +20,7 @@ export function NearbyChoices({ code }: { code: GameCode }) {
         if ("mapUrl" in choice)
           return (
             <a key={letter} href={choice.mapUrl} target="_blank" rel="noopener noreferrer">
-              <b>{letter}</b>{choice.name}<small>지도 ↗</small>
+              <b>{letter}</b>{choice.name}<small>지도<LineIcon name="external" size={16} /></small>
             </a>
           );
         const place = byId(choice.id);

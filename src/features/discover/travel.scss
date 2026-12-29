@@ -16,7 +16,10 @@ $line: #d1d1d4;
   }
 }
 .tv-near {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 16px 10px;
   margin-bottom: 16px;
   background: #e5e5e7;
@@ -95,7 +98,7 @@ $line: #d1d1d4;
       position: absolute;
       left: 11px;
       top: 12px;
-      opacity: 0.36;
+      color: #aeaeb2;
       pointer-events: none;
     }
   }
@@ -124,7 +127,7 @@ $line: #d1d1d4;
   min-height: 76px;
   padding-block: 10px;
   > div { flex: 1; min-width: 0; }
-  > .line-icon { opacity: 0.45; }
+  > .line-icon { color: $gray; }
   strong {
     font-family: var(--font-title);
     font-size: 16px;
@@ -144,7 +147,6 @@ $line: #d1d1d4;
     height: 44px;
     border-radius: 12px;
     background: transparent;
-    .tv-extra-icon { width:20px; height:28px; border-radius:0; }
     img {
       width: 32px;
       height: 32px;
@@ -200,12 +202,12 @@ $line: #d1d1d4;
       font-weight: 700;
       &::after {
         content: "";
-        width: 14px;
-        height: 7px;
+        width: 24px;
+        height: 24px;
         margin-left: auto;
-        border-left: 2px solid;
-        border-bottom: 2px solid;
-        transform: translateY(-2px) rotate(-45deg);
+        background: currentColor;
+        -webkit-mask: url("../../shared/ui/icons/check.svg") center / contain no-repeat;
+        mask: url("../../shared/ui/icons/check.svg") center / contain no-repeat;
       }
     }
   }
@@ -218,12 +220,12 @@ $line: #d1d1d4;
   &::before { content: ""; position: absolute; inset: -8px 0; }
   strong::after {
     content: "";
-    width: 6px;
-    height: 6px;
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    transform: translateY(-2px) rotate(45deg);
-    margin-inline: 4px;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("../../shared/ui/icons/chevron-down-16.svg") center / contain no-repeat;
+    mask: url("../../shared/ui/icons/chevron-down-16.svg") center / contain no-repeat;
   }
   display: flex;
   align-items: center;
@@ -250,7 +252,7 @@ $line: #d1d1d4;
     flex: none;
     width: 16px;
     height: 16px;
-    mask: url("../../shared/ui/icons/map-pin.svg?inline") center / 12px 15px no-repeat;
+    mask: url("../../shared/ui/icons/map-pin-16.svg?inline") center no-repeat;
   }
 }
 .tv-guides .tv-picks {

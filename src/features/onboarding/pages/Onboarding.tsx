@@ -61,7 +61,7 @@ function Story({ next }: { next: () => void }) {
     <div className="pr-film" data-node-id="3188:15242" lang={copy.lang}>
       <Film src="/v8/story/intro" still={night} label={copy.arrival} onEnd={next}
         sounds={state.sound ? introSounds : undefined} />
-      <button className="pr-skip" onClick={next}>
+      <button className="v-skip" onClick={next}>
         SKIP
       </button>
     </div>

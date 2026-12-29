@@ -50,7 +50,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
         dismiss();
       }}>
       <button className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
-      <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={dismiss}><img src={mapIcon("close")} alt="" /></button>
+      <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={dismiss}><LineIcon name="close" /></button>
       <PlaceLockContent place={place} locationShown />
     </article>
   </>;
@@ -79,7 +79,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
   </footer>;
   const heading = <div className="sm-card-heading" data-sheet-grip={detail || undefined}>
     {detail ? <h1>{tr(place.name)}</h1> : <button onClick={expand} data-sheet-grip={!reveal || undefined}>
-      <span>{tr(place.name)}</span><LineIcon name="chevron-right" size={18} />
+      <span>{tr(place.name)}</span><LineIcon name="chevron-right" size={16} />
     </button>}
     <small>{tr(place.category)}</small>
   </div>;
@@ -97,7 +97,7 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
       {actions}
     </article> : <article className="sm-card" data-detail={detail} {...sheetProps} aria-label={tr(detail ? "장소 상세" : "장소 요약")}>
       <button className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
-      <button className="sm-close" aria-label={tr("닫기")} onClick={dismiss}><img src={mapIcon("close")} alt="" /></button>
+      <button className="sm-close" aria-label={tr("닫기")} onClick={dismiss}><LineIcon name="close" /></button>
       <div className="sm-card-content" key={String(detail)}>
         <div className="sm-card-intro">
           {heading}

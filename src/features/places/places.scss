@@ -20,7 +20,7 @@ $line: #d1d1d4;
     top: 50px;
     width: 40px;
     height: 40px;
-    border: 1.5px solid $ink;
+    border: $border;
     border-radius: 50%;
     background: white;
   }
@@ -95,24 +95,10 @@ $line: #d1d1d4;
   padding: 0 24px 40px;
   .v-header {
     margin: 0 -24px;
-    padding: 56px 24px 0 18px;
-  }
-  .v-header h1 {
-    position: static;
-    transform: none;
-    margin-right: auto;
-    font-weight: 600;
   }
   .v-header > div {
     color: $gray;
     font-weight: 400;
-  }
-}
-.tv-course {
-  .v-header button span {
-    border-width: 1.5px 0 0 1.5px;
-    width: 9px;
-    height: 9px;
   }
 }
 .tv-filters {
@@ -366,6 +352,6 @@ $line: #d1d1d4;
     background: #f2f2f3;
     border-radius: 50%;
   }
-  small { margin-left: auto; }
+  small { display: flex; align-items: center; gap: 2px; margin-left: auto; }
   > span { color: #636366; }
 }

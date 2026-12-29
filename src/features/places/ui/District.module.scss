@@ -102,7 +102,7 @@
 .row {
   padding: 10px 0;
   small { color: $gray; }
-  :global(.line-icon) { flex: none; opacity: .5; }
+  :global(.line-icon) { color: $gray; }
 }
 .row .silhouette {
   flex: none;

@@ -1,3 +1,4 @@
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { myCopy } from "../data/copy";
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -30,13 +31,16 @@ export function Nationality() {
     <div lang={t.lang} className="pr-settings pr-country">
       <Header backLabel={t.back} title={t.country} back={back} />
       <p>{t.countryHint}</p>
-      <input
-        type="search"
-        aria-label={t.search}
-        placeholder={t.search}
-        value={query}
-        onChange={(e) => search(e.target.value)}
-      />
+      <label>
+        <LineIcon name="search" />
+        <input
+          type="search"
+          aria-label={t.search}
+          placeholder={t.search}
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      </label>
       <div className="pr-countries" key={q}>
         {!results.length && <p role="status">{t.empty}</p>}
         {results.map(({ key, names }) => (

@@ -81,7 +81,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
       {course ? <button type="button" className="sm-area-count" onClick={course.close}>{tr("코스 닫기")}</button> :
         all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList} state={{ filter }}
           aria-label={`${tr(area ? title(area) : "서울 전체")} · ${tr("열린 곳")} ${countOpen(items)}/${items.length}`}>
-          {fill("{}곳", `${countOpen(items)}/${items.length}`)}<LineIcon name="chevron-right" size={14} />
+          {fill("{}곳", `${countOpen(items)}/${items.length}`)}<LineIcon name="chevron-right" size={16} />
         </Link>}
       {(expanded || showContent || dragging) && (
         <div key={contentKey} ref={list} className="sm-content" inert={!expanded} data-restore-scroll="recommendations"

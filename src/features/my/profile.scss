@@ -51,7 +51,9 @@ $line: #d1d1d4;
   right: -3px;
   width: 26px;
   height: 26px;
-  padding: 6px;
+  padding: 5px;
+  // 24칸 그림을 16으로 줄여도 선이 1.5로 보이게 한다.
+  stroke-width: 2.25;
   border-radius: 50%;
   background: var(--popo-accent);
   color: var(--popo-pencil);
@@ -168,23 +170,19 @@ $line: #d1d1d4;
     height: 22px;
     margin-right: 13px;
   }
-  span:not(.pr-switch),
-  i {
+  span:not(.pr-switch, .line-icon) {
     font-weight: 400;
     color: $gray;
     font-size: min(14px, 3.55cqw);
   }
-  span:not(.pr-switch) {
+  span:not(.pr-switch, .line-icon) {
     margin-left: auto;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 53%;
   }
-  i {
-    font-style: normal;
-    margin-left: 8px;
-  }
+  .line-icon { margin-left: 8px; color: $gray; }
 }
 .pr-switch {
   width: 48px;
@@ -218,10 +216,6 @@ $line: #d1d1d4;
   flex-direction: column;
   .v-header {
     margin-inline: -24px;
-    h1 {
-      left: 60px;
-      transform: none;
-    }
   }
   h2,
   label {
@@ -237,20 +231,7 @@ $line: #d1d1d4;
 }
 .pr-edit {
   background: #fefefe;
-  .v-header {
-    padding: 58px 24px 0 18px;
-    h1 {
-      font-size: 24px;
-      &:not(:lang(ko)) { letter-spacing: normal; }
-    }
-    > button span {
-      width: 24px;
-      height: 24px;
-      border: 0;
-      transform: none;
-      background: url("./ui/profile-back.svg") center no-repeat;
-    }
-  }
+  .v-header h1:not(:lang(ko)) { letter-spacing: normal; }
   .pr-face {
     position: relative;
     width: 116px;
@@ -276,7 +257,8 @@ $line: #d1d1d4;
         position: static;
         width: 36px;
         height: 36px;
-        padding: 8px;
+        padding: 6px;
+        stroke-width: 1.5;
       }
     }
   }
@@ -422,12 +404,6 @@ $line: #d1d1d4;
     font-weight: 700;
   }
 }
-.pr-position,
-.pr-lang {
-  .v-header h1 {
-    font-size: 24px;
-  }
-}
 .pr-position strong {
   font-size: 14px;
 }
@@ -464,23 +440,28 @@ $line: #d1d1d4;
 .pr-country {
   height: 100%;
   min-height: min(100%, 500px);
-  .v-header {
-    height: 140px;
-    padding: 40px 0 56px;
-    h1 {
-      top: 108px;
-      left: 24px;
-    }
-  }
   > p {
     margin: 4px 0 22px;
+  }
+  label {
+    position: relative;
+    display: grid;
+    font-weight: 400;
+    // 발견 검색창과 같은 돋보기와 자리
+    .line-icon {
+      position: absolute;
+      left: 14px;
+      top: 12px;
+      color: #757575;
+      pointer-events: none;
+    }
   }
   input {
     min-height: 48px;
     border-radius: 12px;
-    background: white url("/v8/profile/search.svg") 16px center no-repeat;
+    background: white;
     border: 1.5px solid $line;
-    padding: 0 16px 0 44px;
+    padding: 0 16px 0 46px;
     font-size: 14px;
   }
   .pr-countries {
@@ -577,20 +558,14 @@ $line: #d1d1d4;
     border-radius: 12px;
   }
   .pr-embassy a {
+    align-items: center;
+    gap: 4px;
     font-size: 14px;
     min-height: 44px;
   }
   [role="status"] {
     overflow-wrap: anywhere;
-    button {
-      align-self: flex-start;
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: 12px;
-      background: $ink;
-      color: white;
-      font-size: 14px;
-    }
+    button { align-self: flex-start; }
     p + p { margin-top: -12px; }
   }
   p {
@@ -631,9 +606,11 @@ $line: #d1d1d4;
   b { margin-left: auto; color: $gray; }
   &::after {
     content: "";
-    width: 7px; height: 7px;
-    border: solid $ink; border-width: 0 1.5px 1.5px 0;
-    transform: translateY(-2px) rotate(45deg);
+    flex: none;
+    width: 16px; height: 16px;
+    background: $ink;
+    -webkit-mask: url("../../shared/ui/icons/chevron-down-16.svg") center / contain no-repeat;
+    mask: url("../../shared/ui/icons/chevron-down-16.svg") center / contain no-repeat;
   }
 }
 .rm-dialog .pr-calendar {
@@ -647,7 +624,7 @@ $line: #d1d1d4;
   .pr-month {
     margin: 12px 0;
     strong { flex: 1; text-align: center; font: 600 16px var(--font-title); }
-    button { width: min(11vw, 44px); height: 44px; font-size: 24px; }
+    button { width: min(11vw, 44px); height: 44px; display: grid; place-items: center; }
   }
   .pr-days {
     display: grid;
