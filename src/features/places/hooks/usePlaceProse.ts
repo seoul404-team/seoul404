@@ -16,7 +16,7 @@ export function usePlaceProse(place?: Place) {
     const value = place?.tip;
     if (!place || !value || index < 0 || prose === "failed") return value;
     // 받는 동안 한국어가 잠깐 보였다 바뀌지 않게 비워 둔다.
-    return prose ? translateProse(prose, place.id, "tip", value) : "";
+    return prose ? translateProse(prose, place.id, value) : "";
   };
   return {
     tip: tip(),

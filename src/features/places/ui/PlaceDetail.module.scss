@@ -85,7 +85,7 @@
     background: #eefeb9;
   }
   h2 { font-size: 13px; font-weight: 600; line-height: 18px; }
-  p { font-size: 14px; line-height: var(--body-leading, 20px); overflow-wrap: anywhere; }
+  p { margin-top: 4px; font-size: 14px; line-height: var(--body-leading, 20px); overflow-wrap: anywhere; }
 }
 .guide {
   display: flex;
