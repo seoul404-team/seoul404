@@ -352,7 +352,9 @@
       #pause-popo {
         top: 35.4%;
         width: min(27.91%, 120px, 12cqh * 120 / 104);
+        height: auto;
         aspect-ratio: 120 / 104;
+        background-size: 800% 100%;
       }
       /* 하는 법: 멈춤 버튼이 있던 자리의 물음표 */
       #phelp {
@@ -1214,7 +1216,7 @@
             <div id="ocard">
               <img id="pause-title" hidden src="@media/pause-title.webp@" alt="PAUSE" />
               <button id="phelp" hidden aria-label="하는 법"></button>
-              <img id="pause-popo" hidden src="@media/pause-popo.webp@" alt="" />
+              <div id="pause-popo" class="ppic" hidden></div>
               <h3 id="ot"></h3>
               <p id="op"></p>
               <div id="lv" hidden></div>

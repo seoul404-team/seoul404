@@ -6,7 +6,7 @@ import { afterEach, expect, it } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
 import { byId } from "../../places";
 import { Course } from "../pages/Course";
-import { courseStops, courses, recommendations, walkingCourses } from "./courses";
+import { courseStops, type courses, rainStops, recommendations, walkingCourses } from "./courses";
 import { publicPoints } from "./publicPoints";
 
 afterEach(cleanup);
@@ -21,27 +21,46 @@ function openCourse(id: keyof typeof courses) {
   ).container;
 }
 
-it("비 오는 날 추천은 코엑스와 별마당도서관을 안내하고 강남으로 연결한다", () => {
+it("비 오는 날 추천은 실내 다섯 곳을 지도 번호와 같은 순서로 안내한다", () => {
   const course = openCourse("rain");
+  const stops = courseStops("rain");
   expect(screen.getByText("코엑스").closest("a")?.getAttribute("href")).toBe(href.place("coex"));
-  expect(screen.getByText("별마당도서관").closest("a")?.getAttribute("href")).toBe(href.place("starfield"));
+  expect([...course.querySelectorAll("li strong")].map(el => el.textContent)).toEqual(stops.map(p => p.name));
+  expect([...course.querySelectorAll(".theme-number")].map(el => el.textContent)).toEqual(["1", "2", "3", "4", "5"]);
+  const map = screen.getByRole("group", { name: "코스 장소 위치" });
+  expect(within(map).getAllByRole("link").map(pin => pin.getAttribute("aria-label"))).toEqual(stops.map((p, i) => `${i + 1}. ${p.name}`));
+  expect(map.querySelector("line")).toBeNull();
+  expect(screen.getByText("강남 실내 5곳이에요")).toBeTruthy();
   expect(screen.getByText("강남 둘러보기").getAttribute("href")).toBe(href.district("gangnam"));
-  expect(course.querySelector(".walking-map")).toBeNull();
-  expect(screen.queryByText("길찾기")).toBeNull();
+  expect(screen.queryByText("네이버지도 길찾기")).toBeNull();
+});
+
+it("모든 동네의 비 오는 날 장소는 그 동네의 열린 곳이고 지도에 찍힌다", () => {
+  for (const [area, ids] of Object.entries(rainStops)) {
+    const stops = courseStops("rain", area);
+    expect(stops.map(p => p.id)).toEqual(ids);
+    for (const place of stops) {
+      expect(place).toMatchObject({ area, game: undefined, visitOnHold: false });
+      expect(publicPoints.has(place.id)).toBe(true);
+    }
+  }
 });
 
 it("숨은 명소 추천은 해금 전 이름, 도착지, 외부 지도 링크를 노출하지 않는다", () => {
   const course = openCourse("hidden");
-  for (const id of courses.hidden.ids) {
-    const place = byId(id)!;
+  const stops = courseStops("hidden");
+  expect(stops).toHaveLength(6);
+  for (const place of stops) {
     expect(place.area).toBe("euljiro");
     expect(place.game).toBeTruthy();
-    expect(screen.getByText(place.hint).closest("a")?.getAttribute("href")).toBe(href.place(id));
+    expect(screen.getByText(place.hint).closest("a")?.getAttribute("href")).toBe(href.place(place.id));
     expect(course.textContent).not.toContain(place.name);
     expect(course.textContent).not.toContain(place.directions);
   }
   expect(course.querySelector('a[href^="http"], .walking-map')).toBeNull();
-  expect(screen.getByText("을지로 둘러보기").getAttribute("href")).toBe(href.district("euljiro"));
+  expect(screen.getByRole("heading", { level: 1, name: "을지로 숨은 명소" })).toBeTruthy();
+  expect(screen.getByText("0 / 6곳 열었어요")).toBeTruthy();
+  expect(screen.getByText("을지로 게임하러 가기").getAttribute("href")).toBe(paths.gameList);
 });
 
 it.each(["namsan", "mangwon", "gangnam", "seongsu", "euljiro"] as const)(

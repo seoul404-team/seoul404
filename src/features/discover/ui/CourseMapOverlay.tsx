@@ -11,6 +11,8 @@ type Props = {
   size?: typeof viewport;
   stops: CourseMapStop[];
   separate?: boolean;
+  // 걷는 순서가 없는 테마 코스는 번호만 찍고 선을 잇지 않는다.
+  route?: boolean;
   pinBounds?: { top: number; bottom: number };
   renderPin: (pin: Pin) => ReactNode;
 };
@@ -23,7 +25,7 @@ const offsets = [
 ];
 
 // 4046:143656의 원형 번호와 점선은 겹침을 피한 번호 핀의 중심을 연결한다.
-export function CourseMapOverlay({ view, size = viewport, stops, separate = false, pinBounds, renderPin }: Props) {
+export function CourseMapOverlay({ view, size = viewport, stops, separate = false, route = true, pinBounds, renderPin }: Props) {
   const { tr } = useDiscoveryCopy();
   const toScreen = screenProjection(view, size);
   const pins = stops.map(stop => ({ ...stop, ...toScreen(stop.point) }));
@@ -40,8 +42,8 @@ export function CourseMapOverlay({ view, size = viewport, stops, separate = fals
       placed.every(other => Math.hypot(p.left - other.left, p.top - other.top) >= 44));
     placed.push(next || { left, top });
   }
-  return <div className={styles.overlay} role="group" aria-label={tr("코스 방문 순서")}>
-    <svg viewBox={`0 0 ${size.width} ${size.height}`} className={styles.line} aria-hidden="true">
+  return <div className={styles.overlay} role="group" aria-label={tr(route ? "코스 방문 순서" : "코스 장소 위치")}>
+    {route && <svg viewBox={`0 0 ${size.width} ${size.height}`} className={styles.line} aria-hidden="true">
       {pins.slice(1).map((pin, i) => {
         if (pin.number !== pins[i].number + 1) return null;
         const from = placed[i];
@@ -49,7 +51,7 @@ export function CourseMapOverlay({ view, size = viewport, stops, separate = fals
         return <line key={pin.place.id}
           x1={from.left} y1={from.top} x2={to.left} y2={to.top} />;
       })}
-    </svg>
+    </svg>}
     {pins.map(({ place, number }, i) => renderPin({
       place, number, label: `${number}. ${tr(place.name)}`, style: placed[i], className: styles.pin,
     }))}
