@@ -249,7 +249,7 @@ export function Customize() {
             }
           }}
           onClick={e=>{if(e.detail===0)setSheet(fold?1:0)}}><i/></button>
-        {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}>↻ {t("rotate")}</button>}
+        {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}><span className={styles.turnSymbol}>↻</span> {t("rotate")}</button>}
         {!closet&&room.props.포포&&<button className={styles.recenter} onClick={()=>{record(draft);const props={...room.props};delete props.포포;setDraft({items,room:{...room,props}});setSelected("")}}>{t("central")}</button>}
         <div className={styles.chips} key={String(closet)}
           onPointerDown={e=>{
