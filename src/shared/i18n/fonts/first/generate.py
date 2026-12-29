@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import unicodedata
 from itertools import groupby
 from pathlib import Path
 
@@ -36,7 +37,9 @@ def source_faces(face):
         yield face
         return
     stylesheet = PROJECT / face["stylesheet"]
-    for rule in re.findall(r"@font-face\s*\{([^}]+)\}", stylesheet.read_text()):
+    claimed = set()
+    # At identical family and weight CSS gives the last matching face precedence.
+    for rule in reversed(re.findall(r"@font-face\s*\{([^}]+)\}", stylesheet.read_text())):
         url = re.search(r"url\(([^)]+)\)", rule)[1]
         source = Path(os.path.normpath(stylesheet.parent / url)).relative_to(PROJECT)
         variant = source.stem.removeprefix("noto-sans-sc-").replace("-wght-normal", "")
@@ -44,7 +47,9 @@ def source_faces(face):
         points = set()
         for start, stop in re.findall(r"U\+([0-9A-F]+)(?:-([0-9A-F]+))?", rule, re.I):
             points.update(range(int(start, 16), int(stop or start, 16) + 1))
-        yield {**face, "variant": variant, "source": str(source), "shard": points}
+        active = points - claimed
+        claimed.update(points)
+        yield {**face, "variant": variant, "source": str(source), "shard": active}
 
 
 catalog = json.loads((HERE / "glyphs.json").read_text())
@@ -54,18 +59,32 @@ features = PROJECT / "src/features"
 keys = set()
 for component in features.glob("**/*.tsx"):
     keys.update(re.findall(r'placeholder=\{tr\("([^"]+)"\)\}', component.read_text()))
-localized = [*keys]
+localized = {"core": list(keys), "ja": [], "zh": []}
+
+
+def add_labels(english, japanese, chinese):
+    for locale, text in zip(localized, (english, japanese, chinese)):
+        localized[locale].append(text)
+
+
 for file in [PROJECT / "src/shared/i18n/discovery.ts", features / "discover/data/guideCopy.ts"]:
     dictionary = file.read_text()
     for key in keys:
         match = re.search(r'"' + re.escape(key) + r'":\s*(\[[^\]]+\])', dictionary)
         if match:
-            localized.extend(json.loads(match[1]))
-localized.extend(re.findall(r'search:\s*"([^"]+)"', (features / "my/data/copy.ts").read_text()))
-localized.extend(re.findall(r'"([^"\n]*)"', (features / "progress/model/guestName.ts").read_text()))
-extra = "".join(localized)
-for locale in ["core", "ja", "zh"]:
-    characters[locale] += extra if locale != "core" else "".join(c for c in extra if ord(c)<128 or "가"<=c<="힣")
+            add_labels(*json.loads(match[1]))
+country_search = re.findall(r'search:\s*"([^"]+)"', (features / "my/data/copy.ts").read_text())
+localized["core"].append(country_search[0])
+add_labels(*country_search[1:])
+nicknames = (features / "progress/model/guestName.ts").read_text()
+localized["core"].extend(re.findall(r'"([^"\n]*)"', nicknames))
+for values in re.findall(r'^\s*(?:"[^"]+":\s*)?(\[\s*"[^\n\]]+\])', nicknames, re.M):
+    names = json.loads(values)
+    if len(names) in (3, 4):
+        add_labels(*names[-3:])
+for locale, labels in localized.items():
+    extra = "".join(labels)
+    characters[locale] += extra if locale != "core" else "".join(c for c in extra if ord(c) < 128 or "가" <= c <= "힣")
 
 artifacts = set()
 for locale, faces in catalog["faces"].items():
@@ -77,7 +96,13 @@ for locale, faces in catalog["faces"].items():
                 points.intersection_update(map(ord, characters[face["characters"]]))
             if "shard" in face:
                 points.intersection_update(face["shard"])
+            shaping = set()
             if "exclude" in face:
+                # HarfBuzz may shape a mixed run with kana plus a combining mark.
+                # The CSS ranges choose the face, but the font must keep that context.
+                kana = "".join(chr(c) for c in points if 0x3040 <= c <= 0x30ff)
+                shaping = set(map(ord, kana + unicodedata.normalize("NFD", kana)))
+                points.update(shaping & set(font.getBestCmap()))
                 with TTFont(PROJECT / face["exclude"]) as standard:
                     points.difference_update(standard.getBestCmap())
             if not points:
@@ -103,7 +128,7 @@ for locale, faces in catalog["faces"].items():
                 # Keep these inside the binary without expanding the CSS character range.
                 metrics = set(range(32, 128)) if face.get("variant") == "extra" else set()
                 first_char, last_char = font["OS/2"].usFirstCharIndex, font["OS/2"].usLastCharIndex
-                subsetter.populate(unicodes=points | metrics)
+                subsetter.populate(unicodes=points | metrics | shaping)
                 subsetter.subset(font)
                 font["OS/2"].usFirstCharIndex = first_char
                 font["OS/2"].usLastCharIndex = last_char

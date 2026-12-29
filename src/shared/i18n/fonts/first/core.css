@@ -66,29 +66,8 @@
   font-family: "Noto Sans SC Variable UI";
   font-weight: 100 900;
   font-display: block;
-  unicode-range: U+20;
-  src: url("./core-cyrillic-noto-sans-sc-variable-100.woff2?inline") format("woff2");
-}
-@font-face {
-  font-family: "Noto Sans SC Variable UI";
-  font-weight: 100 900;
-  font-display: block;
-  unicode-range: U+20;
-  src: url("./core-latin-noto-sans-sc-variable-100.woff2?inline") format("woff2");
-}
-@font-face {
-  font-family: "Noto Sans SC Variable UI";
-  font-weight: 100 900;
-  font-display: block;
-  unicode-range: U+20;
-  src: url("./core-latin-ext-noto-sans-sc-variable-100.woff2?inline") format("woff2");
-}
-@font-face {
-  font-family: "Noto Sans SC Variable UI";
-  font-weight: 100 900;
-  font-display: block;
-  unicode-range: U+20;
-  src: url("./core-vietnamese-noto-sans-sc-variable-100.woff2?inline") format("woff2");
+  unicode-range: U+6587;
+  src: url("./core-chinese-simplified-2-noto-sans-sc-variable-100.woff2?inline") format("woff2");
 }
 @font-face {
   font-family: "Noto Sans SC Variable UI";
@@ -96,11 +75,4 @@
   font-display: block;
   unicode-range: U+20,U+4E2D;
   src: url("./core-chinese-simplified-1-noto-sans-sc-variable-100.woff2?inline") format("woff2");
-}
-@font-face {
-  font-family: "Noto Sans SC Variable UI";
-  font-weight: 100 900;
-  font-display: block;
-  unicode-range: U+6587;
-  src: url("./core-chinese-simplified-2-noto-sans-sc-variable-100.woff2?inline") format("woff2");
 }
