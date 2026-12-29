@@ -34,21 +34,32 @@ it("갸우뚱할 때 모든 방향과 옷의 목 아래 도트는 움직이지 �
   }
 });
 
-it("정면과 양쪽 옆모습에서 갸우뚱해도 눈동자와 털 사이의 흰 테두리가 끊어지지 않는다", () => {
+it("정면과 양쪽 사선·옆모습의 기본 및 갸우뚱 자세에서 흰자가 한 덩어리로 이어진다", () => {
   // 오른쪽은 왼쪽 전신 도트를 좌우 반전해서 표시한다.
-  for (const view of [0, 2]) {
-    for (const [, tilt] of popoUnified[view]) {
-      const pixels = dots(tilt);
+  const steps = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const view of [0, 1, 2]) {
+    for (const frame of popoUnified[view].flat()) {
+      const pixels = dots(frame);
+      const white = new Set<number>();
       for (let y = 16; y < 30; y++) {
         for (const [x, color] of pixels[y].entries()) {
+          if (color === "#faf9fa") white.add(y * 44 + x);
           if (color !== "#000000") continue;
-          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          for (const [dx, dy] of steps) {
             if (pixels[y + dy][x + dx] === color) continue;
             expect(pixels[y + dy][x + dx]).toBe("#faf9fa");
             expect(pixels[y + 2 * dy][x + 2 * dx]).toBe("#faf9fa");
           }
         }
       }
+      // 모서리만 닿아 있으면 축소할 때 흰 테두리가 끊겨 보인다.
+      expect(white.size).toBeGreaterThan(0);
+      const pending = [Math.min(...white)];
+      while (pending.length) {
+        const pixel = pending.pop()!;
+        if (white.delete(pixel)) pending.push(pixel - 1, pixel + 1, pixel - 44, pixel + 44);
+      }
+      expect(white.size).toBe(0);
     }
   }
 });
