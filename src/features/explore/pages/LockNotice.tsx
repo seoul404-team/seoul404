@@ -1,18 +1,16 @@
-import { chapters, gameTitle, type Game } from "../../games";
+import { gameCopy, type Game } from "../../games";
+import { useLanguage } from "../../progress";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 
 export function LockNotice({ target, fromPlace }: { target: Game; fromPlace?: boolean }) {
+  const { t, title, area } = gameCopy(useLanguage());
   return (
     <p role="status" className="ga-lock-notice">
       <LineIcon name="lock" size={16} />
       <span>
-        <strong>
-          {fromPlace
-            ? `이 장소는 ${gameTitle(target)}에서 별 1개 이상을 받으면 열려요.`
-            : `${gameTitle(target)} 단계는 안개에 덮여 있어요.`}
-        </strong>
+        <strong>{t(fromPlace ? "fogPlace" : "fog", title(target))}</strong>
         <br />
-        {chapters[target.chapter - 2]}까지 모두 깨면 안개가 걷혀요.
+        {t("fogLift", area(target.chapter - 1))}
       </span>
     </p>
   );

@@ -5,20 +5,24 @@ import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
-import { DotTitle, gameByCode, games, gameTitle } from "../../games";
+import { DotTitle, gameByCode, gameCopy, games } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
-import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars } from "../../places";
+import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars, useDiscoveryCopy } from "../../places";
 import { useGameStore } from "../../progress";
 
 export function Rewards() {
   usePlaces();
+  const { tr } = useDiscoveryCopy();
   const { runId } = useParams();
   const { state: target } = useLocation();
   const { state, nextAfter, cleared, stamps, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
   if (!run?.first || !run.stars || !game || !cleared(game.code)) return <Missing />;
+  const { t, title, local, lang } = gameCopy(state.language);
+  const item = local(game.item);
   const place = findPlace(game);
+  const placeName = place && tr(place.name);
   // 카드에 그려진 유명한 곳은 이미 열려 있을 수 있다. 배너는 이 게임으로 열린 장소를 안내한다.
   const rewards = gameSecrets(game.code);
   const earned = rewards.filter(p => requiredStars(p) <= run.stars);
@@ -31,26 +35,26 @@ export function Rewards() {
   const next = nextAfter(game.code);
   const nextGame = gameByCode(next)!;
   const primary: { to: string; label: string; next?: boolean } = stamp
-    ? { to: href.chapterClear(String(game.chapter)), label: "스탬프 받기" }
+    ? { to: href.chapterClear(String(game.chapter)), label: t("getStamp") }
     : finished
-      ? { to: paths.ending, label: "엔딩 보기" }
+      ? { to: paths.ending, label: t("ending") }
       : pendingChapter
-        ? { to: href.comic(String(pendingChapter)), label: "다음 이야기 보기" }
-        : { to: href.tutorial(next), label: gameTitle(nextGame), next: true };
+        ? { to: href.comic(String(pendingChapter)), label: t("story") }
+        : { to: href.tutorial(next), label: title(nextGame), next: true };
   return (
-    <div className="ga-cards ga-celebrate" data-node-id="4046:138211" data-chapter={game.chapter}>
+    <div className="ga-cards ga-celebrate" lang={lang} data-node-id="4046:138211" data-chapter={game.chapter}>
       <DotTitle className="ga-new" word="NEW!" />
-      <h1>카드 {place ? 2 : 1}장을 받았어요</h1>
+      <h1>{t("gotCards", place ? 2 : 1)}</h1>
       <div className="ga-pair">
         {place && (
-          <Link to={paths.collection} state={{ code: game.code, place: true }} aria-label={`${place.name} 장소 카드 도감에서 보기`}>
+          <Link to={paths.collection} state={{ code: game.code, place: true }} aria-label={t("placeCard", placeName!)}>
             <CardArt card={{ game, place: true }} />
-            <strong>{place.name}</strong>
+            <strong>{placeName}</strong>
           </Link>
         )}
-        <Link to={paths.collection} state={{ code: game.code, place: false }} aria-label={`${game.item} 물건 카드 도감에서 보기`}>
+        <Link to={paths.collection} state={{ code: game.code, place: false }} aria-label={t("itemCard", item)}>
           <CardArt card={{ game, place: false }} />
-          <strong>{game.item}</strong>
+          <strong>{item}</strong>
         </Link>
       </div>
       <Link
@@ -58,12 +62,12 @@ export function Rewards() {
         to={destinationPlace ? paths.discover : paths.customize}
         state={showOnMap ? reveal : destinationPlace ? mapFocus(destinationPlace) : { tab: 1, item: game.item }}
       >
-        {unlocked ? "숨은 명소가 열렸어요!" : place ? "지도에서 보기" : "방에 놓기"}
+        {unlocked ? t("secretFound") : place ? t("onMap") : t("putInRoom")}
         <LineIcon name="chevron-right" size={16} />
       </Link>
       <footer>
-        <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>다시 플레이</Link>
-        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin }} replace aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
+        <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>{t("replay")}</Link>
+        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
         </Link>
       </footer>
