@@ -1,14 +1,34 @@
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { embassyPhone, fetchEmbassyPhone, hasFreshEmbassyPhone } from "../api/embassyContacts";
 import { myCopy } from "../data/copy";
 import { countryCode, countryName } from "../data/countryNames";
 import { Link, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
+import { Dialog } from "../../../shared/ui/Dialog";
+import { Nationality } from "../pages/Nationality";
 
-export function Emergency() {
+export function EmergencyButton({ label, iconOnly = false }: { label: string; iconOnly?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const button = trigger.current;
+    return () => button?.focus({ preventScroll: true });
+  }, [open]);
+  return <>
+    <button ref={trigger} type="button" className={iconOnly ? undefined : "v-btn"}
+      aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      {!iconOnly && label}
+    </button>
+    {open && <Emergency onClose={() => setOpen(false)} />}
+  </>;
+}
+
+export function Emergency({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
+  const [choosing, setChoosing] = useState(false);
   const { state } = useGameStore();
   const t = myCopy(state.language);
   const code = countryCode(state.country);
@@ -17,42 +37,49 @@ export function Emergency() {
     { title: t.emergencyServices, numbers: [["112", t.police], ["119", t.fire]] },
     { title: t.advice, numbers: [["1330", t.travel], ["1345", t.visa]] },
   ];
-  return (
-    <div className="pr-emergency" lang={t.lang}>
-      <Link className="pr-shade" to={paths.my} replace aria-hidden="true" tabIndex={-1} />
-      <section className="pr-emergency-sheet">
-        <button
-          type="button"
-          className="rm-handle"
-          aria-label={t.close}
-          onClick={() => navigate(paths.my, { replace: true })}
-        />
-        <h1>{t.emergency}</h1>
-        {groups.map(({ title, numbers }) => (
-          <section key={title} aria-label={title}>
-            <h2>{title}</h2>
-            {numbers.map(([number, label]) => (
-              <div className="pr-number" key={number}>
-                <strong>{number}</strong>
-                <span>{label}</span>
-                <a href={`tel:${number}`} aria-label={`${t.openPhone} · ${number} · ${label}`} />
-              </div>
-            ))}
-          </section>
-        ))}
-        <div className="pr-embassy">
-          <h2>{domestic ? t.advice : t.myEmbassy}</h2>
+  const nationality = <>{t.country}: {countryName(state.country, t.lang) || t.none} <LineIcon name="chevron-down" size={16} /></>;
+  const content = (
+    <section className="pr-emergency-sheet" lang={t.lang}>
+      <h1>{t.emergency}</h1>
+      {groups.map(({ title, numbers }) => (
+        <section key={title} aria-label={title}>
+          <h2>{title}</h2>
+          {numbers.map(([number, label]) => (
+            <div className="pr-number" key={number}>
+              <strong>{number}</strong>
+              <span>{label}</span>
+              <a href={`tel:${number}`} aria-label={`${t.openPhone} · ${number} · ${label}`} />
+            </div>
+          ))}
+        </section>
+      ))}
+      <div className="pr-embassy">
+        <h2>{domestic ? t.advice : t.myEmbassy}</h2>
+        {onClose ? (
+          <button type="button" onClick={() => setChoosing(true)}>
+            {nationality}
+          </button>
+        ) : (
           <Link to={paths.nationality} state={{ from: paths.emergency }}>
-            {t.country}: {countryName(state.country, t.lang) || t.none} <LineIcon name="chevron-down" size={16} />
+            {nationality}
           </Link>
-        </div>
-        {domestic ? (
-          <p role="status"><strong>{t.travel}</strong><span>1330</span></p>
-        ) : code ? (
-          <Embassy key={code} code={code} country={state.country} copy={t} />
-        ) : <p>{t.choose}</p>}
-      </section>
-    </div>
+        )}
+      </div>
+      {domestic ? (
+        <p role="status"><strong>{t.travel}</strong><span>1330</span></p>
+      ) : code ? (
+        <Embassy key={code} code={code} country={state.country} copy={t} />
+      ) : <p>{t.choose}</p>}
+    </section>
+  );
+  return (
+    <Dialog
+      label={choosing ? t.country : t.emergency}
+      closeLabel={t.close}
+      close={onClose ?? (() => navigate(paths.my, { replace: true }))}
+    >
+      {choosing ? <Nationality onClose={() => setChoosing(false)} /> : content}
+    </Dialog>
   );
 }
 

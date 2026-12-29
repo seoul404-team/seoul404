@@ -96,15 +96,15 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   expect(container.querySelector(".pr-pass .pr-color-edit")?.closest("a")?.getAttribute("href")).toBe("/my/profile");
   for (const image of art) expect(image.getAttribute("src")).toMatch(/^data:image\//);
   const handle = screen.getByRole("button", { name: "긴급 연락처 닫기" });
-  expect(handle.closest(".pr-emergency-sheet")).toBeTruthy();
+  expect(handle.closest("dialog")).toBeTruthy();
   fireEvent.click(handle);
   await screen.findByRole("link", { name: /긴급 연락처/ });
   expect(router.state.historyAction).toBe("REPLACE");
   expect(router.state.location.pathname).toBe("/my");
-  expect(container.querySelector(".pr-emergency")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: /긴급 연락처/ }));
   await screen.findByRole("heading", { name: "긴급 연락처" });
-  fireEvent.click(container.querySelector(".pr-shade")!);
+  fireEvent.click(screen.getByRole("dialog", { name: "긴급 연락처" }));
   await screen.findByRole("link", { name: /긴급 연락처/ });
   expect(router.state.location.pathname).toBe("/my");
   router.dispose();
