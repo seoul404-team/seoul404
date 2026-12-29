@@ -32,14 +32,14 @@ it("첫 레이아웃에서 요청된 글꼴이 준비된 뒤 한 번만 표시�
   expect(shell.dataset.fontsFallback).toBeUndefined();
 });
 
-it("응답이 늦으면 대체 글꼴로 표시하고 응답이 와도 현재 화면을 다시 바꾸지 않는다", async () => {
+it("응답이 늦으면 입력을 열고 나중에 도착할 화면 글꼴을 강제로 덮어쓰지 않는다", async () => {
   const { shell, loading } = prepare();
   vi.advanceTimersByTime(2500);
   expect(shell.dataset.fontsPending).toBeUndefined();
-  expect(shell.dataset.fontsFallback).toBe("");
+  expect(shell.dataset.fontsFallback).toBeUndefined();
   loading.resolve();
   await loading.promise;
-  expect(shell.dataset.fontsFallback).toBe("");
+  expect(shell.dataset.fontsFallback).toBeUndefined();
 });
 
 it("화면이 사라지면 늦은 응답과 대기 타이머를 무시한다", async () => {

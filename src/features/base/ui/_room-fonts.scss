@@ -3,14 +3,14 @@
   font-family: "Room Extra";
   src: url("./room-extra.woff2?no-inline") format("woff2");
   font-weight: 600;
-  font-display: fallback;
+  font-display: swap;
 }
 
 @each $weight in 400, 500, 600, 700 {
   @font-face {
     font-family: "Room JP";
     font-weight: $weight;
-    font-display: fallback;
+    font-display: swap;
     src: url("./room-ja-#{$weight}.woff2?no-inline") format("woff2");
   }
 }
@@ -18,7 +18,7 @@
 @font-face {
   font-family: "Room SC";
   font-weight: 100 900;
-  font-display: fallback;
+  font-display: swap;
   src: url("./room-zh.woff2?no-inline") format("woff2");
 }
 

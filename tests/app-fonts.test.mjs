@@ -21,7 +21,8 @@ it("장소 목록과 앱 화면은 작은 WOFF2를 사용하고 새 글자는 �
   const faces = css.match(/@font-face\s*\{[^}]*Pretendard[^}]*\}/g);
   expect(faces).toHaveLength(2);
   expect(faces.filter(face => face.includes("unicode-range"))).toHaveLength(1);
-  expect(css).not.toMatch(/font-display:\s*swap/);
+  expect(faces.every(face => /font-display:\s*swap/.test(face))).toBe(true);
+  expect(css).not.toContain("[data-fonts-fallback]");
   const fallback = css.match(/@font-face\s*\{[^}]*\.ttf[^}]*\}/g);
   expect(fallback).toHaveLength(7);
   const ranges = fallback.map((face) => face.match(/unicode-range:\s*([^;}]+)/i)?.[1]);

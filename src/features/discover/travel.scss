@@ -312,7 +312,7 @@ $line: #d1d1d4;
   @font-face {
     font-family: "Discovery JP";
     font-weight: $weight;
-    font-display: fallback;
+    font-display: swap;
     src: url("./fonts/discover-ja-#{$weight}.woff2?no-inline") format("woff2");
   }
 }
@@ -324,7 +324,7 @@ $line: #d1d1d4;
 @font-face {
   font-family: "Discovery SC";
   font-weight: 100 900;
-  font-display: fallback;
+  font-display: swap;
   src: url("./fonts/discover-zh.woff2?no-inline") format("woff2");
 }
 

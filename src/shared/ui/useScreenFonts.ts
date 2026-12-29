@@ -58,7 +58,6 @@ export function settleScreenFonts(shell: HTMLElement, initial = true, onReady?: 
   const fonts = shell.ownerDocument.fonts;
   if (!fonts) return onReady?.();
 
-  delete shell.dataset.fontsFallback;
   // 준비된 글꼴로 이동할 때는 탭과 기존 화면을 한 프레임도 가리지 않는다.
   let readyForText: (() => boolean) | undefined;
   if (!initial) {
@@ -94,14 +93,8 @@ export function settleScreenFonts(shell: HTMLElement, initial = true, onReady?: 
         if (face.status === "loading") void face.loaded.then(fontSettled, fontSettled);
       }
     }
-    // 지연 시 현재 화면의 줄바꿈과 버튼 위치를 고정한다.
-    timer = window.setTimeout(() => {
-      shell.dataset.fontsFallback = "";
-      reveal();
-    }, 2500);
+    // 느린 요청도 입력을 계속 막지는 않는다. 도착한 글꼴은 각 요소의 원래 CSS에 적용된다.
+    timer = window.setTimeout(reveal, 2500);
   });
-  return () => {
-    cleanup();
-    delete shell.dataset.fontsFallback;
-  };
+  return cleanup;
 }
