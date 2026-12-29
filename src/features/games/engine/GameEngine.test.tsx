@@ -29,7 +29,7 @@ it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만
     expect(html.indexOf("enterStage(games[0])")).toBeGreaterThan(decodeFaces);
     expect(html).toContain('layout: "paused"');
     expect(html).toContain('id="pause-title" hidden src="data:image/webp;base64,');
-    expect(html).toContain('id="pause-popo" hidden src="data:image/webp;base64,');
+    expect(html).toContain('<div id="pause-popo" class="ppic" hidden></div>');
     expect(html).toContain('["처음부터", restart]');
     expect(html).toContain('["나가기", menu]');
     expect(html.match(/games\.push\(/g)).toHaveLength(1);

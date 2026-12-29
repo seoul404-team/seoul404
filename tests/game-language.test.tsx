@@ -16,8 +16,7 @@ const korean = /[가-힣]/;
 
 // 화면에 보이는 글과 화면 읽기용 이름을 모두 모은다.
 function texts() {
-  // PC에서 앱 화면 바깥에 붙는 보기 모드 스위치는 뺀다.
-  return [...document.querySelectorAll("body *:not(.unlock-toggle, .unlock-toggle *)")].flatMap((element) => [
+  return [...document.querySelectorAll("body *")].flatMap((element) => [
     element.getAttribute("aria-label"), element.getAttribute("alt"), element.getAttribute("title"),
     ...[...element.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent),
   ]).filter((text): text is string => !!text && korean.test(text));
