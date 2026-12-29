@@ -141,7 +141,7 @@ it("이미 개방된 유명한 곳은 게임 보상이거나 열람해도 다시
   router.dispose();
 });
 
-it("잠긴 장소 카드의 손잡이는 누르거나 아래로 끌어 닫는다", async () => {
+it("잠긴 장소는 손잡이로 높이를 바꾸고 아래로 끌거나 닫기 버튼으로 나간다", async () => {
   const id = "night", background = "망원동";
   const { placesRoutes } = await import("./routes");
   const router = createMemoryRouter(
@@ -150,8 +150,15 @@ it("잠긴 장소 카드의 손잡이는 누르거나 아래로 끌어 닫는다
     { initialEntries: [href.place(id)] },
   );
   render(<RouterProvider router={router} />);
-  const handle = screen.getByRole("button", { name: "장소 정보 닫기" });
+  const handle = screen.getByRole("button", { name: /^숨은 명소 ·/ });
   const sheet = handle.closest("section")!;
+  expect(sheet.dataset.step).toBe("1");
+  for (const step of ["2", "0", "1"]) {
+    fireEvent.click(handle);
+    expect(sheet.dataset.step).toBe(step);
+    expect(handle.getAttribute("aria-expanded")).toBe(String(step !== "0"));
+    expect(!!sheet.querySelector(".tv-lock-body[hidden]")).toBe(step === "0");
+  }
   const from = { pointerId: 1, button: 0, isPrimary: true, clientX: 100, clientY: 400 };
   for (const end of [
     { clientY: 420 }, // 짧은 이동

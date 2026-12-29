@@ -10,7 +10,7 @@ export { useUnlockedPhotos } from "./hooks/useUnlockedPhotos";
 export { canPrefetch, photoIntent, previewIntent } from "./data/photoIntent";
 export { preparePhoto } from "./data/preparePhoto";
 export { SaveIcon } from "./ui/SaveIcon";
-export { useSheetDrag } from "./hooks/useSheetDrag";
+export { usePlaceSheet, useSheetDrag } from "./hooks/useSheetDrag";
 export { GalleryImages } from "./ui/GalleryImages";
 export { PlaceLockContent } from "./ui/PlaceLockContent";
 export { proseLang, usePlaceProse } from "./hooks/usePlaceProse";

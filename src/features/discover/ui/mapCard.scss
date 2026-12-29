@@ -132,6 +132,20 @@
   touch-action: pan-y;
   &::-webkit-scrollbar { display: none; }
   > .tv-handle { touch-action: none; }
-  > h1 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-  > .v-btn { flex: none; }
+  h1 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+  &[data-step] {
+    height: calc(100% - var(--sheet-top));
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: max(16px, var(--safe-bottom));
+    &[data-step="0"] { padding-block: 0; }
+  }
+}
+.sm-map:has(> .sm-card[data-step="2"]) {
+  > .sm-locate, > .sm-popo { display: none; }
+}
+.sm-map .sm-card[data-step="2"] .sm-gallery > * {
+  width: 85%;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }

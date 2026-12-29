@@ -28,6 +28,29 @@
   small { display: block; color: $gray; font-size: 12px; }
 }
 
+.map-hidden-list {
+  grid-template-rows: 100%;
+  .map-place-list {
+    height: 50%;
+    overflow: hidden;
+    transform: translateY(var(--sheet-drag, 0));
+    padding: 72px 24px max(16px, var(--safe-bottom));
+    &[data-step="0"] { height: 82px; padding-block: 0; }
+    &[data-step="2"] { height: 90%; }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: height .32s cubic-bezier(.32,.72,0,1);
+    }
+    ul { max-height: 100%; margin: 0; }
+    h2 { margin: 0; }
+    .sm-handle {
+      position: absolute;
+      inset: 0 0 auto;
+      padding: 28px 72px 16px 24px;
+      span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .rm-sheet[open]:has(.map-place-list) {
     animation: map-list-shade 280ms ease-out;

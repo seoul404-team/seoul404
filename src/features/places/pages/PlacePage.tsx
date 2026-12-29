@@ -5,7 +5,8 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { HotteokPlace } from "../ui/HotteokPlace";
 import { Missing } from "../../../shared/ui/Missing";
 import { useGameStore } from "../../progress";
-import { useSheetDrag } from "../hooks/useSheetDrag";
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { usePlaceSheet, useSheetDrag } from "../hooks/useSheetDrag";
 import { useTravel } from "../hooks/useTravel";
 import { byId, mapFocus } from "../model/place";
 import { District } from "../ui/District";
@@ -27,7 +28,8 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
       void navigate(href.district(place.area), { replace: true });
     } else back();
   }
-  const { handleProps, sheetProps } = useSheetDrag(close);
+  const { step, cycle } = usePlaceSheet(placeId);
+  const { handleProps, sheetProps } = useSheetDrag(close, undefined, cycle);
   if (!place) return <Missing />;
   const p = place;
   if (p.game && locked(p))
@@ -38,9 +40,17 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
           <District area={p.area} />
         </div>
         <button className="tv-dim" aria-label={tr("닫기")} onClick={close} />
-        <section className="tv-sheet tv-lock" role="dialog" aria-modal="true" aria-labelledby="locked-title" {...sheetProps}>
-          <button type="button" autoFocus className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
-          <PlaceLockContent place={p} headingId="locked-title" locationShown={hasHiddenMapPoint(p.id)} />
+        <section className="tv-sheet tv-lock" role="dialog" aria-modal="true" data-step={step} aria-label={tr(p.hint)} {...sheetProps}>
+          <button type="button" autoFocus className="tv-handle" aria-expanded={step > 0}
+            aria-label={tr("숨은 명소") + " · " + tr(p.hint)} {...handleProps}>
+            {step === 0 && <span>{tr(p.hint)}</span>}
+          </button>
+          <button type="button" className="tv-lock-close" aria-label={tr("장소 정보 닫기")} onClick={close}>
+            <LineIcon name="close" />
+          </button>
+          <div className="tv-lock-body" hidden={step === 0}>
+            <PlaceLockContent place={p} locationShown={hasHiddenMapPoint(p.id)} />
+          </div>
         </section>
       </div>
     );
