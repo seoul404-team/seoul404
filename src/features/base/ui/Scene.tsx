@@ -41,7 +41,7 @@ type SceneProps={period:number;items:string[];mode?:"base"|"dress"|"furnish";dra
 // 대사와 동작은 한 번의 상태 변경으로 같이 전환한다. 방의 저장 상태와 분리한다.
 const motions = ["curious", "tilt", "hop", "purr", "bounce", "peek"] as const;
 export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps){
- const {state,openAll}=useGameStore();
+ const {state}=useGameStore();
  const {t,label,directions,dialogue}=baseCopy(state.language);
  const {props,popoDirection}=useMemo(()=>draft??arrange(items,state.room),[draft,items,state.room]);
  const active=(g:number)=>items.find(n=>slot(n)===g);
@@ -84,7 +84,7 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const catPosition=props.포포??{x:215,y:363,direction:0};
  const catScreen=displayItem("포포",catPosition,props,shelf,edge);
  const bubbleLeft=catPosition.x>stage.width/2;
- const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={openAll?3:state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
+ const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
  return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
  data-reaction={mode==="base"&&speaking?motion:undefined}
  style={mode==="base"?{minHeight:Math.ceil(depth*scale)}:undefined}

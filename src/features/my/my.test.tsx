@@ -124,6 +124,21 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   router.dispose();
 });
 
+it("긴급 연락처에서 Esc를 누르면 패널만 닫고 마이로 돌아간다", async () => {
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  const myEntry = router.state.location.key;
+  render(<RouterProvider router={router} />);
+  fireEvent.click(screen.getByRole("link", { name: /긴급 연락처/ }));
+  const handle = await screen.findByRole("button", { name: "긴급 연락처 닫기" });
+  fireEvent.keyDown(handle, { key: "Escape" });
+  await screen.findByRole("link", { name: /긴급 연락처/ });
+  expect(router.state.historyAction).toBe("POP");
+  expect(router.state.location.key).toBe(myEntry);
+  expect(router.state.location.pathname).toBe("/my");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  router.dispose();
+});
+
 it.each([
   ["한국어", "마이", "국적", "미국", "저장"],
   ["English", "My page", "Nationality", "United States", "Save"],

@@ -69,6 +69,7 @@ export function Result() {
   const preview = validPreview(location.state?.preview) ? location.state.preview : undefined;
   const points = (score: number) => format(score, run.unit);
   const need = pointsToNextStar(code, run.stars, run.score);
+  const exitProps = { to: discoveryOrigin?.path ?? paths.exploration, state: { code }, replace: true, onClick: onReturnLink };
   const win = run.stars > 0;
   // 거리로 재는 게임은 "가면", 점수나 책을 모으는 게임은 "모으면"
   const more = ["m", "칸"].includes(run.unit) ? "needGo" : "needGet";
@@ -103,9 +104,8 @@ export function Result() {
     >
       {preview && <img className={styles.background} src={preview} alt="" />}
       <header className={styles.header}>
-        <Link to={discoveryOrigin?.path ?? paths.exploration} state={{ code }} replace
-          aria-label={discoveryOrigin ? t("backToDiscover") : t("toMap")}
-          onClick={onReturnLink}>
+        <Link {...exitProps}
+          aria-label={discoveryOrigin ? t("backToDiscover") : t("toMap")}>
           <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">
             <path d="M16.5 4.5 8 13l8.5 8.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </svg>
@@ -137,7 +137,12 @@ export function Result() {
               {primary.next ? <span className={styles.next}>{primary.label}</span> : primary.label}
             </Link>
           </>
-        ) : <Link className={styles.primary} to={href.play(code)} state={target} replace>{t("again")}</Link>}
+        ) : (
+          <>
+            <Link {...exitProps}>{t("exit")}</Link>
+            <Link className={styles.primary} to={href.play(code)} state={target} replace>{t("again")}</Link>
+          </>
+        )}
       </footer>
     </section>
   );

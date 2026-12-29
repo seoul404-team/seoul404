@@ -22,7 +22,9 @@ export function useTravel({ refresh = true } = {}) {
     return !!place && isPlaceOpen(place, cleared);
   };
   const groups = [...defaultGroups, ...(state.saveGroups ?? [])];
-  const groupFor = (id: string) => groups.find(g => g.id === state.savedIn?.[id]) ?? defaultGroups[0];
+  const groupById = (id?: string) => groups.find(g => g.id === id) ?? defaultGroups[0];
+  const groupFor = (id: string) => groupById(state.savedIn?.[id]);
+  const restoreSave = (id: string, previousGroupId?: string) => saveIn(id, groupById(previousGroupId));
   function saveIn(id: string, group?: SaveGroup) {
     update(latest => {
       const rest = latest.saved.filter(key => key !== id);
@@ -37,9 +39,8 @@ export function useTravel({ refresh = true } = {}) {
       };
     });
   }
-  const toggle = (id: string) => saveIn(id, saved(id) ? undefined : defaultGroups[0]);
   const isOpen = (p: Place) => isPlaceOpen(p, cleared);
   const locked = (p: Place) => !isOpen(p);
   const countOpen = (list: readonly Place[]) => countOpenPlaces(list, cleared);
-  return { groups, groupFor, saveIn, saved, toggle, locked, isOpen, countOpen, back };
+  return { groups, groupFor, saveIn, restoreSave, saved, locked, isOpen, countOpen, back };
 }

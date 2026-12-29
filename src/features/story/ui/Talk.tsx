@@ -2,6 +2,7 @@ import "../story.scss";
 import { useEffect, useRef, useState } from "react";
 import { popoColors } from "../../../shared/assets/popo";
 import { common, languageKey, languages } from "../../../shared/i18n";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { stories, talkCopy } from "../data/stories";
 import { beep } from "./beep";
 
@@ -63,9 +64,7 @@ export function Talk({ chapter, color, language: stored, sound, onDone }: Props)
       role="dialog"
       lang={common[language].lang}
       aria-label={talkCopy.label[at]}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onDone();
-      }}
+      onKeyDown={closeOnEscape(onDone)}
     >
       <button type="button" className="v-skip" onClick={onDone}>SKIP</button>
       <div className="st-cast" aria-hidden="true">

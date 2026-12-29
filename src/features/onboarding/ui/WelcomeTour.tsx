@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
+import { useModal } from "../../../shared/ui/Dialog";
 import { useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
@@ -17,19 +18,11 @@ function ActiveTour({ page }: { page: TourPage }) {
   const { state, update } = useGameStore();
   const { state: view } = useLocation();
   const navigate = useNavigate();
-  const pane = useRef<HTMLDialogElement>(null);
+  const modal = useModal(finish);
   const index = tourPages.indexOf(page);
 
   useLayoutEffect(() => {
-    const dialog = pane.current;
-    if (!dialog) return;
-    if (dialog.showModal) dialog.showModal();
-    else dialog.open = true;
-    return () => dialog.close?.();
-  }, []);
-
-  useLayoutEffect(() => {
-    pane.current?.querySelector<HTMLButtonElement>(".pr-bubble")?.focus();
+    modal.ref.current?.querySelector<HTMLButtonElement>(".pr-bubble")?.focus();
   }, [page]);
 
   const copy = welcomeCopy(state.language);
@@ -52,11 +45,10 @@ function ActiveTour({ page }: { page: TourPage }) {
   }
   return (
     <dialog
-      ref={pane}
+      {...modal}
       className="pr-tour"
       data-side="above"
       lang={copy.lang}
-      onCancel={finish}
       onClick={advance}
       aria-label={copy.guide}
     >

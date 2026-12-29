@@ -67,6 +67,16 @@ it("별 한 개를 받으면 다음 목표와 재도전 동작을 제공한다",
   router.dispose();
 });
 
+it("실패 화면 하단 나가기는 플레이한 게임의 탐사 맵으로 돌아간다", async () => {
+  const { finish } = await import("../../progress");
+  finish(games[0], "exit", { stars: 0, score: 1, unit: "m" });
+  const router = await showResult("exit");
+  fireEvent.click(screen.getByRole("link", { name: "나가기" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
+  expect(router.state.location.state.code).toBe("1-1");
+  router.dispose();
+});
+
 it("실패 시 필요한 기록을 표시하고 같은 게임을 다시 시작한다", async () => {
   const { finish } = await import("../../progress");
   finish(games[0], "fail", { stars: 0, score: 1, unit: "m" });

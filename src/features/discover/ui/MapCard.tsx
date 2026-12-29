@@ -1,6 +1,7 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useState } from "react";
 import { href } from "../../../shared/navigation/paths";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { GalleryImages, PlaceLockContent, PlacePhoto, SaveIcon, title, type usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
@@ -49,11 +50,7 @@ export function MapCard({ place, reveal, close, expand, distance, steps, inline 
   if (hidden) return <>
     <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label={tr("지도로 돌아가기")} onClick={close} />
     <article className="sm-card sm-locked-card tv-lock" data-step={steps?.step} {...sheetProps}
-      role="dialog" aria-modal="true" aria-label={tr("잠긴 장소 요약")} onKeyDown={event => {
-        if (event.key !== "Escape") return;
-        event.stopPropagation();
-        close();
-      }}>
+      role="dialog" aria-modal="true" aria-label={tr("잠긴 장소 요약")} onKeyDown={closeOnEscape(close)}>
       {grip}
       <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
       <div className="tv-lock-body" hidden={collapsed}><PlaceLockContent place={place} locationShown /></div>

@@ -1,4 +1,30 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
+
+export function closeOnEscape(close: () => void, onOtherKey?: (event: KeyboardEvent<HTMLElement>) => void) {
+  return (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Escape") return onOtherKey?.(event);
+    if (event.nativeEvent.isComposing || event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  };
+}
+
+export function useModal(close: () => void, onOtherKey?: (event: KeyboardEvent<HTMLElement>) => void) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (el.showModal) el.showModal();
+    else el.open = true;
+    return () => el.close?.();
+  }, []);
+  function onCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault();
+    close();
+  }
+  return { ref, onCancel, onKeyDown: closeOnEscape(close, onOtherKey) };
+}
 
 export function Dialog({
   children,
@@ -13,25 +39,14 @@ export function Dialog({
   label: string;
   closeLabel?: string;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (el.showModal) el.showModal();
-    else el.open = true;
-    return () => el?.close?.();
-  }, []);
+  const modal = useModal(close);
   return (
     <dialog
-      ref={ref}
+      {...modal}
       className={"rm-dialog rm-" + kind}
       aria-label={label}
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (e.target === e.currentTarget) close();
       }}
     >
       <article>

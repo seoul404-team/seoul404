@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
+import { useModal } from "../../../shared/ui/Dialog";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import type { Place } from "../data/catalog";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
@@ -11,19 +12,16 @@ import styles from "./PhotoViewer.module.scss";
 export function PhotoViewer({ place, start, close }: { place: Place; start: number; close: () => void }) {
   const { tr, fill, lang } = useDiscoveryCopy();
   const paths = useGalleryPaths(place.id);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const modal = useModal(close, event => {
+    if (event.key === "ArrowLeft") move(-1);
+    if (event.key === "ArrowRight") move(1);
+  });
   const placed = useRef(false);
   const [current, setCurrent] = useState(start);
   const total = paths.length + 1;
   const name = fill("{} 사진", tr(place.name));
-  const strip = () => dialog.current?.querySelector<HTMLElement>("[data-photo-strip]");
+  const strip = () => modal.ref.current?.querySelector<HTMLElement>("[data-photo-strip]");
 
-  useEffect(() => {
-    const el = dialog.current;
-    if (el?.showModal) el.showModal();
-    else if (el) el.open = true;
-    return () => el?.close?.();
-  }, []);
   useEffect(() => {
     const el = strip();
     if (placed.current || !el || total <= start) return;
@@ -36,12 +34,7 @@ export function PhotoViewer({ place, start, close }: { place: Place; start: numb
     el?.scrollTo?.({ left: (current + step) * el.clientWidth, behavior: "smooth" });
   }
   return (
-    <dialog ref={dialog} lang={lang} className={"rm-dialog " + styles.viewer} aria-label={name}
-      onCancel={event => { event.preventDefault(); close(); }}
-      onKeyDown={event => {
-        if (event.key === "ArrowLeft") move(-1);
-        if (event.key === "ArrowRight") move(1);
-      }}>
+    <dialog {...modal} lang={lang} className={"rm-dialog " + styles.viewer} aria-label={name}>
       <HorizontalScroll className={styles.strip} data-photo-strip wheel onScroll={event => {
         const { scrollLeft, clientWidth } = event.currentTarget;
         if (placed.current && clientWidth) setCurrent(Math.round(scrollLeft / clientWidth));
