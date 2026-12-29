@@ -11,8 +11,8 @@ const defaultGroups: SaveGroup[] = [
   { id: "rest", name: "쉬어 갈 곳", shape: "yarn", memo: "" },
 ];
 
-export function useTravel() {
-  usePlaces();
+export function useTravel({ refresh = true } = {}) {
+  usePlaces({ refresh });
   const { state, update, cleared } = useGameStore();
   const back = useBack(paths.discover);
   const savedIds = useMemo(() => new Set(state.saved), [state.saved]);

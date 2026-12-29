@@ -38,8 +38,8 @@ function TabIndicator({ page }: { page: TabPage }) {
 
 export function Shell() {
   const loc = useLocation();
-  const { state, cleared } = useGameStore();
-  useUnlockedPhotos(cleared);
+  const { state, cleared, completed } = useGameStore();
+  useUnlockedPhotos(cleared, completed > 0);
   const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
   const pinId = loc.pathname.match(/^\/discover\/(?:places|map)\/([^/]+)/)?.[1];
   const guideArea = district ?? (pinId && byId(pinId)?.area) ?? loc.state?.area;

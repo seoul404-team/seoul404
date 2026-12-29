@@ -41,13 +41,9 @@ function Splash({ next }: { next: () => void }) {
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         if (!window.placeGallery?.saveData) preloadWelcome();
-        window.placeGallery?.warmSplash();
       });
     });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.placeGallery?.finishSplash();
-    };
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (

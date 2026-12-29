@@ -9,10 +9,10 @@ import { canPrefetch } from "../data/photoIntent";
 import { getPlacePhoto } from "../data/photos";
 
 // 잠긴 사진은 공개 묶음에 넣지 않고 보상 획득 시점부터 준비한다.
-export function useUnlockedPhotos(cleared: (code: GameCode, minimum?: number) => boolean) {
+export function useUnlockedPhotos(cleared: (code: GameCode, minimum?: number) => boolean, hasProgress: boolean) {
   const { pathname } = useLocation();
   const onboarding = pathname === "/" || pathname === paths.onboarding;
-  const unlocked = usePlaces().filter((place) => place.game && isPlaceOpen(place, cleared)).map((p) => p.id).join(",");
+  const unlocked = usePlaces({ refresh: !onboarding && hasProgress }).filter((place) => place.game && isPlaceOpen(place, cleared)).map((p) => p.id).join(",");
   const previous = useRef(unlocked);
   useEffect(() => {
     const known = new Set(previous.current.split(","));

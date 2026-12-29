@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         output: {
           codeSplitting: {
-            groups: [{ name: "place-art", test: /public\/v8\/.*\.(webp|svg)\?inline$/ }],
+            groups: [{ name: "ui-art", test: /public\/v8\/.*\.(webp|svg)\?inline$/ }],
           },
         },
       },
