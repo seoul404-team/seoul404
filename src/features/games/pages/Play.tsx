@@ -3,7 +3,7 @@ import "../loading.scss";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
-import { gameSecrets, usePlaces } from "../../places";
+import { gameSecrets } from "../../places";
 import { finish, useGameStore } from "../../progress";
 import { gameByCode } from "../data/games";
 import { GameIntro } from "./GameIntro";
@@ -13,7 +13,6 @@ import { GameEngine } from "../engine/GameEngine";
 const fade = 200;
 
 export function Play({ tutorial = false }: { tutorial?: boolean }) {
-  usePlaces();
   const { gameId } = useParams();
   const redirectState = useMemo(() => ({ code: gameId }), [gameId]);
   const game = gameByCode(gameId);
