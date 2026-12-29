@@ -53,6 +53,9 @@ const secondaryTags: Record<string, string> = {
   hanok: "산책", cable: "산책", stair: "산책", jamdubong: "산책",
 };
 
+// 잠긴 장소의 안내 문구는 번역과 함께 앱에서 관리한다. DB에 남은 이전 문구로 되돌아가지 않게 한다.
+const lockHints = new Map(snapshot.map(row => [row.id, row.lock_hint]));
+
 function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
   const category = row.kind.split(" · ")[0];
   const game = gameByCode(row.unlock_game_code)?.code;
@@ -63,7 +66,7 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     category,
     tags: [...new Set([category, ...(rule?.tags ?? [secondaryTags[row.id]]).filter(Boolean)])],
     minStars: rule?.min_stars ?? (row.id === "ilmi" && game === "1-1" ? 3 : 1),
-    hint: row.lock_hint ?? row.summary,
+    hint: lockHints.get(row.id) ?? row.lock_hint ?? row.summary,
     info: row.kind + " · " + row.summary,
     thumb: art(row.id) ?? placePlaceholder,
     wide: art(row.id + "-wide"),

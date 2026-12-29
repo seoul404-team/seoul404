@@ -79,10 +79,10 @@ it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방
   render(<RouterProvider router={router} />);
   const map = () => within(screen.getByLabelText("지도 영역"));
   await screen.findByLabelText("지도 영역");
-  expect(map().queryByLabelText(/모양이 다른 옛 돌|다산성곽길/)).toBeNull();
-  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "모양이 다른 옛 돌" } });
+  expect(map().queryByLabelText(/옛 성곽을 따라 걷는|다산성곽길/)).toBeNull();
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
   const results = within(await screen.findByLabelText("검색 결과"));
-  fireEvent.click(results.getByRole("button", { name: /모양이 다른 옛 돌/ }));
+  fireEvent.click(results.getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   fireEvent.click(await screen.findByText("게임으로 열기"));
   expect(await screen.findByText("1-2 남산 돈까스", { selector: "h1" })).toBeTruthy();
   expect(screen.getByRole("img", { name: "잠긴 명소, 별 1개를 받으면 열려요" })).toBeTruthy();

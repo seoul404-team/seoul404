@@ -33,8 +33,8 @@ function open(pathname: string = paths.discover, state?: object) {
 
 it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 장소 검색 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
   const router = open(paths.discover, { filter: "산책" });
-  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "모양이 다른 옛 돌" } });
-  fireEvent.click(within(screen.getByLabelText("검색 결과")).getByRole("button", { name: /모양이 다른 옛 돌/ }));
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
+  fireEvent.click(within(screen.getByLabelText("검색 결과")).getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   const handle = await screen.findByRole("button", { name: "장소 정보 닫기" });
   expect(router.state.location.pathname).toBe(href.place("dasan"));
   expect(screen.queryByText("다산성곽길")).toBeNull();
@@ -56,7 +56,7 @@ it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   await screen.findByLabelText("지도 영역");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { filter: "산책" } });
-  expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/다산성곽길|모양이 다른 옛 돌/)).toBeNull();
+  expect(within(screen.getByLabelText("지도 영역")).queryByLabelText(/다산성곽길|옛 성곽을 따라 걷는/)).toBeNull();
   router.dispose();
 });
 
