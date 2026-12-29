@@ -95,6 +95,13 @@ $line: #d1d1d4;
     white-space: nowrap;
     max-width: 58cqw;
   }
+  strong:not(:lang(ko)) {
+    font-size: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.25;
+  }
   b {
     position: absolute;
     top: 26px;
