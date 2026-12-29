@@ -1,7 +1,5 @@
-
-import { numberOf } from "../model/decor";
-import type { ReactNode } from "react";
 import { popoColors } from "../../../shared/assets/popo";
+import { numberOf } from "../model/decor";
 import { popoUnified } from "./popoUnified";
 
 function PixelLayer({ paths, ears, feet, body, shaded = false }: {
@@ -19,12 +17,10 @@ const palette: Record<string, string> = {
   s: "var(--popo-shadow, #383737)",
   e: "#000",
   w: "#faf9fa",
-  l: "var(--popo-ears, #d4fc4f)",
   r: "#c82851",
   p: "#ff6770",
   g: "#fcba3b",
   y: "#fff0a1",
-  o: "#bc612d",
   t: "#117686",
   m: "#36d5b0",
   a: "#95fbea",
@@ -45,18 +41,22 @@ function sprite(x: number, y: number, pixels: string, scale = 1) {
     .forEach((row, i) => {
       for (const match of row.trim().matchAll(/([^.])\1*/g)) {
         const [run, key] = match;
-        const width = run.length * scale;
+        const left = Math.round(x + match.index * scale);
+        const top = Math.round(y + i * scale);
+        const width = Math.round(x + (match.index + run.length) * scale) - left;
+        const height = Math.round(y + (i + 1) * scale) - top;
         paths[key] =
           (paths[key] ?? "") +
-          `M${x + match.index * scale} ${y + i * scale}h${width}v${scale}h-${width}Z`;
+          `M${left} ${top}h${width}v${height}h-${width}Z`;
       }
     });
   return Object.entries(paths).map(([key, d]) => <path key={key} fill={palette[key]} d={d} />);
 }
 
 // V8 프로필의 앉은 포포를 기준으로 정면부터 왼쪽을 거쳐 뒷모습까지 그립니다.
-// 옷과 장신구는 몸체 도트의 절반 단위로 맞춥니다.
-const gat = [22, 19, 17, 18, 22].map((center) =>
+// 의상은 전신 프레임에 포함하며, 장신구만 같은 44칸 격자에 맞춥니다.
+const centers = [22, 19, 17, 18, 22];
+const gat = centers.map((center) =>
   sprite(
     center - 14.5,
     0,
@@ -201,107 +201,70 @@ const glasses = [
   null,
 ];
 
-const hanbok = [
-  sprite(
-    10,
-    29,
-    `
-    ..oooowwwgggwwwwoooooo
-    .oggyygwwwgwwwggyyggggo
-    oggggyyggwwwggyyyygggggo
-    ogggggrrgwwgrrgggggggggo
-    ogggggrpprrprrgggggggggo
-    oggggoggrrrrggggggoggggo
-    owwwwooogprpggoooowwwwwo
-    ommmmotagrrrmaammmoammmo
-    ottttotamrrrrammmmotttto
-    .....tammrrrrammmmt
-    ....ttammammammammmtt
-    ...tmmmmmtmmtmmmmmmmt
-    ...tttttttttttttttttt`,
-  ),
-  sprite(
-    8,
-    29,
-    `
-    ...oowwwggwwwwooooooo
-    ..ogggwwwgwwwggyyggggo
-    .oggyyggwwwggyyyygggggo
-    .ogggrrgwwgrrgggggggggo
-    .ogggrpprrprrgggggggggo
-    .oggoggrrrrggggoggggggo
-    .owwooogprpggoowwwwwwwo
-    .ommoatgrrrmaamoammmmmo
-    .ottoamrrrrammmotttttto
-    ....tamrrrrammmmmmmt
-    ....tamammammammmmmt
-    ...tmmmtmmtmmmmmmmmmt
-    ...tttttttttttttttttt`,
-  ),
-  sprite(
-    7,
-    29,
-    `
-    ..owwwoooooooooooooooo
-    .owwwgggyygggggggggggo
-    .owwgggyyyyggggggggggo
-    .orrrggggggggggggggggo
-    .orprggggggggggggggggo
-    .orroggooooooooggggggo
-    .orpoggoowwwwwwooooooo
-    .orrotammoammmmomtmmmt
-    .orrotammotttttotmmmmt
-    ....tamammmmmmtmmmmmmt
-    ....tamammmmtmmmmmmmmt
-    ....tmmmtmmmmmmmmmmmmt
-    ....tttttttttttttttttt`,
-  ),
-  sprite(
-    7,
-    29,
-    `
-    ..ooowwwwwwwwwwwwoooo
-    .oggggggyyyyyyyygggggo
-    oggggggyyyyyyyyyygggggo
-    oggggggggggggggggyygggo
-    oggggggggggggggggyygggo
-    oggggggoggggggggggogggo
-    owwwwwwooooooooooowwwwo
-    ommmmaotamamaammmaomamo
-    otttttotamammammmmottto
-    .....tammmtmmtmmmmmmt
-    ....tammmtmmtmmmmmmmt
-    ...tmmmtmmtmmmmmmmmmmt
-    ...ttttttttttttttttttt`,
-  ),
-  sprite(
-    10,
-    29,
-    `
-    ..oooowwwwwwwwwwwwoooo
-    .oggggggyyyyyyyyggggggo
-    oggggggyyyyyyyyyyggggggo
-    oggggggggggggggggggggggo
-    oggggggggggggggggggggggo
-    oggggoggggggggggggoggggo
-    owwwwooooooooooooowwwwwo
-    ommmmotamamaamammaoammmo
-    ottttotamammammmmmotttto
-    .....tammmtmmtmmmmt
-    ....ttammtmmtmmmmmmtt
-    ...tmmmtmmtmmmmmmmmmt
-    ...tttttttttttttttttt`,
-  ),
+// 갓과 안경도 회전시키지 않고 기울어진 귀와 눈 위치에 맞춘 도트를 사용한다.
+const tiltedGat = centers.map(center =>
+  sprite(center - 16, 0, `
+    ...........KKKKKKK
+    ...........KHKKKKK
+    ...........KHKKKKK
+    ...........KHKKKKK
+    ..........KHKKKKKKK
+    ..........KHKKKKKKK
+    ..........KHKKKKKKK
+    ...........KHKKKKKKK
+    ...........KHKKKKKKK
+    ...........KKKKKKKKK
+    ...........KKKKKBBBBKKK
+    ...........BBBBBKKKKKKKKKKKK
+    ..........KKKKKKKKKKKKKKKKKKK
+    ......KKKKKKKKKKKKKKKKKKKKKK
+    ....KKKKKKKKKKKKKKKKKKK
+    .KHHHHHHKKKKKKKK
+    KKKKKKKKKKKK
+    .KKKKKKK
+    ......KK`),
+);
+const tiltedGlasses = [
+  sprite(10, 16, `
+    ...............WWW
+    .............WWKKW
+    WWW........WWKKLKW
+    WKKWW.....WKKKKKKW
+    WKLKKWW..WWKKKKKW
+    WKKKKKKWWWKKKKKW
+    .WKKKKKWW.WWKKW
+    ..WKKKKW....WW
+    ...WKKWW
+    ....WW`, lens),
+  sprite(5, 16, `
+    ............WWW
+    ..........WWKKW
+    WW......WWKKLKW
+    WKW....WKKKKKKW
+    WLKW..WWKKKKKW
+    WKKKWWWKKKKKW
+    .WKKW..WWKKW
+    .WKKW....WW
+    ..WWW`, lens),
+  sprite(4, 18, `
+    .....WWW
+    ...WWKKW
+    .WWKKLKW
+    WKKKKKKW
+    .WKKKKW
+    .WKKKKW
+    .WWKKW
+    ...WW`, lens),
+  glasses[3],
+  null,
 ];
 
-const outfits: Record<string, ReactNode[]> = { 갓: gat, 노리개: norigae, 선글라스: glasses, 한복: hanbok };
-
 // Each lens follows the visible eye in that direction. The rear view has no lenses.
-function HeartSpecs({view}:{view:number}) {
+function HeartSpecs({view, tilted}:{view:number; tilted:boolean}) {
   if(view===4)return null;
   if(view===3)return <g>{sprite(5,22,`rr`)}</g>;
   if(view===2)return <g>
-    {sprite(7,19,`
+    {sprite(tilted?6:7,19,`
       .pp.pp.
       ppppppp
       prwerrp
@@ -323,14 +286,15 @@ function HeartSpecs({view}:{view:number}) {
       .prrrp.
       ..prp..
       ...r...`)}
-    {sprite(15,18,`.pp.pp.
+    {sprite(tilted?17:15,tilted?17:18,`.pp.pp.
       ppppppp
       prwerrp
       preerrp
       .prrrp.
       ..prp..
       ...r...`)}
-    {sprite(24,21,`rrrrr`)}
+    {tilted && sprite(14,21,`rrrr`)}
+    {sprite(24,tilted?20:21,`rrrrr`)}
   </g>;
   const front=`
     .ppp.ppp..
@@ -345,8 +309,8 @@ function HeartSpecs({view}:{view:number}) {
   `;
   return <g>
     {sprite(11,19,front)}
-    {sprite(24,19,front)}
-    {sprite(20,22,`rrrr`)}
+    {sprite(24,tilted?17:19,front)}
+    {sprite(20,tilted?21:22,`rrrr`)}
   </g>;
 }
 
@@ -356,34 +320,34 @@ export function RoomPopo({ coat, direction, outfit, color, popoLabel, outfitLabe
   const { body, ears, feet } = popoColors[color] ?? popoColors[0];
   const mirror = direction > 4;
   const view = mirror ? 8 - direction : direction;
-  const accessory = outfit && outfits[outfit]?.[view];
   const index = outfit ? numberOf(outfit) : -1;
   const collar = index === 7 || index === 14;
-  const x = [22,19,17,18,22][view];
-  const heartSpecs=outfit==="하트 안경";
-  const shadedEyes=outfit==="선글라스"||(heartSpecs&&view<3);
-  const headInk=!!outfit && index>=4 && !collar && !heartSpecs;
-  const ink=outfit && index>=4 && !heartSpecs ? <Ink colors={hats[index]} x={x-16} y={collar?27:index===6||index===11?7:0}/> : null;
-  const headAccessory=outfit==="갓"||outfit==="선글라스"||heartSpecs;
-  const headDecoration=heartSpecs?<HeartSpecs view={view}/>:accessory;
-  const garmentIndex=coat==="한복"||outfit==="한복"?6:coat?numberOf(coat):-1;
-  const kind=garmentIndex>=0&&garmentIndex<7?garmentIndex:7;
-  const frames=popoUnified[view]?.[kind]??popoUnified[0][kind];
-  const layer=(paths:Record<string,string>)=><PixelLayer paths={paths} ears={ears} feet={feet} body={body} shaded={shadedEyes}/>;
-  const decoration=outfit==="한복"?null:<>{headAccessory&&headDecoration}</>;
-  // Headwear sits behind the ears so the original silhouette remains readable.
-  const headwear=headInk&&!collar?<g transform={`translate(${x} 0) scale(.82 1) translate(${-x} 0)`}>{ink}</g>:null;
+  const heartSpecs = outfit === "하트 안경";
+  const shadedEyes = outfit === "선글라스" || (heartSpecs && view < 3);
+  const garmentIndex = coat === "한복" || outfit === "한복" ? 6 : coat ? numberOf(coat) : -1;
+  const center = centers[view];
+  const kind = garmentIndex >= 0 && garmentIndex < 7 ? garmentIndex : 7;
+  const frames = (popoUnified[view] ?? popoUnified[0])[kind];
+
+  function pose(tilted: boolean) {
+    const headwear = !collar && !heartSpecs && hats[index];
+    const left = Math.max(0, center - 16 - (tilted ? 2 : 0));
+    return <g className={motion === "home" ? (tilted ? "rm-popo-tilt-pose" : "rm-popo-neutral") : undefined}>
+      {headwear && <Ink colors={headwear} x={left} y={index === 6 || index === 11 ? 7 : 0} />}
+      <PixelLayer paths={frames[tilted ? 1 : 0]} ears={ears} feet={feet} body={body} shaded={shadedEyes} />
+      {outfit === "갓" && (tilted ? tiltedGat : gat)[view]}
+      {outfit === "선글라스" && (tilted ? tiltedGlasses : glasses)[view]}
+      {heartSpecs && <HeartSpecs view={view} tilted={tilted} />}
+    </g>;
+  }
+
   return <svg role="img" aria-label={popoLabel} aria-description={outfitLabel}
     width="100%" height="100%" viewBox="0 0 44 44" shapeRendering="crispEdges" color={body}>
-    <g className={motion?"rm-popo-breath rm-popo-"+motion:undefined}>
-      <g transform={mirror?"translate(44 0) scale(-1 1)":undefined}>
-        <g className={motion==="home"?"rm-popo-neutral":undefined}>{headwear}{layer(frames[0])}{decoration}</g>
-        {motion==="home"&&<g className="rm-popo-tilt-pose"><g transform={`rotate(-8 ${x} 29)`}>{headwear}</g>{layer(frames[1])}
-          <g transform={"rotate(-12 "+[22,19,17,18,22][view]+" 29)"}>{decoration}</g>
-        </g>}
-        {outfit!=="한복"&&!headAccessory&&accessory}
-        {outfit!=="한복"&&!headInk&&ink}
-      </g>
+    <g transform={mirror ? "translate(44 0) scale(-1 1)" : undefined}>
+      {pose(false)}
+      {motion === "home" && pose(true)}
+      {outfit === "노리개" && norigae[view]}
+      {collar && <Ink colors={hats[index]} x={center - 16} y={index === 7 ? 26 : 27} />}
     </g>
   </svg>;
 }
