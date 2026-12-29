@@ -2,13 +2,13 @@ import { useSyncExternalStore } from "react";
 import { type Game } from "../games";
 import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Score, type State } from "./model/types";
-import { completedVisit, load, save, watchCompletedVisit } from "./storage/local";
+import { load, readChangedState, save, storageKey, watchStoredState } from "./storage/local";
 
 let current = load();
 // "전부 열기"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
-const progressKeys = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
+const progressKeys: (keyof State)[] = ["best", "plays", "highs", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
 
@@ -20,18 +20,21 @@ function publish() {
   listeners.forEach((fn) => fn());
 }
 
-function syncVisit() {
-  if (current.onboarded) return;
-  const completed = completedVisit();
-  if (!completed) return;
-  current = completed;
+type Change = (state: State) => State;
+type Patch = Partial<State> | ((state: State) => Partial<State>);
+const pending: Change[] = [];
+
+function sync() {
+  const stored = readChangedState();
+  if (!stored) return;
+  current = pending.reduce((state, change) => change(state), stored);
   publish();
 }
 
 function subscribe(fn: () => void) {
   if (!listeners.size) {
-    stopWatching = watchCompletedVisit(syncVisit);
-    syncVisit();
+    stopWatching = watchStoredState(sync);
+    sync();
   }
   listeners.add(fn);
   return () => {
@@ -40,30 +43,62 @@ function subscribe(fn: () => void) {
   };
 }
 
-function update(patch: Partial<State>) {
-  if (overlay) {
-    // 이름, 저장한 장소 같은 설정은 켠 동안에도 그대로 저장한다.
-    const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name);
-    const entries = Object.entries(patch);
-    overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
-    patch = Object.fromEntries(entries.filter((entry) => !isProgress(entry)));
-  }
-  // storage 이벤트가 도착하기 전에 예전 탭이 먼저 저장할 수도 있다.
-  const completed = !current.onboarded && completedVisit();
-  if (completed) {
-    current = {
-      ...completed,
-      ...patch,
-      onboarded: true,
-      gift: completed.gift,
-      language: completed.language,
-      welcomeStep: undefined,
-    };
-  } else {
-    current = { ...current, ...patch };
-  }
+function flush() {
+  window.removeEventListener("pagehide", flush);
+  if (!pending.length) return;
+  sync();
+  pending.length = 0;
   save(current);
+}
+
+function changeStored(change: Change) {
+  sync();
+  const next = change(current);
+  if (next === current) return false;
+  current = next;
+  pending.push(change);
+  if (pending.length === 1) {
+    // 화면에는 바로 반영하고 다른 탭의 저장이 끝난 최신 상태에 같은 동작을 적용한다.
+    if (navigator.locks) {
+      window.addEventListener("pagehide", flush, { once: true });
+      void navigator.locks.request(storageKey, flush).catch(flush);
+    } else {
+      flush();
+    }
+  }
   publish();
+  return true;
+}
+
+function update(input: Patch) {
+  const wasOnboarding = !current.onboarded;
+  const resolve = (state: State) => typeof input === "function" ? input(state) : input;
+  let durable = resolve;
+  if (overlay) {
+    const entries = Object.entries(resolve(shown));
+    const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name as keyof State);
+    overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
+    if (entries.every(isProgress)) return publish();
+    durable = state => Object.fromEntries(Object.entries(resolve(state)).filter(entry => !isProgress(entry)));
+  }
+  changeStored(state => {
+    const next = { ...state, ...durable(state) };
+    if (wasOnboarding && state.onboarded) {
+      return { ...next, onboarded: true, gift: state.gift, language: state.language, welcomeStep: undefined };
+    }
+    return next;
+  });
+}
+
+function changeProgress(change: Change) {
+  if (!overlay) return changeStored(change);
+  const next = change(shown);
+  if (next === shown) return false;
+  for (const key of progressKeys) {
+    if (next[key] !== shown[key]) Object.assign(overlay, { [key]: next[key] });
+  }
+  publish();
+  return true;
 }
 
 export function resetVisitPreferences() {
@@ -73,25 +108,22 @@ export function resetVisitPreferences() {
 }
 
 export function finish(game: Game, id: string, result: Score) {
-  const updated = recordRun(shown, game, id, result);
-  if (updated === shown) return false;
-  update(updated);
-  return true;
+  return changeProgress(state => recordRun(state, game, id, result));
 }
 
 export function finishComic(chapter: number) {
-  const updated = viewChapter(shown, chapter);
-  if (updated !== shown) update(updated);
+  changeProgress(state => viewChapter(state, chapter));
 }
 
 export function seeStory(kind: "talked" | "watched", chapter: number) {
-  const seen = shown[kind] ?? [];
-  if (!seen.includes(chapter)) update({ [kind]: [...seen, chapter] });
+  changeProgress(state => {
+    const seen = state[kind] ?? [];
+    return seen.includes(chapter) ? state : { ...state, [kind]: [...seen, chapter] };
+  });
 }
 
 export function seeFilm(film: Film) {
-  const seen = shown.films ?? [];
-  if (!seen.includes(film)) update({ films: [...seen, film] });
+  changeProgress(state => state.films?.includes(film) ? state : { ...state, films: [...(state.films ?? []), film] });
 }
 
 export function setOpenAll(value: boolean) {

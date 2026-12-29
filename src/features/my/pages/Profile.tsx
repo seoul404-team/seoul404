@@ -15,10 +15,14 @@ export function Profile() {
   const { state, update } = useGameStore();
   const t = myCopy(state.language);
   const navigate = useNavigate();
-  const [nickname, rename] = useState(state.nickname);
-  const [color, select] = useState(state.color);
-  const [background, setBackground] = useState(state.background ?? "white");
-  const [start, land] = useState(state.trip?.start ?? "");
+  const [draftName, rename] = useState<string>();
+  const [draftColor, select] = useState<number>();
+  const [draftBackground, setBackground] = useState<string>();
+  const [draftStart, land] = useState<string>();
+  const nickname = draftName ?? state.nickname;
+  const color = draftColor ?? state.color;
+  const background = draftBackground ?? state.background ?? "white";
+  const start = draftStart ?? state.trip?.start ?? "";
   const [calendar, showCalendar] = useState(false);
   const [choosing, choose] = useState(false);
   return (
@@ -34,14 +38,14 @@ export function Profile() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!nickname.trim()) return;
-          // 여행 종료일은 착륙일보다 빠르지 않을 때만 이어 쓴다.
-          const end = state.trip?.end && state.trip.end >= start ? state.trip.end : "";
-          update({
-            nickname: nickname.trim(),
-            nicknameEdited: true,
-            color,
-            background,
-            trip: start || end ? { start, end } : undefined,
+          update(latest => {
+            const end = latest.trip?.end && latest.trip.end >= start ? latest.trip.end : "";
+            return {
+              ...(draftName === undefined ? {} : { nickname: draftName.trim(), nicknameEdited: true }),
+              ...(draftColor === undefined ? {} : { color: draftColor }),
+              ...(draftBackground === undefined ? {} : { background: draftBackground }),
+              ...(draftStart === undefined ? {} : { trip: start || end ? { start, end } : undefined }),
+            };
           });
           if (window.history.state?.idx > 0) navigate(-1);
           else navigate(paths.my, { replace: true });

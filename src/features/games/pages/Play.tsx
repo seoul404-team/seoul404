@@ -45,7 +45,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
         ? navigate(-1)
         : navigate(paths.exploration, { state: { code }, replace: true })}
       onFinish={({ preview, ...score }) => {
-        const id = Date.now().toString(36);
+        const id = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
         if (!finish(game, id, score)) return;
         const secretPin = gameSecrets(code).find(p => p.id === location.state?.secretPin)?.id;
         navigate(href.result(id), { replace: true, state: preview || secretPin ? { preview, secretPin } : undefined });
