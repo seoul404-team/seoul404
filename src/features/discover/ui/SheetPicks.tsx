@@ -61,7 +61,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
             <DistrictBadge area={stops[0].area} />
             <b>{fill("{}곳", stops.length)}</b>
           </span>
-          <strong>{tr(courses[card.id].name)}</strong>
+          <strong>{fill(courses[card.id].name, tr(title(stops[0].area)))}</strong>
           <small>{tr(card.text)}</small>
           <span className={styles.stops}>{stops.slice(0, 6).map(p => <Thumb key={p.id} place={p} locked={!isOpen(p)} />)}</span>
         </Link>;

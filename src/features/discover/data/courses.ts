@@ -58,29 +58,26 @@ export function isWalkingCourse(id: unknown): id is keyof typeof walkingCourses 
 
 export const courses = {
   ...walkingCourses,
-  // 을지로4가역 인근의 장소를 게임 해금 순서로 보여준다.
-  hidden: { name: "한 블록 옆 숨은 명소", ids: ["euljiro-32", "euljiro-30"] },
-  rain: {
-    name: "비 오는 날 가기 좋은 곳",
-    ids: ["coex", "starfield"],
-  },
+  hidden: { name: "{} 숨은 명소" },
+  rain: { name: "비 오는 날 가기 좋은 곳" },
 };
 
-const rainStops: Record<string, string[]> = {
-  namsan: ["library", "piknic"],
-  mangwon: ["mangwon-05", "mangwon-06"],
-  gangnam: courses.rain.ids,
-  seongsu: ["seongsu-07", "seongsu-05"],
-  euljiro: ["euljiro-01", "euljiro-08"],
+// 동네마다 실내에서 머물 수 있는 유명한 곳. 첫 장소의 사진을 추천 카드에 쓴다.
+export const rainStops = {
+  namsan: ["library", "huam-art", "piknic", "typewriter", "bakery"],
+  mangwon: ["mangwon-07", "mangwon-06", "mangwon-05", "mangwon-21", "mangwon-17"],
+  gangnam: ["starfield", "coex", "gangnam-07", "gangnam-04", "gangnam-14"],
+  seongsu: ["seongsu-07", "seongsu-23", "seongsu-05", "seongsu-20", "seongsu-16"],
+  euljiro: ["euljiro-08", "euljiro-01", "euljiro-09", "euljiro-23", "euljiro-26"],
 };
 
 export function courseStops(id: keyof typeof courses, area?: string) {
-  if (area && id === "hidden" && area !== "euljiro") {
-    return places.filter(p => p.area === area && p.game && !p.visitOnHold)
-      .sort((a, b) => a.game!.localeCompare(b.game!) || (a.minStars ?? 1) - (b.minStars ?? 1)).slice(0, 3);
+  if (id === "hidden") {
+    return places.filter(p => p.area === (area ?? "euljiro") && p.game && !p.visitOnHold)
+      .sort((a, b) => a.game!.localeCompare(b.game!) || (a.minStars ?? 1) - (b.minStars ?? 1));
   }
-  const ids = id === "rain" && area ? rainStops[area] : courses[id].ids;
-  return ids.map(byId).filter((p): p is Place => !!p && !p.visitOnHold && (!isWalkingCourse(id) || !p.game));
+  const ids = id === "rain" ? rainStops[(area ?? "gangnam") as keyof typeof rainStops] : walkingCourses[id].ids;
+  return ids.map(byId).filter((p): p is Place => !!p && !p.visitOnHold && !p.game);
 }
 
 export function recommendations(area?: string) {
@@ -97,12 +94,11 @@ export function recommendations(area?: string) {
 }
 
 // 첫 장소보다 코스를 잘 보여 주는 사진이 있으면 따로 고른다.
-const covers: Record<string, string> = { gangnam: "coex", "rain/gangnam": "starfield" };
+const covers: Record<string, string> = { gangnam: "coex" };
 
 export function courseCover(id: keyof typeof courses, area: string | undefined, isOpen: (p: Place) => boolean) {
   const stops = courseStops(id, area);
-  const cover = covers[id + "/" + area] ?? covers[id];
-  return stops.find(p => p.id === cover) ?? stops.find(isOpen);
+  return stops.find(p => p.id === covers[id]) ?? stops.find(isOpen);
 }
 
 const captions: Record<string, string> = {

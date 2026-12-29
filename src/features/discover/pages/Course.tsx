@@ -2,9 +2,10 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
-import { areas, byId, CardPhoto, PlaceGrid, previewIntent, Thumb, title, useTravel, type Place } from "../../places";
+import { areas, byId, CardPhoto, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
 import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
 import { useMapSize } from "../hooks/useMapSize";
@@ -24,7 +25,7 @@ function walkingDirections(place: Place) {
   return "https://map.naver.com/p/directions/-/" + destination.join(",") + ",,/-/walk";
 }
 
-function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: string; area: string; course: string } }) {
+function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: string; area: string; course?: string } }) {
   const { tr, fill } = useDiscoveryCopy();
   const points = useDiscoveryPoints();
   const { ref, size } = useMapSize(coursePreview);
@@ -35,11 +36,49 @@ function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: 
     <Link className="walking-map-tiles" aria-label={fill("{} 코스 지도 열기", tr(title(mapState.area)))} to={paths.discover} state={mapState}>
       <Tiles view={view} size={size} preview />
     </Link>
-    <CourseMapOverlay view={view} size={size} stops={pins} separate renderPin={({ place, number, label, style, className }) =>
+    <CourseMapOverlay view={view} size={size} stops={pins} separate route={!!mapState.course} renderPin={({ place, number, label, style, className }) =>
       <Link key={place.id} className={className} style={style} aria-label={label} to={paths.discover}
         state={{ ...mapState, focus: place.id }} {...previewIntent(place)}><span>{number}</span></Link>
     } />
   </div>;
+}
+
+// 테마 코스는 지도 아래에 열린 곳을 먼저, 잠긴 곳을 나중에 보여 준다. 번호는 지도 핀과 같다.
+function ThemeCourse({ id, stops }: { id: "rain" | "hidden"; stops: Place[] }) {
+  const { tr, fill, lang, unlockText, back } = useDiscoveryCopy();
+  const { locked } = useTravel();
+  const { key } = useLocation();
+  const { next: discoveryOrigin } = useDiscoveryHistory();
+  const { area } = stops[0];
+  const areaName = tr(title(area));
+  const open = stops.filter(p => !locked(p));
+  const closed = stops.filter(locked);
+  const count = (text: string, first: string | number) => fill(text, first).replace("{}", String(stops.length));
+  return (
+    <article lang={lang} className="tv-course theme-course">
+      <Header title={fill(courses[id].name, areaName)} backLabel={back} back={paths.discover} />
+      {open.length > 0 && <WalkingMap stops={open} mapState={{ mapArea: area, area }} />}
+      <h2>{id === "rain" ? count("{} 실내 {}곳이에요", areaName) : count("{} / {}곳 열었어요", open.length)}</h2>
+      <ul>
+        {[...open, ...closed].map((place, index) => {
+          const shut = index >= open.length;
+          return <li key={place.id}>
+            <Link to={href.place(place.id)} state={{ listKey: shut ? key : undefined }} data-locked={shut} {...previewIntent(place, shut)}>
+              {shut ? <span className="theme-art"><Thumb place={place} locked /></span> : <CardPhoto place={place} className="theme-art" />}
+              <div>
+                <strong>{tr(shut ? place.hint : place.name)}</strong>
+                <small>{shut ? unlockText(unlock(place), place.game, place.minStars) : tr(place.summary ?? "")}</small>
+              </div>
+              {shut ? <LineIcon name="lock" size={16} /> : <span className="theme-number">{index + 1}</span>}
+            </Link>
+          </li>;
+        })}
+      </ul>
+      {closed.length > 0
+        ? <Link className="v-btn" to={paths.gameList} state={{ chapter: areas.indexOf(area) + 1, discoveryOrigin }}>{fill("{} 게임하러 가기", areaName)}</Link>
+        : <Link className="v-btn light" to={href.district(area)}>{fill("{} 둘러보기", areaName)}</Link>}
+    </article>
+  );
 }
 
 export function Course() {
@@ -53,23 +92,8 @@ export function Course() {
   const stops = courseStops(id, areas.includes(state?.area) ? state.area : undefined);
   if (!stops.length) return <Missing />;
   const first = stops[0];
-  const areaName = tr(title(first.area));
-  const districtLink = (
-    <Link className="v-btn light" to={href.district(first.area)}>
-      {fill("{} 둘러보기", areaName)}
-    </Link>
-  );
   // 테마별 추천 장소는 이동 경로나 소요 시간이 정해져 있지 않다.
-  if (!isWalkingCourse(id)) {
-    return (
-      <article lang={lang} className="tv-course theme-course">
-        <Header title={tr(courses[id].name)} backLabel={copy.back} back={paths.discover} />
-        <h2>{areaName} · {fill("{}곳", stops.length)}</h2>
-        <PlaceGrid places={stops} />
-        {districtLink}
-      </article>
-    );
-  }
+  if (!isWalkingCourse(id)) return <ThemeCourse id={id} stops={stops} />;
   const course: WalkingCourse = walkingCourses[id];
   const { schedule } = course;
   const near = course.near ? byId(course.near) : undefined;

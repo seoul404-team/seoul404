@@ -16,11 +16,41 @@
   display: flex;
   flex-direction: column;
   background: #fefefe;
-  .v-header + h2 { margin-top: $space-side; }
-  .v-header + h2 { margin-bottom: 16px; }
-  .v-btn {
-    margin-top: $space-section;
+  h2 { margin: 20px 0 6px; line-height: 22px; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    color: $ink;
+    > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   }
+  strong {
+    display: block;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
+    &:is(:lang(ja), :lang(zh)) { font-weight: 500; }
+  }
+  small { display: block; margin-top: 3px; font-size: 13px; line-height: 18px; color: $gray; }
+  .theme-art { flex: none; width: 72px; height: 72px; border-radius: 16px; }
+  [data-locked="true"] {
+    .theme-art { display: grid; place-items: center; background: $paper; }
+    .tv-thumb { width: 44px; height: 44px; padding: 0; border-radius: 0; background: none; object-fit: contain; }
+    .line-icon { margin-right: 6px; color: $gray; }
+  }
+  .theme-number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    background: url("/v8/travel/course-number.svg");
+  }
+  .v-btn { flex: none; margin-top: $space-section; }
 }
 
 .tv-course.walking-course {
