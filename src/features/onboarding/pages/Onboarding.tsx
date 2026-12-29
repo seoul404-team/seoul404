@@ -17,13 +17,12 @@ import { Entry } from "./Entry";
 
 const night = "/v8/onboarding/intro-night.webp";
 const stretch = "/v8/profile/stretch.svg";
-const guestArt = [stretch, "/v8/profile/Kakao.svg", "/v8/profile/Google.svg", "/v8/profile/Apple.svg"];
 const dance = "/v8/profile/dance.svg";
 const ticket = "/v8/room/ticket.webp";
 
 function preloadWelcome(step?: string) {
   if (step !== "guest") {
-    for (const src of guestArt) preload(src, { as: "image", fetchPriority: "low" });
+    preload(stretch, { as: "image", fetchPriority: "low" });
   }
   preload(dance, { as: "image", fetchPriority: "low" });
   preload(ticket, { as: "image", fetchPriority: "low" });

@@ -102,7 +102,10 @@ it.each([
   expect(document.querySelector('link[rel="stylesheet"]')).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: confirm }));
   fireEvent.click(screen.getByText("SKIP"));
-  for (const name of providers) expect(screen.getByRole("button", { name })).toBeTruthy();
+  for (const name of providers) {
+    const button = screen.getByRole("button", { name });
+    expect(button.querySelector("img")?.src).toMatch(/^data:image\/svg\+xml/);
+  }
   router.dispose();
 });
 
