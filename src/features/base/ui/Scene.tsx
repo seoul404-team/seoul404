@@ -24,6 +24,11 @@ export function BaseScene({ items, draft }: { items: string[]; draft?: Room }) {
 }
 
 type SceneProps={period:number;items:string[];mode?:"base"|"dress"|"furnish";draft?:Room;editor?:RoomEditor;layout?:{scale:number;edge:number}};
+// 대사와 동작은 한 번의 상태 변경으로 같이 전환한다. 방의 저장 상태와 분리한다.
+const reactions = [
+  ["chat", "curious"], ["hello", "hop"], ["stroll", "tilt"],
+  ["purr", "purr"], ["cheer", "bounce"], ["peek", "peek"],
+] as const;
 export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps){
  const {state}=useGameStore();
  const {t,label,directions}=baseCopy(state.language);
@@ -33,6 +38,9 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
  const measure=useRef<HTMLDivElement>(null);
  const [base,setBase]=useState({scale:1,edge:stage.height});
+ const [turn,setTurn]=useState(0);
+ const talk=()=>setTurn(previous=>(previous+1)%reactions.length);
+ const [line,motion]=reactions[turn];
  const {scale,edge}=layout??base;
  useLayoutEffect(()=>{
   const el=ref.current!;
@@ -54,10 +62,11 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const shown=(i:number)=>!shelf||shelf===i+1;
  const catPosition=props.포포??{x:215,y:363,direction:0};
  const catScreen=displayItem("포포",catPosition,props,shelf,edge);
- const bubbleLeft=catPosition.x>285;
+ const bubbleLeft=catPosition.x>stage.width/2;
  const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
  return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
- style={mode==="base"&&depth>500?{minHeight:Math.ceil(depth*scale)}:undefined}
+ data-reaction={mode==="base"?motion:undefined}
+ style={mode==="base"?{minHeight:Math.ceil(depth*scale)}:undefined}
  onClick={e=>{if(e.target===e.currentTarget&&!dress)editor?.select("")}}>
  <span className={styles.roomCount} role="status">{t("count",items.filter(i=>itemGroup(i)>=0).length)}</span>
  {mode==="base"&&<div className={styles.floorMeasure} ref={measure} aria-hidden="true"/>}
@@ -76,10 +85,16 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
 
   </div>
   <div className="rm-stage" style={{top:0,width:stage.width,height:depth}}>
-   <RoomItem props={props} shelf={shelf} edge={edge} name="포포" position={{x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection}} dress={dress} active={dress || editor?.selected==="포포"} editor={editor} description={[coat,outfit].filter(Boolean).map(n=>label(n!)).concat(directions[popoDirection]).join(" · ")}>
+   <RoomItem props={props} shelf={shelf} edge={edge} name="포포" onTalk={mode==="base"?talk:undefined} position={{x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection}} dress={dress} active={dress || editor?.selected==="포포"} editor={editor} description={[coat,outfit].filter(Boolean).map(n=>label(n!)).concat(directions[popoDirection]).join(" · ")}>
     {cat}
    </RoomItem>
-   {mode==="base"&&<span className={styles.speech} data-left={bubbleLeft} style={{left:bubbleLeft?catPosition.x-126:catPosition.x+35,top:catScreen.y-65}}>{t("chat")}<img src="/v8/confirmed/bubble-tail.webp" alt=""/></span>}
+   {mode==="base"&&<button type="button" className={styles.speech} data-left={bubbleLeft}
+     aria-label={t("talk")} onClick={talk}
+     style={{left:bubbleLeft?undefined:catPosition.x+30,right:bubbleLeft?stage.width-catPosition.x+30:undefined,
+       top:catScreen.y-100}}>
+     <span aria-live="polite" aria-atomic="true">{t(line)}</span>
+     <img src="/v8/confirmed/bubble-tail.webp" alt=""/>
+   </button>}
    {Object.entries(props).filter(([n])=>n!=="포포").map(([n,p])=><RoomItem props={props} shelf={shelf} edge={edge} name={n} position={p} key={n} editor={dress?undefined:editor}/>)}
   </div>
  </div>
