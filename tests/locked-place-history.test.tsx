@@ -58,7 +58,7 @@ it("힌트 검색으로 남산에 진입한 뒤 두 번째 잠금 카드를 닫�
   const gallery = () => document.querySelector<HTMLElement>('[data-restore-scroll="gallery"]')!;
   list().scrollTop = 110;
   gallery().scrollLeft = 130;
-  fireEvent.click(screen.getByRole("link", { name: /나무 사이로 도심이 열리는 전망대/ }));
+  fireEvent.click(screen.getByRole("link", { name: /나무 사이 전망대/ }));
   await screen.findByRole("link", { name: "게임으로 열기" });
   expect(router.state.location.pathname).toBe(href.place("jamdubong"));
   expect([list().scrollTop, gallery().scrollLeft]).toEqual([110, 130]);

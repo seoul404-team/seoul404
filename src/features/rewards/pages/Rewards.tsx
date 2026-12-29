@@ -7,7 +7,7 @@ import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
 import { DotTitle, gameByCode, games, gameTitle } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
-import { findPlace, usePlaces, gameSecrets, requiredStars } from "../../places";
+import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars } from "../../places";
 import { useGameStore } from "../../progress";
 
 export function Rewards() {
@@ -55,8 +55,8 @@ export function Rewards() {
       </div>
       <Link
         className="ga-reward-info"
-        to={showOnMap ? paths.discover : destinationPlace ? href.placeMap(destinationPlace.id) : paths.customize}
-        state={showOnMap ? reveal : destinationPlace ? undefined : { tab: 1, item: game.item }}
+        to={destinationPlace ? paths.discover : paths.customize}
+        state={showOnMap ? reveal : destinationPlace ? mapFocus(destinationPlace) : { tab: 1, item: game.item }}
       >
         {unlocked ? "숨은 명소가 열렸어요!" : place ? "지도에서 보기" : "방에 놓기"}
         <LineIcon name="chevron-right" size={16} />

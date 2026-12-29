@@ -2,9 +2,9 @@
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { placeArtSrc, places, placePlaceholder } from "../data/catalog";
-import { PlacePhoto, PlaceVisual } from "./PlacePhoto";
+import { PlacePhoto } from "./PlacePhoto";
 import { previewIntent } from "../data/photoIntent";
-import { Thumb } from "./PlaceRow";
+import { Thumb } from "./Thumb";
 import { cachedPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
 
 vi.mock("../data/photos", () => ({
@@ -51,14 +51,6 @@ it("실사만 Storage에서 가져오고 화면을 떠날 때 임시 URL을 해�
   expect(revokeObjectURL).toHaveBeenCalledWith("blob:hotteok");
 });
 
-it("망원시장 시안용 원화는 사진 요청 없이 그대로 렌더링한다", () => {
-  const place = places.find((p) => p.id === "market")!;
-  const { container } = render(<PlaceVisual place={place} src="/v8/travel/market.webp" alt="" />);
-  expect(container.querySelector("img")?.getAttribute("src")).toBe(placeArtSrc("/v8/travel/market.webp"));
-  expect(container.querySelector("img")?.dataset.imageKind).toBe("illustration");
-  expect(getPlacePhoto).not.toHaveBeenCalled();
-});
-
 it("잠긴 장소의 썸네일에서 실제 사진을 요청하지 않는다", () => {
   const place = places.find((p) => p.game)!;
   const { container } = render(<Thumb place={place} locked />);
@@ -89,9 +81,8 @@ it("장소가 바뀐 뒤 늦게 도착한 사진이 다음 장소에 노출되�
   expect(current.getAttribute("src")).toBe("blob:second");
 });
 
-it("도트 요약과 잠긴 장소는 미리 받지 않고 실사 장소를 선택할 때만 준비한다", () => {
+it("잠긴 장소는 미리 받지 않고 열린 장소를 선택할 때만 준비한다", () => {
   const place = (id: string) => places.find((p) => p.id === id)!;
-  expect(previewIntent(place("market"))).toBeUndefined();
   expect(previewIntent(place("ilmi"), true)).toBeUndefined();
   const { getByText } = render(<a {...previewIntent(place("hotteok"))}>호떡</a>);
   expect(getPlacePhoto).not.toHaveBeenCalled();

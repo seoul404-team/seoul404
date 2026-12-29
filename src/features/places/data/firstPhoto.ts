@@ -27,10 +27,10 @@ export function startGallery(areas: Record<string, string>) {
   const path = reload && !map && !list && !street ? "/" : location.pathname;
   const id = /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const sheet = !!id && !path.includes("/detail");
-  const area = map ? (map[1] === "places" ? areas[map[2]] : map[2])
-    : street?.[1] ? areas[street[1]] : id && areas[id];
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const save = connection?.saveData || connection?.effectiveType?.endsWith("2g");
+  // 작은 사진을 여러 장 보여 주는 화면은 640px 전송본을 쓴다.
+  const small = /^\/(discover(\/places|\/districts\/[a-z-]+\/places|\/courses\/[a-z-]+)?|my\/saved)\/?$/;
   const ready = new Map<string, Blob>();
   const tags = new Map<string, string>();
   const singles = new Map<string, Promise<Blob | null | undefined>>();
@@ -42,7 +42,7 @@ export function startGallery(areas: Record<string, string>) {
     if (ready.has(key)) return Promise.resolve(ready.get(key));
     const pending = singles.get(key);
     if (pending) return pending;
-    const variant = (key === id && sheet) || /^\/discover\/?$/.test(location.pathname) ? "sheet" : "hero";
+    const variant = (key === id && sheet) || small.test(location.pathname) ? "sheet" : "hero";
     const controller = new AbortController();
     let timeout = setTimeout(() => controller.abort(), 3000);
     const single = fetch("/media/" + variant + "/" + key, {
@@ -117,12 +117,4 @@ export function startGallery(areas: Record<string, string>) {
   }
   const initial = id || albumId ? versions() : undefined;
   window.placeGallery = { ready, tags, versions, initial, saveData: !!save, isPublic, request, requestAlbum };
-  if (sheet || map) {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = area === "namsan" ? "/v8/travel/map.webp" : "/v8/onboarding/gangnam.webp";
-    link.fetchPriority = "high";
-    document.head.append(link);
-  }
 }

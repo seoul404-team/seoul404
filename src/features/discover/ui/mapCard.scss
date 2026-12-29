@@ -161,7 +161,3 @@
   > h1 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
   > .v-btn { flex: none; }
 }
-
-:is(.osm-map, .pm-map) .sm-shade { z-index: 4; }
-:is(.osm-map, .pm-map) .sm-card { z-index: 5; }
-.app-shell:has(:is(.osm-map, .pm-map) .sm-card) .v-tabs { display: none; }

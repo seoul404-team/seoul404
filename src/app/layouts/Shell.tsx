@@ -7,8 +7,8 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { UnlockToggle, useGameStore } from "../../features/progress";
 import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { popoTheme } from "../../shared/assets/popo";
-import { isFocusedMap, paths, tabs } from "../../shared/navigation/paths";
-import { byId, useUnlockedPhotos } from "../../features/places";
+import { paths, tabs } from "../../shared/navigation/paths";
+import { useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
 const tabIcons = import.meta.glob<string>("/public/v8/confirmed/tab-*.svg", {
@@ -42,14 +42,12 @@ export function Shell() {
   const { state, cleared, completed } = useGameStore();
   useUnlockedPhotos(cleared, completed > 0);
   const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
-  const pinId = loc.pathname.match(/^\/discover\/(?:places|map)\/([^/]+)/)?.[1];
-  const guideArea = district ?? (pinId && byId(pinId)?.area) ?? loc.state?.area;
+  const guideArea = district ?? loc.state?.area;
   const copy = welcomeCopy(state.language);
   const pathname = loc.pathname.replace(/\/+$/, "").toLowerCase();
   const ownScene = pathname === paths.onboarding || pathname === paths.intro;
   const ref = usePageScroll(state.welcomeStep);
-  const activeTab = isFocusedMap(loc.pathname) ? "discover" :
-    loc.pathname === paths.passport ? "my" : tabs.find(({ page }) => paths[page] === loc.pathname)?.page;
+  const activeTab = loc.pathname === paths.passport ? "my" : tabs.find(({ page }) => paths[page] === loc.pathname)?.page;
   const tourPage =
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (

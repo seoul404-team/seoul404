@@ -24,8 +24,8 @@ export function MapCard({ place, detail, reveal, close, expand, collapse, distan
 }) {
   const { tr, fill, hoursText } = useDiscoveryCopy();
   const { groupFor, saved, locked } = useTravel();
-  const { pathname, key, state } = useLocation();
-  const placeState = { fromMap: pathname, fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea };
+  const { key, state } = useLocation();
+  const placeState = { fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea };
   const hidden = locked(place);
   const toSummary = detail && !hidden && !reveal && !skipSummary;
   const dismiss = toSummary ? collapse : close;

@@ -168,7 +168,7 @@ it("절약 모드에서 시트 사진만 받고 목록 장애 중에도 표시�
   const fetch = vi.fn(async (url: string) => url === "/media/versions" ? new Response(null, { status: 503 }) : reply());
   vi.stubGlobal("fetch", fetch);
   const { headers } = visit("/places/gangnam-03", true);
-  expect(headers.map(item => item.href)).toEqual(["/v8/onboarding/gangnam.webp"]);
+  expect(headers).toHaveLength(0);
   expect(await (await getPlacePhoto("gangnam-03"))?.text()).toBe("hero");
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/media/sheet/gangnam-03", "/media/versions"]);
   expect(download).not.toHaveBeenCalled();
@@ -181,12 +181,6 @@ it.each(["/base", "/my", "/discover", "/", "/onboarding", "/discover/districts/g
   expect(headers).toEqual([]);
   expect(gallery.initial).toBeUndefined();
   expect(fetch).not.toHaveBeenCalled();
-});
-
-it("지도 딥링크는 해당 권역 배경만 우선 준비한다", () => {
-  vi.stubGlobal("fetch", vi.fn());
-  const { headers } = visit("/discover/districts/namsan/map");
-  expect(headers).toMatchObject([{ href: "/v8/travel/map.webp", fetchPriority: "high" }]);
 });
 
 it("첫 CDN 응답이 멈추면 3초에 한 번만 원본으로 전환한다", async () => {

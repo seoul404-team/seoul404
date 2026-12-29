@@ -14,7 +14,7 @@ afterEach(() => {
 function promptOnMap() {
   const props = { close: vi.fn(), onFailure: vi.fn(), locate: vi.fn(), locateOnce: vi.fn() };
   const get = mockLocation();
-  render(<StrictMode><LocationPrompt follow preview={towerView} {...props} /></StrictMode>);
+  render(<StrictMode><LocationPrompt preview={towerView} {...props} /></StrictMode>);
   return { ...props, get };
 }
 
@@ -54,15 +54,4 @@ it("설정 안내에서 권한을 다시 선택할 때도 명시적으로 동의
   expect(get).toHaveBeenCalledOnce();
   expect(locate).toHaveBeenCalledOnce();
   expect(locateOnce).not.toHaveBeenCalled();
-});
-
-it("다른 지도의 안내 생략 설정으로 발견의 동의를 대신하지 않는다", () => {
-  const read = mockLocation();
-  render(<LocationPrompt locate={vi.fn()} close={vi.fn()} />);
-  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
-  expect(read).toHaveBeenCalledOnce();
-  cleanup();
-  const { get } = promptOnMap();
-  expect(screen.getByRole("button", { name: "한 번 허용" })).toBeTruthy();
-  expect(get).not.toHaveBeenCalled();
 });

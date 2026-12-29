@@ -68,8 +68,7 @@ it("기본 주소에서는 안내 완료 후 기존 기록을 유지하고 발�
 });
 
 it.each([
-  [href.placeMap("coex"), "코엑스"],
-  [href.districtMap("namsan"), "N서울타워"],
+  [href.placeDetail("coex"), "코엑스"],
   [href.districtPlaces("gangnam"), "강남 장소 목록"],
 ])("공유 주소 %s 는 새로고침해도 같은 지점에서 시작한다", async (url, name) => {
   const router = await openBrowser(url, "reload");

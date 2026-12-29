@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, canPrefetch, places, PlacePhoto, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { areas, CardPhoto, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
 import { courseCover, courses, courseStops, recommendations } from "../data/courses";
 import { districtInks, districtTones, seoulInk, waterColor } from "../data/districtColors";
@@ -17,27 +17,6 @@ export function DistrictBadge({ area }: { area?: string }) {
   const { tr } = useDiscoveryCopy();
   const key = area as keyof typeof districtTones;
   return <em className={styles.badge} style={{ "--ground": area ? districtTones[key].ground : waterColor, "--ink": area ? districtInks[key] : seoulInk } as CSSProperties}>{tr(area ? title(area) : "서울")}</em>;
-}
-
-// 화면에 가까워진 사진만 받는다. 사진이 없거나 데이터를 아낄 때는 픽셀 원화를 보여 준다.
-export function SheetPhoto({ place }: { place: Place }) {
-  const frame = useRef<HTMLSpanElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    if (!canPrefetch()) return;
-    if (!("IntersectionObserver" in window)) return setNear(true);
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      setNear(true);
-      observer.disconnect();
-    }, { rootMargin: "80px" });
-    observer.observe(frame.current!);
-    return () => observer.disconnect();
-  }, []);
-  return <span ref={frame} className={styles.photo}>
-    <Thumb place={place} locked={false} />
-    {near && <PlacePhoto placeId={place.id} alt="" />}
-  </span>;
 }
 
 export function SaveButton({ place, className, save }: { place: Place; className: string; save: (id: string) => void }) {
@@ -77,7 +56,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
         const cover = courseCover(card.id, area, isOpen);
         return <Link key={card.id} to={href.course(card.id)} state={{ area }}>
           <span className={styles.cover}>
-            {cover ? <SheetPhoto place={cover} /> : <Thumb place={stops[0]} locked />}
+            {cover ? <CardPhoto pixel place={cover} className={styles.photo} /> : <Thumb place={stops[0]} locked />}
             <DistrictBadge area={stops[0].area} />
             <b>{fill("{}곳", stops.length)}</b>
           </span>
@@ -91,8 +70,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
       <h3>{fill(name, where)}</h3>
       <HorizontalScroll className={styles.strip} data-restore-scroll={name}>
         {list.map(p => <div key={p.id}>
-          {area ? <button type="button" onClick={() => choose(p)} {...previewIntent(p)}><SheetPhoto place={p} /><strong>{tr(p.name)}</strong></button> :
-            <Link to={href.place(p.id)} state={{ filter: "전체" }} {...previewIntent(p)}><SheetPhoto place={p} /><strong>{tr(p.name)}</strong></Link>}
+          <button type="button" onClick={() => choose(p)} {...previewIntent(p)}><CardPhoto pixel place={p} className={styles.photo} /><strong>{tr(p.name)}</strong></button>
           <SaveButton place={p} className={styles.save} save={save} />
         </div>)}
       </HorizontalScroll>

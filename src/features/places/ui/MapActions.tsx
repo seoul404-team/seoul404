@@ -1,19 +1,18 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link, useLocation } from "react-router";
-import { href, isFocusedMap, isStreetMap, paths } from "../../../shared/navigation/paths";
+import { href, paths } from "../../../shared/navigation/paths";
 import { type Place } from "../data/catalog";
+import { mapFocus } from "../model/place";
 import { useTravel } from "../hooks/useTravel";
 
-export function MapActions({ place, summary }: { place: Place; summary?: boolean }) {
+export function MapActions({ place }: { place: Place }) {
   const { tr } = useDiscoveryCopy();
-  const { saved, toggle, locked, back } = useTravel();
+  const { locked } = useTravel();
   const { state } = useLocation();
-  const origin = typeof state?.fromMap === "string" && (isFocusedMap(state.fromMap) || state.fromMap === paths.discover) ? state.fromMap : undefined;
-  const resumeKey = !summary && origin && typeof state?.fromMapKey === "string" ? state.fromMapKey : undefined;
-  const target = resumeKey && origin ? origin : origin && isStreetMap(origin)
-    ? href.streetPlace(place.id)
-    : href.placeMap(place.id);
-  const returning = summary && state?.fromMap === target;
+  // 지도에서 연 장소라면 보던 구도로, 아니라면 이 장소를 중심으로 발견 지도를 연다.
+  const resumeKey = typeof state?.fromMapKey === "string" ? state.fromMapKey : undefined;
+  const mapState = { ...mapFocus(place), filter: state?.filter, group: state?.group,
+    ...(resumeKey && { mapArea: state?.mapArea, mapResumeKey: resumeKey }) };
   if (locked(place))
     return (
       <Link className="v-btn" to={href.place(place.id)}>
@@ -22,21 +21,11 @@ export function MapActions({ place, summary }: { place: Place; summary?: boolean
     );
   return (
     <div className="tv-actions">
-      {summary && (
-        <button className="v-btn soft" onClick={() => toggle(place.id)} aria-pressed={saved(place.id)}>
-          {tr(saved(place.id) ? "저장 취소" : "저장하기")}
-        </button>
-      )}
       <Link
-        className={"v-btn " + (summary ? "soft" : "light")}
-        to={target}
-        state={{ filter: state?.filter, group: state?.group, mapArea: state?.mapArea, ...(resumeKey && { mapResumeKey: resumeKey }) }}
-        replace={!!resumeKey || (!!state?.fromMap && summary)}
-        onClick={(event) => {
-          if (!returning || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          back();
-        }}
+        className="v-btn light"
+        to={paths.discover}
+        state={mapState}
+        replace={!!resumeKey}
       >
         {tr("지도에서 보기")}
       </Link>

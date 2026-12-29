@@ -7,6 +7,9 @@ export { byId };
 
 export const kind = (place: Place) => (place.game ? "숨은 명소" : "유명한 곳");
 
+// 발견 지도에서 이 장소의 카드를 열고, 닫으면 해당 동네가 보이게 하는 화면 상태.
+export const mapFocus = (place: Place) => ({ mapArea: place.area, area: place.area, focus: place.id });
+
 export const asset = (id: string) => "/v8/travel/" + id + ".webp";
 
 // 게임 보상 카드와 1:1 연결. 막차 잡기(3-3)는 장소 카드가 없다. 새로 배정된 숨은 명소는 같은 게임을 깨면 함께 열린다.

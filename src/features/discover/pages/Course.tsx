@@ -4,7 +4,7 @@ import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
-import { areas, byId, previewIntent, Row, Thumb, title, useTravel, type Place } from "../../places";
+import { areas, byId, CardPhoto, PlaceGrid, previewIntent, Thumb, title, useTravel, type Place } from "../../places";
 import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
 import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
 import { useMapSize } from "../hooks/useMapSize";
@@ -65,9 +65,7 @@ export function Course() {
       <article lang={lang} className="tv-course theme-course">
         <Header title={tr(courses[id].name)} backLabel={copy.back} back={paths.discover} />
         <h2>{areaName} · {fill("{}곳", stops.length)}</h2>
-        {stops.map((place) => (
-          <Row key={place.id} place={place} locked={locked(place)} course />
-        ))}
+        <PlaceGrid places={stops} />
         {districtLink}
       </article>
     );
@@ -108,8 +106,8 @@ export function Course() {
       <ol>
         {stops.map((place, index) => (
           <li key={place.id}>
-            <Link className="seoul-row seoul-row--list" {...stopLink(place)}>
-              <span className="seoul-row-art"><Thumb place={place} locked={locked(place)} /></span>
+            <Link className="seoul-row" {...stopLink(place)}>
+              <span className="seoul-row-art">{locked(place) ? <Thumb place={place} locked /> : <CardPhoto place={place} />}</span>
               <div>
                 <strong>{tr(locked(place) ? place.hint : place.name)}</strong>
                 <p>{tr(locked(place) ? place.category : caption(place))}</p>

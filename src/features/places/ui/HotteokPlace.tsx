@@ -39,7 +39,7 @@ export function HotteokPlace({ place }: { place: Place }) {
   const { key } = useLocation();
   return (
     <article lang={lang} className="tv-detail hotteok-place">
-      <Cover area={place.area} place={place} />
+      <Cover place={place} />
       <div className="tv-surface">
         <div className="tv-title">
           <h1>{tr(place.name)}</h1>

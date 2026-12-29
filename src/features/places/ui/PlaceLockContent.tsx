@@ -4,7 +4,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { useGameStore } from "../../progress";
 import type { Place } from "../data/catalog";
 import { title, unlock } from "../model/place";
-import { Thumb } from "./PlaceRow";
+import { Thumb } from "./Thumb";
 
 export function PlaceLockContent({ place, headingId, locationShown }: {
   place: Place;

@@ -60,33 +60,6 @@ $line: #d1d1d4;
     color: $gray;
   }
 }
-.tv-next {
-  display: grid;
-  place-content: center;
-  background: $paper;
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  &::after {
-    content: "";
-    width: 16px;
-    height: 16px;
-    background: $gray;
-    -webkit-mask: url("../../shared/ui/icons/chevron-right-16.svg") center / contain no-repeat;
-    mask: url("../../shared/ui/icons/chevron-right-16.svg") center / contain no-repeat;
-  }
-}
-.tv-progress {
-  height: 8px;
-  background: #e5e5e7;
-  margin: 8px 0 $space-side;
-  span {
-    display: block;
-    height: 100%;
-    background: #d4fc4f;
-  }
-}
 .tv-thumb {
   width: 64px;
   height: 64px;
@@ -105,38 +78,6 @@ $line: #d1d1d4;
     padding: 13.25%;
   }
 }
-.tv-row {
-  display: flex;
-  align-items: center;
-  min-height: 88px;
-  gap: 14px;
-  padding: $space-inner;
-  background: white;
-  border: 1.5px solid $line;
-  border-radius: 20px;
-  &.muted {
-    color: $gray;
-  }
-  .tv-thumb.silhouette {
-    padding: 8.48px;
-  }
-  strong {
-    &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
-    display: block;
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  p {
-    font-size: 12px;
-    color: $gray;
-    margin-top: 7px;
-    line-height: 1.4;
-  }
-  > span {
-    margin-left: auto;
-  }
-}
 .tv-badge {
   flex: none;
   border-radius: 18px;
@@ -145,64 +86,10 @@ $line: #d1d1d4;
   line-height: 17px;
   font-size: 12px;
 }
-.tv-district {
-  background: white;
-  h2 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: $space-row;
-  }
-  small {
-    color: $gray;
-    font-size: 12px;
-    font-weight: 400;
-  }
-  .tv-row {
-    min-height: 64px;
-    gap: 13px;
-    padding: 0;
-    border: 0;
-    margin-top: $space-row;
-  }
-  .tv-row p {
-    margin-top: 3px;
-  }
-  .tv-badge {
-    background: #e5e5e7;
-    padding: 5px 10px;
-    font-weight: 600;
-  }
-}
-.tv-gallery {
-  display: flex;
-  gap: $space-card;
-  overflow: auto hidden;
-  scrollbar-width: none;
-  margin: 0 (-$space-side) $space-section;
-  padding: 0 $space-side;
-  a {
-    width: 112px;
-    flex: none;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  img {
-    display: block;
-    width: 112px;
-    height: 112px;
-    border-radius: 16px;
-    margin-bottom: 10px;
-  }
-}
-
 .tv-course,
 .tv-guides {
   min-height: 100%;
 }
-.tv-list,
 .tv-course,
 .tv-guides {
   padding: 0 24px 40px;
@@ -213,40 +100,6 @@ $line: #d1d1d4;
     color: $gray;
     font-weight: 400;
   }
-}
-.tv-list {
-  .tv-row + .tv-row {
-    margin-top: $space-row;
-  }
-  display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
-  padding-bottom: 0;
-  overflow: hidden;
-}
-.tv-list-head {
-  background: $paper;
-  z-index: 1;
-  margin: 0 -24px;
-  padding: 0 24px 18px;
-}
-.tv-list .tv-badge {
-  align-self: flex-start;
-  margin-top: 6px;
-}
-.tv-list-content {
-  min-height: 0;
-  overflow: hidden auto;
-  scrollbar-width: none;
-  overscroll-behavior-y: contain;
-}
-.tv-list-content::-webkit-scrollbar {
-  display: none;
-}
-.tv-list-actions {
-  padding: 20px 0 max(40px, env(safe-area-inset-bottom));
-  background: inherit;
 }
 .tv-filters {
   display: flex;
@@ -317,6 +170,14 @@ $line: #d1d1d4;
     grid-template-columns: 150px 1fr;
   }
 }
+.tv-facts-guide {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
 .tv-facts {
   p { font: var(--text-body); }
   margin-top: 16px;
@@ -348,48 +209,12 @@ $line: #d1d1d4;
     overflow-wrap: anywhere;
   }
 }
-.tv-summary,
 .tv-overlay {
   min-height: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: clip;
-}
-.tv-summary {
-  background: white;
-  // 동네 지도와 같은 일러스트를 사용해 요약 패널 뒤까지 지도를 잇는다.
-  &:not([data-area="namsan"]) {
-    background: white url("/v8/onboarding/gangnam.webp") -140px 0 / auto var(--app-height) no-repeat;
-    .tv-map-back {
-      background: #0006;
-    }
-  }
-}
-.tv-map-back {
-  text-align: left;
-  flex: 1;
-  min-height: 175px;
-  display: block;
-  position: relative;
-  background:
-    linear-gradient(#0006, #0006),
-    url("/v8/travel/map.webp") center/cover;
-  > span {
-    position: absolute;
-    top: 58px;
-    left: 17px;
-    right: 17px;
-    padding: 14px;
-    border-radius: 20px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    background: #999;
-    color: #111;
-    font-size: 14px;
-    font-weight: 700;
-  }
 }
 .tv-sheet {
   position: relative;
@@ -413,43 +238,9 @@ $line: #d1d1d4;
     line-height: var(--body-leading, 20px);
     color: $gray;
   }
-  .tv-title {
-    margin-bottom: 5px;
-  }
-  .tv-preview {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 20px;
-    display: block;
-    margin-top: 12px;
-    image-rendering: pixelated;
-  }
-  .tv-hours {
-    font-size: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e5e5e7;
-  }
-  .tv-actions {
-    grid-template-columns: 1fr 1fr;
-    row-gap: $space-row;
-    // .tv-sheet 아래 패딩 16px과 합쳐 버튼 아래가 40px이 된다.
-    padding-bottom: max(#{$space-section - $space-inner}, env(safe-area-inset-bottom));
-  }
   .v-btn {
     font-size: 14px;
   }
-  .v-btn.soft {
-    min-height: 52px;
-  }
-  .v-btn:last-child {
-    grid-column: 1/-1;
-  }
-}
-.tv-summary-link {
-  display: block;
-  -webkit-user-drag: none;
-  img { -webkit-user-drag: none; }
 }
 .tv-handle {
   touch-action: none;
@@ -511,58 +302,7 @@ $line: #d1d1d4;
   }
 }
 
-// 3-1 망원시장 · 3455:49323
-.tv-summary[data-place="market"] {
-  .tv-map-back {
-    background: #0006;
-    > span {
-      left: 16px;
-      right: 16px;
-      height: 50px;
-      padding: 0 16px;
-      letter-spacing: -0.02em;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: inset 0 0 0 1.5px #7d7d80;
-      border-radius: 12px;
-    }
-  }
-  .tv-sheet {
-    min-height: 632px;
-    padding-top: 34px;
-    letter-spacing: -0.02em;
-    .tv-title {
-      align-items: start;
-      margin-bottom: 3px;
-      h1 {
-        line-height: 24px;
-      }
-    }
-    .tv-preview[data-image-kind="illustration"]:not([data-placeholder="true"]):not([data-fallback="true"]) {
-      object-position: -48px -490px;
-      object-fit: none;
-    }
-    .tv-hours {
-      padding: 18px 0 10px;
-      line-height: 20px;
-      & + h2 {
-        margin-top: 17px;
-      }
-      font-weight: 500;
-    }
-    h2 {
-      font-weight: 600;
-    }
-    .line-icon {
-      vertical-align: middle;
-    }
-    .tv-actions {
-      padding-top: 22px;
-    }
-  }
-}
-
-.tv-sheet .tv-preview, .tv-cover > img, .tv-thumb {
+.tv-cover > img, .tv-thumb {
   &[data-image-kind="photo"] {
     image-rendering: auto;
     object-fit: cover;
@@ -570,20 +310,15 @@ $line: #d1d1d4;
   }
 }
 
-.tv-sheet .tv-preview[data-image-kind="photo"]:not([src]),
 .tv-cover > img[data-image-kind="photo"]:not([src]) {
   background: $paper;
 }
 
 .tv-cover > img[data-placeholder="true"]:first-child,
-.tv-preview[data-placeholder="true"],
 .tv-thumb[data-placeholder="true"] {
   object-fit: contain;
   background: $paper;
   object-position: center;
-}
-.tv-preview[data-placeholder="true"] {
-  padding: 48px;
 }
 .tv-thumb[data-placeholder="true"] {
   padding: 16px;
@@ -619,31 +354,4 @@ $line: #d1d1d4;
   }
   small { display: flex; align-items: center; gap: 2px; margin-left: auto; }
   > span { color: #636366; }
-}
-
-// 3638:86607 등 25개 시트의 ON_DRAG → MOVE_IN TOP
-.tv-sheet[data-expandable] {
-  touch-action: pan-x pinch-zoom;
-  user-select: none;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 48px;
-    background: white;
-  }
-}
-.tv-sheet-transition {
-  position: relative;
-  height: 100%;
-  overflow: clip;
-  > [inert] { position: absolute; inset: 0; }
-  > .tv-detail { position: relative; }
-  @media (prefers-reduced-motion: no-preference) {
-    &[data-entering] > .tv-detail { animation: tv-detail-enter 300ms ease-out; }
-  }
-}
-@keyframes tv-detail-enter {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
 }

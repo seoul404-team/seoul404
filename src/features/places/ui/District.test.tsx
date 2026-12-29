@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, places, placeArtSrc } from "../data/catalog";
+import { areas, places } from "../data/catalog";
+import { hiddenTitles } from "../data/hiddenTitles";
 import { getPlacePhoto } from "../data/photos";
 import { title } from "../model/place";
 import { District } from "./District";
@@ -18,48 +19,62 @@ afterEach(() => {
 });
 
 const covers: Record<string, string> = {
-  namsan: "/v8/travel/namsan.webp",
-  mangwon: "/v8/travel/market.webp",
-  gangnam: "/v8/districts/gangnam.png",
-  seongsu: "/v8/districts/seongsu.png",
-  euljiro: "/v8/districts/euljiro.webp",
+  namsan: "tower", mangwon: "river", gangnam: "starfield", seongsu: "forest", euljiro: "euljiro-27",
 };
 
-it.each(areas)("%s 동네 표지는 실사 요청 없이 해당 동네의 원화를 사용한다", (area) => {
+it.each(areas)("%s 동네는 실사 표지와 장소, 숨은 명소, 게임 버튼을 보여 준다", async (area) => {
   const router = createMemoryRouter([{ path: "/", element: <District area={area} /> }]);
   const { container } = render(<RouterProvider router={router} />);
-  const cover = container.querySelector<HTMLImageElement>(".tv-cover > img")!;
-  const src = cover.getAttribute("src");
-  expect([cover.width, cover.height]).toEqual([430, 310]);
-  expect(cover.getAttribute("fetchpriority")).toBe("high");
-  expect(cover.dataset.imageKind).toBe("illustration");
-  expect(src).toBe(placeArtSrc(covers[area]));
-  expect(getPlacePhoto).not.toHaveBeenCalled();
-
-  const scroll = container.querySelector(".tv-district-scroll")!;
-  const gallery = scroll.querySelectorAll<HTMLImageElement>(".tv-gallery img");
-  const visible = 4;
-  expect(gallery.length).toBeGreaterThan(visible);
-  gallery.forEach((image, index) => {
-    expect(image.getAttribute("loading")).toBe(index < visible ? "eager" : "lazy");
-    expect([image.width, image.height]).toEqual([112, 112]);
-  });
-  const bar = screen.getByRole("progressbar", { name: title(area) + " 열린 곳" });
-  const rows = places.filter((p) => p.area === area);
-  expect(bar.getAttribute("aria-valuenow")).toBe(String(rows.filter((p) => !p.game).length));
-  expect(bar.getAttribute("aria-valuemax")).toBe(String(rows.length));
-  expect(scroll.querySelector(".tv-title .tv-next")?.closest("a")?.getAttribute("href")).toBe(href.districtPlaces(area));
-  const action = screen.getByRole("link", { name: title(area) + " 게임하러 가기" });
-  expect(action.getAttribute("href")).toBe(paths.gameList);
-  expect(scroll.contains(action)).toBe(false);
-  expect(scroll.contains(container.querySelector(".tv-cover"))).toBe(false);
-  expect(scroll.contains(screen.getByRole("heading", { name: title(area), level: 1 }))).toBe(true);
-  expect(scroll.classList.contains("tv-surface")).toBe(true);
-  expect(scroll.getAttribute("data-restore-scroll")).toBe("district");
-  for (const place of places.filter((p) => p.area === area && !p.game)) {
-    const card = scroll.querySelector(`[data-place="${place.id}"]`);
-    expect(card?.textContent).toBe(place.name);
-    expect(card?.getAttribute("href")).toBe(href.place(place.id));
+  expect(getPlacePhoto).toHaveBeenCalledWith(covers[area]);
+  expect(places.find(p => p.id === covers[area])).toMatchObject({ area, game: undefined });
+  const rows = places.filter(p => p.area === area);
+  expect(screen.getByRole("heading", { name: title(area), level: 1 })).toBeTruthy();
+  expect(screen.getByText(`열린 곳 ${rows.filter(p => !p.game).length} / ${rows.length}`)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "전체 보기" }).getAttribute("href")).toBe(href.districtPlaces(area));
+  expect(screen.getByRole("link", { name: title(area) + " 게임하러 가기" }).getAttribute("href")).toBe(paths.gameList);
+  for (const place of rows) {
+    const card = container.querySelector(`[data-place="${place.id}"]`)!;
+    expect(card.getAttribute("href")).toBe(href.place(place.id));
+    expect(card.getAttribute("data-locked")).toBe(String(!!place.game));
+    expect(card.querySelector("strong")?.textContent).toBe(place.game ? hiddenTitles[place.id] : place.name);
+    if (place.game) expect(getPlacePhoto).not.toHaveBeenCalledWith(place.id);
   }
+  router.dispose();
+});
+
+it("숨은 명소 30곳의 짧은 제목은 12자 이하이며 장소 이름을 드러내지 않는다", () => {
+  const hidden = places.filter(p => p.game);
+  expect(Object.keys(hiddenTitles).sort()).toEqual(hidden.map(p => p.id).sort());
+  for (const p of hidden) {
+    expect(hiddenTitles[p.id].length, p.id).toBeLessThanOrEqual(12);
+    expect(hiddenTitles[p.id]).not.toContain(p.name);
+  }
+});
+
+it("열린 장소와 표지에는 사진을 받기 전에도 도트 그림이 없다", () => {
+  const router = createMemoryRouter([{ path: "/", element: <District area="gangnam" /> }]);
+  const { container } = render(<RouterProvider router={router} />);
+  expect(container.querySelector('[data-image-kind="pixel"], [data-image-kind="illustration"]')).toBeNull();
+  router.dispose();
+});
+
+it("사진을 받지 못한 장소에만 도트 썸네일을 보여 주고, 열린 장소에 분류를 적지 않는다", async () => {
+  vi.mocked(getPlacePhoto).mockImplementation(async id => id === "coex" ? undefined : new Blob(["webp"]));
+  const router = createMemoryRouter([{ path: "/", element: <District area="gangnam" /> }]);
+  const { container } = render(<RouterProvider router={router} />);
+  await vi.waitFor(() => expect(container.querySelector('[data-place="coex"] [data-image-kind="pixel"]')).toBeTruthy());
+  expect(container.querySelectorAll('[data-image-kind="pixel"]')).toHaveLength(1);
+  expect(container.querySelector('[data-place][data-locked="false"] small')).toBeNull();
+  router.dispose();
+});
+
+it("표지를 지나 내리면 상단 바에 동네 이름이 나온다", () => {
+  const router = createMemoryRouter([{ path: "/", element: <District area="gangnam" /> }]);
+  const { container } = render(<RouterProvider router={router} />);
+  const scroll = container.querySelector('[data-restore-scroll="district"]')!;
+  expect(screen.getAllByText("강남")).toHaveLength(1);
+  scroll.scrollTop = 300;
+  fireEvent.scroll(scroll);
+  expect(screen.getAllByText("강남")).toHaveLength(2);
   router.dispose();
 });

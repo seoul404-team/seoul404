@@ -170,29 +170,15 @@ $line: #d1d1d4;
   .tv-title h1 {
     font-size: 22px;
   }
-  .tv-row {
-    gap: 8px;
-  }
-  .tv-row strong {
-    &:lang(ko) { font-family: var(--font-body); letter-spacing: var(--tracking-body); }
-    font-size: 14px;
-  }
   .tv-badge {
     font-size: 11px;
     padding: 5px 7px;
   }
-  .tv-list,
   .tv-course {
     padding-left: 16px;
     padding-right: 16px;
   }
-  .tv-list-head {
-    margin: 0 -16px;
-    padding: 0 16px 14px;
-  }
-  .tv-list-head .v-header,
-  .tv-course .v-header,
-  .tv-list .tv-filters {
+  .tv-course .v-header {
     margin-left: -16px;
     margin-right: -16px;
   }
@@ -302,8 +288,8 @@ $line: #d1d1d4;
   }
 }
 
-.tv-course, .tv-district, .tv-list, .tv-summary, .tv-overlay, .tv-detail, .osm-map { @include typography.readable; }
-.sm-map, .pm-map, .dm-location-consent {
+.tv-course, .tv-district, .tv-list, .tv-overlay, .tv-detail { @include typography.readable; }
+.sm-map, .dm-location-consent {
   @include typography.readable;
   &:is(:lang(ja), :lang(zh)) {
     .sm-filters button, .sm-search input, .sm-results button, .sm-area-count { font-weight: 400; }

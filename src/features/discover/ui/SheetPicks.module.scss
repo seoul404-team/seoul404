@@ -14,12 +14,6 @@
   flex:none; padding:0 9px; border-radius:7px; background:var(--ground, #f2f2f3); color:var(--ink, #1c1c1e); font-style:normal;
   @include title(13px, 24px);
 }
-.photo {
-  position:relative; display:block; overflow:hidden;
-  > * { width:100% !important; height:100% !important; border-radius:0 !important; display:block; object-fit:cover; }
-  > :global([data-image-kind="photo"]) { position:absolute; inset:0; }
-  > :global([data-placeholder="true"]) { display:none; }
-}
 .courses {
   @include strip(12px);
   > a { flex:0 0 322px; scroll-snap-align:start; color:#1c1c1e; }
