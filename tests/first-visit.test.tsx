@@ -463,11 +463,12 @@ it.each([
   ["/my/missing", "navigate", false],
 ] as const)("첫 방문 %s 는 온보딩보다 경로 오류를 먼저 보여준다", async (path, type, hard) => {
   const router = await openBrowser(path, type, null, hard);
-  await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  await screen.findByRole("heading", { name: "여긴 어디냥?" });
   expect(screen.getByText("404")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "이전 화면으로" })).toBeNull();
   expect(router.state.location.pathname).toBe(path);
   expect(screen.queryByLabelText("서울404 시작")).toBeNull();
-  fireEvent.click(screen.getByRole("link", { name: "서울 지도로" }));
+  fireEvent.click(screen.getByRole("link", { name: "홈으로" }));
   await screen.findByLabelText("서울404 시작");
   expect(router.state.location.pathname).toBe(paths.onboarding);
   expect(router.state.historyAction).toBe("REPLACE");
@@ -477,9 +478,9 @@ it.each([
 it("안내 완료 후에도 미등록 주소는 수동으로 돌아갈 때까지 유지한다", async () => {
   localStorage.setItem(key, JSON.stringify({ onboarded: true, gift: true }));
   const router = await openBrowser("/mypath", "navigate");
-  await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  await screen.findByRole("heading", { name: "여긴 어디냥?" });
   expect(router.state.location.pathname).toBe("/mypath");
-  fireEvent.click(screen.getByRole("link", { name: "서울 지도로" }));
+  fireEvent.click(screen.getByRole("link", { name: "홈으로" }));
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location.pathname).toBe(paths.discover);
   expect(router.state.historyAction).toBe("REPLACE");

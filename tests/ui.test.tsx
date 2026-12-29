@@ -78,11 +78,11 @@ it("게임으로 바로 진입한 뒤 나가면 같은 게임에 초점을 맞�
 it("잘못된 주소에서 뒤로 가면 이전 탭으로 복귀한다", async () => {
   const router = visit(paths.my);
   await act(() => router.navigate("/404"));
-  await screen.findByRole("heading", { name: "잘못된 경로예요" });
+  await screen.findByRole("heading", { name: "여긴 어디냥?" });
   expect(screen.getByText("404").closest(".v-missing")?.querySelector("img")?.getAttribute("src")).toBe("/v8/popo-not-found.png");
   expect(router.state.location.pathname).toBe("/404");
   expect(screen.queryByRole("navigation")).toBeNull();
-  await act(() => router.navigate(-1));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "이전 화면으로" })); });
   expect(router.state.location.pathname).toBe(paths.my);
   router.dispose();
 });
