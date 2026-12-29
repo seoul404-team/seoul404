@@ -17,9 +17,10 @@ afterEach(() => {
 
 async function openPrompt() {
   const { LocationPrompt } = await import("../src/features/discover/ui/LocationPrompt");
+  const { towerView } = await import("../src/features/discover/data/publicPoints");
   const close = vi.fn();
   const locate = vi.fn();
-  render(<StrictMode><LocationPrompt close={close} locate={locate} /></StrictMode>);
+  render(<StrictMode><LocationPrompt close={close} locate={vi.fn()} locateOnce={locate} onFailure={vi.fn()} preview={towerView} /></StrictMode>);
   return { close, locate };
 }
 
@@ -27,7 +28,7 @@ it("요청 전에는 위치를 읽지 않고 한 번 확인한 좌표를 저장�
   const get = mockLocation();
   const { locate } = await openPrompt();
   expect(get).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("이번만 확인"));
+  fireEvent.click(screen.getByText("한 번 허용"));
   expect(get).toHaveBeenCalledTimes(1);
   expect(get.mock.calls[0][2]).toMatchObject({ enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
   expect(locate).toHaveBeenCalledWith({ lat: 37.522321, lng: 126.971321, accuracy: 22 });
@@ -35,27 +36,14 @@ it("요청 전에는 위치를 읽지 않고 한 번 확인한 좌표를 저장�
   expect(JSON.stringify(localStorage)).not.toContain("37.522321");
 });
 
-it("안내 생략 선택은 성공한 경우에만 저장하고 다음 내 위치 요청은 한 번만 처리한다", async () => {
-  const get = mockLocation();
-  const { locate } = await openPrompt();
-  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
-  expect(locate).toHaveBeenCalledTimes(1);
-  expect(JSON.parse(localStorage.getItem(key)!).location).toBe(true);
-  cleanup();
-  const next = await openPrompt();
-  expect(next.locate).toHaveBeenCalledTimes(1);
-  expect(get).toHaveBeenCalledTimes(2);
-});
-
 it.each([
-  [1, "위치 접근이 차단됐어요"],
   [2, "위치를 못 찾고 있어요"],
   [3, "위치 확인 시간이 초과됐어요"],
 ] as const)("위치 오류 %i를 구분한 뒤 다시 요청한다", async (code, message) => {
   const get = mockLocation();
   get.mockImplementationOnce((_, fail) => fail?.({ code } as GeolocationPositionError));
   const { locate } = await openPrompt();
-  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
+  fireEvent.click(screen.getByText("한 번 허용"));
   expect(screen.getByRole("dialog", { name: message })).toBeTruthy();
   expect(locate).not.toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem(key)!).location).toBe(false);
@@ -67,7 +55,7 @@ it("보안 연결과 기기 지원 여부를 안내하고 지도 이용을 막�
   vi.stubGlobal("isSecureContext", false);
   const get = mockLocation();
   const { close } = await openPrompt();
-  fireEvent.click(screen.getByText("이번만 확인"));
+  fireEvent.click(screen.getByText("한 번 허용"));
   expect(screen.getByText("보안 연결이 필요해요")).toBeTruthy();
   expect(get).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("지도에서 직접 보기"));
@@ -76,14 +64,14 @@ it("보안 연결과 기기 지원 여부를 안내하고 지도 이용을 막�
   vi.stubGlobal("isSecureContext", true);
   vi.stubGlobal("navigator", {});
   await openPrompt();
-  fireEvent.click(screen.getByText("이번만 확인"));
+  fireEvent.click(screen.getByText("한 번 허용"));
   expect(screen.getByText("위치 기능을 사용할 수 없어요")).toBeTruthy();
 });
 
 it("취소한 요청의 늦은 응답으로 화면과 설정을 바꾸지 않는다", async () => {
   const get = mockLocation().mockImplementationOnce(() => {});
   const { locate, close } = await openPrompt();
-  fireEvent.click(screen.getByText("다음부터 안내 생략하고 확인"));
+  fireEvent.click(screen.getByText("한 번 허용"));
   fireEvent.click(screen.getByText("취소"));
   expect(close).toHaveBeenCalledOnce();
   cleanup();
@@ -92,8 +80,10 @@ it("취소한 요청의 늦은 응답으로 화면과 설정을 바꾸지 않는
   expect(JSON.parse(localStorage.getItem(key)!).location).toBe(false);
 });
 
-it("안내와 권한 거절 모두 투명한 포포를 추가 요청 없이 표시한다", async () => {
-  mockLocation().mockImplementationOnce((_, fail) => fail?.({ code: 1 } as GeolocationPositionError));
+it("위치를 못 찾을 때와 권한 거절 모두 투명한 포포를 추가 요청 없이 표시한다", async () => {
+  mockLocation()
+    .mockImplementationOnce((_, fail) => fail?.({ code: 2 } as GeolocationPositionError))
+    .mockImplementationOnce((_, fail) => fail?.({ code: 1 } as GeolocationPositionError));
   await openPrompt();
   async function checkPopo() {
     const src = screen.getByRole("dialog").querySelector("img")!.src;
@@ -106,7 +96,8 @@ it("안내와 권한 거절 모두 투명한 포포를 추가 요청 없이 표�
     }
     return src;
   }
+  fireEvent.click(screen.getByText("한 번 허용"));
   const initial = await checkPopo();
-  fireEvent.click(screen.getByText("이번만 확인"));
+  fireEvent.click(screen.getByText("다시 찾기"));
   expect(await checkPopo()).not.toBe(initial);
 });

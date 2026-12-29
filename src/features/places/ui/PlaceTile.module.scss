@@ -1,0 +1,44 @@
+@use "../../../shared/styles/tokens" as *;
+
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: $paper;
+  > * { width: 100% !important; height: 100% !important; border-radius: 0 !important; display: block; object-fit: cover; }
+  > :global([data-image-kind="photo"]) { position: absolute; inset: 0; }
+  > :global([data-image-kind="photo"][data-placeholder="true"]) { display: none; }
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+}
+.tile {
+  display: block;
+  min-width: 0;
+  color: $ink;
+  strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
+    &:is(:lang(ja), :lang(zh)) { font-weight: 500; }
+  }
+  small { display: block; margin-top: 3px; font-size: 13px; line-height: 18px; color: $gray; }
+}
+.square, .locked { aspect-ratio: 1; border-radius: 20px; }
+.locked {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: $paper;
+  > :global(.tv-thumb) { width: 56%; height: 56%; padding: 0; border-radius: 0; background: none; object-fit: contain; }
+  i { position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: white; }
+}

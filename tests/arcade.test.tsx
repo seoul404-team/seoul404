@@ -8,14 +8,12 @@ import { href, paths } from "../src/shared/navigation/paths";
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
 
-it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 잠금을 해제한다", async () => {
+it("첫 게임의 성공을 카드와 목록에 반영하고 같은 장소의 잠금을 해제한다", async () => {
   const router = createMemoryRouter(createSeoulRoutes(), {
-    initialEntries: [href.districtMap("namsan")],
+    initialEntries: [href.districtPlaces("namsan")],
   });
   render(<RouterProvider router={router} />);
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
-  expect(within(screen.getByLabelText("지도 영역")).queryByRole("link", { name: /통감자/ })).toBeNull();
-  fireEvent.click(screen.getByRole("link", { name: /열린 곳/ }));
   fireEvent.click(await screen.findByText(/나무 사이로/));
   fireEvent.click(await screen.findByText("게임으로 열기"));
   expect(await screen.findByRole("img", { name: /별 1개를 받으면/ })).toBeTruthy();
@@ -55,7 +53,7 @@ it("첫 게임의 성공을 카드와 지도에 반영하고 같은 장소의 �
   fireEvent.click(found.getByRole("button", { name: "잠두봉 포토아일랜드" }));
   expect(await screen.findByText("가는 법")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("닫기"));
-  await act(() => router.navigate(href.districtMap("namsan")));
+  await act(() => router.navigate(href.districtPlaces("namsan")));
   expect(await screen.findByText("열린 곳 24 / 29")).toBeTruthy();
   router.dispose();
 });
@@ -71,7 +69,7 @@ it("1-1 재도전으로 별 3개를 처음 얻으면 감자탕집만 추가 개�
   render(<RouterProvider router={router} />);
   fireEvent.click(await screen.findByText("지도에서 보기"));
   expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("일미집");
-  await act(() => router.navigate(href.districtMap("namsan")));
+  await act(() => router.navigate(href.districtPlaces("namsan")));
   expect(screen.getByText("열린 곳 25 / 29")).toBeTruthy();
   router.dispose();
 });

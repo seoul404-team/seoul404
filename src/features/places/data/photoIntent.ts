@@ -27,6 +27,6 @@ export function photoIntent(id?: string, { gallery = false } = {}) {
 }
 
 export function previewIntent(place: Place, locked = false) {
-  if (locked || place.preview) return;
+  if (locked) return;
   return photoIntent(place.id);
 }

@@ -1,12 +1,10 @@
 export { areas, filters, placeArtSrc, places, usePlaces, type Place } from "./data/catalog";
 export { useTravel } from "./hooks/useTravel";
-export { title, byId, filterPlaces, findPlace, unlock, requiredStars, gameSecrets } from "./model/place";
+export { title, byId, filterPlaces, mapFocus, findPlace, unlock, requiredStars, gameSecrets } from "./model/place";
 export { District } from "./ui/District";
-export { Row, Thumb } from "./ui/PlaceRow";
-export { SeoulRow } from "./ui/SeoulRow";
+export { Thumb } from "./ui/Thumb";
+export { CardPhoto, PlaceGrid } from "./ui/PlaceTile";
 export { NearbyChoices } from "./ui/NearbyChoices";
-export { namsanGroups } from "./data/neighborhoods";
-export { hasMapPoint } from "./data/mapPoints";
 export { PlacePhoto, PlaceVisual } from "./ui/PlacePhoto";
 export { useUnlockedPhotos } from "./hooks/useUnlockedPhotos";
 export { canPrefetch, photoIntent, previewIntent } from "./data/photoIntent";

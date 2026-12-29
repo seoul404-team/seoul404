@@ -11,24 +11,14 @@ import "./locationPrompt.scss";
 type Props = {
   close: () => void;
   locate: (fix: Fix) => void;
-} & ({
-  follow: true;
   resume?: boolean;
   preview: View;
   locateOnce: (fix: Fix) => void;
   onFailure: () => void;
-} | {
-  follow?: false;
-  resume?: never;
-  preview?: never;
-  locateOnce?: never;
-  onFailure?: never;
-});
+};
 
 const messages = {
-  ask: ["지도에 내 위치를 표시할까요?", "내 위치를 누를 때만 기기 위치를 한 번 확인해요. 좌표는 저장하지 않아요. 화면에 보이는 지역의 지도 이미지를 OpenStreetMap에 요청해요."],
   pending: ["위치를 확인하고 있어요", "브라우저에서 위치 권한을 요청하면 허용해 주세요."],
-  denied: ["위치 접근이 차단됐어요", "기기 위치 서비스와 브라우저의 사이트 위치 권한을 확인해 주세요."],
   missing: ["위치를 못 찾고 있어요", "건물 안이나 지하에서는 신호가 약할 수 있어요."],
   timeout: ["위치 확인 시간이 초과됐어요", "신호가 잘 잡히는 곳에서 다시 시도해 주세요."],
   unsupported: ["위치 기능을 사용할 수 없어요", "이 브라우저에서는 위치 확인을 지원하지 않아요."],
@@ -46,17 +36,16 @@ function LocationPreview({ view }: { view: View }) {
   </div>;
 }
 
-export function LocationPrompt({ close, locate, follow, resume, preview, locateOnce, onFailure }: Props) {
+export function LocationPrompt({ close, locate, resume, preview, locateOnce, onFailure }: Props) {
   const { tr, lang } = useDiscoveryCopy();
-  const { state, update } = useGameStore();
-  const [step, setStep] = useState<"ask" | "pending" | LocationIssue>((follow ? resume : state.location) ? "pending" : "ask");
+  const { state } = useGameStore();
+  // MY에서 안내를 생략하면 바로 한 번만 확인한다. 계속 따라가는 것은 여기서 따로 동의해야 한다.
+  const [step, setStep] = useState<"ask" | "pending" | LocationIssue>(resume || state.location ? "pending" : "ask");
   const dialog = useRef<HTMLDialogElement>(null);
   const mounted = useRef(false);
   const started = useRef(false);
-  const mode = useRef<"once" | "follow" | "remember">(resume ? "follow" : "once");
+  const mode = useRef<"once" | "follow">(resume ? "follow" : "once");
   const [help, setHelp] = useState(false);
-  const denied = follow && step === "denied";
-  const [heading, description] = messages[step];
 
   useEffect(() => {
     const element = dialog.current!;
@@ -76,17 +65,16 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
     requestLocation(
       (fix) => {
         if (!mounted.current) return;
-        if (mode.current === "remember" && !state.location) update({ location: true });
-        if (follow && mode.current === "once") locateOnce(fix);
+        if (mode.current === "once") locateOnce(fix);
         else locate(fix);
       },
       (issue) => {
         if (!mounted.current) return;
-        onFailure?.();
+        onFailure();
         setStep(issue);
       },
     );
-  }, [step, state.location, update, locate, follow, locateOnce, onFailure]);
+  }, [step, locate, locateOnce, onFailure]);
 
   function find(choice: typeof mode.current) {
     mode.current = choice;
@@ -98,7 +86,7 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
     <dialog lang={lang}
       ref={dialog}
       className="rm-dialog dm-location-consent"
-      data-step={follow ? step : undefined}
+      data-step={step}
       aria-labelledby="location-request"
       aria-describedby="location-description"
       onCancel={close}
@@ -107,7 +95,7 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
         if (event.target === event.currentTarget) close();
       }}
     >
-      {follow && step === "ask" ? <section>
+      {step === "ask" ? <section>
         <div className="dm-location-logo"><img src={mapIcon("peek")} alt="" /></div>
         <h2 id="location-request">{tr("서울404가 내 위치를 사용해도 될까요?")}</h2>
         <p id="location-description">
@@ -118,7 +106,7 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
         <button onClick={() => find("once")}>{tr("한 번 허용")}</button>
         <button onClick={() => find("follow")}>{tr("앱을 사용하는 동안 허용")}</button>
         <button onClick={() => { onFailure(); setStep("denied"); }}>{tr("허용 안 함")}</button>
-      </section> : denied ? <section>
+      </section> : step === "denied" ? <section>
         <div className="dm-location-popo"><img src={locationPopo.denied} alt="" /></div>
         <h2 id="location-request" aria-live="polite">{tr("위치가 꺼져 있어요")}</h2>
         <p id="location-description" aria-live="polite">
@@ -135,19 +123,14 @@ export function LocationPrompt({ close, locate, follow, resume, preview, locateO
           <img src={mapIcon("close")} alt="" />
         </button>
       </section> : <section>
-        <div className="dm-location-popo"><img src={step === "denied" ? locationPopo.denied : locationPopo.ask} alt="" /></div>
-        <h2 id="location-request" aria-live="polite">{tr(heading)}</h2>
-        <p id="location-description">{follow && step === "missing" ?
-          <>{tr("건물 안이나 지하에서는 잘 안 잡혀요.")}<br />{tr("밖으로 나가서 다시 찾아봐요.")}</> : tr(description)}</p>
-        {step === "ask" ? (
-          <>
-            <button className="v-btn" onClick={() => find("once")}>{tr("이번만 확인")}</button>
-            <button className="v-btn soft" onClick={() => find("remember")}>{tr("다음부터 안내 생략하고 확인")}</button>
-          </>
-        ) : step !== "pending" && step !== "insecure" && step !== "unsupported" && (
+        <div className="dm-location-popo"><img src={locationPopo.ask} alt="" /></div>
+        <h2 id="location-request" aria-live="polite">{tr(messages[step][0])}</h2>
+        <p id="location-description">{step === "missing" ?
+          <>{tr("건물 안이나 지하에서는 잘 안 잡혀요.")}<br />{tr("밖으로 나가서 다시 찾아봐요.")}</> : tr(messages[step][1])}</p>
+        {step !== "pending" && step !== "insecure" && step !== "unsupported" && (
           <button className="v-btn" onClick={() => find(mode.current)}>{tr("다시 찾기")}</button>
         )}
-        <button className={follow && step !== "pending" ? "v-btn soft" : "dm-cancel"} onClick={close}>
+        <button className={step !== "pending" ? "v-btn soft" : "dm-cancel"} onClick={close}>
           {tr(step === "pending" ? "취소" : "지도에서 직접 보기")}
         </button>
       </section>}

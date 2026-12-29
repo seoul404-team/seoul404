@@ -1,108 +1,89 @@
-import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import type { ReactNode } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
-import backIcon from "./icons/back.svg?inline";
 import { href, paths } from "../../../shared/navigation/paths";
-import { Missing } from "../../../shared/ui/Missing";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
-import { areas, places } from "../data/catalog";
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { Missing } from "../../../shared/ui/Missing";
+import { areas, places, type Place } from "../data/catalog";
+import { hiddenTitles } from "../data/hiddenTitles";
 import { previewIntent } from "../data/photoIntent";
+import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useTravel } from "../hooks/useTravel";
-import { title } from "../model/place";
-import { Cover } from "./Cover";
-import { PlaceVisual } from "./PlacePhoto";
-import { Row } from "./PlaceRow";
-import { SeoulRow } from "./SeoulRow";
-import "./district.scss";
+import { title, unlock } from "../model/place";
+import backIcon from "./icons/back.svg?inline";
+import { PlacePhoto } from "./PlacePhoto";
+import { CardPhoto, PlaceTile } from "./PlaceTile";
+import { Thumb } from "./Thumb";
+import styles from "./District.module.scss";
 
-export function District({ area, fromPin = false, courseLink }: { area: string; fromPin?: boolean; courseLink?: ReactNode }) {
-  const { tr, fill, lang, back: backText } = useDiscoveryCopy();
+const covers: Record<string, string> = {
+  namsan: "tower", mangwon: "river", gangnam: "starfield", seongsu: "forest", euljiro: "euljiro-27",
+};
+const hiddenOrder = ["ilmi", "jinsoa", "jamdubong", "dasan", "cliff", "lp"];
+
+export type DistrictCourse = { id: string; name: string; count: number; cover?: Place };
+
+export function District({ area, course }: { area: string; course?: DistrictCourse }) {
+  const { tr, fill, lang, unlockText, back: backText } = useDiscoveryCopy();
   const { locked, countOpen, back } = useTravel();
   const { key } = useLocation();
-  const district = places.filter((p) => p.area === area);
+  const [scrolled, setScrolled] = useState(false);
   if (!areas.includes(area)) return <Missing />;
-  const found = countOpen(district);
-  const famous = district.filter((p) => !p.game);
-  const hidden = district.filter((p) => p.game);
-  const order = ["ilmi", "jinsoa", "jamdubong", "dasan", "cliff", "lp"];
-  if (area === "namsan") hidden.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const chapter = areas.indexOf(area) + 1;
-  const mangwon = area === "mangwon";
-  const compact = fromPin && area === "namsan";
-  const origin = { districtKey: key, fromPin };
-  const count = <span>{tr("열린 곳")} {found} / {district.length}</span>;
-  const size = compact ? 102 : 112;
+  const district = places.filter(p => p.area === area);
+  const famous = district.filter(p => !p.game);
+  const hidden = district.filter(p => p.game);
+  if (area === "namsan") hidden.sort((a, b) => hiddenOrder.indexOf(a.id) - hiddenOrder.indexOf(b.id));
   return (
-    <article lang={lang} className={mangwon ? "tv-district seoul-mangwon" : "tv-district"} data-pin-district={compact || undefined}>
-      {compact ? <header className="tv-pin-header">
-        <button aria-label={backText} onClick={back}><img src={backIcon} width={24} height={24} alt="" /></button>
-        <h1>{tr(title(area))}</h1>
-        <Link to={href.districtPlaces(area)}>{count}</Link>
-      </header> : <Cover area={area} />}
-      <div className="tv-surface tv-district-scroll" data-restore-scroll="district" key={area}>
-        {!compact && (
-          <>
-            <Link to={href.districtPlaces(area)} className="tv-title">
-              <h1>{tr(title(area))}</h1>
-              {count}
-              <span className="tv-next" aria-hidden="true" />
-            </Link>
-            <div
-              className="tv-progress"
-              role="progressbar"
-              aria-label={tr(title(area)) + " " + tr("열린 곳")}
-              aria-valuenow={found}
-              aria-valuemin={0}
-              aria-valuemax={district.length}
-            >
-              <span style={{ width: (district.length ? found / district.length : 0) * 100 + "%" }} />
+    <article lang={lang} className={"tv-district " + styles.page}>
+      <nav className={styles.bar} data-scrolled={scrolled || undefined}>
+        <button type="button" aria-label={backText} onClick={back}><img src={backIcon} alt="" /></button>
+        {scrolled && <span aria-hidden="true">{tr(title(area))}</span>}
+      </nav>
+      <div className={styles.scroll} data-restore-scroll="district" key={area}
+        onScroll={event => { if (event.target === event.currentTarget) setScrolled(event.currentTarget.scrollTop > 240); }}>
+        <header className={styles.hero}>
+          <PlacePhoto placeId={covers[area]} alt="" />
+          <div>
+            <h1>{tr(title(area))}</h1>
+            <p>{tr("열린 곳")} {countOpen(district)} / {district.length}</p>
+          </div>
+        </header>
+        <div className={styles.panel}>
+          {course && <Link className={styles.course} to={href.course(course.id)}>
+            {course.cover && <CardPhoto place={course.cover} className={styles.thumb} />}
+            <span><strong>{tr(course.name)}</strong><small>{fill("{}곳을 걸어서 돌아봐요", course.count)}</small></span>
+            <LineIcon name="chevron-right" size={20} />
+          </Link>}
+          <section>
+            <div className={styles.head}>
+              <h2>{tr("유명한 곳")} {famous.length}</h2>
+              <Link to={href.districtPlaces(area)}>{tr("전체 보기")}<LineIcon name="chevron-right" size={16} /></Link>
             </div>
-            {courseLink}
-          </>
-        )}
-        {famous.length > 0 && (
-          <>
-            <h2>
-              {tr("유명한 곳")} {famous.length}
-              <small>{tr("바로 볼 수 있어요")}</small>
-            </h2>
-            <HorizontalScroll className="tv-gallery" data-restore-scroll="gallery">
-              {famous.map((p, index) => (
-                <Link to={href.place(p.id)} key={p.id} data-place={p.id} title={tr(p.name)} {...previewIntent(p)}>
-                  <PlaceVisual
-                    className="tv-thumb"
-                    width={size}
-                    height={size}
-                    loading={index < 4 ? "eager" : "lazy"}
-                    decoding="async"
-                    src={p.thumb}
-                    place={p}
-                    alt=""
-                  />
-                  {tr(p.name)}
-                </Link>
-              ))}
+            <HorizontalScroll className={styles.strip} data-restore-scroll="gallery">
+              {famous.map(p => <PlaceTile key={p.id} place={p} />)}
             </HorizontalScroll>
-          </>
-        )}
-        {!district.length && <p>{tr("아직 등록된 장소가 없어요")}</p>}
-        <h2>
-          {tr("숨은 명소")} {hidden.length}
-          <small>{tr("게임을 깨면 열려요")}</small>
-        </h2>
-        {hidden.map((p) =>
-          mangwon ? (
-            <SeoulRow key={p.id} place={p} variant="district" origin={origin} />
-          ) : (
-            <Row place={p} key={p.id} locked={locked(p)} origin={origin} />
-          ),
-        )}
+          </section>
+          <section className={styles.secret}>
+            <h2>{tr("숨은 명소")} {hidden.length}</h2>
+            <p>{tr("게임을 깨면 열려요")}</p>
+            {hidden.map(p => {
+              const closed = locked(p);
+              return <Link key={p.id} className={styles.row} to={href.place(p.id)} state={closed ? { districtKey: key } : undefined}
+                data-place={p.id} data-locked={closed} {...previewIntent(p, closed)}>
+                {closed ? <span className={styles.silhouette}><Thumb place={p} locked /></span> : <CardPhoto place={p} className={styles.thumb} />}
+                <span>
+                  <strong>{closed ? lang === "ko" && hiddenTitles[p.id] || tr(p.hint) : tr(p.name)}</strong>
+                  {closed && <small>{unlockText(unlock(p), p.game, p.minStars)}</small>}
+                </span>
+                <LineIcon name={closed ? "lock" : "chevron-right"} size={18} />
+              </Link>;
+            })}
+            <Link className={styles.play} to={paths.gameList} state={{ chapter: areas.indexOf(area) + 1 }}>
+              {fill("{} 게임하러 가기", tr(title(area)))}
+            </Link>
+          </section>
+        </div>
       </div>
-      <footer className="tv-district-actions">
-        <Link className="v-btn" to={paths.gameList} state={{ chapter }}>
-          {fill("{} 게임하러 가기", tr(title(area)))}
-        </Link>
-      </footer>
     </article>
   );
 }

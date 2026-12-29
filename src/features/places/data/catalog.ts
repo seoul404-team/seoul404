@@ -21,8 +21,6 @@ export type Place = {
   game?: GameCode;
   minStars?: number;
   clue?: string;
-  preview?: string;
-  cover?: string;
   hours?: string;
   summary?: string;
   location?: string;
@@ -41,28 +39,12 @@ type PlaceRow = (typeof snapshot)[number];
 const pins = import.meta.glob<string>("/public/v8/pixels/*.webp", {
   eager: true, query: "?inline", import: "default",
 });
-// 큰 원화는 이름만 조회하고, 실제로 표시할 때 기존 공개 URL을 사용한다.
-const illustrations = new Set(Object.keys(import.meta.glob(
-  ["/public/v8/{travel,discover}/*.webp", "!/public/v8/travel/map.webp"],
-)));
 export const placeArtSrc = (path: string) => pins["/public" + path] ?? path;
 export const placePlaceholder = "/v8/profile/Pin.svg";
-const art = (file: string, folder = "travel") => {
-  const path = `/v8/${folder}/${file}.webp`;
-  const key = "/public" + path;
-  return Object.hasOwn(pins, key) || illustrations.has(key) ? path : undefined;
+const art = (file: string) => {
+  const path = `/v8/pixels/${file}.webp`;
+  return Object.hasOwn(pins, "/public" + path) ? path : undefined;
 };
-
-// V8에서 이미 사용하던 원화와 썸네일의 파일명이 DB의 장소 ID와 다른 경우를 연결합니다.
-function artwork(id: string) {
-  const original = art(id === "forest" ? "forest-art" : id) ?? art(id, "discover");
-  return {
-    thumb: art(id, "pixels") ?? art(id, "discover") ?? art(id) ?? placePlaceholder,
-    wide: art(id + "-wide", "pixels"),
-    preview: art(id + "-preview") ?? original,
-    cover: original,
-  };
-}
 
 // 첫 화면과 오프라인에서 사용하는 3916:30044–30364의 보조 분류.
 const secondaryTags: Record<string, string> = {
@@ -83,8 +65,9 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     minStars: rule?.min_stars ?? (row.id === "ilmi" && game === "1-1" ? 3 : 1),
     hint: row.lock_hint ?? row.summary,
     info: row.kind + " · " + row.summary,
-    ...artwork(row.id),
-    lockedThumb: art(row.id + "-locked", "pixels") ?? art(row.id + "-locked"),
+    thumb: art(row.id) ?? placePlaceholder,
+    wide: art(row.id + "-wide"),
+    lockedThumb: art(row.id + "-locked"),
     directions: row.directions,
     game,
     clue: row.id === "jamdubong" ? "남산 · 전망대 · 성곽길 중턱" : row.kind,

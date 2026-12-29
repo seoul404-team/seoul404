@@ -12,10 +12,6 @@ const poseByPlace = new Map(
   Object.entries(poses).flatMap(([pose, { text, ids }]) => ids.map(id => [id, { pose, text }] as const)),
 );
 
-export function hasPlaceScene(id: string) {
-  return poseByPlace.has(id);
-}
-
 export function PlacePopo({ id }: { id: string }) {
   const { tr } = useDiscoveryCopy();
   const scene = poseByPlace.get(id);

@@ -8,11 +8,11 @@ afterEach(cleanup);
 
 it("원화 요청 실패 시 같은 장소의 썸네일, 그다음 장소 핀으로 대체한다", () => {
   const { container } = render(
-    <PlaceImage src="/v8/travel/market.webp" fallback="/v8/pixels/market.webp" alt="" />,
+    <PlaceImage src="/v8/pixels/tower.webp" fallback="/v8/pixels/market.webp" alt="" />,
   );
   const img = container.querySelector("img")!;
-  expect(img.dataset.art).toBe("/v8/travel/market.webp");
-  expect(img.getAttribute("src")).toBe(placeArtSrc("/v8/travel/market.webp"));
+  expect(img.dataset.art).toBe("/v8/pixels/tower.webp");
+  expect(img.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
   fireEvent.error(img);
   expect(img.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/market.webp"));
   fireEvent.error(img);

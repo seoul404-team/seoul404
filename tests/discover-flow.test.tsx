@@ -5,8 +5,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { href, paths } from "../src/shared/navigation/paths";
 import { mockLocation } from "./mockLocation";
 import { areas, placeArtSrc, places, title } from "../src/features/places";
-import { hasMapPoint, mapPoint } from "../src/features/discover/data/map";
-
 import { drawMapTile } from "../src/features/discover/model/mapDesign";
 import { mapCamera } from "../src/features/discover/model/mapCamera";
 import { courseStops } from "../src/features/discover/data/courses";
@@ -500,14 +498,6 @@ it("접힌 시트를 열고 코스로 이동한 뒤 돌아와 지도를 누르�
   router.dispose();
 });
 
-it("각 동네의 장소 좌표가 서로 겹치지 않는다", () => {
-  for (const area of areas) {
-    const all = places.filter((p) => p.area === area && hasMapPoint(p.id));
-    const slots = all.map((p) => mapPoint(p.id));
-    expect(new Set(slots.map((slot) => slot!.join())).size).toBe(all.length);
-  }
-});
-
 it("도감에서 승차권을 열어도 게임 카드 수와 기존 저장 데이터를 변경하지 않는다", async () => {
   localStorage.setItem(key, JSON.stringify({ gift: true, onboarded: true, saved: ["tower"] }));
   const router = await visit(paths.collection);
@@ -542,11 +532,8 @@ it("단일 지도에서 장소를 열고 정보와 저장 상태를 공유한다
   fireEvent.click(card.getByLabelText("닫기"));
   await screen.findByLabelText("N서울타워 저장 그룹 변경");
   await act(() => router.navigate(href.place("tower")));
-  fireEvent.click(screen.getByText("지도에서 보기"));
-  await screen.findByRole("heading", { name: "N서울타워" });
-  expect(router.state.location.pathname).toBe(href.placeMap("tower"));
-  fireEvent.click(screen.getByText("정보 보기"));
-  expect(await screen.findByRole("button", { name: "저장 취소" })).toBeTruthy();
+  expect(await within(await screen.findByLabelText("장소 요약")).findByText("저장됨")).toBeTruthy();
+  expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { focus: "tower" } });
   await act(() => router.navigate(paths.saved));
   expect(screen.getByText("N서울타워")).toBeTruthy();
   router.dispose();
@@ -602,7 +589,7 @@ it("보류된 훈훈호떡은 기본 추천과 핀에서 빼고 원본과 획득
   router.dispose();
 });
 
-it("강변의 잠긴 벤치는 게임으로, 망원시장은 장소 요약과 동네 지도로 이어진다", async () => {
+it("강변의 잠긴 벤치는 게임으로, 망원시장은 장소 요약과 발견 지도로 이어진다", async () => {
   // 남산을 모두 깨서 망원동이 열린 상태
   localStorage.setItem(key, JSON.stringify({ onboarded: true, best: { "1-1": 1, "1-2": 1, "1-3": 1 } }));
   const router = await visit(paths.discover);
@@ -627,21 +614,15 @@ it("강변의 잠긴 벤치는 게임으로, 망원시장은 장소 요약과 �
   await screen.findByLabelText(/서울 전체 · 열린 곳/);
   fireEvent.click(screen.getByText("이런 곳 어때요?"));
   fireEvent.click(await within(screen.getByLabelText("추천 장소")).findByText("망원시장"));
-  await screen.findByText("10:00–21:00 · 점포별 상이");
-  fireEvent.click(screen.getByText("지도에서 보기"));
-  await screen.findByRole("heading", { name: "망원시장" });
-  expect(router.state.location.pathname).toBe(href.placeMap("market"));
+  expect(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "망원시장" })).toBeTruthy();
+  expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { focus: "market" } });
   router.dispose();
 });
 
-it("동네 지도에서는 해금한 장소만 개별 핀으로 표시하고 발견 검색에서 모든 동네로 연결한다", async () => {
-  const router = await visit(paths.discover);
-  fireEvent.focus(screen.getByLabelText("장소 검색"));
-  expect(screen.getAllByRole("button", { name: /동네 보기$/ })).toHaveLength(areas.length);
-  await act(() => router.navigate(href.districtMap("mangwon")));
+it("발견 지도에서는 게임으로 연 숨은 명소만 이름을 표시하고 검색에서 모든 동네로 연결한다", async () => {
+  const router = await visit(paths.discover, { mapArea: "mangwon", filter: "숨은 명소" });
   const grid = () => within(screen.getByLabelText("지도 영역"));
   expect(grid().queryByRole("button", { name: "망원정" })).toBeNull();
-  expect(grid().queryByRole("button", { name: "서울함공원" })).toBeNull();
   const { finish, finishComic } = await import("../src/features/progress");
   const { games } = await import("../src/features/games");
   act(() => {
@@ -653,9 +634,32 @@ it("동네 지도에서는 해금한 장소만 개별 핀으로 표시하고 발
   });
   expect(grid().getByRole("button", { name: "망원정" }).getAttribute("aria-haspopup")).toBe("dialog");
   expect(grid().queryByRole("button", { name: "서울함공원" })).toBeNull();
-  await act(() => router.navigate(paths.discover));
   fireEvent.focus(screen.getByLabelText("장소 검색"));
   expect(screen.getAllByRole("button", { name: /동네 보기$/ })).toHaveLength(areas.length);
+  router.dispose();
+});
+
+it("MY에서 안내를 생략하면 내 위치를 바로 한 번만 확인하고 따라가지 않는다", async () => {
+  localStorage.setItem(key, JSON.stringify({ onboarded: true, location: true }));
+  const router = await visit(paths.discover);
+  expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  await screen.findByLabelText("포포 · 내 위치");
+  expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledOnce();
+  expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
+  router.dispose();
+});
+
+it("한 번 확인한 위치는 다른 화면에 다녀오면 지우고 다시 요청하지 않는다", async () => {
+  const router = await visit(paths.discover);
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText("한 번 허용"));
+  await screen.findByLabelText("포포 · 내 위치");
+  await act(() => router.navigate(paths.placeList));
+  await act(() => router.navigate(-1));
+  await screen.findByLabelText("지도 영역");
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledOnce();
   router.dispose();
 });
 

@@ -4,11 +4,11 @@ import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { areas, CardPhoto, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { caption } from "../data/courses";
 import { useSheetSteps, type SheetStep } from "../hooks/useSheetSteps";
 import { SaveGroups } from "./SaveGroups";
-import { DistrictBadge, SaveButton, SheetPhoto, SheetPicks } from "./SheetPicks";
+import { DistrictBadge, SaveButton, SheetPicks } from "./SheetPicks";
 import { WalkingPopo } from "./WalkingPopo";
 
 type Props = {
@@ -94,15 +94,14 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
             {items.map(p => {
               const locked = !isOpen(p);
               const content = <>
-                {locked ? <Thumb place={p} locked /> : <SheetPhoto place={p} />}
+                {locked ? <Thumb place={p} locked /> : <CardPhoto pixel place={p} />}
                 <span>
                   <strong>{tr(locked ? p.hint : p.name)}</strong>
                   <small>{locked ? unlockText(unlock(p), p.game, p.minStars) : tr(caption(p))}</small>
                 </span>
               </>;
               return <div className="sm-recommendation" key={p.id}>
-                {area || course ? <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button> :
-                  <Link to={href.place(p.id)} state={{ filter }} {...previewIntent(p, locked)}>{content}</Link>}
+                <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button>
                 {!locked && <SaveButton place={p} className="sm-save" save={setSaving} />}
               </div>;
             })}

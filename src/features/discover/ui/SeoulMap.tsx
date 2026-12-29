@@ -27,7 +27,7 @@ import { SavedSheet } from "./SavedSheet";
 import { WalkingPopo } from "./WalkingPopo";
 
 const chips = ["전체", "저장한 곳", ...filters.filter(f => f !== "전체" && f !== "저장한 곳")];
-const clearPanel = { group: undefined, focus: undefined, expanded: false, full: false, reveal: false, detail: false, skipSummary: false, pinSelection: false, course: undefined };
+const clearPanel = { returns: undefined, group: undefined, focus: undefined, expanded: false, full: false, reveal: false, detail: false, skipSummary: false, pinSelection: false, course: undefined };
 
 export function SeoulMap({ filter }: { filter: string }) {
   const { tr, lang } = useDiscoveryCopy();
@@ -163,17 +163,20 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (!active) previousView.current = map.view;
     if (searching) setBrowsing(true);
     const destination = points.get(p.id);
-    if (!fromPin || (destination && !p.game)) focusOn(destination ? (view) => project(destination, searching ? Math.max(view.zoom, 17) : view.zoom) :
+    // 서울 전체를 보던 중에 고르면 그 장소가 보이도록 확대한다.
+    const near = searching || (!fromPin && state?.mapArea === "seoul");
+    if (!fromPin || (destination && !p.game)) focusOn(destination ? (view) => project(destination, near ? Math.max(view.zoom, 17) : view.zoom) :
       districtView(p.area, points, false, size));
     const skipSummary = expanded && !fromPin && !searching && !!p.game;
-    change({ focus:p.id, area:p.area, detail:skipSummary, reveal:false, skipSummary, pinSelection:fromPin,
+    change({ focus:p.id, area:p.area, returns:undefined, detail:skipSummary, reveal:false, skipSummary, pinSelection:fromPin,
       course: coursePins?.some(stop => stop.place.id === p.id) ? courseId : undefined,
       ...(searching && { filter:"전체", expanded:false, full:false, group:undefined }) }, !active);
   }
-  function close() {
+  function close(stay = false) {
+    if (state?.returns && !stay) return navigate(-1);
     focusOn(previousView.current);
     if (expanded && active) return navigate(-1);
-    change({ focus:undefined, detail:false, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
+    change({ returns:undefined, focus:undefined, detail:false, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
   }
   function collapse() { change({ detail:false }); }
 
@@ -268,7 +271,8 @@ export function SeoulMap({ filter }: { filter: string }) {
           setNearby(places);
         }}
         dismiss={() => {
-          if (active) close();
+          // 지도를 눌렀다면 목록으로 돌아가지 않고 지도에 남는다.
+          if (active) close(true);
           else if (expanded && coursePins) change({ expanded: false, full: false });
           else if (expanded || savedOnly) selectFilter("전체");
         }} />
@@ -307,7 +311,7 @@ export function SeoulMap({ filter }: { filter: string }) {
           {tr("표시할 수 있는 위치 정보가 없어요")}
         </div>}
         <MapCard key={active.id} place={active} detail={!!state?.detail} reveal={reveal}
-          close={close} collapse={collapse} skipSummary={!!state?.skipSummary} expand={() => change({detail:true, reveal:false})}
+          close={() => close()} collapse={collapse} skipSummary={!!state?.skipSummary} expand={() => change({detail:true, reveal:false})}
           distance={fix && point ? (meters(fix,point)/1000).toFixed(1)+"km" : undefined} />
       </> : savedOnly ?
         <SavedSheet list={results} group={state?.group} select={group => change({group})} close={() => selectFilter("전체")} choose={p => choose(p)} /> :
@@ -321,7 +325,6 @@ export function SeoulMap({ filter }: { filter: string }) {
       {searching && <div className="sm-results" role="region" aria-label={tr("검색 결과")}>
         {!term && <>
           <button onClick={() => showDistrict("seoul")}>{tr("서울 전체 보기")}</button>
-          <button onClick={() => navigate(paths.streetMap)}>{tr("실제 지도")}</button>
           <button onClick={() => navigate(paths.placeList, { state:{ filter } })}>
             {tr("목록으로 보기")}<small>{tr("열린 곳")} {countOpen(places)} / {places.length}</small>
           </button>
@@ -334,7 +337,7 @@ export function SeoulMap({ filter }: { filter: string }) {
         {term && !matches.length && !districts.length && <p className="sm-empty">{tr("일치하는 장소가 없어요")}</p>}
       </div>}
       {outside && <OutsideSeoul close={() => setOutside(false)} />}
-      {asking && <LocationPrompt follow resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
+      {asking && <LocationPrompt resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
         locate={position => locate(position, true)} locateOnce={position => locate(position, false)} />}
     </section>
   );

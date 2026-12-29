@@ -59,15 +59,10 @@ export function PlacePhoto(props: PhotoProps) {
   return <Photo key={props.placeId} {...props} />;
 }
 
-// 시안의 원화·도트 컷은 지정된 위치에 그대로 두고, 사진이 필요한 슬롯만 Storage와 연결한다.
-export function PlaceVisual({ place, src = place.thumb, preview = false, ...props }: Omit<Props, "placeId"> & {
+// 지도 핀처럼 도트가 정해진 자리에만 쓴다.
+export function PlaceVisual({ place, src = place.thumb, ...props }: Omit<Props, "placeId"> & {
   place: Place;
   src?: string;
-  preview?: boolean;
 }) {
-  if (src.startsWith("/v8/travel/") || src.startsWith("/v8/discover/")) {
-    return <PlaceImage {...props} src={src} data-image-kind="illustration" />;
-  }
-  if (preview) return <PlacePhoto {...props} placeId={place.id} />;
   return <PlaceImage {...props} src={src} data-image-kind="pixel" />;
 }

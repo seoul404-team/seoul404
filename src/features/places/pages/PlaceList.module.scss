@@ -1,0 +1,48 @@
+@use "../../../shared/styles/tokens" as *;
+
+.page {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: white;
+  :global(.v-header) {
+    padding: 56px $space-side 0 18px;
+    h1 { position: static; transform: none; margin-right: auto; font-weight: 600; }
+    button span { width: 9px; height: 9px; border-width: 1.5px 0 0 1.5px; }
+    > div { color: $gray; font-weight: 400; }
+  }
+  :global(.tv-filters) { margin: 16px 0 0; > * { border: 0; background: $paper; padding: 0 16px; } > [aria-current="true"] { background: $ink; } }
+}
+.head { padding-bottom: 16px; }
+.content {
+  min-height: 0;
+  padding: 4px $space-side calc(112px + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+// 목록을 가리지 않게 지도 버튼은 아래 가운데에 띄운다.
+.map {
+  position: absolute;
+  inset: auto 0 max(32px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 52px;
+    padding: 0 24px 0 20px;
+    border-radius: 26px;
+    background: $ink;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px #00000033;
+    pointer-events: auto;
+  }
+  :global(.line-icon) { filter: invert(1); }
+}

@@ -1,0 +1,129 @@
+@use "../../../shared/styles/tokens" as *;
+
+@mixin title($size, $line) {
+  font-size: $size;
+  line-height: $line;
+  font-weight: 600;
+  &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
+  &:is(:lang(ja), :lang(zh)) { font-weight: 500; }
+}
+
+.page { position: relative; height: 100%; overflow: hidden; background: white; }
+.bar {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: max(50px, var(--safe-top)) $space-side 10px;
+  pointer-events: none;
+  // 뒤로 버튼 너비만큼 오른쪽을 비워 제목을 가운데에 둔다.
+  > span { flex: 1; margin-right: 44px; text-align: center; color: $ink; @include title(18px, 26px); }
+  > button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 10px #0000001f;
+    pointer-events: auto;
+  }
+  // 사진을 지나면 버튼이 본문을 가리지 않게 흰 상단 바로 바꾼다.
+  &[data-scrolled] { background: white; pointer-events: auto; > button { box-shadow: none; } }
+}
+.scroll {
+  height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+.hero {
+  position: relative;
+  height: 360px;
+  background: #48484a;
+  > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  > :global([data-placeholder="true"]) { visibility: hidden; }
+  // 어떤 사진 위에서도 흰 제목이 읽히게 아래쪽만 어둡게 한다.
+  &::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(#0000, #000000b3); }
+  > div { position: absolute; z-index: 1; inset: auto $space-side 48px; color: white; }
+  h1 { @include title(36px, 44px); }
+  p { margin-top: 2px; font-size: 15px; line-height: 21px; }
+}
+.panel {
+  position: relative;
+  margin-top: -24px;
+  padding: 24px $space-side max(#{$space-section}, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: white;
+  > * + * { margin-top: 36px; }
+}
+.thumb { flex: none; width: 64px; height: 64px; border-radius: 16px; }
+.course, .row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  > span:not(.thumb, .silhouette, :global(.line-icon)) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  strong { display: block; @include title(16px, 22px); }
+  small { display: block; margin-top: 3px; font-size: 13px; line-height: 18px; }
+}
+.course {
+  padding: 12px 16px 12px 12px;
+  border-radius: 24px;
+  background: $paper;
+  color: $ink;
+  small { color: $gray; }
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  h2 { color: $ink; @include title(20px, 28px); }
+  a { display: flex; align-items: center; gap: 2px; min-height: 44px; margin-block: -8px; font-size: 14px; color: $gray; }
+}
+.strip {
+  display: flex;
+  gap: 12px;
+  overflow: auto hidden;
+  margin: 0 (-$space-side);
+  padding: 0 $space-side;
+  scrollbar-width: none;
+  > a { flex: 0 0 164px; }
+}
+.secret {
+  padding: 24px 20px 20px;
+  border-radius: 24px;
+  background: $paper;
+  color: $ink;
+  h2 { @include title(20px, 28px); }
+  > p { margin: 2px 0 10px; font-size: 14px; line-height: 20px; color: $gray; }
+}
+.row {
+  padding: 10px 0;
+  small { color: $gray; }
+  :global(.line-icon) { flex: none; opacity: .5; }
+}
+.row .silhouette {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: white;
+  > :global(.tv-thumb.locked) { width: 40px; height: 40px; padding: 0; border-radius: 0; background: none; object-fit: contain; }
+}
+.play {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: $ink;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
