@@ -75,7 +75,7 @@ it("기본 추천은 남산의 시장, 역, 식당 순이며 각 가이드의 �
     const dialog = within(await screen.findByRole("dialog", { name }));
     expect(router.state.location.pathname).toBe(href.guide(id));
     expect(dialog.getAllByRole("heading", { level: 2 })).toHaveLength(count);
-    expect(dialog.getByRole("link").textContent).toContain(game);
+    expect(dialog.getByRole("link", { name: /게임으로 연습해 봐요/ }).textContent).toContain(game);
     fireEvent.click(dialog.getByRole("button", { name: "뒤로" }));
     await screen.findByRole("heading", { name: "여행 가이드" });
   }
@@ -87,7 +87,7 @@ it("망원동에서 검색한 교통카드 안내를 닫아도 검색어와 동�
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "일회용" } });
   fireEvent.click(await screen.findByRole("link", { name: /교통카드 사기.*5스텝/ }));
   const dialog = await screen.findByRole("dialog", { name: "일회용 교통카드 사기" });
-  expect(within(dialog).getByRole("link").querySelector("img")?.src).toContain("guide-subway-2.webp");
+  expect(within(dialog).getByRole("link", { name: /게임으로 연습해 봐요/ }).querySelector("img")?.src).toContain("guide-subway-2.webp");
   fireEvent.keyDown(dialog, { key: "Escape" });
   await screen.findByDisplayValue("일회용");
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
@@ -102,5 +102,16 @@ it("지하철 가이드를 직접 연 뒤 닫으면 남산 기준 목록을 표�
   await screen.findByRole("heading", { name: "여행 가이드" });
   expect(router.state.location.pathname).toBe(paths.guides);
   expect(screen.getByRole("link", { name: /명동역/ }).getAttribute("href")).toBe(href.guide("subway"));
+  router.dispose();
+});
+
+it("버스 안내는 정류장부터 하차 태그까지 여섯 삽화를 보여준다", async () => {
+  const router = visit(href.guide("bus"));
+  const dialog = await screen.findByRole("dialog", { name: "버스 타기" });
+  expect(Array.from(dialog.querySelectorAll("section img"), image => image.getAttribute("src")))
+    .toEqual([1, 2, 3, 4, 5, 6].map(n => "/v8/confirmed/guide-bus-" + n + ".webp"));
+  expect(within(dialog).queryByText("공식 안내")).toBeNull();
+  expect(dialog.querySelector("aside img")?.getAttribute("src")).toContain("guide-professor");
+  expect(within(dialog).getByText(/인식음을 확인하고/)).toBeTruthy();
   router.dispose();
 });

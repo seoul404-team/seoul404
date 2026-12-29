@@ -1,7 +1,15 @@
-import { quickGuides } from "./quickGuides";
+import { transitGuides } from "./transitGuides";
+import { diningGuides } from "./diningGuides";
+import { shoppingGuides } from "./shoppingGuides";
+import { dailyGuides } from "./dailyGuides";
+import { emergencyGuides } from "./emergencyGuides";
+import { phrases } from "./guidePhrases";
+import type { Article, Copy, Source } from "./guideSources";
 import type { GameCode } from "../../games";
 
 type GuideData = {
+  sources: Source[];
+  phrase?: string;
   id: string;
   label: string;
   title: string;
@@ -9,12 +17,13 @@ type GuideData = {
   steps: [string, string][];
   tip: string;
   practice?: GameCode;
-  illustrated?: boolean;
+  images: number[];
 };
 
-export const guides: GuideData[] = [
+const illustrated: GuideData[] = [
   {
     id: "metro",
+    sources: ["rail"],
     label: "교통카드 사기",
     title: "일회용 교통카드 사기",
     type: "교통",
@@ -22,15 +31,16 @@ export const guides: GuideData[] = [
       ["발매기에서 언어 고르기", "화면에서 내 언어를 눌러요"],
       ["1회용 교통카드 누르기", "충전 말고 1회용을 골라요"],
       ["내릴 역 고르기", "역 이름이나 노선도로 찾아요"],
-      ["돈 넣고 카드 받기", "요금에 보증금이 더해져요"],
+      ["돈 넣고 카드 받기", "운임 외에 보증금이 있어요. 나갈 때까지 카드를 보관해요"],
       ["내린 역에서 보증금 받기", "환급기에 카드를 넣어요"],
     ],
     tip: "카드는 들어갈 때와 나올 때 모두 찍어요.",
     practice: "3-3",
-    illustrated: true,
+    images: [1, 2, 3, 4, 5],
   },
   {
     id: "kiosk",
+    sources: ["food"],
     label: "키오스크 주문",
     title: "키오스크로 주문하기",
     type: "식당",
@@ -38,110 +48,69 @@ export const guides: GuideData[] = [
       ["언어 바꾸기", "모서리의 언어 버튼을 찾아요"],
       ["매장, 포장 고르기", "먹고 가면 매장이에요"],
       ["메뉴 담기", "옵션을 고르고 담기를 눌러요"],
-      ["결제하기", "카드를 끝까지 넣고 기다려요"],
+      ["결제하기", "화면의 결제 방식을 고르고 승인 완료를 기다려요"],
       ["번호표 받기", "번호가 불리면 받으러 가요"],
     ],
     tip: "현금을 안 받는 키오스크도 있어요. 그럴 땐 직원에게 말해요.",
     practice: "2-2",
-    illustrated: true,
+    images: [1, 2, 3, 4, 5],
   },
   {
     id: "cash",
+    sources: ["money","shopping"],
     label: "계산하기",
     title: "시장에서 현금 내기",
     type: "쇼핑·결제",
     steps: [
-      ["현금 찾기", "Global 표시가 있는 ATM이면 해외 카드도 돼요"],
+      ["현금 찾기", "Global 표시와 내 카드 결제망 로고를 함께 확인해요"],
       ["가격표 보기", "2,000이라고 쓰여 있으면 2천 원이에요"],
       ["현금 건네기", "천 원짜리를 챙겨 가면 편해요"],
       ["거스름돈 받기", "그 자리에서 금액을 확인해요"],
     ],
     tip: "교환이나 환불이 필요할 때를 위해 영수증을 챙겨요.",
     practice: "2-1",
-    illustrated: true,
+    images: [1, 2, 3, 4],
   },
   {
     id: "subway",
+    sources: ["rail","city"],
     label: "지하철 타기",
     title: "지하철 타기",
     type: "교통",
     steps: [
-      ["교통카드 찍고 들어가기", "동그란 단말기에 카드를 대요"],
-      ["방향 확인하기", "호선 색과 다음 역 이름을 봐요"],
+      ["교통카드 찍고 들어가기", "개찰구 단말기에 교통카드 한 장만 대요"],
+      ["방향 확인하기", "호선 색과 다음 역을 확인하고 내리는 사람을 먼저 보내요"],
       ["내릴 때도 찍기", "나갈 때 한 번 더 찍어야 해요"],
     ],
     tip: "교통카드는 들어갈 때와 나올 때 모두 찍어요.",
     practice: "3-3",
-    illustrated: true,
+    images: [1, 2, 3],
   },
-  {
-    id: "taxi",
-    label: "택시 타기",
-    title: "택시 타기",
-    type: "교통",
-    steps: [
-      ["목적지 준비하기", "가려는 곳의 주소를 찾아요"],
-      ["주소 보여주기", "여기로 가 주세요."],
-      ["계산하기", "카드로 결제할게요."],
-    ],
-    tip: "내리기 전에 소지품을 확인해요.",
-  },
-  {
-    id: "store",
-    label: "편의점",
-    title: "편의점 이용하기",
-    type: "생활",
-    steps: [
-      ["물건 고르기", "계산대로 가져가요"],
-      ["봉투 요청하기", "봉투 한 장 주세요."],
-    ],
-    tip: "봉투는 따로 계산할 수 있어요.",
-  },
-  {
-    id: "emergency",
-    label: "아플 때",
-    title: "아플 때",
-    type: "긴급",
-    steps: [
-      ["도움 요청하기", "가까운 약국이 어디예요?"],
-      ["병원 찾기", "병원에 가고 싶어요."],
-    ],
-    tip: "필요한 문장을 화면으로 보여주세요.",
-  },
-  {
-    id: "sim",
-    label: "유심 · 와이파이 켜기",
-    title: "유심 · 와이파이 켜기",
-    type: "생활",
-    steps: [
-      ["여행용 유심 확인하기", "통신사의 안내에 따라 유심이나 eSIM을 설치해요"],
-      ["회선 선택하기", "설정에서 모바일 데이터를 사용할 회선을 골라요"],
-      ["와이파이 연결하기", "매장에 표시된 네트워크 이름과 비밀번호를 확인해요"],
-    ],
-    tip: "데이터를 쓰기 전에 선택한 회선을 확인해요.",
-  },
-  {
-    id: "tax",
-    label: "세금 환급 받기",
-    title: "세금 환급 받기",
-    type: "쇼핑·결제",
-    steps: [
-      ["표시 찾기", "매장에 Tax Free 표시가 있는지 확인해요"],
-      ["직원에게 묻기", "이 상품은 세금 환급이 되나요?"],
-      ["환급 안내 확인하기", "영수증을 챙기고 환급 장소와 필요한 서류를 확인해요"],
-    ],
-    tip: "매장에서 환급을 받았는지 영수증을 확인해요.",
-  },
-  {
-    id: "restroom",
-    label: "화장실 찾기",
-    title: "화장실 찾기",
-    type: "생활",
-    steps: [
-      ["위치 묻기", "화장실이 어디예요?"],
-      ["이용 방법 묻기", "비밀번호가 있나요?"],
-    ],
-    tip: "지하철역 안에서는 화장실 표지를 따라가세요.",
-  },
-  ...quickGuides,
 ];
+
+export const articleTranslations = new Map<string, string[]>();
+
+function register([ko, ...translations]: Copy) {
+  articleTranslations.set(ko, translations);
+  return ko;
+}
+
+function category(type: string, articles: Article[]): GuideData[] {
+  return articles.map(({ id, title, steps, tip, sources, images }) => ({
+    id, type, sources, images, title: register(title), label: title[0],
+    steps: steps.map(text => ["", register(text)] as [string, string]),
+    tip: register(tip),
+  }));
+}
+
+export const guides: GuideData[] = [
+  ...illustrated,
+  ...category("교통", transitGuides),
+  ...category("식당", diningGuides),
+  ...category("쇼핑·결제", shoppingGuides),
+  ...category("생활", dailyGuides),
+  ...category("긴급", emergencyGuides),
+].map(guide => {
+  const phrase = phrases[guide.id];
+  return { ...guide, phrase: phrase && register(phrase) };
+});
