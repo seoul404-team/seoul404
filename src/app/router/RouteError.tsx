@@ -93,7 +93,7 @@ export function RouteError({ recovered }: { recovered?: string }) {
       <main className="viewport">
         {checking
           ? <div role="status" aria-busy="true" />
-          : <ErrorScreen kind="load" language={language} onRetry={() => reloadScreen(false)} />}
+          : <ErrorScreen kind="load" home={state.onboarded ? undefined : "/"} language={language} onRetry={() => reloadScreen(false)} />}
       </main>
     </div>
   );
