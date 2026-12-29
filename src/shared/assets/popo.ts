@@ -10,6 +10,10 @@ export const popoColors = [
   { name: "보라", chip: "#893fff", pencil: "#ffffff", body: "#893fff", ears: "#ffe44a", feet: "#5d0ce0", ink: "#4f00ad", mark: "#893fff", marked: "#ffffff" },
 ];
 
+// 30 × 26도트 자세 여덟 칸: 0 앉기, 1 눈 감기, 3·4 달리기
+export const popoSheet = (color: number) =>
+  `/v8/explore/popo-${popoColors[color] ? color : 0}.webp`;
+
 export function popoTheme(index: number) {
   const { chip, pencil, ink, mark, marked } = popoColors[index] ?? popoColors[0];
   return {

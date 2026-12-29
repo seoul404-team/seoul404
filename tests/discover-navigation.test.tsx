@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
@@ -65,9 +65,13 @@ it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르�
   const router = open();
   fireEvent.click(screen.getByLabelText("장소 검색"));
   fireEvent.click(screen.getByRole("button", { name: /서울 전체 보기/ }));
-  await screen.findByText(/서울 전체 · 열린 곳/);
+  await screen.findByLabelText(/서울 전체 · 열린 곳/);
+  expect(screen.getByRole("button", { name: "이런 곳 어때요?" }).textContent).toBe("서울이런 곳 어때요?");
   const toggle = () => screen.getByRole("button", { name: "이런 곳 어때요?" });
   fireEvent.click(toggle());
+  await screen.findByRole("button", { name: "이런 곳 어때요?", expanded: true });
+  fireEvent.click(toggle());
+  await waitFor(() => expect(router.state.location.state.full).toBe(true));
   const original = await within(screen.getByLabelText("추천 장소")).findByText("망원시장");
   const body = original.closest(".sm-content")!;
   body.scrollTop = 90;
@@ -84,7 +88,7 @@ it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르�
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
   fireEvent.click(await screen.findByRole("button", { name: "장소 정보 닫기" }));
   const restored = await within(await screen.findByLabelText("추천 장소")).findByText("망원시장");
-  expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: { expanded: true } });
+  expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: { expanded: true, full: true } });
   expect(toggle().getAttribute("aria-expanded")).toBe("true");
   expect(restored.closest(".sm-content")?.scrollTop).toBe(90);
   router.dispose();
@@ -293,9 +297,9 @@ it("서울 지도를 이동한 뒤 추천을 열고 닫아도 같은 배율과 �
   const moved = tiles();
   expect(zoom()).toBe(initialZoom + 1);
   const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
-  for (const expanded of [true, false]) {
+  for (const state of [{ expanded: true, full: false }, { expanded: true, full: true }, { expanded: false, full: false }]) {
     fireEvent.click(handle);
-    await screen.findByRole("button", { name: "이런 곳 어때요?", expanded });
+    await waitFor(() => expect(router.state.location.state).toMatchObject(state));
     expect(tiles()).toEqual(moved);
   }
   router.dispose();
