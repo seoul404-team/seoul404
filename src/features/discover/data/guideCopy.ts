@@ -1,4 +1,4 @@
-import { quickTranslations } from "./quickGuides";
+import { articleTranslations } from "./guides";
 import { common, languages, languageKey } from "../../../shared/i18n";
 import { catalogLabel } from "../../../shared/i18n/catalog";
 
@@ -142,11 +142,29 @@ const translations: Record<string, [string, string, string]> = {
   "데이터 회선과 무선 인터넷": ["Mobile data and Wi-Fi","データ通信とWi-Fi","移动数据和无线网络"],
   "환급 대상과 서류 확인": ["Eligibility and documents","対象と必要書類","退税资格和材料"],
   "위치와 비밀번호 묻기": ["Location and access code","場所と暗証番号","位置和密码"],
+  "포포의 팁": ["Popo’s tip","ポポのヒント","波波小贴士"],
+  "한국어로 보여주기": ["Show in Korean","韓国語で見せる","出示韩语"],
+  "Global 표시와 내 카드 결제망 로고를 함께 확인해요": ["Check for Global and your card network logo.","Global表示とカードのブランドを確認します。","核对 Global 标识和卡组织标志。"],
+  "화면의 결제 방식을 고르고 승인 완료를 기다려요": ["Select a payment method and wait for approval.","支払い方法を選び、承認を待ちます。","选择付款方式并等候确认。"],
+  "운임 외에 보증금이 있어요. 나갈 때까지 카드를 보관해요": ["Pay the fare plus a deposit. Keep the card until you exit.","運賃のほかに保証金が必要です。出場までカードを保管します。","票价外另收押金，出站前保管好卡。"],
+  "개찰구 단말기에 교통카드 한 장만 대요": ["Tap just one transit card at the gate.","改札で交通カードを1枚だけタッチします。","在闸机只刷一张交通卡。"],
+  "호선 색과 다음 역을 확인하고 내리는 사람을 먼저 보내요": ["Check the line color and next stop. Let people off first.","路線の色と次の駅を確認し、降りる人を先に通します。","核对线路颜色和下一站，先下后上。"],
+  "정류장·전광판부터 하차 태그까지": ["Stops, arrival boards and tapping out","停留所・到着表示・降車タッチ","站台、电子屏和下车刷卡"],
+  "시간 제한과 같은 노선 예외": ["Time limits and exceptions","時間制限と例外","时限和例外"],
+  "개찰구 안팎 확인": ["Inside or outside the gates","改札の内側と外側","闸内还是闸外"],
+  "충전기 사용과 잔액 확인": ["Machines and balances","チャージ機と残高","充值机和余额"],
+  "대기번호와 해외 전화번호": ["Queue numbers and foreign phones","受付番号と海外の電話番号","排队号和海外手机号"],
+  "경찰민원24와 방문 신고": ["Online or in person","オンラインと窓口","线上和现场挂失"],
+  "야간·휴일 영업 확인": ["Night and holiday hours","夜間・休日の営業","夜间和节假日营业"],
+  "119에 위치 알리기": ["Give 119 your location","119に場所を伝える","向119说明位置"],
+  "행사 상품과 할인 금액": ["Deals and discounts","対象商品と割引","活动商品和优惠"],
+  "즉시 환급과 환급 전표": ["Instant refunds and slips","即時還付と伝票","即时退税和凭证"],
+  "병원 검색과 진료 접수": ["Clinics and registration","病院検索と受付","查找医院和挂号"],
 };
 
 export function guideCopy(language: string) {
   const key = languageKey(language);
   const index = languages.indexOf(key);
-  const tr = (value: string) => translations[value]?.[index - 1] ?? quickTranslations[value]?.[index - 1] ?? catalogLabel(value, index);
+  const tr = (value: string) => articleTranslations.get(value)?.[index - 1] ?? translations[value]?.[index - 1] ?? catalogLabel(value, index);
   return { ...common[key], tr };
 }
