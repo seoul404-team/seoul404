@@ -3,7 +3,7 @@ import { baseFurnitureIds, catalogGroup, extraFurniture, extraWalls, floorGroups
 import { furnitureSprite, wallpaperArt } from "../data/catalogArt";
 import { art, sets, studioLabel } from "../data/studio";
 import { propGroups } from "../data/cozyProps";
-import { arrange, dimensions } from "./room";
+import { arrange, dimensions, fit, pixelOffset, roomDot, sampleSize, stage } from "./room";
 import { artwork, availableDecor, tabs } from "./decor";
 
 it("실외 가구를 저장한 방에서는 해당 물건과 방향만 제외한다", () => {
@@ -55,5 +55,45 @@ it("새 벽지와 가구는 서로 다른 미리보기와 배치 크기를 가�
     expect(dimensions(item.name)).toEqual([sprite.width,sprite.height]);
     expect(sprite.width).toBeGreaterThan(0);
     expect(sprite.height).toBeGreaterThan(0);
+  }
+});
+
+it("가구와 소품은 방 격자를 유지하고 목록에서는 정수 배율로 한 칸에 들어간다", () => {
+  for (const group of [2, 5]) {
+    for (const name of sets[group]) {
+      const [w, h] = dimensions(name);
+      const preview = sampleSize(name);
+      expect(w % roomDot).toBe(0);
+      expect(h % roomDot).toBe(0);
+      if (preview.src) {
+        expect(["원형 러그", "체크 러그"]).toContain(name);
+        expect(preview.src).toBe(artwork(name).replace("/studio/", "/studio/thumb-"));
+        expect(preview.width % 2).toBe(0);
+        expect(preview.height % 2).toBe(0);
+      } else {
+        const dot = preview.width / (w / roomDot);
+        expect([1, 2, 3]).toContain(dot);
+        expect(preview.height).toBe(h / roomDot * dot);
+      }
+      expect(Math.max(preview.width, preview.height)).toBeLessThanOrEqual(86);
+      for (const [center, size, origin] of [[215, w, stage.width / 2], [378, h, 391], [421.25, h, 391]]) {
+        const offset = pixelOffset(center, size, origin);
+        expect(Number.isInteger((center + offset - origin) / roomDot)).toBe(true);
+        expect(Math.abs(offset + size / 2)).toBeLessThanOrEqual(roomDot / 2);
+      }
+    }
+  }
+});
+
+it("따로 축소하던 작은 소품도 원래 도트 크기로 양쪽 진열장에 놓을 수 있다", () => {
+  for (const i of [46, 50, 55, 57, 61, 68, 70, 78, 79]) {
+    const name = sets[5][i];
+    const [w, h] = dimensions(name);
+    expect(w).toBeLessThanOrEqual(63);
+    expect(h).toBeLessThanOrEqual(60);
+    for (const x of [68, 362]) {
+      const p = fit(name, { x, y: 126 - h / 2, direction: 0 });
+      expect(p.y).toBe(Math.floor(126 - h / 2));
+    }
   }
 });

@@ -43,6 +43,23 @@ import { extraProps } from "../data/cozyProps";
 import { catalogGroup, furnitureArtIds } from "../data/catalog";
 const sizes:Record<string,number[]>={"5-0":[60,69],"5-1":[33,51],"5-2":[33,51],"5-3":[48,66],"5-4":[45,57],"5-5":[42,36],"5-6":[54,39],"5-7":[51,36],"5-8":[42,51],"5-9":[48,30],"5-10":[63,69],"5-11":[60,54],"5-12":[57,57],"5-13":[60,45],"5-14":[51,42],"5-15":[51,51],"5-16":[21,42],"5-17":[54,48],"5-18":[45,51],"5-19":[24,42],"5-20":[156,60],"5-21":[156,60],"5-22":[96,36],"5-23":[51,48],"5-24":[57,42],"5-25":[69,54],"5-26":[42,48],"5-27":[51,51],"5-28":[63,51],"5-29":[51,51],"5-30":[42,60],"5-31":[66,42],"5-32":[69,60],"5-33":[75,66],"5-34":[66,54],"5-35":[57,51],"5-36":[57,48],"5-37":[54,51],"5-38":[48,48],"5-39":[39,54],"2-0":[93,63],"2-1":[78,96],"2-2":[96,69],"2-3":[117,75],"2-4":[84,75],"2-5":[84,90],"2-6":[78,51],"2-7":[120,96],"2-8":[93,105],"2-9":[90,78],"2-10":[90,54],"2-11":[108,90],"2-12":[108,102],"2-13":[96,111],"2-14":[87,96],"2-15":[63,96],"2-16":[63,75],"2-17":[45,105],"2-18":[69,69],"2-19":[45,81],"2-20":[36,117],"2-21":[69,75],"2-22":[54,69],"2-23":[117,66],"2-24":[90,78],"2-25":[63,60],"2-26":[66,105],"2-27":[78,96],"2-28":[63,87],"2-29":[66,75],"11-0":[78,42],"11-1":[78,42],"11-2":[78,42],"11-3":[78,42],"11-4":[78,42],"11-5":[78,42]};
 export const stage={width:430,height:824};
+export const roomDot = 3;
+
+// 그림의 좌상단만 창틀·마루와 같은 격자에 맞춘다. 저장 좌표와 드래그 기준은 중심점 그대로다.
+export function pixelOffset(center: number, size: number, origin: number) {
+  return Math.round((center - size / 2 - origin) / roomDot) * roomDot + origin - center;
+}
+
+export function sampleSize(name: string) {
+  // 긴 러그의 무늬와 술은 한 칸용으로 다시 그린 도트를 쓴다.
+  if (name === "원형 러그") return { width: 78, height: 30, src: "/v8/studio/thumb-5-20.png" };
+  if (name === "체크 러그") return { width: 80, height: 32, src: "/v8/studio/thumb-5-21.png" };
+  const [w, h] = dimensions(name);
+  // 방 배치 크기는 유지하고, 목록에서만 한 칸 안에 들어가는 정수 배율을 선택한다.
+  const preferred = itemGroup(name) === 5 ? roomDot : 2;
+  const dot = Math.max(1, Math.min(preferred, Math.floor(86 * roomDot / Math.max(w, h))));
+  return { width: (w / roomDot) * dot, height: (h / roomDot) * dot, src: undefined };
+}
 // Preserve the old wall and back row coordinates. Only the new foreground
 // varies with the screen's aspect ratio, never with the open drawer height.
 function floorY(feet:number, from:number, to:number) {
