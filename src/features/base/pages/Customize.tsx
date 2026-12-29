@@ -206,6 +206,8 @@ export function Customize() {
   }
   function choose(name:string) {
     if(!owned.has(name)) return setInfo(name);
+    // 선택된 바닥을 다시 눌러도 은색 기본 바닥으로 바뀌지 않게 한다.
+    if(slot(name)===4 && equippedIndex(items,4)===numberOf(name))return;
     if([6,9].includes(slot(name))&&items.includes(name))return;
     if(items.includes(name)) return editor.remove(name);
     setSelected([1,2,5].includes(itemGroup(name))?name:"");
