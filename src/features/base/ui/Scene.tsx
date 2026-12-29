@@ -8,23 +8,18 @@ import {RoomItem,type RoomEditor} from "./RoomItem";
 import {RoomPopo} from "./RoomPopo";
 import styles from "./Studio.module.scss";
 
-// 첫 방문에서 마루·벽·창이 서로 다른 시점에 내려오는 것을 막는다.
-const starterArt = import.meta.glob<string>("/public/v8/studio/{3-21,4-3,6-1,13-0}.png", {
+// 첫 화면과 바닥 24종을 기지 번들에 포함한다. 바닥 선택은 별도 이미지 요청을 기다리지 않는다.
+const roomArt = import.meta.glob<string>("/public/v8/studio/{3-21,4-*,6-1,13-0}.png", {
   eager: true, query: "?inline", import: "default",
 });
 function sceneArt(group: number, index: number) {
   const path = art(group, index);
-  return starterArt["/public" + path] ?? path;
+  return roomArt["/public" + path] ?? path;
 }
 
-// 새 마루가 로드될 때까지 이전 마루를 유지한다. 다른 마루를 고르면 이전 요청의
-// img가 언마운트되므로 늦은 응답이 마지막 선택을 덮어쓰지 않는다.
 function Floor({ index }: { index: number }) {
-  const src = sceneArt(4, index);
-  const [shown, setShown] = useState(src);
-  return <div className={styles.floor} style={{ backgroundImage: "url(" + shown + ")" }}>
-    {src !== shown && <img key={src} hidden alt="" src={src} onLoad={() => setShown(src)} />}
-  </div>;
+  return <div className={styles.floor} data-floor={index}
+    style={{ backgroundImage: "url(" + sceneArt(4, index) + ")" }} />;
 }
 
 export function useSeoulClock(){

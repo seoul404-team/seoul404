@@ -165,21 +165,34 @@ it("기본 방 미리보기는 되돌리거나 취소할 수 있으며 저장해
   router.dispose();
 });
 
-it("바닥을 빠르게 바꿔도 기존 마루가 유지되고 마지막으로 고른 바닥만 적용된다", async () => {
+it("바닥을 연달아 바꾸거나 다시 눌러도 체크와 방의 재질이 즉시 일치한다", async () => {
   const router = await openEditor(true);
   click("바닥");
+  const floor = () => document.querySelector<HTMLElement>(".rm-scene [data-floor]")!;
+  function check(name: string, index: number) {
+    expect(button(name).getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelectorAll('button[data-group="4"][aria-pressed="true"]')).toHaveLength(1);
+    expect(floor().dataset.floor).toBe(String(index));
+    return floor().style.backgroundImage;
+  }
+  const oak = check("오크 마루", 3);
   click("자작나무 헤링본");
-  const first = document.querySelector<HTMLImageElement>(".rm-scene img[hidden]")!;
-  const floor = first.parentElement!;
-  const previous = floor.style.backgroundImage;
+  const birch = check("자작나무 헤링본", 5);
   click("밀크티 테라조");
-  const last = floor.querySelector<HTMLImageElement>("img[hidden]")!;
-  expect(last.src).not.toBe(first.src);
-  expect(floor.style.backgroundImage).toBe(previous);
-  fireEvent.load(last);
-  expect(floor.style.backgroundImage).toContain(last.getAttribute("src"));
-  fireEvent.load(first);
-  expect(floor.style.backgroundImage).toContain(last.getAttribute("src"));
+  const terrazzo = check("밀크티 테라조", 8);
+  const parquet = "쪽매 모자이크 마루";
+  click(parquet);
+  const mosaic = check(parquet, 16);
+  expect(new Set([oak, birch, terrazzo, mosaic]).size).toBe(4);
+  click(parquet);
+  expect(check(parquet, 16)).toBe(mosaic);
+  click("되돌리기");
+  expect(check("밀크티 테라조", 8)).toBe(terrazzo);
+  click(parquet);
+  click("저장");
+  await screen.findByRole("link", { name: "꾸미기" });
+  expect(floor().style.backgroundImage).toBe(mosaic);
+  expect(load().equipped).toContain(parquet);
   router.dispose();
 });
 
