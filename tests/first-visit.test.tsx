@@ -143,9 +143,7 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   expect(screen.queryByLabelText("주 메뉴")).toBeNull();
   expect(document.querySelector('[data-node-id="3188:16021"]')).not.toBeNull();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  const sources = screen.getByLabelText("서울에 도착한 포포").querySelectorAll("source");
-  expect(Array.from(sources, (source) => source.getAttribute("src"))).toEqual(["/v8/story/intro-hevc.mp4", "/v8/story/intro.mp4"]);
-  fireEvent.click(screen.getByText("SKIP"));
+  expect(screen.queryByLabelText("서울에 도착한 포포")).toBeNull();
   expect(document.querySelector('[data-node-id="3188:16231"]')).not.toBeNull();
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   expect(document.querySelector('[data-node-id="3188:15262"]')).not.toBeNull();
@@ -289,7 +287,6 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   const first = await throughSplash(() => open());
   fireEvent.click(screen.getByText("English"));
   fireEvent.click(screen.getByText("Use English"));
-  fireEvent.click(screen.getByText("SKIP"));
   expect(screen.getByText("Continue with Google").hasAttribute("disabled")).toBe(false);
   cleanup();
   first.dispose();
@@ -306,18 +303,34 @@ it("언어 선택과 게스트 진행 단계를 다시 열고 선택한 언어�
   resumed.dispose();
 });
 
-it("온보딩에서는 확인 전까지 언어를 저장하지 않고 MY 설정에서는 즉시 저장한다", async () => {
-  localStorage.setItem(key, JSON.stringify({ language: "한국어" }));
+it("온보딩과 MY 모두 언어를 선택하는 즉시 저장한다", async () => {
   const router = await throughSplash(() => openBrowser(paths.onboarding, "navigate"));
   const english = screen.getByRole("button", { name: "English" });
   expect(english.closest(".pr-settings")).toBeNull();
   fireEvent.click(english);
   expect(english.getAttribute("aria-pressed")).toBe("true");
-  expect(JSON.parse(localStorage.getItem(key)!).language).toBe("한국어");
+  expect(JSON.parse(localStorage.getItem(key)!).language).toBe("English");
   await act(() => router.navigate(paths.language));
   expect(screen.queryByText("SKIP")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "日本語" }));
   expect(JSON.parse(localStorage.getItem(key)!).language).toBe("日本語");
+  router.dispose();
+});
+
+it.each([
+  ["한국어", "이 언어로 할래요", "게스트로 시작하기"],
+  ["English", "Use English", "Continue as guest"],
+  ["日本語", "日本語で始める", "ゲストで始める"],
+  ["中文", "使用中文", "以游客身份开始"],
+])("%s 선택 화면에 SKIP이 없고 확인하면 마지막 선택으로 게스트 화면을 연다", async (language, confirm, guest) => {
+  const router = await throughSplash(() => openBrowser(paths.onboarding, "navigate"));
+  fireEvent.click(screen.getByRole("button", { name: language === "English" ? "中文" : "English" }));
+  fireEvent.click(screen.getByRole("button", { name: language }));
+  expect(screen.queryByRole("button", { name: "SKIP" })).toBeNull();
+  expect(JSON.parse(localStorage.getItem(key)!).language).toBe(language);
+  fireEvent.click(screen.getByRole("button", { name: confirm }));
+  expect(screen.getByRole("button", { name: guest })).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ language, welcomeStep: "guest" });
   router.dispose();
 });
 
@@ -352,7 +365,7 @@ it("V8 스플래시와 이야기의 자동 전환 시간을 지킨다", async ()
   expect(screen.getByRole("main").firstElementChild?.getAttribute("data-node-id")).toBe("3188:16021");
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   act(() => vi.advanceTimersByTime(10000));
-  fireEvent.ended(screen.getByLabelText("서울에 도착한 포포"));
+  expect(document.querySelector(".pr-film")).toBeNull();
   expect(document.head.querySelector('link[rel="preload"][as="image"][href="/v8/profile/dance.svg"]')).toBeTruthy();
   expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();
@@ -374,7 +387,6 @@ it.each([paths.discover, paths.base, paths.my, href.placeDetail("tower") + "#pho
     const router = await throughSplash(() => openBrowser(path, "navigate"));
     expect(router.state.location.pathname).toBe(paths.onboarding);
     fireEvent.click(screen.getByText("이 언어로 할래요"));
-    fireEvent.click(screen.getByText("SKIP"));
     fireEvent.click(screen.getByText("게스트로 시작하기"));
     fireEvent.click(screen.getByText("선물 받기"));
     await screen.findByText("1 / 4");
@@ -480,7 +492,6 @@ it.each(["story", "guest"])("시작 버튼을 누르기 전 %s 에서 새로고�
     idx: 0, usr: { welcomeReturn: paths.base },
   }));
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   await screen.findByText("선물 받기");
   await waitFor(() => expect(router.state.location.state).toEqual({ welcomeReturn: paths.base }));
@@ -509,7 +520,6 @@ it.each([
   expect(screen.getByRole("button", { name: "한국어" }).getAttribute("aria-pressed")).toBe("true");
   expect(router.state.location).toMatchObject({ pathname: paths.onboarding, hash: "" });
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   await tour("1 / 4");
   await screen.findByText("2 / 4");
@@ -526,7 +536,6 @@ it("선물 수령 직전 강력 새로고침하면 로딩부터 시작하고 이
   }, true));
   expect(router.state.location.state.welcomeReturn).toBeUndefined();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   fireEvent.click(await screen.findByText("선물 받기"));
   await screen.findByText("1 / 4");

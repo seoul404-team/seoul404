@@ -1,5 +1,4 @@
 import { common, languageKey } from "../../../shared/i18n";
-import { useState } from "react";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
 import { useGameStore } from "../../progress";
@@ -9,8 +8,7 @@ type Props = { next?: () => void; covered?: boolean };
 
 export function Language({ next, covered }: Props) {
   const { state, update } = useGameStore();
-  const [choice, choose] = useState(state.language);
-  const copy = welcomeCopy(choice);
+  const copy = welcomeCopy(state.language);
   return (
     <div
       inert={covered}
@@ -20,28 +18,22 @@ export function Language({ next, covered }: Props) {
       data-node-id={next ? "3188:16021" : "3188:14049"}
     >
       {next ? (
-        <>
-          <button className="v-skip" onClick={next}>
-            SKIP
-          </button>
-          <header>
-            <img src="/v8/profile/gaze.svg" alt="" />
-            <h1>{copy.question}</h1>
-            <p>{copy.change}</p>
-          </header>
-        </>
+        <header>
+          <img src="/v8/profile/gaze.svg" alt="" />
+          <h1 key={copy.lang}>{copy.question}</h1>
+          <p key={copy.lang + "-hint"}>{copy.change}</p>
+        </header>
       ) : (
-        <Header backLabel={common[languageKey(choice)].back} title={copy.language} back={paths.my} />
+        <Header backLabel={common[languageKey(state.language)].back} title={copy.language} back={paths.my} />
       )}
       <div className="pr-choices" role="group" aria-label={copy.language}>
         {languages.map((lang) => (
           <button
             key={lang}
             lang={welcomeCopy(lang).lang}
-            aria-pressed={choice === lang}
+            aria-pressed={state.language === lang}
             onClick={() => {
-              choose(lang);
-              if (!next) update({ language: lang });
+              if (state.language !== lang) update({ language: lang });
             }}
           >
             {lang}
@@ -49,14 +41,8 @@ export function Language({ next, covered }: Props) {
         ))}
       </div>
       {next && (
-        <button
-          className="v-btn"
-          onClick={() => {
-            update({ language: choice });
-            next();
-          }}
-        >
-          {copy.confirm}
+        <button className="v-btn" onClick={next}>
+          <span key={copy.lang}>{copy.confirm}</span>
         </button>
       )}
     </div>

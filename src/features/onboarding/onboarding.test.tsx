@@ -8,19 +8,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function enter() {
+async function enter(replay = false) {
   localStorage.clear();
   vi.resetModules();
   const { onboardingRoutes } = await import("./routes");
   vi.useFakeTimers();
-  const router = createMemoryRouter([...onboardingRoutes, { path: "/discover", element: <div>지도</div> }], {
-    initialEntries: ["/onboarding"],
+  const router = createMemoryRouter([...onboardingRoutes, { path: "/my", element: <div>MY</div> }, { path: "/discover", element: <div>지도</div> }], {
+    initialEntries: [replay ? "/my/intro" : "/onboarding"],
   });
   render(<RouterProvider router={router} />);
   return router;
 }
 
-it("누르지 않으면 모션 로고를 5.4초 재생하고 다음 화면의 SKIP은 즉시 동작한다", async () => {
+it("모션 로고를 5.4초 재생한 뒤 언어를 확인하면 게스트 화면으로 넘어간다", async () => {
   const router = await enter();
   const splash = screen.getByRole("status", { name: "서울404 시작" });
   expect(screen.queryByRole("button")).toBeNull();
@@ -28,8 +28,9 @@ it("누르지 않으면 모션 로고를 5.4초 재생하고 다음 화면의 SK
   expect(screen.getByRole("status")).toBe(splash);
   act(() => vi.advanceTimersByTime(1));
   expect(screen.queryByRole("status")).toBeNull();
-  fireEvent.click(screen.getByText("SKIP"));
-  expect(document.querySelector(".pr-film")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "SKIP" })).toBeNull();
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
+  expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();
 });
 
@@ -39,7 +40,6 @@ it("모션 로고를 누르면 바로 언어 선택으로 넘어가고 남은 �
   fireEvent.click(screen.getByAltText("SEOUL404"));
   expect(screen.queryByRole("status")).toBeNull();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
   act(() => vi.advanceTimersByTime(5400));
   expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();
@@ -60,7 +60,6 @@ it("게스트 시작부터 첫 선물을 받고 발견 투어로 진입한다", 
   act(() => vi.advanceTimersByTime(5400));
   vi.useRealTimers();
   fireEvent.click(screen.getByText("이 언어로 할래요"));
-  fireEvent.click(screen.getByText("SKIP"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));
   fireEvent.click(screen.getByText("선물 받기"));
   expect(await screen.findByText("지도")).toBeTruthy();
@@ -101,7 +100,6 @@ it.each([
   expect(option.getAttribute("aria-pressed")).toBe("true");
   expect(document.querySelector('link[rel="stylesheet"]')).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: confirm }));
-  fireEvent.click(screen.getByText("SKIP"));
   for (const name of providers) {
     const button = screen.getByRole("button", { name });
     expect(button.querySelector("img")?.src).toMatch(/^data:image\/svg\+xml/);
@@ -109,19 +107,16 @@ it.each([
   router.dispose();
 });
 
-it("인트로 영상이 끝나면 넘어가고, 재생할 수 없으면 야경을 2.5초 보여 준다", async () => {
-  const router = await enter();
-  act(() => vi.advanceTimersByTime(5400));
-  fireEvent.click(screen.getByText("이 언어로 할래요"));
-  act(() => vi.advanceTimersByTime(20000));
+it("다시 보기에서 영상 재생 실패 시 야경을 2.5초 보여 주고 돌아간다", async () => {
+  const router = await enter(true);
   const [hevc, h264] = screen.getByLabelText("서울에 도착한 포포").querySelectorAll("source");
   fireEvent.error(hevc);
   expect(screen.queryByAltText("서울에 도착한 포포")).toBeNull();
   fireEvent.error(h264);
   expect(screen.getByAltText("서울에 도착한 포포").getAttribute("src")).toBe("/v8/onboarding/intro-night.webp");
   act(() => vi.advanceTimersByTime(2499));
-  expect(screen.queryByText("게스트로 시작하기")).toBeNull();
-  act(() => vi.advanceTimersByTime(1));
-  expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/my/intro");
+  await act(async () => { vi.advanceTimersByTime(1); });
+  expect(router.state.location.pathname).toBe("/my");
   router.dispose();
 });

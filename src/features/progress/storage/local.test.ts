@@ -24,11 +24,12 @@ it("프로필 배경은 정해진 색과 줄인 사진만 복원하고 기존 �
     expect(restored(value)).toBeUndefined();
 });
 
-it("종전 꾸미기만 비우고 프로필, 저장 장소와 게임 기록을 이어 쓴다", () => {
+it("종전 꾸미기와 프로필, 저장 장소, 게임 기록을 그대로 이어 쓴다", () => {
   const existing = {
     nickname: "포포",
     saved: ["tonkatsu"],
     equipped: ["자물쇠"],
+    room: { props: { 자물쇠: { x: 93, y: 212, direction: 2 } }, popoDirection: 3 },
     onboarded: true,
     started: "2026-12-17T00:00:00.000Z",
     best: { "1-1": 2 },
@@ -52,13 +53,16 @@ it("종전 꾸미기만 비우고 프로필, 저장 장소와 게임 기록을 �
   };
   localStorage.setItem(key, JSON.stringify(existing));
   const state = load();
-  expect(state).toMatchObject({ ...existing, equipped: [] });
+  expect(state).toMatchObject(existing);
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(existing);
   expect(progress(state)).toMatchObject({ stars: 2, completed: 1, next: "1-2" });
   save(recordRun(state, games[0], "new", { stars: 3, score: 720, unit: "m" }));
   const updated = load();
   expect(updated.runs[0]).toMatchObject({ id: "new", first: false, delta: 1, total: 3 });
   expect(updated.runs[1]).toEqual(existing.runs[0]);
   expect(updated.saved).toEqual(existing.saved);
+  expect(updated.room).toEqual(existing.room);
+  expect(updated.equipped).toEqual(existing.equipped);
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual(updated);
 });
 
@@ -184,20 +188,56 @@ it("새 저장 칸이 있으면 예전 저장 칸은 보지 않는다", () => {
   expect(load()).toMatchObject({ nickname: "포포", best: { "1-1": 1 } });
 });
 
-it("모드별 방은 탭에만 남고 새 세션에도 프로필과 게임 기록은 남는다", () => {
-  const state = { ...initialState(), best: { "1-1": 2 }, equipped: ["빈백"], room: { props: {}, popoDirection: 5 } };
+const exploreKey = key + ":room:explore";
+const explore = {
+  equipped: ["빈백", "노란 우비"],
+  room: { props: { 빈백: { x: 88, y: 344, direction: 4 } }, popoDirection: 5 },
+};
+
+it("탭을 닫아도 탐사 방과 착용 목록은 남고 자유 모드만 초기화된다", () => {
+  const state = { ...initialState(), best: { "1-1": 2 }, ...explore };
   save(state);
+  expect(sessionStorage.getItem(exploreKey)).toBeNull();
   writeRoom(true, { equipped: ["딸기 리본"], room: { props: {}, popoDirection: 1 } });
   expect(readRoom(true).equipped).toEqual(["딸기 리본"]);
-  expect(load().room).toEqual(state.room);
-  expect(load().equipped).toEqual(["빈백"]);
-  const durable = JSON.parse(localStorage.getItem(key)!);
-  expect(durable.room).toBeUndefined();
-  expect(durable.equipped).toEqual([]);
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual(state);
   sessionStorage.clear();
   expect(readRoom(true).equipped).toEqual([]);
-  expect(load().equipped).toEqual([]);
-  expect(load().room).toBeUndefined();
-  expect(load().best).toEqual(state.best);
-  expect(load().nickname).toBe(state.nickname);
+  expect(load()).toEqual(state);
+});
+
+it("탭에만 있는 탐사 방을 한 번 옮기고 자유 모드와 기존 기록은 보존한다", () => {
+  const stored = { nickname: "포포", best: { "1-1": 2 }, equipped: [] };
+  localStorage.setItem(key, JSON.stringify(stored));
+  sessionStorage.setItem(exploreKey, JSON.stringify(explore));
+  writeRoom(true, { equipped: ["딸기 리본"], room: { props: {}, popoDirection: 1 } });
+  expect(load()).toMatchObject(explore);
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ ...stored, ...explore });
+  expect(sessionStorage.getItem(exploreKey)).toBeNull();
+  expect(readRoom(true).equipped).toEqual(["딸기 리본"]);
+
+  // 다른 탭에 남았던 예전 방이 새 저장본을 덮어쓰면 안 된다.
+  sessionStorage.setItem(exploreKey, JSON.stringify({ equipped: [], room: { props: {}, popoDirection: 0 } }));
+  const write = vi.spyOn(Storage.prototype, "setItem");
+  expect(load()).toMatchObject(explore);
+  expect(write).not.toHaveBeenCalled();
+});
+
+it("탐사 방을 옮길 때 기존 착용 목록이 있으면 유지한다", () => {
+  localStorage.setItem(key, JSON.stringify({ nickname: "포포", equipped: ["자물쇠"] }));
+  sessionStorage.setItem(exploreKey, JSON.stringify(explore));
+  expect(load()).toMatchObject({ room: explore.room, equipped: ["자물쇠"] });
+  expect(load().equipped).toEqual(["자물쇠"]);
+});
+
+it("저장 실패 시 탐사 세션을 남겨 두고 다음 로드에서 다시 옮긴다", () => {
+  const raw = JSON.stringify(explore);
+  sessionStorage.setItem(exploreKey, raw);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => { throw new Error("quota"); });
+  expect(load()).toMatchObject(explore);
+  expect(localStorage.getItem(key)).toBeNull();
+  expect(sessionStorage.getItem(exploreKey)).toBe(raw);
+  expect(load()).toMatchObject(explore);
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject(explore);
+  expect(sessionStorage.getItem(exploreKey)).toBeNull();
 });

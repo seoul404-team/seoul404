@@ -148,8 +148,9 @@ $line: #d1d1d4;
     }
     > .v-btn {
       top: 820px;
-      padding-bottom: 6px;
-      letter-spacing: -0.02em;
+      padding-block: 0;
+      letter-spacing: normal;
+      &:lang(ko) { letter-spacing: -0.02em; }
     }
   }
 }
@@ -389,6 +390,18 @@ $line: #d1d1d4;
 }
 .pr-settings.pr-lang:lang(zh) .v-header h1 { font-weight: 500; }
 
+@keyframes welcome-copy-in {
+  from { opacity: 0; }
+}
+
+.pr-welcome.pr-lang {
+  > header h1 { min-block-size: 2lh; font-size: 28px; font-weight: 700; line-height: 34px; }
+  > header p { line-height: 18px; }
+  @media (prefers-reduced-motion: no-preference) {
+    > header h1, > header p, > .v-btn > span { animation: welcome-copy-in 120ms ease-out; }
+  }
+}
+
 // 좁거나 짧은 화면에서는 다음 버튼까지 같은 흐름으로 읽고 스크롤할 수 있다.
 @container (max-width: 25rem) or (max-height: 54rem) {
   .pr-welcome {
@@ -402,7 +415,8 @@ $line: #d1d1d4;
     > .v-btn { flex: none; min-height: 56px; }
   }
   .pr-welcome.pr-lang {
-    header { padding-right: clamp(56px, 20%, 88px); }
+    header { padding-right: 0; }
+    header img { width: clamp(52px, calc(100cqw - 268px), 87px); }
     > .v-btn { inset: auto; margin-top: auto; }
   }
   .pr-guest {

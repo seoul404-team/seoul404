@@ -28,7 +28,7 @@ function preloadWelcome(step?: string) {
   preload(ticket, { as: "image", fetchPriority: "low" });
 }
 
-// 3188:15075는 재생이 끝나거나 화면을 누르면 다음으로 넘어간다. SKIP은 다음 화면부터 제공한다.
+// 3188:15075는 재생이 끝나거나 화면을 누르면 언어 선택으로 넘어간다.
 function Splash({ next }: { next: () => void }) {
   useEffect(() => {
     const timer = window.setTimeout(next, 5400);
@@ -83,7 +83,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
-    (next: "story" | "guest" | "gift") => {
+    (next: "guest" | "gift") => {
       setStep(next);
       if (!state.gift && !state.onboarded) update({ welcomeStep: next });
     },
@@ -106,9 +106,6 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     if (!state.onboarded) update({ gift: true, welcomeStep: "discover" });
     else if (!state.gift) update({ gift: true });
   }
-  const endStory = useCallback(() => {
-    advance("guest");
-  }, [advance]);
 
   if (replay) return <Story next={goBack} />;
   if (!entry?.repeatWelcome && (state.onboarded || state.gift)) return <Entry />;
@@ -116,8 +113,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
   if (step && step !== "gift") preloadWelcome(step);
   switch (step) {
-    case "story":
-      return <Story next={endStory} />;
+    case "story": // 이전 버전에서 인트로 도중 중단한 사용자도 계정 선택으로 이어진다.
     case "guest":
       return (
         <div className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
@@ -156,7 +152,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
       return (
         <>
           {loading && <Splash next={showLanguage} />}
-          <Language covered={loading} next={() => advance("story")} />
+          <Language covered={loading} next={() => advance("guest")} />
         </>
       );
     }
