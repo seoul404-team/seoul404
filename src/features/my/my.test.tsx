@@ -136,9 +136,9 @@ it.each([
   }
 });
 
-it("포포 연필은 라임에서만 검정이고 나머지는 흰색이다", () => {
+it("포포 연필은 밝은 라임과 민트에서만 검정이고 나머지는 흰색이다", () => {
   popoColors.forEach(({ name }, index) => {
-    expect(popoTheme(index)["--popo-pencil"]).toBe(name === "라임" ? "#000000" : "#ffffff");
+    expect(popoTheme(index)["--popo-pencil"]).toBe(["라임", "민트"].includes(name) ? "#000000" : "#ffffff");
   });
 });
 

@@ -186,7 +186,7 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 | MY | `/my`, `/my/passport`, `/my/profile`, `/my/saved` | MY와 도장, 기존 여권 링크(`/my`로 교체), 프로필, 저장한 장소 |
 | 설정 | `/my/nationality`, `/my/language`, `/my/location` | 국적, 언어, 위치 |
 | 기타 | `/my/account`, `/my/emergency`, `/my/intro` | 계정, 긴급 정보, 소개 다시 보기 |
-| 엔딩 | `/ending`, `/ending/recap`, `/ending/share` | 엔딩, 여행 기록, 공유 |
+| 엔딩 | `/ending`, `/ending/recap`, `/ending/share` | 엔딩, 리캡 6장, 리캡의 마지막 장으로 연결 |
 | 예외 | `*` | 존재하지 않는 경로 안내 |
 
 게임 경로의 `:gameId`에는 4장의 **스테이지 코드**를 사용합니다. 예를 들어 남산 돈까스의 플레이 주소는 `/games/1-2/play`이고 엔진 내부 ID는 `mg.katsu`입니다. `:runId`는 한 번의 플레이를 식별합니다. 해당 브라우저에 최근 50회만 저장되므로 기록이 만료되거나 다른 브라우저에서 열면 결과를 복원할 수 없습니다.
