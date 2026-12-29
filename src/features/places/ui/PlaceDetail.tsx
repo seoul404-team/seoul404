@@ -60,7 +60,7 @@ export function PlaceDetail({ place, children }: { place: Place; children?: Reac
       <nav className={styles.top}>
         <button type="button" aria-label={backText} onClick={back}><LineIcon name="chevron-left" /></button>
       </nav>
-      <MapActions place={place} />
+      <MapActions key={place.id} place={place} />
       {photo !== undefined && <PhotoViewer place={place} start={photo} close={() => setPhoto(undefined)} />}
     </article>
   );
