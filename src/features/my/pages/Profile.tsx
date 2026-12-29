@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { popoColors, popoTheme } from "../../../shared/assets/popo";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
-import { useGameStore } from "../../progress";
+import { displayNickname, useGameStore } from "../../progress";
 import { landing } from "../model/landing";
 import { Avatar } from "../ui/Avatar";
 import { BackgroundSheet } from "../ui/BackgroundSheet";
@@ -15,11 +15,13 @@ export function Profile() {
   const { state, update } = useGameStore();
   const t = myCopy(state.language);
   const navigate = useNavigate();
-  const [draftName, rename] = useState<string>();
+  const original = displayNickname(state);
+  const [draft, rename] = useState<string>();
+  const nickname = draft ?? original;
+  const changed = nickname.trim() !== original;
   const [draftColor, select] = useState<number>();
   const [draftBackground, setBackground] = useState<string>();
   const [draftStart, land] = useState<string>();
-  const nickname = draftName ?? state.nickname;
   const color = draftColor ?? state.color;
   const background = draftBackground ?? state.background ?? "white";
   const start = draftStart ?? state.trip?.start ?? "";
@@ -37,11 +39,11 @@ export function Profile() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!nickname.trim()) return;
+          if (!nickname.trim() || (changed && nickname.length > 12)) return;
           update(latest => {
             const end = latest.trip?.end && latest.trip.end >= start ? latest.trip.end : "";
             return {
-              ...(draftName === undefined ? {} : { nickname: draftName.trim(), nicknameEdited: true }),
+              ...(changed ? { nickname: nickname.trim(), nicknameEdited: true } : {}),
               ...(draftColor === undefined ? {} : { color: draftColor }),
               ...(draftBackground === undefined ? {} : { background: draftBackground }),
               ...(draftStart === undefined ? {} : { trip: start || end ? { start, end } : undefined }),
@@ -58,9 +60,10 @@ export function Profile() {
             value={nickname}
             required
             maxLength={12}
+            onFocus={e => { if (!state.nicknameEdited && !changed) e.currentTarget.select(); }}
             onChange={(e) => rename(e.target.value)}
           />
-          <span>{nickname.length} / 12</span>
+          {(changed || nickname.length <= 12) && <span>{nickname.length} / 12</span>}
         </div>
         <label htmlFor="pr-landing">{t.landingDate}</label>
         <button type="button" id="pr-landing" className="pr-name pr-date" aria-haspopup="dialog" onClick={() => showCalendar(true)}>
@@ -84,7 +87,7 @@ export function Profile() {
           ))}
         </div>
         <p>{t.hint}</p>
-        <button className="v-btn" type="submit" disabled={!nickname.trim()}>
+        <button className="v-btn" type="submit" disabled={!nickname.trim() || (changed && nickname.length > 12)}>
           {t.save}
         </button>
       </form>

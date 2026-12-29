@@ -142,6 +142,28 @@ it("포포 연필은 라임에서만 검정이고 나머지는 흰색이다", ()
   });
 });
 
+it("자동 닉네임을 그대로 저장하면 언어 변경 후에도 같은 조합으로 번역한다", async () => {
+  const { result } = renderHook(useGameStore);
+  const previous = result.current.state;
+  const nickname = "호떡 뒤집는 서울고양이";
+  act(() => result.current.update({ nickname, nicknameEdited: false, language: "English" }));
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
+  render(<RouterProvider router={router} />);
+  try {
+    expect(await screen.findByDisplayValue("Hotteok-flipping Seoul Cat")).toBeTruthy();
+    fireEvent.click(screen.getByText("Save"));
+    expect(await screen.findByText("Hotteok-flipping Seoul Cat")).toBeTruthy();
+    expect(result.current.state).toMatchObject({ nickname, nicknameEdited: false });
+    act(() => result.current.update({ language: "日本語" }));
+    expect(screen.getByText("ホットクを焼くソウル猫")).toBeTruthy();
+    act(() => result.current.update({ language: "中文" }));
+    expect(screen.getByText("翻烤糖饼的首尔猫")).toBeTruthy();
+  } finally {
+    router.dispose();
+    act(() => result.current.update(previous));
+  }
+});
+
 it("프로필 이름을 편집하는 동안 다른 탭이 바꾼 색을 보존한다", async () => {
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
   render(<RouterProvider router={router} />);

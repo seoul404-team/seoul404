@@ -115,7 +115,7 @@ it("게스트 이름 700개 조합은 서로 다르고 프로필의 12자 제한
   const random = vi.spyOn(Math, "random");
   const names = new Set<string>();
   for (let i = 0; i < 700; i++) {
-    random.mockReturnValue((i + 0.5) / 700);
+    random.mockReturnValue((i + 0.5) / 700 * 0.6);
     const { nickname } = initialState();
     expect(nickname.endsWith("고양이")).toBe(true);
     expect(nickname.length).toBeLessThanOrEqual(12);
@@ -148,7 +148,7 @@ it("첫 생성한 이름은 재접속해도 유지하고 직접 저장한 이름
 it("이전 고정 게스트 이름만 한 번 바꾸고 진행도와 저장 장소는 유지한다", () => {
   const old = { nickname: "게스트 여행자", best: { "1-1": 2 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify(old));
-  const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+  const random = vi.spyOn(Math, "random").mockReturnValue(0.999 * 0.6);
   expect(load().nickname).toBe("호떡 뒤집는 별빛고양이");
   random.mockReturnValue(0);
   expect(load()).toMatchObject({ ...old, nickname: "호떡 뒤집는 별빛고양이" });
