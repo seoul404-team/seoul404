@@ -20,7 +20,7 @@ async function enter(replay = false) {
   return router;
 }
 
-it("누르지 않으면 모션 로고를 5.4초 재생하고 다음 화면의 SKIP은 즉시 동작한다", async () => {
+it("모션 로고를 5.4초 재생한 뒤 언어를 확인하면 게스트 화면으로 넘어간다", async () => {
   const router = await enter();
   const splash = screen.getByRole("status", { name: "서울404 시작" });
   expect(screen.queryByRole("button")).toBeNull();
@@ -28,7 +28,8 @@ it("누르지 않으면 모션 로고를 5.4초 재생하고 다음 화면의 SK
   expect(screen.getByRole("status")).toBe(splash);
   act(() => vi.advanceTimersByTime(1));
   expect(screen.queryByRole("status")).toBeNull();
-  fireEvent.click(screen.getByText("SKIP"));
+  expect(screen.queryByRole("button", { name: "SKIP" })).toBeNull();
+  fireEvent.click(screen.getByText("이 언어로 할래요"));
   expect(screen.getByText("게스트로 시작하기")).toBeTruthy();
   router.dispose();
 });

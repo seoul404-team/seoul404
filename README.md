@@ -46,7 +46,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 | 영역 | 사용 기술과 범위 |
 | --- | --- |
 | 앱 | React 19 · TypeScript · React Router 8 · Vite 8 |
-| 화면 | Sass(SCSS) · Paperlogy · Galmuri11 |
+| 화면 | Sass(SCSS) · Paperlogy · Pretendard · Galmuri11 · Noto Sans SC |
 | 게임 | Canvas 2D · JavaScript 스테이지 · React와 분리된 iframe |
 | 진행 관리 | React `useSyncExternalStore` · `localStorage` |
 | 서버 통신 | Supabase JS SDK · PostgreSQL · GraphQL · Storage |
@@ -57,7 +57,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 ### 장소와 이미지
 
-- 앱은 [장소 스냅샷](./src/features/places/data/places.snapshot.json)을 먼저 표시합니다. Supabase GraphQL에서 `places`를 읽고 검증에 성공하면 화면을 갱신합니다. 연결에 실패하면 스냅샷을 유지합니다.
+- 앱은 [장소 스냅샷](./src/features/places/data/places.snapshot.json)을 먼저 표시합니다. Supabase GraphQL에서 `places`를 읽고 검증에 성공하면 화면을 갱신합니다. 연결에 실패하면 스냅샷을 유지합니다. 포포의 팁은 DB가 아니라 스냅샷의 `tip`을 표시하므로, 고칠 때 `prose/`의 세 언어 번역도 함께 바꿉니다.
 - 현재 5개 동네 147곳 중 유명한 곳 117곳은 처음부터 열려 있습니다. 숨은 명소 30곳은 `unlock_game_code`에 연결된 스테이지의 최고 별 개수로 판정합니다. 1-1 끝없는 남산에서는 별 1개로 잠두봉 포토아일랜드, 별 3개로 일미집이 열립니다. 나머지 스테이지는 별 1개부터 열립니다. 고요서사는 처음부터 열려 있고 클리프 서울은 5-1 해방촌 108계단에서 열립니다. 남산에서 여러 분류에 속한 장소는 해당 필터에 각각 표시되며 개방 수에는 한 번만 포함됩니다. 목록 열람이나 저장은 개방 수에 영향을 주지 않습니다.
 - 공통 아이콘과 첫 선택 시 즉시 표시할 지도 핀·픽셀 썸네일은 인라인 묶음으로 받습니다. 장소 일러스트는 사용하는 화면에서 같은 해상도의 개별 파일로 받습니다.
 - 실사는 Supabase에서 관리합니다. 원본은 서버 전용 `place-image-originals`에 그대로 보관하고, `place-images`는 기존 경로에 화면용 WebP를 제공합니다. 동네 화면의 표지는 남산 `tower`, 망원동 `river`, 강남 `starfield`, 성수 `forest`, 을지로 `euljiro-27`의 대표 사진을 사용합니다.
@@ -71,7 +71,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 - 운영 담당자는 Git에서 제외되는 `.env.photos.local`에 서버 전용 `SEOUL404_PHOTO_ADMIN_KEY`를 설정합니다. 아래 사진 등록 명령은 JPEG·PNG·WebP·AVIF 원본을 보관한 뒤 긴 변을 기준으로 대표 사진은 최대 960px, 추가 사진은 최대 640px WebP로 저장합니다. 사진의 가로·세로 비율을 유지하며 작은 사진은 확대하지 않습니다. 같은 등록과 원본으로 재실행할 수 있습니다.
 - 기존 숨은 명소만 미리 검사하려면 `npm run photos:manage -- backfill --hidden`을 실행합니다. 전체 사진을 바꾸려면 `--hidden`을 뺍니다. 운영 변경 승인 후 같은 명령에 `--apply`를 붙입니다. 기존 장소 사진의 주소는 유지되며 CDN은 변경된 Storage 버전을 동기화합니다.
 - 일괄 추가 및 이관 이후 `npm run check:photos -- --optimized`를 실행합니다. 게스트 권한으로 받을 수 있는 사진의 형식, 크기, CDN 버전과 숨은 명소의 공개 묶음 혼입을 검사합니다. 배포 직후 버전 차이가 있으면 동기화 다음 주기에 확인합니다.
-- 앱에 쓰는 글꼴은 WOFF2로 줄였습니다. 문구를 추가하면 `pyftsubset`과 Brotli가 있는 환경에서 `node src/app/styles/fonts/subset.mjs`를 실행합니다. 새 글자는 원본 글꼴로 표시합니다.
+- 글꼴 네 가지는 모든 글자를 묶음으로 나눠 앱과 함께 배포합니다. 브라우저가 화면에 나온 글자의 묶음만 받으므로 문구나 번역을 바꿔도 글꼴을 다시 만들지 않습니다. 구조와 글꼴 교체 방법은 [글꼴 문서](./src/shared/fonts/README.md)에 있습니다.
 - 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
 - 기준 설계는 [V8 v5.2 ERD](./supabase/schema/Seoul404_v5_2.dbml)입니다. [이관 기록과 후속 변경](./supabase/schema/README.md)을 확인하세요. 발견 지도는 `seoul404_v52`의 장소 좌표를 조회하고 목록·가격·이미지 등은 기존 `public` 카탈로그를 사용합니다. [남산 필터와 개방 조건](./supabase/migrations/20261223122500_namsan_discovery.sql)은 기존 v5.2 장소 이관을 마친 운영 DB에 적용한 기록입니다.
 

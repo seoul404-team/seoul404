@@ -62,8 +62,8 @@ export function Rewards() {
         <LineIcon name="chevron-right" size={16} />
       </Link>
       <footer>
-        <Link to={href.play(game.code)} replace>다시 플레이</Link>
-        <Link to={primary.to} replace aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
+        <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>다시 플레이</Link>
+        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin }} replace aria-label={primary.next ? "다음 게임 " + primary.label : undefined}>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
         </Link>
       </footer>

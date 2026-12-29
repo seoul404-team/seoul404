@@ -2,13 +2,13 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { href, paths } from "../../../shared/navigation/paths";
-import { areas, CardPhoto, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
+import { areas, CardPhoto, places, previewIntent, SaveIcon, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
 import { courseCover, courses, courseStops, recommendations } from "../data/courses";
 import { districtInks, districtTones, seoulInk, waterColor } from "../data/districtColors";
 import { featured } from "../data/seoul";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { mapIcon } from "./mapArt";
 import { Shape } from "./SaveGroups";
 import styles from "./SheetPicks.module.scss";
 
@@ -25,7 +25,7 @@ export function SaveButton({ place, className, save }: { place: Place; className
   const group = saved(place.id) ? groupFor(place.id) : undefined;
   return <button type="button" className={className} aria-label={tr(place.name) + " " + tr(group ? "저장 그룹 변경" : "저장")}
     aria-haspopup="dialog" onClick={() => save(place.id)}>
-    {group ? <Shape shape={group.shape} /> : <img src={mapIcon("save")} alt="" />}
+    {group ? <Shape shape={group.shape} /> : <SaveIcon saved={false} />}
   </button>;
 }
 
@@ -33,6 +33,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
   const { tr, fill, unlockText } = useDiscoveryCopy();
   const { isOpen } = useTravel();
   const { canPlay } = useGameStore();
+  const { next: discoveryOrigin } = useDiscoveryHistory();
   const where = tr(area ? title(area) : "서울");
   const near = places.filter(p => (!area || p.area === area) && !p.visitOnHold);
   const open = near.filter(isOpen);
@@ -77,7 +78,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
     </section>)}
     {next && <section className={styles.section}>
       <Link className={styles.game} to={canPlay(next.game!) ? href.tutorial(next.game!) : paths.exploration}
-        state={canPlay(next.game!) ? { secretPin: next.id } : { code: next.game, placeId: next.id }}>
+        state={{ discoveryOrigin, ...(canPlay(next.game!) ? { secretPin: next.id } : { code: next.game, placeId: next.id }) }}>
         <strong>{fill("{} 숨은 명소 {}곳이 잠겨 있어요", where).replace("{}", String(locked.length))}</strong>
         <small>{unlockText(unlock(next), next.game, next.minStars)}</small>
         <span className={styles.secrets}>{locked.slice(0, 6).map(p => <Thumb key={p.id} place={p} locked />)}</span>

@@ -1,54 +1,8 @@
-@use "./fonts/shipped-ranges";
-
-@mixin app-font($family, $weight, $name) {
-  @font-face {
-    font-family: $family;
-    font-weight: $weight;
-    font-display: block;
-    unicode-range: if(sass($family == Galmuri11): #{shipped-ranges.$pixel}; else: #{shipped-ranges.$title});
-    src: url("./fonts/#{$name}.woff2") format("woff2");
-  }
-  @font-face {
-    font-family: $family;
-    font-weight: $weight;
-    font-display: block;
-    src: url("/v8/fonts/#{$name}.ttf") format("truetype");
-    unicode-range: if(sass($family == Galmuri11): #{shipped-ranges.$extra-pixel}; else: #{shipped-ranges.$extra-title});
-  }
-}
-@each $weight,
-  $name in (400: 4Regular, 500: 5Medium, 600: 6SemiBold, 700: 7Bold, 800: 8ExtraBold, 900: 9Black)
-{
-  @include app-font(Paperlogy, $weight, "Paperlogy-#{$name}");
-}
-@include app-font(Galmuri11, 400, "Galmuri11");
-// 5장 게임 결과의 점수와 안내 문구에 필요한 글자만 포함한다.
-@font-face {
-  font-family: Galmuri9;
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url("/v8/fonts/Galmuri9.woff2") format("woff2");
-}
-@font-face {
-  font-family: Pretendard;
-  font-weight: 100 900;
-  font-display: block;
-  unicode-range: #{shipped-ranges.$body};
-  src: url("./fonts/PretendardVariable.woff2") format("woff2");
-}
-@font-face {
-  font-family: Pretendard;
-  font-weight: 100 900;
-  font-display: block;
-  unicode-range: #{shipped-ranges.$extra-body};
-  src: url("../../features/games/engine/media/PretendardVariable.woff2") format("woff2");
-}
 :root {
   --tracking-title: -0.025em;
   --tracking-body: -0.02em;
-  --font-title: "Paperlogy UI", Paperlogy, system-ui, sans-serif;
-  --font-body: "Pretendard UI", Pretendard, system-ui, sans-serif;
+  --font-title: Paperlogy, Pretendard, "Noto Sans SC", sans-serif;
+  --font-body: Pretendard, "Noto Sans SC", sans-serif;
   --text-body: 400 14px/20px var(--font-body);
   color-scheme: only light;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -150,7 +104,7 @@ a:active {
 // 테두리가 놓이는 주변 배경에 맞춰 포커스 색상을 상속한다.
 .pr-splash, .pr-film, .st-talk, .st-comic, .ga-intro,
 .rm-farewell, .rm-ending, .ga-explore header, .ga-explore:has(.ga-fog[data-night]) {
-  --focus-ring: var(--interaction-lime);
+  --focus-ring: var(--popo-glow, var(--interaction-lime));
 }
 .v-tabs, .st-box, .ga-list, .rm-dialog, .pr-bubble {
   --focus-ring: #000;
@@ -160,8 +114,8 @@ a:active {
   outline-offset: 2px;
 }
 // Keep one typeface across titles, controls and body copy, including component font shorthands.
-:lang(ja) { --locale-font: "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif; }
-:lang(zh) { --locale-font: "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif; }
+:lang(ja) { --locale-font: Paperlogy, "Noto Sans SC", Pretendard, sans-serif; }
+:lang(zh) { --locale-font: "Noto Sans SC", "Noto Sans SC Variable", Paperlogy, sans-serif; }
 :is(:lang(ja), :lang(zh)) {
   font-family: var(--locale-font) !important;
   letter-spacing: 0 !important;
@@ -323,7 +277,7 @@ a:active {
   --tab-width: calc((100% - 2 * var(--tab-gap)) / 4);
 }
 .v-tabs {
-  &:not(:lang(ko)) a[lang] { font-family: "Paperlogy UI", Paperlogy, sans-serif; font-weight: 400; }
+  &:not(:lang(ko)) a[lang] { font-family: Paperlogy, sans-serif; font-weight: 400; }
   $slide: 240ms cubic-bezier(.32, .72, 0, 1);
   z-index: 12;
   display: grid;
@@ -418,15 +372,84 @@ a:active {
     }
   }
 }
+// 원본 꼬리 위에 털만 그린다. 첫 프레임에 완전히 부풀고 끝이 살짝 흔들린 뒤 풀린다.
+@keyframes popo-tail-puff {
+  0%, 48%, 100% { background-position-x: 0; }
+  8% { background-position-x: calc(100% / 6); }
+  11% { background-position-x: calc(200% / 6); }
+  14% { background-position-x: 50%; }
+  32% { background-position-x: calc(400% / 6); }
+  38% { background-position-x: calc(500% / 6); }
+  43% { background-position-x: 100%; }
+}
+@keyframes popo-eye-reaction {
+  0%, 40%, 100% { visibility: hidden; }
+  8%, 34% { visibility: visible; background-position-x: 0; }
+  10% { background-position-x: 100%; }
+}
 .v-missing {
   min-height: 100%;
-  padding: 24px;
+  padding: max(24px, var(--safe-top)) 24px max(24px, var(--safe-bottom));
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 24px;
+  grid-template-rows: 1fr auto 1fr;
+  gap: 16px;
   background: white;
-  font-size: 12px;
+  text-align: center;
+  &-message {
+    grid-row: 2;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    position: relative;
+    h1 { font: 700 22px/30px var(--font-title); word-break: keep-all; overflow-wrap: anywhere; }
+    strong { position: absolute; bottom: 100%; margin-bottom: 20px; font: 400 28px/32px Galmuri11, monospace; }
+    p { font: 400 14px/20px var(--font-body); margin-top: -8px; color: #68686f; }
+  }
+  &-popo {
+    position: relative;
+    img { display: block; image-rendering: pixelated; }
+  }
+  &:not([data-kind="content"]) .v-missing-popo::before {
+    content: "";
+    position: absolute;
+    width: calc(1600% / 30);
+    height: calc(1700% / 24);
+    left: calc(2000% / 30);
+    bottom: 50%;
+    pointer-events: none;
+    image-rendering: pixelated;
+    @media (prefers-reduced-motion: no-preference) {
+      background: url("./popo-tail.svg") no-repeat 0 0 / 700% 100%;
+      animation: popo-tail-puff 3.8s step-end infinite;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([data-kind="content"]) .v-missing-popo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: url("./popo-pupils.svg") 0 0 / 200% 100% no-repeat;
+      animation: popo-eye-reaction 3.8s step-end infinite;
+    }
+  }
+  &-actions { grid-row: -2; display: grid; gap: 12px; align-self: end; }
+  @container (max-height: 480px) {
+    padding-block: max(12px, var(--safe-top)) max(12px, var(--safe-bottom));
+    gap: 8px;
+    grid-template-rows: 1fr minmax(120px, auto);
+    &-message {
+      grid-row: 1;
+      align-self: center;
+      gap: 8px;
+      padding-top: 28px;
+      p { margin-top: 0; }
+      h1 { font-size: 19px; line-height: 24px; }
+      img { width: 80px; height: 64px; }
+      strong { top: 0; bottom: auto; font-size: 20px; line-height: 22px; }
+    }
+    &-actions { gap: 8px; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,

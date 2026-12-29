@@ -13,12 +13,18 @@ afterEach(() => {
 const origin = { pointerId: 1, button: 0, isPrimary: true, clientX: 130, clientY: 420 };
 const up = { ...origin, clientY: 350 };
 
-it("장소 상세에는 지정된 포포가 나오고 옛 요약 시트는 남지 않는다", async () => {
+it("장소 상세에는 포포의 팁과 발바닥 저장 버튼이 나오고 분류 글자는 없다", async () => {
   const { placesRoutes } = await import("./routes");
   const router = createMemoryRouter(placesRoutes, { initialEntries: [href.placeDetail("tower")] });
   render(<RouterProvider router={router} />);
-  await screen.findByText("왜 좋은지");
-  expect(document.querySelector(".tv-popo")?.getAttribute("data-pose")).toBe("peek");
+  await screen.findByText("포포의 팁");
+  expect(screen.queryByText("볼거리 · 전망대")).toBeNull();
+  const save = screen.getByRole("button", { name: "저장하기" });
+  const outline = save.querySelector("i")!.style.maskImage;
+  expect(outline).toContain("data:image/svg+xml");
+  fireEvent.click(save);
+  expect(save.getAttribute("aria-pressed")).toBe("true");
+  expect(save.querySelector("i")!.style.maskImage).not.toBe(outline);
   expect(screen.queryByRole("button", { name: "장소 정보 닫기" })).toBeNull();
   router.dispose();
 });
@@ -32,30 +38,7 @@ it("잠긴 장소는 드래그하거나 상세 주소로 들어가도 포포와 
   fireEvent.pointerUp(handle, up);
   expect(router.state.location.pathname).toBe(href.place("ilmi"));
   await act(() => router.navigate(href.placeDetail("ilmi")));
-  expect(document.querySelector(".tv-detail, .tv-popo")).toBeNull();
+  expect(document.querySelector("[data-place-detail]")).toBeNull();
   expect(screen.getByText("이름과 장소 정보는 게임을 깨면 보여요")).toBeTruthy();
   router.dispose();
-});
-
-it("시안의 25곳에만 지정된 포즈와 문구를 표시한다", async () => {
-  const { places } = await import("./data/catalog");
-  const { PlacePopo } = await import("./ui/PlacePopo");
-  const scenes = places.filter(p => {
-    const { container, unmount } = render(<PlacePopo id={p.id} />);
-    const shown = !!container.firstChild;
-    unmount();
-    return shown;
-  });
-  expect(scenes).toHaveLength(25);
-  expect(scenes.every(p => p.area === "namsan")).toBe(true);
-  const { rerender, container } = render(<PlacePopo id="market" />);
-  expect(container.firstChild).toBeNull();
-  for (const [id, pose, text] of [
-    ["tower", "peek", "여기야!"], ["park", "run", "같이 걷자!"], ["tonkatsu", "hop", "맛있겠다!"],
-    ["comfortable", "walk", "쉬어 가자!"], ["ilmi", "jump", "찾았다!"],
-  ]) {
-    rerender(<PlacePopo id={id} />);
-    expect(container.querySelector(".tv-popo")?.getAttribute("data-pose")).toBe(pose);
-    expect(screen.getByText(text)).toBeTruthy();
-  }
 });

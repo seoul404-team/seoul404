@@ -123,11 +123,6 @@ $default-pin-label: #58585d;
     --sm-context-top: var(--safe-top);
     --sm-search-top: max(calc(32px + var(--safe-top)), calc(58px + var(--map-header-offset)));
   }
-  &[data-detail="true"] {
-    .sm-shade { z-index:2; }
-    .sm-card { z-index:3; }
-    .sm-toast { z-index:4; }
-  }
   &[data-reveal="true"] {
     .sm-live::after { content:""; position:absolute; inset:0; background:#11111b88; }
     .sm-shade { background:none; }
@@ -163,7 +158,11 @@ $default-pin-label: #58585d;
   .sm-map:has(> .sm-sheet[data-full]) > & { opacity:0; visibility:hidden; }
 }
 .sm-filters > * { background:white; box-shadow:0 1px 6px #00000017; }
-.sm-filters { position:absolute; inset:calc(var(--sm-search-top) + 48px + #{$space-row}) 0 auto; padding:0 $space-side; }
+.sm-filters {
+  position:absolute;
+  inset:calc(var(--sm-search-top) + 48px + #{$space-row}) $space-side auto;
+  scroll-padding-inline:0;
+}
 .sm-map-context { position:absolute; inset:var(--sm-context-top) 16px auto; pointer-events:none; }
 .sm-districts { margin:34px -24px 10px; padding:0 24px; }
 .sm-pin {
@@ -178,7 +177,7 @@ $default-pin-label: #58585d;
   &:is([data-saved="true"],[data-active="true"],[data-secret="true"],[aria-pressed="true"]) { color:$ink; }
   &[aria-pressed="true"] { z-index:1; > small { font-weight:600; } }
   &[aria-pressed="true"][data-locked="false"] :is(.sm-pixel, .sm-secret) {
-    outline:2px solid var(--pin-accent, #d4fc4f);
+    outline:2px solid var(--pin-accent, var(--popo-glow));
   }
   &[data-illustrated="true"][aria-pressed="true"] {
     .sm-pixel, .sm-secret { width:48px; height:48px; border-radius:14px; }
@@ -191,16 +190,16 @@ $default-pin-label: #58585d;
     filter:drop-shadow(2px 2px 0 white) drop-shadow(1px 1px 0 #99999e);
   }
   &[data-active="true"][data-saved="false"] .sm-dot {
-    width:22px; height:22px; background:var(--pin-light, #eefeb9); box-shadow:inset 0 0 0 1.2px $ink;
+    width:22px; height:22px; background:var(--pin-light, var(--popo-soft)); box-shadow:inset 0 0 0 1.2px $ink;
     .sm-category-icon { width:13px; height:13px; background-color:$ink; }
   }
   &[data-saved="true"] .sm-dot {
-    width:20px; height:20px; background:var(--pin-light, #eefeb9); box-shadow:inset 0 0 0 1.2px $ink;
+    width:20px; height:20px; background:var(--pin-light, var(--popo-soft)); box-shadow:inset 0 0 0 1.2px $ink;
   }
 }
 :is(.sm-pin, .sm-no-point)[data-reveal="true"] .sm-secret {
   width:76px; height:76px; border-radius:22px; border:4px solid white;
-  box-shadow:0 2px 4px #0002,0 0 70px 28px #d4fc4fc9;
+  box-shadow:0 2px 4px #0002,0 0 70px 28px color-mix(in srgb, var(--popo-glow) 79%, transparent);
   .sm-mask {
     position:absolute; inset:0; display:grid; place-items:center;
     border-radius:inherit; background:#969699; opacity:0;
@@ -214,14 +213,14 @@ $default-pin-label: #58585d;
   }
 }
 .sm-spark {
-  position:absolute; width:25px; aspect-ratio:1; color:#d4fc4f; pointer-events:none;
+  position:absolute; width:25px; aspect-ratio:1; color:var(--popo-glow); pointer-events:none;
   background:linear-gradient(white, white) center/20% 20% no-repeat,
     linear-gradient(currentColor, currentColor) center/20% 100% no-repeat,
     linear-gradient(currentColor, currentColor) center/100% 20% no-repeat;
 }
 .sm-saved-badge {
   position:absolute; top:-4px; right:-4px; width:19px; height:19px;
-  display:grid; place-items:center; background:var(--pin-light, #eefeb9); border-radius:50%; border:1px solid;
+  display:grid; place-items:center; background:var(--pin-light, var(--popo-soft)); border-radius:50%; border:1px solid;
   img { width:12px; }
 }
 @keyframes sm-light { from { transform:scale(.53); } 65% { transform:scale(1.1); } }
@@ -270,7 +269,7 @@ $default-pin-label: #58585d;
 .sm-popo {
   position:absolute; inset:auto 0 calc(100% - var(--sheet-top)); height:0; pointer-events:none;
 }
-.sm-map:has(> .sm-toast[data-detail="false"][data-reveal="false"]) {
+.sm-map:has(> .sm-toast[data-reveal="false"]) {
   > .sm-popo { bottom:calc(100% - var(--sheet-top) + 64px); }
   > .sm-locate { top:calc(var(--sheet-top) - 124px); }
 }

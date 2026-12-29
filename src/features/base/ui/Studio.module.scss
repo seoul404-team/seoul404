@@ -1,7 +1,5 @@
-@use "room-fonts";
 
 $ink:#1c1c1e;
-$lime:#d4fc4f;
 .editor:global(.rm-custom) {height:100%; min-height:0; position:relative; background:#22283b; overflow:hidden}
 .editor :global(.rm-hero) .scene {height:100%; background:#c5c8d6; overflow:hidden; position:relative; aspect-ratio:auto}
 .editor :global(.rm-tools) {top:max(20px,var(--safe-top)); inset-inline:18px; z-index:4}
@@ -37,7 +35,7 @@ $lime:#d4fc4f;
 .meta small {font-size:13px;color:#73747e}
 .meta button {font-size:12px;display:flex;gap:6px;align-items:center;color:#55565e;min-height:26px}
 .meta i {width:15px;height:15px;border:1px solid #b7b7bf;border-radius:5px}
-.meta button[aria-pressed=true] i {background:$ink;box-shadow:inset 0 0 0 3px $lime}
+.meta button[aria-pressed=true] i {background:$ink;box-shadow:inset 0 0 0 3px var(--popo-glow)}
 .options {overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:14px 9px;align-items:start;scrollbar-width:none;padding:0 18px 10px;overscroll-behavior:contain;flex:1}
 .options button {min-width:0;text-align:center;font-size:12px;line-height:1.35;font-weight:500;overflow-wrap:anywhere}
 .options button small {display:block;color:#646471}
@@ -46,9 +44,9 @@ $lime:#d4fc4f;
 .options .thumb > img,.options .thumb > :global(.rm-object) {width:80% !important;height:auto !important;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;display:block}
 .options button:is([data-group="3"],[data-group="4"],[data-group="6"],[data-group="9"]) .thumb > img {width:100% !important;height:100% !important;object-fit:cover}
 .options button[aria-pressed=true] .thumb::after {content:"";position:absolute;inset:0;border:2px solid $ink;border-radius:inherit}
-.options button[aria-pressed=true] .thumb {background:#eff8d7}
+.options button[aria-pressed=true] .thumb {background:var(--popo-soft)}
 .thumb > b,.thumb > i {position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;background:$ink}
-.thumb b::before {content:"";position:absolute;width:8px;height:4px;left:5px;top:5px;transform:rotate(-45deg);border:solid $lime;border-width:0 0 2px 2px}
+.thumb b::before {content:"";position:absolute;width:8px;height:4px;left:5px;top:5px;transform:rotate(-45deg);border:solid var(--popo-glow);border-width:0 0 2px 2px}
 .options button[data-locked=true] .thumb > :first-child {opacity:.48;filter:grayscale(.65)}
 .thumb > i {background:#fff url("../../../shared/ui/icons/lock-16.svg") center no-repeat}
 .drawer p {font-size:12px;line-height:18px;color:#64646b;padding:9px 18px 0;grid-column:1/-1}
@@ -88,7 +86,7 @@ $lime:#d4fc4f;
 .wallSample{display:block;width:100%;height:100%;background-size:cover;background-position:center;image-rendering:pixelated}
 .subchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none;padding:9px 16px 0}
 .subchips button{flex:none;font-size:12px;font-weight:600;line-height:1;border-radius:14px;padding:0 11px;height:27px;background:#f0f1f3;color:#50515a}
-.subchips button[aria-pressed=true]{background:#dff2a4;color:#202126}
+.subchips button[aria-pressed=true]{background:var(--popo-soft);color:#202126}
 .options .thumb:has(.sample){display:flex;align-items:center;justify-content:center}
 .scenic,.panelSample{width:100%;height:100%;display:block;image-rendering:pixelated;background-size:cover;background-position:center}
 .scenic[data-han=true]{background-size:165% auto}
@@ -263,7 +261,7 @@ $lime:#d4fc4f;
 .editor .drawer{height:calc(clamp(326px,42cqh,430px) + var(--safe-bottom))}
 .editor:lang(ko), .editor:lang(ko) button, .editor:lang(ko) .meta strong,
 .editor:lang(ko) :global(.rm-tools) .modes button {
-  font-family: "Room Extra UI", var(--font-title);
+  font-family: var(--font-title);
   font-weight: 600;
   font-synthesis: none;
 }

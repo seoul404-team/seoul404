@@ -5,7 +5,6 @@ import { dailyGuides } from "./dailyGuides";
 import { emergencyGuides } from "./emergencyGuides";
 import { phrases } from "./guidePhrases";
 import type { Article, Copy, Source } from "./guideSources";
-import type { GameCode } from "../../games";
 
 type GuideData = {
   sources: Source[];
@@ -16,7 +15,6 @@ type GuideData = {
   type: string;
   steps: [string, string][];
   tip: string;
-  practice?: GameCode;
   images: number[];
 };
 
@@ -35,7 +33,6 @@ const illustrated: GuideData[] = [
       ["내린 역에서 보증금 받기", "환급기에 카드를 넣어요"],
     ],
     tip: "카드는 들어갈 때와 나올 때 모두 찍어요.",
-    practice: "3-3",
     images: [1, 2, 3, 4, 5],
   },
   {
@@ -52,7 +49,6 @@ const illustrated: GuideData[] = [
       ["번호표 받기", "번호가 불리면 받으러 가요"],
     ],
     tip: "현금을 안 받는 키오스크도 있어요. 그럴 땐 직원에게 말해요.",
-    practice: "2-2",
     images: [1, 2, 3, 4, 5],
   },
   {
@@ -68,7 +64,6 @@ const illustrated: GuideData[] = [
       ["거스름돈 받기", "그 자리에서 금액을 확인해요"],
     ],
     tip: "교환이나 환불이 필요할 때를 위해 영수증을 챙겨요.",
-    practice: "2-1",
     images: [1, 2, 3, 4],
   },
   {
@@ -83,7 +78,6 @@ const illustrated: GuideData[] = [
       ["내릴 때도 찍기", "나갈 때 한 번 더 찍어야 해요"],
     ],
     tip: "교통카드는 들어갈 때와 나올 때 모두 찍어요.",
-    practice: "3-3",
     images: [1, 2, 3],
   },
 ];

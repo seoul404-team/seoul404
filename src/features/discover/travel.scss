@@ -40,7 +40,7 @@ $line: #d1d1d4;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 12px;
-    a {
+    > button {
       width: 44px;
       height: 44px;
       margin-right: -6px;
@@ -158,22 +158,15 @@ $line: #d1d1d4;
     line-height: 22px;
   }
   p {
-    display: flex;
-    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 14px;
     line-height: var(--body-leading, 20px);
-    span { overflow: hidden; text-overflow: ellipsis; }
     margin-top: 4px;
   }
 }
 @container (max-width:385px) {
-  .tv-title h1 {
-    font-size: 22px;
-  }
-  .tv-badge {
-    font-size: 11px;
-    padding: 5px 7px;
-  }
   .tv-course {
     padding-left: 16px;
     padding-right: 16px;
@@ -288,7 +281,7 @@ $line: #d1d1d4;
   }
 }
 
-.tv-course, .tv-district, .tv-list, .tv-overlay, .tv-detail { @include typography.readable; }
+.tv-course, .tv-district, .tv-list, .tv-overlay { @include typography.readable; }
 .sm-map, .dm-location-consent {
   @include typography.readable;
   &:is(:lang(ja), :lang(zh)) {
@@ -296,14 +289,6 @@ $line: #d1d1d4;
     .sm-card-heading button, .sm-sheet .sm-handle, .sm-recommendation strong, .sm-pin small { font-weight: 500; }
   }
 }
-.sm-map:lang(ja), .sm-map:lang(ja) *, .pr-tour:lang(ja) .pr-bubble, .pr-tour:lang(ja) .pr-bubble * {
-  --locale-font: "Discovery JP UI", "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif;
-}
-
-.sm-map:lang(zh), .sm-map:lang(zh) *, .pr-tour:lang(zh) .pr-bubble, .pr-tour:lang(zh) .pr-bubble * {
-  --locale-font: "Discovery SC UI", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
-}
-
 .sm-map:not(:lang(ko)) {
   .sm-pin small { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
   .sm-area-count { font-size: 12px; }

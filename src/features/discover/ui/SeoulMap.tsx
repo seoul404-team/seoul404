@@ -27,11 +27,11 @@ import { SavedSheet } from "./SavedSheet";
 import { WalkingPopo } from "./WalkingPopo";
 
 const chips = ["전체", "저장한 곳", ...filters.filter(f => f !== "전체" && f !== "저장한 곳")];
-const clearPanel = { returns: undefined, group: undefined, focus: undefined, expanded: false, full: false, reveal: false, detail: false, skipSummary: false, pinSelection: false, course: undefined };
+const clearPanel = { returns: undefined, group: undefined, focus: undefined, expanded: false, full: false, reveal: false, pinSelection: false, course: undefined };
 
 export function SeoulMap({ filter }: { filter: string }) {
   const { tr, lang } = useDiscoveryCopy();
-  const { state } = useLocation();
+  const { key, state } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
   const { saved, isOpen, groupFor, countOpen } = useTravel();
@@ -58,7 +58,6 @@ export function SeoulMap({ filter }: { filter: string }) {
   const point = active && points.get(active.id);
   const lockOpen = !!active && !isOpen(active);
   const reveal = !!(active?.game && isOpen(active) && state?.reveal);
-  const detail = !!active && !!state?.detail;
   const savedOnly = filter === "저장한 곳";
   const savedPlaces = [...progress.saved].reverse().flatMap(id => {
     const p = byId(id);
@@ -132,7 +131,14 @@ export function SeoulMap({ filter }: { filter: string }) {
   }, [remember, map.view, browsing]);
 
   function change(patch: object, push = false) {
-    navigate(paths.discover, { replace: !push, state: { ...state, ...patch } });
+    return navigate(paths.discover, { replace: !push, state: { ...state, ...patch } });
+  }
+  async function openDetail(p: Place) {
+    // 돌아왔을 때 개방 효과가 다시 재생되지 않게 요약으로 바꿔 둔다.
+    if (reveal) await change({ reveal: false });
+    await navigate(href.placeDetail(p.id), {
+      state: { fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea },
+    });
   }
   function resetSearch() { setQuery(""); setSearching(false); }
   function dismissPanel() {
@@ -167,8 +173,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     const near = searching || (!fromPin && state?.mapArea === "seoul");
     if (!fromPin || (destination && !p.game)) focusOn(destination ? (view) => project(destination, near ? Math.max(view.zoom, 17) : view.zoom) :
       districtView(p.area, points, false, size));
-    const skipSummary = expanded && !fromPin && !searching && !!p.game;
-    change({ focus:p.id, area:p.area, returns:undefined, detail:skipSummary, reveal:false, skipSummary, pinSelection:fromPin,
+    change({ focus:p.id, area:p.area, returns:undefined, reveal:false, pinSelection:fromPin,
       course: coursePins?.some(stop => stop.place.id === p.id) ? courseId : undefined,
       ...(searching && { filter:"전체", expanded:false, full:false, group:undefined }) }, !active);
   }
@@ -176,9 +181,8 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (state?.returns && !stay) return navigate(-1);
     focusOn(previousView.current);
     if (expanded && active) return navigate(-1);
-    change({ returns:undefined, focus:undefined, detail:false, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
+    change({ returns:undefined, focus:undefined, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
   }
-  function collapse() { change({ detail:false }); }
 
   function locate(position: Fix, follow: boolean) {
     setAsking(false);
@@ -253,19 +257,18 @@ export function SeoulMap({ filter }: { filter: string }) {
 
   return (
     <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly}
-      data-selected={!!active} data-lock-open={lockOpen} data-detail={detail} data-reveal={reveal}
+      data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal}
       onKeyDown={e => {
         if (e.key !== "Escape" || asking) return;
         if (searching) resetSearch();
-        else if (active && state?.detail && !state?.skipSummary) collapse();
         else if (active) close();
         else selectFilter("전체");
       }}>
       <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} selected={active}
         coursePins={coursePins} layout={layout} sheet={sheet}
         illustrated={illustrated}
-        blocked={searching || detail || lockOpen} reveal={reveal} expanded={expanded} detail={detail}
-        choose={p => reveal ? change({detail:true,reveal:false}) : choose(p, true)}
+        blocked={searching || lockOpen} reveal={reveal} expanded={expanded}
+        choose={p => reveal ? openDetail(p) : choose(p, true)}
         showList={places => {
           dismissPanel();
           setNearby(places);
@@ -276,20 +279,20 @@ export function SeoulMap({ filter }: { filter: string }) {
           else if (expanded && coursePins) change({ expanded: false, full: false });
           else if (expanded || savedOnly) selectFilter("전체");
         }} />
-      <label className="sm-search" data-tour="search" inert={reveal || !!state?.detail || lockOpen}>
+      <label className="sm-search" data-tour="search" inert={reveal || lockOpen}>
         <LineIcon name="search" />
         <input type="search" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
           onFocus={startSearch} onClick={startSearch}
           onChange={e => { startSearch(); setQuery(e.target.value); }} />
         {searching && <button aria-label={tr("검색 닫기")} onClick={resetSearch}><LineIcon name="close" /></button>}
       </label>
-      <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")}>
-        {chips.map(f => <button key={f} aria-pressed={filter === f} disabled={reveal || !!state?.detail || lockOpen} onClick={e => {
+      <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")} wheel>
+        {chips.map(f => <button key={f} aria-pressed={filter === f} disabled={reveal || lockOpen} onClick={e => {
           selectFilter(f);
           e.currentTarget.scrollIntoView?.({block:"nearest",inline:"nearest"});
         }}>{tr(f)}</button>)}
       </HorizontalScroll>
-      {!reveal && !state?.detail && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={following}
+      {!reveal && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={following}
         aria-haspopup={following ? undefined : "dialog"} onClick={() => {
           resetSearch();
           setOutside(false);
@@ -302,16 +305,16 @@ export function SeoulMap({ filter }: { filter: string }) {
         const place = byId(p.id);
         if (place && eligible.has(place.id)) choose(place, true);
       }} /> : active ? <>
-        {!reveal && !state?.detail && !following && <div className="sm-popo"><WalkingPopo still /></div>}
-        {!point && !state?.detail && <div className="sm-no-point" role="status" data-reveal={reveal}>
+        {!reveal && !following && <div className="sm-popo"><WalkingPopo still /></div>}
+        {!point && <div className="sm-no-point" role="status" data-reveal={reveal}>
           {reveal && <span className="sm-secret">
             <PlaceVisual place={active} alt="" draggable={false} />
             <UnlockEffect place={active} />
           </span>}
           {tr("표시할 수 있는 위치 정보가 없어요")}
         </div>}
-        <MapCard key={active.id} place={active} detail={!!state?.detail} reveal={reveal}
-          close={() => close()} collapse={collapse} skipSummary={!!state?.skipSummary} expand={() => change({detail:true, reveal:false})}
+        <MapCard key={active.id} place={active} reveal={reveal}
+          close={() => close()} expand={() => openDetail(active)}
           distance={fix && point ? (meters(fix,point)/1000).toFixed(1)+"km" : undefined} />
       </> : savedOnly ?
         <SavedSheet list={results} group={state?.group} select={group => change({group})} close={() => selectFilter("전체")} choose={p => choose(p)} /> :

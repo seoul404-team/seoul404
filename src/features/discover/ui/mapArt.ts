@@ -9,7 +9,7 @@ const art = import.meta.glob<string>([
 ], { eager: true, query: "?inline", import: "default" });
 
 export type CategoryIcon = "bowl" | "cup" | "scope" | "yarn" | "book";
-type MapIcon = CategoryIcon | SaveGroup["shape"] | "bubble" | "jump" | "peek" | "save" | "share" | "ears";
+type MapIcon = CategoryIcon | SaveGroup["shape"] | "bubble" | "jump" | "peek" | "share" | "ears";
 
 export const mapIcon = (name: MapIcon) => art[`/public/v8/discovery/${name}.svg`];
 export const walkingPopo = art["/public/v8/discovery/popo.webp"];

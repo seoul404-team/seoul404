@@ -20,11 +20,9 @@ export type Place = {
   directions: string;
   game?: GameCode;
   minStars?: number;
-  clue?: string;
   hours?: string;
   summary?: string;
   location?: string;
-  reason?: string;
   tip?: string;
   guide?: string;
   price?: string;
@@ -55,6 +53,8 @@ const secondaryTags: Record<string, string> = {
 
 // 잠긴 장소의 안내 문구는 번역과 함께 앱에서 관리한다. DB에 남은 이전 문구로 되돌아가지 않게 한다.
 const lockHints = new Map(snapshot.map(row => [row.id, row.lock_hint]));
+// 팁은 번역과 한 벌이라 앱의 문구를 쓴다. 앱에 없는 장소만 DB 문구를 보여 준다.
+const tips = new Map(snapshot.map(row => [row.id, row.tip]));
 
 function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
   const category = row.kind.split(" · ")[0];
@@ -73,12 +73,10 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
     lockedThumb: art(row.id + "-locked"),
     directions: row.directions,
     game,
-    clue: row.id === "jamdubong" ? "남산 · 전망대 · 성곽길 중턱" : row.kind,
     hours: row.opening_hours,
     summary: row.summary,
     location: row.kind,
-    reason: row.reason,
-    tip: row.tip,
+    tip: tips.get(row.id) ?? row.tip,
     price: row.representative_price,
     mapUrl: row.map_url,
     visitOnHold: row.opening_hours === "현재 영업 여부 미확인",
@@ -113,7 +111,7 @@ type Page = {
 };
 const query = `query TravelCatalogue($cursor: Cursor) {
   placesCollection(first: 100, after: $cursor, orderBy: [{area_id: AscNullsLast}, {sort_order: AscNullsLast}]) {
-    edges { node { id area_id sort_order name kind opening_hours directions representative_price summary reason tip lock_hint unlock_game_code map_url } }
+    edges { node { id area_id sort_order name kind opening_hours directions representative_price summary tip lock_hint unlock_game_code map_url } }
     pageInfo { hasNextPage endCursor }
   }
 }`;

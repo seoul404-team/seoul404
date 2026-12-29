@@ -52,10 +52,12 @@ it("번호가 섞이거나 다른 장소의 코드, 권역, 구성에 오류가 
 it("서버 목록을 반영하면 ID 조회도 갱신된 장소 객체를 반환한다", async () => {
   const catalog = await import("./catalog");
   const previous = catalog.byId("tower");
-  rows = snapshot.map(row => row.id === "tower" ? { ...row, summary: "새 안내" } : row);
+  rows = snapshot.map(row => row.id === "tower" ? { ...row, summary: "새 안내", tip: "예전 팁" } : row);
   await catalog.loadPlaces();
   const updated = catalog.places.find(place => place.id === "tower");
   expect(updated?.summary).toBe("새 안내");
+  // 팁은 번역과 어긋나지 않게 앱의 문구를 유지한다.
+  expect(updated?.tip).toBe(previous?.tip);
   expect(updated).not.toBe(previous);
   expect(catalog.byId("tower")).toBe(updated);
 });

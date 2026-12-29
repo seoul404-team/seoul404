@@ -26,6 +26,37 @@ function visit(pathname: string) {
 }
 
 const namsan = href.district("namsan");
+
+it.each([paths.placeList, href.districtPlaces("namsan")])("%s에서 잠긴 카드를 닫으면 같은 필터와 스크롤로 돌아간다", async path => {
+  const router = visit(path);
+  fireEvent.click(await screen.findByText("숨은 명소"));
+  const card = await screen.findByRole("link", { name: /옛 성곽을 따라/ });
+  const list = () => document.querySelector<HTMLElement>('[data-restore-scroll="places"]')!;
+  const entry = router.state.location.key;
+  list().scrollTop = 180;
+  fireEvent.click(card);
+  fireEvent.click(await screen.findByRole("button", { name: "장소 정보 닫기" }));
+  await screen.findByRole("link", { name: /옛 성곽을 따라/ });
+  expect(router.state.location).toMatchObject({ key: entry, pathname: path, state: { filter: "숨은 명소" } });
+  expect(list().scrollTop).toBe(180);
+  router.dispose();
+});
+
+it("가이드에서 추천 지역을 바꾸고 발견 탭을 누르면 직전 지도 기록으로 돌아간다", async () => {
+  const router = visit(paths.discover);
+  fireEvent.click(await screen.findByLabelText("장소 검색"));
+  fireEvent.click(screen.getByRole("button", { name: "남산 동네 보기" }));
+  fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
+  const entry = router.state.location.key;
+  fireEvent.click(screen.getByRole("link", { name: "가이드" }));
+  fireEvent.click(await screen.findByRole("button", { name: /남산 추천 가이드/ }));
+  fireEvent.click(screen.getByRole("button", { name: "성수" }));
+  fireEvent.click(screen.getByRole("link", { name: "발견" }));
+  await screen.findByLabelText("지도 영역");
+  expect(router.state.location).toMatchObject({ key: entry, pathname: paths.discover, state: { area: "namsan", filter: "먹거리" } });
+  router.dispose();
+});
+
 const closeCard = async () => {
   fireEvent.click(await screen.findByRole("button", { name: "장소 정보 닫기" }));
   await screen.findByRole("heading", { name: "남산" });

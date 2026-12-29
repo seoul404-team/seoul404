@@ -10,8 +10,8 @@ async function loadImage(name: string) {
 export async function shareImage(count: string, stats: string) {
   const [room, cat, logo] = await Promise.all(["room", "seated", "logo"].map(loadImage));
   await Promise.all([
-    document.fonts.load("700 16px Paperlogy"),
-    document.fonts.load("400 13px Pretendard"),
+    document.fonts.load("700 16px Paperlogy", count),
+    document.fonts.load("400 13px Pretendard", stats),
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = 600;

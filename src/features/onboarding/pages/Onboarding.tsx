@@ -28,7 +28,7 @@ function preloadWelcome(step?: string) {
   preload(ticket, { as: "image", fetchPriority: "low" });
 }
 
-// 3188:15075는 재생이 끝나거나 화면을 누르면 다음으로 넘어간다. SKIP은 다음 화면부터 제공한다.
+// 3188:15075는 재생이 끝나거나 화면을 누르면 언어 선택으로 넘어간다.
 function Splash({ next }: { next: () => void }) {
   useEffect(() => {
     const timer = window.setTimeout(next, 5400);

@@ -16,3 +16,4 @@ coverage/
 # Private inputs for the historical v5.2 map import
 place-coordinates.csv
 /supabase/migrations/20261223113000_v52_place_map.sql
+src/shared/fonts/.cache/

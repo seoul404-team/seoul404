@@ -1,13 +1,13 @@
 import { common, languageKey } from "../../shared/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
-import { entryScopes, fontScope } from "../../shared/i18n/fonts/plan";
-import { LocaleFonts } from "../../shared/i18n/LocaleFonts";
+import { ChineseRest } from "../../shared/fonts/ChineseRest";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { UnlockToggle, useGameStore } from "../../features/progress";
 import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { popoTheme } from "../../shared/assets/popo";
 import { paths, tabs } from "../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../shared/navigation/useDiscoveryHistory";
 import { useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
@@ -39,6 +39,7 @@ function TabIndicator({ page }: { page: TabPage }) {
 
 export function Shell() {
   const loc = useLocation();
+  const { next, onReturnLink } = useDiscoveryHistory();
   const { state, cleared, completed } = useGameStore();
   useUnlockedPhotos(cleared, completed > 0);
   const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
@@ -52,7 +53,7 @@ export function Shell() {
     loc.state?.welcomeTour === true ? tourPages.find((page) => paths[page] === loc.pathname) : undefined;
   return (
     <div className="app-shell" style={popoTheme(state.color)} lang={copy.lang} data-catalog-source={catalogSource}>
-      <LocaleFonts lang={copy.lang} scope={fontScope(pathname, entryScopes)} tour={!!tourPage} />
+      <ChineseRest lang={copy.lang} />
       <main className="viewport" ref={ref} inert={!!tourPage}>
         <Outlet context={state.language} />
       </main>
@@ -61,7 +62,8 @@ export function Shell() {
           <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
             <NavLink lang={copy.lang === "ko" ? "ko" : "en"} end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
-              state={page === "guides" ? { area: guideArea } : undefined}>
+              state={page === "guides" ? { area: guideArea, discoveryOrigin: next } : undefined}
+              onClick={page === "discover" && activeTab === "guides" ? onReturnLink : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}.svg`]} alt="" />
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}-active.svg`]} alt="" />

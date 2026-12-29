@@ -1,0 +1,113 @@
+@use "../../../shared/styles/tokens" as *;
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: white;
+  container-type: size;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+// 화면 크기와 상관없이 첫 화면의 절반은 사진이다.
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 50cqh;
+  background: $paper;
+  > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  > [data-placeholder="true"] { object-fit: contain; padding: 100px; }
+}
+.body {
+  position: relative;
+  margin-top: -24px;
+  padding: 24px $space-side 28px;
+  background: white;
+  border-radius: 24px 24px 0 0;
+  h1 {
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 34px;
+    overflow-wrap: anywhere;
+  }
+  dl { margin: 12px 0 0; }
+  dl > div {
+    display: flex;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ececee;
+    &:last-child { border: 0; }
+  }
+  dt, dd { font-size: 14px; line-height: var(--body-leading, 22px); }
+  dt { flex: 0 0 64px; color: $gray; }
+  dd {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    span { display: block; }
+  }
+}
+.lead { margin-top: 4px; font-size: 16px; line-height: 24px; color: $gray; }
+// 다른 사진은 화면 양 끝까지 이어서 넘긴다.
+.photos {
+  margin: 16px (-$space-side) 0;
+  &:not(:has(img, span)) { display: none; }
+  > * { margin: 0; padding-inline: $space-side; }
+  > * > * { width: 152px; }
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  img { flex: none; image-rendering: pixelated; }
+  > div {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 16px;
+    border-radius: 16px;
+    // 넓은 면이라 저장 버튼보다 먼저 보이지 않게 라이트 컬러에 흰색을 섞는다.
+    background: color-mix(in srgb, var(--popo-soft) 60%, white);
+  }
+  h2 { font-size: 13px; font-weight: 600; line-height: 18px; }
+  p { margin-top: 4px; font-size: 14px; line-height: var(--body-leading, 20px); overflow-wrap: anywhere; }
+}
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.top {
+  position: absolute;
+  inset: max(20px, var(--safe-top)) 16px auto;
+  pointer-events: none;
+  button {
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+  }
+}

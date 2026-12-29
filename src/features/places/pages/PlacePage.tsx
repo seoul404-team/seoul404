@@ -1,5 +1,4 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { GalleryImages } from "../ui/GalleryImages";
 import { Navigate, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { hasHiddenMapPoint } from "../../discover";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -8,12 +7,10 @@ import { Missing } from "../../../shared/ui/Missing";
 import { useGameStore } from "../../progress";
 import { useSheetDrag } from "../hooks/useSheetDrag";
 import { useTravel } from "../hooks/useTravel";
-import { byId, kind, mapFocus } from "../model/place";
-import { Cover } from "../ui/Cover";
+import { byId, mapFocus } from "../model/place";
 import { District } from "../ui/District";
-import { MapActions } from "../ui/MapActions";
 import { PlaceLockContent } from "../ui/PlaceLockContent";
-import { PlaceFacts } from "../ui/PlaceFacts";
+import { PlaceDetail } from "../ui/PlaceDetail";
 
 export function PlacePage({ detail = false }: { detail?: boolean }) {
   const { tr, lang } = useDiscoveryCopy();
@@ -24,9 +21,9 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const { locked, back } = useTravel();
   const navigate = useNavigate();
   const action = useNavigationType();
+  const fromList = !!state?.districtKey || !!state?.listKey;
   function close() {
-    if (place && !state?.districtKey) {
-      // 공유 링크나 목록에서 곧장 연 카드도 닫으면 뒤에 보이는 동네가 남는다.
+    if (place && !fromList) {
       void navigate(href.district(place.area), { replace: true });
     } else back();
   }
@@ -50,21 +47,6 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   if (!detail && p.id === "hotteok" && cleared("2-1")) return <HotteokPlace place={p} />;
   // 열린 장소는 발견 지도의 카드로 보여 준다. 앱 안의 목록에서 왔다면 카드를 닫을 때 그 목록으로 돌아간다.
   if (!detail) return <Navigate replace to={paths.discover}
-    state={{ ...mapFocus(p), filter: state?.filter, returns: action === "PUSH" }} />;
-  return (
-    <article lang={lang} className="tv-detail">
-      <Cover place={p} />
-      <div className="tv-surface">
-        <div className="tv-title">
-          <h1>{tr(p.name)}</h1>
-          <span className="tv-badge">{tr(kind(p))}</span>
-        </div>
-        <p>{tr(p.location ?? p.info)}</p>
-        <p>{tr(p.summary ?? "")}</p>
-        <GalleryImages place={p} />
-        <PlaceFacts place={p} />
-        <MapActions place={p} />
-      </div>
-    </article>
-  );
+    state={{ ...mapFocus(p), filter: state?.filter, returns: action === "PUSH" || fromList }} />;
+  return <PlaceDetail place={p} />;
 }
