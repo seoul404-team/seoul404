@@ -90,14 +90,20 @@ const ItemChoices = memo(function ItemChoices({ options, owned, items, label, ma
 });
 
 export function Customize() {
-  const { state, update, cleared, stars, stamps } = useGameStore();
+  const store = useGameStore();
+  // 모드가 바뀌면 다른 방의 미저장 배치와 실행 취소 기록을 가져오지 않는다.
+  return <RoomEditorPage key={store.openAll ? "free" : "explore"} store={store} />;
+}
+
+function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
+  const { state, update, cleared, stars, stamps, openAll } = store;
   const copy = baseCopy(state.language);
   const { t, label } = copy;
   const nav = useNavigate();
   const afterSave = useAfterLocalSave();
   const { state: incoming } = useLocation();
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
-  const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps), [state]);
+  const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps, openAll), [state, openAll]);
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   // 첫 편집 전까지는 뒤늦게 도착한 방문 기록도 기지와 같이 반영한다.
   const initial = useMemo(() => {
@@ -179,8 +185,8 @@ export function Customize() {
     setDraft(next);
   }
   function previewDefaultRoom() {
-    const starter = roomSetup({ equipped: [] }, stars, cleared, stamps);
-    const worn = items.filter(name => slot(name) === 0 || slot(name) === 10);
+    const starter = roomSetup({ equipped: [] }, stars, cleared, stamps, openAll);
+    const worn = openAll ? [] : items.filter(name => slot(name) === 0 || slot(name) === 10);
     record(draft);
     setSelected("");
     setDraft({ items: [...starter.equipped, ...worn], room: starter.room });

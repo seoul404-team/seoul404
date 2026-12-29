@@ -12,12 +12,12 @@ import { BaseScene } from "../ui/Scene";
 import styles from "./Base.module.scss";
 
 export function Base() {
-  const { state, stars, cleared, stamps } = useGameStore();
+  const { state, stars, cleared, stamps, openAll } = useGameStore();
   const { copy, percent, hint, action, name, resume, finished } = useRecovery();
   const { t, label } = copy;
   const actions = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
-  const { equipped, room } = roomSetup(state, stars, cleared, stamps);
+  const { equipped, room } = roomSetup(state, stars, cleared, stamps, openAll);
   useLayoutEffect(() => {
     const node = actions.current!;
     const pane = scroll.current!;

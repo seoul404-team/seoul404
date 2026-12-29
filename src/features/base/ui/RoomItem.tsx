@@ -5,8 +5,8 @@ import { useLanguage, type Placement, type Room } from "../../progress";
 import { artwork, itemGroup } from "../model/decor";
 import { displayItem, dragTarget, dimensions, directions, modelY, pixelOffset, sprites, stage, toolbarCenter } from "../model/room";
 
-// 기본 방의 세 점과 첫 분류(침대) 12개는 방과 목록에 같은 PNG를 사용한다.
-const firstFurniture = import.meta.glob<string>("/public/v8/studio/{2-4,2-104,5-29,2-6,2-7,2-8,2-30,2-31,2-32,2-33,2-34,2-35,2-78,2-79,2-80}.png", {
+// 두 모드의 기본 배치와 첫 분류(침대) 12개는 방과 목록에 같은 PNG를 사용한다.
+const firstFurniture = import.meta.glob<string>("/public/v8/studio/{2-11,2-57,2-89,2-104,5-2,5-17,5-24,5-35,5-39,5-43,5-58,5-61,2-6,2-7,2-8,2-30,2-31,2-32,2-33,2-34,2-35,2-78,2-79,2-80}.png", {
   eager: true, query: "?inline", import: "default",
 });
 
