@@ -16,8 +16,6 @@
   isolation: isolate;
   background: #4e525d;
   color: $ink;
-  &:lang(ja), &:lang(ja) * { --locale-font: "Room JP UI", sans-serif; }
-  &:lang(zh), &:lang(zh) * { --locale-font: "Room SC UI", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif; }
   &:is(:lang(ja), :lang(zh)) .play strong { font-weight: 500; }
 }
 // 스크롤은 방에서만 일어난다. 배치한 가구가 멀리 있어도 탭바 위의 버튼은 움직이지 않는다.

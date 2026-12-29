@@ -1,10 +1,8 @@
 import { defineConfig, loadEnv, type Connect } from "vite";
-import { entryScopes, fontFiles, fontScope } from "./src/shared/i18n/fonts/plan.ts";
-import { activateEntryFonts, createFontDelivery } from "./src/shared/i18n/fonts/stylesheets.ts";
-import { preloadEntryFonts } from "./src/shared/i18n/fonts/entry.ts";
+import { fontFiles, fontSection, pickerPaths } from "./src/shared/fonts/plan.ts";
+import { preloadFonts } from "./src/shared/fonts/entry.ts";
 import { common } from "./src/shared/i18n/index.ts";
 import { storageKey } from "./src/features/progress/storage/key.ts";
-import { prepareEmbeddedFonts } from "./src/shared/i18n/fonts/prepare.ts";
 import react from "@vitejs/plugin-react";
 import { startGallery } from "./src/features/places/data/firstPhoto.ts";
 import snapshot from "./src/features/places/data/places.snapshot.json" with { type: "json" };
@@ -30,8 +28,12 @@ export default defineConfig(({ mode }) => {
       env: mode === "test" ? { VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" } : {},
     },
     build: {
+      assetsInlineLimit: file => file.includes("/shared/fonts/files/") ? false : undefined,
       rolldownOptions: {
         output: {
+          // 글꼴만 public/_headers의 긴 캐시를 받도록 폴더를 나눈다.
+          assetFileNames: ({ originalFileNames }) => originalFileNames.some(name => /shared\/fonts\/files\/|@fontsource/.test(name))
+            ? "assets/fonts/[name]-[hash][extname]" : "assets/[name]-[hash][extname]",
           codeSplitting: {
             groups: [{ name: "ui-art", test: /public\/v8\/.*\.(webp|svg)\?inline$/ }],
           },
@@ -41,22 +43,21 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
-        name: "decode-embedded-fonts",
+        name: "preload-fonts",
         transformIndexHtml(html, { bundle }) {
           const files: Record<string, string> = {};
           for (const asset of Object.values(bundle ?? {})) {
-            if (asset.type !== "asset" || !asset.fileName.endsWith(".css")) continue;
-            const name = asset.names.find(name => /^(?:welcome|(?:shared-|profile-|travel-|activity-|map-|room-)?(?:core|ja|zh))\.css$/.test(name));
-            if (name) files[name.slice(0, -4)] = "/" + asset.fileName;
+            if (asset.type === "asset" && asset.fileName.startsWith("assets/fonts/")) {
+              files[asset.names[0].replace(/\.woff2$/, "")] = "/" + asset.fileName;
+            }
           }
+          const used = new Set(["ko", "ja", "zh"].flatMap(lang =>
+            (["shared", "travel", "profile", "activity"] as const).flatMap(section => fontFiles(lang, section))));
           const locales = Object.fromEntries(Object.entries(common).map(([name, { lang }]) => [name, lang]));
-          const args = [files, entryScopes, locales, storageKey].map(value => JSON.stringify(value)).join(",");
-          const hint = bundle ? `(${preloadEntryFonts})(${args},${fontScope},${fontFiles});` : "";
-          // Run before render-blocking CSS so document and route fonts download together.
-          return {
-            html: html.replace("<!-- font-entry -->", () => `<script>${hint}(${prepareEmbeddedFonts})()</script>`),
-            tags: bundle ? [{ tag: "script", children: `(${activateEntryFonts})(${createFontDelivery});`, injectTo: "head" }] : [],
-          };
+          const args = [Object.fromEntries([...used].map(name => [name, files[name]])), pickerPaths, locales, storageKey]
+            .map(value => JSON.stringify(value)).join(",");
+          return html.replace("<!-- font-entry -->", () =>
+            bundle ? `<script>(${preloadFonts})(${args},${fontSection},${fontFiles})</script>` : "");
         },
       },
       {

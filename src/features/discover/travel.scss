@@ -296,14 +296,6 @@ $line: #d1d1d4;
     .sm-card-heading button, .sm-sheet .sm-handle, .sm-recommendation strong, .sm-pin small { font-weight: 500; }
   }
 }
-.sm-map:lang(ja), .sm-map:lang(ja) *, .pr-tour:lang(ja) .pr-bubble, .pr-tour:lang(ja) .pr-bubble * {
-  --locale-font: "Discovery JP UI", "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif;
-}
-
-.sm-map:lang(zh), .sm-map:lang(zh) *, .pr-tour:lang(zh) .pr-bubble, .pr-tour:lang(zh) .pr-bubble * {
-  --locale-font: "Discovery SC UI", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
-}
-
 .sm-map:not(:lang(ko)) {
   .sm-pin small { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
   .sm-area-count { font-size: 12px; }

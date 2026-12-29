@@ -1,4 +1,3 @@
-@use "room-fonts";
 
 $ink:#1c1c1e;
 $lime:#d4fc4f;
@@ -263,7 +262,7 @@ $lime:#d4fc4f;
 .editor .drawer{height:calc(clamp(326px,42cqh,430px) + var(--safe-bottom))}
 .editor:lang(ko), .editor:lang(ko) button, .editor:lang(ko) .meta strong,
 .editor:lang(ko) :global(.rm-tools) .modes button {
-  font-family: "Room Extra UI", var(--font-title);
+  font-family: var(--font-title);
   font-weight: 600;
   font-synthesis: none;
 }

@@ -1,34 +1,6 @@
 @use "../../shared/styles/tokens" as *;
 $line: #d1d1d4;
 
-// 첫 화면에 필요한 글자는 CSS와 함께 전달해 언어 선택으로 넘어갈 때 글꼴 교체가 없다.
-@each $weight in 400, 500, 600, 700 {
-  @font-face {
-    font-family: "Paperlogy Welcome";
-    font-weight: $weight;
-    font-display: block;
-    src: url("./fonts/welcome-#{$weight}.woff2?inline") format("woff2");
-  }
-}
-@font-face {
-  font-family: "Galmuri Welcome";
-  font-display: block;
-  src: url("./fonts/welcome-new.woff2?inline") format("woff2");
-}
-.pr-splash,
-.pr-welcome,
-.pr-film {
-  h1, h2, h3 { font-family: "Paperlogy Welcome", var(--font-title); }
-}
-
-// 언어 선택은 이미 받은 글자로 바로 그린다. 나머지 언어 파일은 다음 화면용이다.
-:is(.pr-welcome, .pr-film, .pr-settings.pr-lang) :lang(ja) {
-  --locale-font: "Welcome JP", "Japanese Screen Title", "Paperlogy UI", Paperlogy, sans-serif;
-}
-:is(.pr-welcome, .pr-film, .pr-settings.pr-lang) :lang(zh) {
-  --locale-font: "Welcome SC", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
-}
-
 // 프로토타입의 등장·선물 동작을 복원하고 야경은 3732:85100의 자동 전환에 맞춘다.
 @media (prefers-reduced-motion: no-preference) {
   .pr-gift > img { animation: pr-hop 1.25s ease-in-out infinite; }
@@ -275,7 +247,7 @@ $line: #d1d1d4;
       left: 21.5px;
       top: 19px;
       letter-spacing: -0.28px;
-      font: 700 12px/22px "Galmuri Welcome", monospace;
+      font: 700 12px/22px Galmuri11, monospace;
       padding-inline: 6px;
       border-radius: 4px;
       background: $ink;

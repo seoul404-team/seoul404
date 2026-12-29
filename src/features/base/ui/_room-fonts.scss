@@ -1,8 +1,0 @@
-.editor:lang(ja) :is(.drawer, :global(.rm-tools), :global(.rm-hero)),
-.editor:lang(ja) :is(.drawer, :global(.rm-hero)) * {
-  --locale-font: "Room JP UI", sans-serif;
-}
-
-.editor:lang(zh), .editor:lang(zh) * {
-  --locale-font: "Room SC UI", "Noto Sans SC Variable UI", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
-}
