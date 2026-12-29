@@ -158,7 +158,11 @@ $default-pin-label: #58585d;
   .sm-map:has(> .sm-sheet[data-full]) > & { opacity:0; visibility:hidden; }
 }
 .sm-filters > * { background:white; box-shadow:0 1px 6px #00000017; }
-.sm-filters { position:absolute; inset:calc(var(--sm-search-top) + 48px + #{$space-row}) 0 auto; padding:0 $space-side; }
+.sm-filters {
+  position:absolute;
+  inset:calc(var(--sm-search-top) + 48px + #{$space-row}) $space-side auto;
+  scroll-padding-inline:0;
+}
 .sm-map-context { position:absolute; inset:var(--sm-context-top) 16px auto; pointer-events:none; }
 .sm-districts { margin:34px -24px 10px; padding:0 24px; }
 .sm-pin {

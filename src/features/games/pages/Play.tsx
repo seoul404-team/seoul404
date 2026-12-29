@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import "../loading.scss";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Missing } from "../../../shared/ui/Missing";
 import { gameSecrets } from "../../places";
 import { finish, seeGuide, useAfterLocalSave, useGameStore } from "../../progress";
@@ -14,7 +15,7 @@ const fade = 200;
 
 export function Play({ tutorial = false }: { tutorial?: boolean }) {
   const { gameId } = useParams();
-  const redirectState = useMemo(() => ({ code: gameId }), [gameId]);
+  const { origin: discoveryOrigin, returnToDiscovery } = useDiscoveryHistory();
   const game = gameByCode(gameId);
   const { state, canPlay } = useGameStore();
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
   }, [started]);
   if (!game) return <Missing />;
   const code = game.code;
-  if (!canPlay(code)) return <Navigate replace to={paths.exploration} state={redirectState} />;
+  if (!canPlay(code)) return <Navigate replace to={paths.exploration} state={{ code, discoveryOrigin }} />;
   const engine = (
     <GameEngine
       key={code + String(tutorial)}
@@ -43,14 +44,16 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
       bestScore={state.highs[code] ?? 0}
       hold={waiting}
       onFail={() => { setStarted(code); setIntroGone(code); }}
-      onExit={() => location.state?.from === paths.exploration
-        ? navigate(-1)
-        : navigate(paths.exploration, { state: { code }, replace: true })}
+      onExit={() => {
+        if (returnToDiscovery()) return;
+        if (location.state?.from === paths.exploration) navigate(-1);
+        else navigate(paths.exploration, { state: { code }, replace: true });
+      }}
       onFinish={({ preview, ...score }) => {
         const id = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
         if (!finish(game, id, score)) return;
         const secretPin = gameSecrets(code).find(p => p.id === location.state?.secretPin)?.id;
-        afterSave(() => navigate(href.result(id), { replace: true, state: preview || secretPin ? { preview, secretPin } : undefined }));
+        afterSave(() => navigate(href.result(id), { replace: true, state: { preview, secretPin, discoveryOrigin } }));
       }}
     />
   );

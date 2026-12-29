@@ -2,6 +2,7 @@ import "../explore.scss";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Header } from "../../../shared/ui/Header";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
@@ -17,6 +18,7 @@ const districts = chapters.map((name, i) => ({
 
 export function GameList() {
   const { state: request } = useLocation();
+  const { next: discoveryOrigin } = useDiscoveryHistory();
   const { state, next, stars, stamps, canPlay, pendingChapter, completed } = useGameStore();
   const current = gameByCode(next)!;
   const finished = completed === games.length;
@@ -57,6 +59,7 @@ export function GameList() {
             <Link
               key={game.code}
               to={href.tutorial(game.code)}
+              state={{ discoveryOrigin }}
               aria-current={game.code === next && !finished ? "step" : undefined}
             >
               {gameTitle(game)}
@@ -89,7 +92,7 @@ export function GameList() {
                 <Link
                   key={chapter}
                   to={paths.exploration}
-                  state={{ code: rows[0].code }}
+                  state={{ code: rows[0].code, discoveryOrigin }}
                   aria-label={name + " 잠금 해제 방법"}
                 >
                   <img src={`/v8/empty-${chapter}.webp`} alt="" />
@@ -111,7 +114,7 @@ export function GameList() {
             다음 이야기 보기
           </Link>
         ) : (
-          <Link className="v-btn" to={href.tutorial(next)}>
+          <Link className="v-btn" to={href.tutorial(next)} state={{ discoveryOrigin }}>
             이어서 하기 · {gameTitle(current)}
           </Link>
         )}

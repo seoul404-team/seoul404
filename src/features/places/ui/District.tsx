@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
@@ -26,6 +27,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
   const { tr, fill, lang, unlockText, back: backText } = useDiscoveryCopy();
   const { locked, countOpen, back } = useTravel();
   const { key } = useLocation();
+  const { next: discoveryOrigin } = useDiscoveryHistory();
   const [scrolled, setScrolled] = useState(false);
   if (!areas.includes(area)) return <Missing />;
   const district = places.filter(p => p.area === area);
@@ -77,7 +79,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
                 <LineIcon name={closed ? "lock" : "chevron-right"} size={16} />
               </Link>;
             })}
-            <Link className={styles.play} to={paths.gameList} state={{ chapter: areas.indexOf(area) + 1 }}>
+            <Link className={styles.play} to={paths.gameList} state={{ chapter: areas.indexOf(area) + 1, discoveryOrigin }}>
               {fill("{} 게임하러 가기", tr(title(area)))}
             </Link>
           </section>

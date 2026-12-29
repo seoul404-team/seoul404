@@ -1,6 +1,7 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { useGameStore } from "../../progress";
 import type { Place } from "../data/catalog";
 import { unlock } from "../model/place";
@@ -12,6 +13,7 @@ export function PlaceLockContent({ place, headingId, locationShown }: {
   locationShown: boolean;
 }) {
   const { canPlay } = useGameStore();
+  const { next: discoveryOrigin } = useDiscoveryHistory();
   const { tr, unlockText } = useDiscoveryCopy();
   if (!place.game) return null;
   const available = canPlay(place.game);
@@ -20,9 +22,9 @@ export function PlaceLockContent({ place, headingId, locationShown }: {
     <h1 id={headingId}>{tr(place.hint)}</h1>
     <p>{unlockText(unlock(place), place.game, place.minStars)}</p>
     {available ? (
-      <Link className="v-btn" to={href.tutorial(place.game)} state={{ secretPin: place.id }}>{tr("게임으로 열기")}</Link>
+      <Link className="v-btn" to={href.tutorial(place.game)} state={{ secretPin: place.id, discoveryOrigin }}>{tr("게임으로 열기")}</Link>
     ) : (
-      <Link className="v-btn" to={paths.exploration} state={{ code: place.game, placeId: place.id }}>
+      <Link className="v-btn" to={paths.exploration} state={{ code: place.game, placeId: place.id, discoveryOrigin }}>
         {tr("잠금 해제 방법 보기")}
       </Link>
     )}

@@ -21,9 +21,9 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   const { locked, back } = useTravel();
   const navigate = useNavigate();
   const action = useNavigationType();
+  const fromList = !!state?.districtKey || !!state?.listKey;
   function close() {
-    if (place && !state?.districtKey) {
-      // 공유 링크나 목록에서 곧장 연 카드도 닫으면 뒤에 보이는 동네가 남는다.
+    if (place && !fromList) {
       void navigate(href.district(place.area), { replace: true });
     } else back();
   }
@@ -47,6 +47,6 @@ export function PlacePage({ detail = false }: { detail?: boolean }) {
   if (!detail && p.id === "hotteok" && cleared("2-1")) return <HotteokPlace place={p} />;
   // 열린 장소는 발견 지도의 카드로 보여 준다. 앱 안의 목록에서 왔다면 카드를 닫을 때 그 목록으로 돌아간다.
   if (!detail) return <Navigate replace to={paths.discover}
-    state={{ ...mapFocus(p), filter: state?.filter, returns: action === "PUSH" }} />;
+    state={{ ...mapFocus(p), filter: state?.filter, returns: action === "PUSH" || fromList }} />;
   return <PlaceDetail place={p} />;
 }

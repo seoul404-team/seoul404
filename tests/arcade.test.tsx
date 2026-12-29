@@ -8,6 +8,33 @@ import { href, paths } from "../src/shared/navigation/paths";
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
 
+it("동네 게임 목록에서 실패 후 재도전해 나가면 목록을 거치지 않고 출발한 동네로 복귀한다", async () => {
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.district("namsan")] });
+  render(<RouterProvider router={router} />);
+  const origin = router.state.location.key;
+  fireEvent.click(await screen.findByRole("link", { name: "남산 게임하러 가기" }));
+  const list = await screen.findByRole("region", { name: "남산" });
+  fireEvent.click(within(list).getByRole("link", { name: /1-2 남산 돈까스/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "시작하기" }));
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-2 미니게임");
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow, origin: "null",
+      data: { type: "arcade:finish", code: "1-2", stars: 0, score: 10, unit: "점" },
+    }));
+  });
+  fireEvent.click(await screen.findByText("다시 하기"));
+  const retry = await screen.findByTitle<HTMLIFrameElement>("1-2 미니게임");
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: retry.contentWindow, origin: "null", data: { type: "arcade:exit", code: "1-2" },
+    }));
+  });
+  await screen.findByRole("heading", { name: "남산" });
+  expect(router.state.location).toMatchObject({ key: origin, pathname: href.district("namsan") });
+  router.dispose();
+});
+
 it("첫 게임의 성공을 카드와 목록에 반영하고 같은 장소의 잠금을 해제한다", async () => {
   const router = createMemoryRouter(createSeoulRoutes(), {
     initialEntries: [href.districtPlaces("namsan")],

@@ -7,6 +7,7 @@ import { UnlockToggle, useGameStore } from "../../features/progress";
 import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { popoTheme } from "../../shared/assets/popo";
 import { paths, tabs } from "../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../shared/navigation/useDiscoveryHistory";
 import { useUnlockedPhotos } from "../../features/places";
 import { catalogSource } from "../../features/places/data/catalog";
 
@@ -38,6 +39,7 @@ function TabIndicator({ page }: { page: TabPage }) {
 
 export function Shell() {
   const loc = useLocation();
+  const { next, onReturnLink } = useDiscoveryHistory();
   const { state, cleared, completed } = useGameStore();
   useUnlockedPhotos(cleared, completed > 0);
   const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
@@ -60,7 +62,8 @@ export function Shell() {
           <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
             <NavLink lang={copy.lang === "ko" ? "ko" : "en"} end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
-              state={page === "guides" ? { area: guideArea } : undefined}>
+              state={page === "guides" ? { area: guideArea, discoveryOrigin: next } : undefined}
+              onClick={page === "discover" && activeTab === "guides" ? onReturnLink : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}.svg`]} alt="" />
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}-active.svg`]} alt="" />
