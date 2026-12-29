@@ -11,6 +11,7 @@ import { baseRoutes } from "./routes";
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -118,6 +119,70 @@ it("포포와 말풍선을 번갈아 누르면 동작과 대사가 함께 바뀌
   router.dispose();
 });
 
+it("말풍선은 마지막 클릭부터 2.5초 뒤에 사라지고 포포를 다시 누르면 다음 대사를 한다", async () => {
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  render(<RouterProvider router={router} />);
+  await screen.findByRole("button", { name: "포포" });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const scene = document.querySelector(".rm-scene")!;
+  const pet = button("포포");
+  const tap = { pointerType: "touch", pointerId: 7, isPrimary: true, button: 0, clientX: 95, clientY: 90 };
+  fireEvent.pointerDown(pet, tap);
+  fireEvent.pointerUp(pet, tap);
+  expect(scene.getAttribute("data-reaction")).toBe("tilt");
+  fireEvent.click(pet, { detail: 1 });
+  expect(scene.getAttribute("data-reaction")).toBe("tilt");
+  act(() => vi.advanceTimersByTime(2000));
+  click("포포와 대화");
+  const second = button("포포와 대화").textContent;
+  act(() => vi.advanceTimersByTime(2499));
+  expect(button("포포와 대화").textContent).toBe(second);
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.queryByRole("button", { name: "포포와 대화" })).toBeNull();
+  expect(scene.hasAttribute("data-reaction")).toBe(false);
+  click("포포");
+  expect(button("포포와 대화").textContent).not.toBe(second);
+  router.dispose();
+});
+
+it("기본 방 미리보기는 되돌리거나 취소할 수 있으며 저장해야만 바뀐다", async () => {
+  const router = await openEditor();
+  click("기본 방");
+  expect(button("배치한 월넛 벽시계")).toBeTruthy();
+  click("되돌리기");
+  expect(screen.queryByRole("button", { name: "배치한 월넛 벽시계" })).toBeNull();
+  click("기본 방");
+  fireEvent.click(screen.getByRole("link", { name: "취소" }));
+  const edit = await screen.findByRole("link", { name: "꾸미기" });
+  expect(load().equipped).toEqual([]);
+  fireEvent.click(edit);
+  await screen.findByRole("button", { name: "기본 방" });
+  click("기본 방");
+  click("저장");
+  await screen.findByRole("link", { name: "꾸미기" });
+  expect(load().equipped).toContain("오크 마루");
+  expect(load().room!.props.벽시계).toEqual({ x: 71, y: 120, direction: 0 });
+  router.dispose();
+});
+
+it("바닥을 빠르게 바꿔도 기존 마루가 유지되고 마지막으로 고른 바닥만 적용된다", async () => {
+  const router = await openEditor(true);
+  click("바닥");
+  click("자작나무 헤링본");
+  const first = document.querySelector<HTMLImageElement>(".rm-scene img[hidden]")!;
+  const floor = first.parentElement!;
+  const previous = floor.style.backgroundImage;
+  click("밀크티 테라조");
+  const last = floor.querySelector<HTMLImageElement>("img[hidden]")!;
+  expect(last.src).not.toBe(first.src);
+  expect(floor.style.backgroundImage).toBe(previous);
+  fireEvent.load(last);
+  expect(floor.style.backgroundImage).toContain(last.getAttribute("src"));
+  fireEvent.load(first);
+  expect(floor.style.backgroundImage).toContain(last.getAttribute("src"));
+  router.dispose();
+});
+
 it("편집 전에 방문 정보가 갱신되면 즉시 기본 방을 표시하고 편집 중인 배치는 유지한다", async () => {
   const router = await openEditor();
   const { result } = renderHook(useGameStore);
@@ -154,8 +219,10 @@ it("첫 가구는 요청 없이 원본을 표시하고 나머지는 스크롤에
   const thumbnails = [...document.querySelectorAll<HTMLImageElement>('button[data-group="2"] img')];
   expect(thumbnails).toHaveLength(98);
   for (const [i, img] of thumbnails.entries()) {
-    expect(img.getAttribute("loading")).toBe(i < 12 ? "eager" : "lazy");
-    expect(img.src).toMatch(i < 12 ? /^data:image\/png;base64,/ : /\/v8\/studio\/2-\d+\.png$/);
+    const name = img.closest("button")!.value;
+    const bundled = i < 12 || name === "빈백" || name === "포포의 캣타워";
+    expect(img.getAttribute("loading")).toBe(bundled ? "eager" : "lazy");
+    expect(img.src).toMatch(bundled ? /^data:image\/png;base64,/ : /\/v8\/studio\/2-\d+\.png$/);
   }
   fireEvent.click(thumbnails[0]);
   expect(document.querySelector<HTMLImageElement>('.rm-prop[data-kind="2"] img')?.src).toBe(thumbnails[0].src);
