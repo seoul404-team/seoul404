@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { GalleryImages, PlaceLockContent, PlacePhoto, SaveIcon, title, useSheetDrag, useTravel, type Place } from "../../places";
+import { GalleryImages, PlaceLockContent, PlacePhoto, SaveIcon, title, type usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
 import { SaveGroups, Shape } from "./SaveGroups";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
@@ -17,13 +17,20 @@ function openingLabel(place: Place, tr: (text: string) => string, hoursText: (te
     ? tr(starts[0] + "에 열어요") : hoursText(hours);
 }
 
-export function MapCard({ place, reveal, close, expand, distance }: {
+export function MapCard({ place, reveal, close, expand, distance, steps }: {
   place: Place; reveal: boolean; close: () => void; expand: () => void; distance?: string;
+  steps?: ReturnType<typeof usePlaceSheet>;
 }) {
   const { tr, fill, hoursText } = useDiscoveryCopy();
   const { groupFor, saved, locked } = useTravel();
   const hidden = locked(place);
-  const { handleProps, sheetProps } = useSheetDrag(close, hidden ? undefined : expand);
+  const { handleProps, sheetProps } = useSheetDrag(close, hidden ? undefined : expand, steps?.cycle);
+  const collapsed = steps?.step === 0;
+  const label = tr(hidden ? place.hint : place.name);
+  const grip = <button className="tv-handle" aria-expanded={steps && !collapsed}
+    aria-label={steps ? tr("숨은 명소") + " · " + label : tr("장소 정보 닫기")} {...handleProps}>
+    {collapsed && <span>{label}</span>}
+  </button>;
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [changed, setChanged] = useState(false);
@@ -37,15 +44,15 @@ export function MapCard({ place, reveal, close, expand, distance }: {
   }, [message]);
   if (hidden) return <>
     <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label={tr("지도로 돌아가기")} onClick={close} />
-    <article className="sm-card sm-locked-card tv-lock" {...sheetProps}
+    <article className="sm-card sm-locked-card tv-lock" data-step={steps?.step} {...sheetProps}
       role="dialog" aria-modal="true" aria-label={tr("잠긴 장소 요약")} onKeyDown={event => {
         if (event.key !== "Escape") return;
         event.stopPropagation();
         close();
       }}>
-      <button className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
+      {grip}
       <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
-      <PlaceLockContent place={place} locationShown />
+      <div className="tv-lock-body" hidden={collapsed}><PlaceLockContent place={place} locationShown /></div>
     </article>
   </>;
   async function share() {
@@ -88,10 +95,10 @@ export function MapCard({ place, reveal, close, expand, distance }: {
       <p>{tr(title(place.area))}</p>
       <p>{tr("새로 열린 곳이에요. 가는 법도 볼 수 있어요")}</p>
       {actions}
-    </article> : <article className="sm-card" {...sheetProps} aria-label={tr("장소 요약")}>
-      <button className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
+    </article> : <article className="sm-card" data-step={steps?.step} {...sheetProps} aria-label={tr("장소 요약")}>
+      {grip}
       <button className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
-      <div className="sm-card-content">
+      <div className="sm-card-content" hidden={collapsed}>
         <div className="sm-card-intro">
           {heading}
           <p data-sheet-grip><strong>{openingLabel(place, tr, hoursText)}</strong>{distance && <span>{place.hours && " · "}{tr("여기서")} {distance}</span>}</p>
@@ -104,7 +111,7 @@ export function MapCard({ place, reveal, close, expand, distance }: {
           <GalleryImages place={place} inline />
         </HorizontalScroll>
       </div>
-      {actions}
+      {!collapsed && actions}
     </article>}
     {saving && <SaveGroups placeId={place.id} close={() => setSaving(false)} done={g => {
       setSaving(false);

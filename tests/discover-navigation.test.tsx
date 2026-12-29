@@ -31,15 +31,15 @@ function open(pathname: string = paths.discover, state?: object) {
   return router;
 }
 
-it.each(["손잡이", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 장소 검색 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
+it.each(["닫기 버튼", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 장소 검색 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
   const router = open(paths.discover, { filter: "산책" });
   fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
   fireEvent.click(within(screen.getByLabelText("검색 결과")).getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
-  const handle = await screen.findByRole("button", { name: "장소 정보 닫기" });
+  const handle = await screen.findByRole("button", { name: /^숨은 명소 ·/ });
   expect(router.state.location.pathname).toBe(href.place("dasan"));
   expect(screen.queryByText("다산성곽길")).toBeNull();
   expect(screen.getByText("게임으로 열기").getAttribute("href")).toBe(href.tutorial(byId("dasan")!.game!));
-  if (method === "손잡이") fireEvent.click(handle);
+  if (method === "닫기 버튼") fireEvent.click(screen.getByRole("button", { name: "장소 정보 닫기" }));
   if (method === "배경") fireEvent.click(screen.getByRole("button", { name: "닫기" }));
   if (method === "뒤로") await act(() => router.navigate(-1));
   if (method === "Escape") fireEvent.keyDown(handle, { key: "Escape" });

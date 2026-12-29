@@ -33,7 +33,7 @@ it("잠긴 장소는 드래그하거나 상세 주소로 들어가도 포포와 
   const { placesRoutes } = await import("./routes");
   const router = createMemoryRouter(placesRoutes, { initialEntries: [href.place("ilmi")] });
   render(<RouterProvider router={router} />);
-  const handle = screen.getByRole("button", { name: "장소 정보 닫기" });
+  const handle = screen.getByRole("button", { name: /^숨은 명소 ·/ });
   fireEvent.pointerDown(handle, origin);
   fireEvent.pointerUp(handle, up);
   expect(router.state.location.pathname).toBe(href.place("ilmi"));

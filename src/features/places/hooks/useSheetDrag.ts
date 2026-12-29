@@ -1,8 +1,19 @@
-import { useRef, type HTMLAttributes, type PointerEvent } from "react";
+import { useRef, useState, type HTMLAttributes, type PointerEvent } from "react";
 
 type Drag = { id: number; x: number; y: number; scale: number; sheet: HTMLElement; grip: boolean; anywhere: boolean; strip: boolean; captured?: boolean };
 
-export function useSheetDrag(close: () => void, expand?: () => void) {
+// 추천 시트처럼 접힘 → 중간 → 전체 순서로 순환한다. 다른 장소는 중간에서 시작한다.
+export function usePlaceSheet(placeId?: string) {
+  const [id, setId] = useState(placeId);
+  const [step, setStep] = useState<0 | 1 | 2>(1);
+  if (id !== placeId) {
+    setId(placeId);
+    setStep(1);
+  }
+  return { step, cycle: () => setStep(value => value === 2 ? 0 : value === 0 ? 1 : 2) };
+}
+
+export function useSheetDrag(close: () => void, expand?: () => void, tap = close) {
   const start = useRef<Drag | null>(null);
   const moved = useRef(false);
 
@@ -28,9 +39,9 @@ export function useSheetDrag(close: () => void, expand?: () => void) {
       const target = event.target as HTMLElement;
       const handle = target.closest<HTMLElement>(".tv-handle, [data-sheet-grip]");
       // 펼칠 수 있는 시트는 사진과 버튼을 포함해 어디를 잡아도 끌 수 있다.
+      moved.current = false;
       if (!handle && !expand) return;
       const sheet = event.currentTarget;
-      moved.current = false;
       const scale = sheet.getBoundingClientRect().width / sheet.offsetWidth || 1;
       start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, scale, sheet, grip: !!handle, anywhere: !!expand, strip: !!target.closest(".horizontal-scroll") };
       // 버튼과 사진은 눌렀을 때의 클릭이 남도록, 끌기로 확인된 뒤에 포인터를 잡는다.
@@ -73,7 +84,7 @@ export function useSheetDrag(close: () => void, expand?: () => void) {
   const handleProps: HTMLAttributes<HTMLButtonElement> = {
     onClick(event) {
       // 드래그 뒤에 합성된 클릭은 무시하고 키보드 활성화는 허용한다.
-      if (event.detail === 0 || !moved.current) close();
+      if (event.detail === 0 || !moved.current) tap();
     },
   };
   return { sheetProps, handleProps };
