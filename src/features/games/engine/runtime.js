@@ -2401,15 +2401,12 @@
   });
   async function boot() {
     try {
-      await Promise.all(assets);
-      await document.fonts.load("400 14px Pretendard", "가A1");
-      // Load the fonts before painting the first tutorial thumbnail to a canvas.
-      await Promise.all(
-        [400, 500, 600, 700].map((weight) => document.fonts.load(weight + ' 16px "Paperlogy"', "가A1밝")),
-      );
-      await Promise.all(
-        [400, 700].map((weight) => document.fonts.load(weight + ' 16px "Galmuri11"', "가A1밝")),
-      );
+      await Promise.all([
+        ...assets,
+        document.fonts.load("400 14px Pretendard", "가A1"),
+        ...[400, 500, 600, 700].map(weight => document.fonts.load(weight + ' 16px "Paperlogy"', "가A1밝")),
+        ...[400, 700].map(weight => document.fonts.load(weight + ' 16px "Galmuri11"', "가A1밝")),
+      ]);
       await document.fonts.ready;
       enterStage(games[0]);
       ro.observe($("game"));
