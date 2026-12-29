@@ -26,8 +26,8 @@ export function Language({ next, covered }: Props) {
           </button>
           <header>
             <img src="/v8/profile/gaze.svg" alt="" />
-            <h1>{copy.question}</h1>
-            <p>{copy.change}</p>
+            <h1 key={copy.lang}>{copy.question}</h1>
+            <p key={copy.lang + "-hint"}>{copy.change}</p>
           </header>
         </>
       ) : (
@@ -56,7 +56,7 @@ export function Language({ next, covered }: Props) {
             next();
           }}
         >
-          {copy.confirm}
+          <span key={copy.lang}>{copy.confirm}</span>
         </button>
       )}
     </div>
