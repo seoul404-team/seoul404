@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, act, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, act, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
@@ -17,6 +17,15 @@ it("동네 게임 목록에서 실패 후 재도전해 나가면 목록을 거�
   fireEvent.click(within(list).getByRole("link", { name: /1-2 남산 돈까스/ }));
   fireEvent.click(await screen.findByRole("button", { name: "시작하기" }));
   const frame = await screen.findByTitle<HTMLIFrameElement>("1-2 미니게임");
+  const state = router.state.location.state;
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow, origin: "null", data: { type: "arcade:playing", code: "1-2" },
+    }));
+  });
+  await waitFor(() => expect(router.state.location.pathname).toBe(href.play("1-2")));
+  expect(router.state.location.state).toEqual(state);
+  expect(screen.getByTitle("1-2 미니게임")).toBe(frame);
   act(() => {
     window.dispatchEvent(new MessageEvent("message", {
       source: frame.contentWindow, origin: "null",
