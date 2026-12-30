@@ -20,6 +20,21 @@
   header button { width: 36px; height: 36px; border-radius: 50%; background: #f2f2f3; display: grid; place-items: center; flex: none; }
 }
 .steps { flex: 1; min-height: 0; margin-inline: -20px; padding-inline: 20px; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.related, .actions {
+  svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+.related {
+  margin-top: 24px;
+  h2 { font-size: 17px; font-weight: 700; line-height: 24px; margin-bottom: 6px; }
+  a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 10px 0; font-size: 15px; font-weight: 500; line-height: 1.4; }
+  a + a { border-top: 1px solid #e5e5ea; }
+  svg { color: #636366; }
+}
+.actions {
+  flex: none; padding-top: 12px; box-shadow: 0 -8px 12px -10px rgb(0 0 0 / 15%);
+  a { padding: 8px 12px; }
+  > a + button { background: transparent; color: #1c1c1e; font-size: 15px; min-height: 48px; margin: 10px 0 6px; }
+}
 .step {
   margin-bottom: 20px;
   > img { width: 100%; aspect-ratio: 342 / 208; height: auto; display: block; object-fit: cover; border-radius: 16px; margin-bottom: 12px; }

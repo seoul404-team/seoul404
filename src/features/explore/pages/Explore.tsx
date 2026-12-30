@@ -272,7 +272,7 @@ export function Explore() {
         </div>
       </div>
       <header>
-        <Link to={origin?.path ?? paths.base} aria-label={t(origin ? "toDiscover" : "toBase")}
+        <Link to={origin?.path ?? paths.base} aria-label={t(origin?.path === paths.customize ? "backToRoom" : origin ? "toDiscover" : "toBase")}
           onClick={onReturnLink}>
           <span className="v-back on-art" />
         </Link>

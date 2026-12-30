@@ -4,16 +4,20 @@ import { photoIntent, PlaceVisual, useSheetDrag, useTravel, type Place } from ".
 import { caption } from "../data/courses";
 import { Shape } from "./SaveGroups";
 import { WalkingPopo } from "./WalkingPopo";
+import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
+import { useGameStore } from "../../progress";
 
 export function SavedSheet({ list, group, select, close, choose }: {
   list: Place[]; group?: string; select: (id?: string) => void; close: () => void; choose: (p: Place) => void;
 }) {
   const { tr } = useDiscoveryCopy();
   const { groups, groupFor } = useTravel();
+  const { state } = useGameStore();
+  const otherGroups = !!group && state.saved.length > 0;
   const { handleProps, sheetProps } = useSheetDrag(close);
   return <article className="sm-saved" {...sheetProps}>
     <button className="tv-handle" aria-label={tr("저장한 곳 닫기")} {...handleProps} />
-    <WalkingPopo still />
+    {!!list.length && <WalkingPopo still />}
     <h2>{tr("저장한 곳")} {list.length}<small>{tr("최근 저장순")}</small></h2>
     <HorizontalScroll as="nav" aria-label={tr("저장 그룹")} wheel>
       <button aria-pressed={!group} onClick={() => select()}>{tr("전체")}</button>
@@ -27,7 +31,10 @@ export function SavedSheet({ list, group, select, close, choose }: {
         <span><strong>{tr(p.name)}</strong>{" "}<small>{tr(caption(p))}</small></span>
         <Shape shape={groupFor(p.id).shape} />
       </button>)}
-      {!list.length && <p className="sm-empty">{tr("아직 저장한 곳이 없어요")}</p>}
+      {!list.length && (
+        <EmptyPopo kind="saved" color={state.color} title={tr("아직 저장한 곳이 없어요")}
+          hint={tr(otherGroups ? "다른 그룹에 저장한 장소도 확인해 보세요." : "마음에 드는 장소에서 저장을 눌러 보세요.")} />
+      )}
     </div>
   </article>;
 }

@@ -44,7 +44,7 @@ it.each([paths.placeList, href.districtPlaces("namsan")])("%s에서 잠긴 카�
 
 it("가이드에서 추천 지역을 바꾸고 발견 탭을 누르면 직전 지도 기록으로 돌아간다", async () => {
   const router = visit(paths.discover);
-  fireEvent.click(await screen.findByLabelText("장소 검색"));
+  fireEvent.change(await screen.findByLabelText("장소 검색"), { target: { value: "남산" } });
   fireEvent.click(screen.getByRole("button", { name: "남산 동네 보기" }));
   fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
   const entry = router.state.location.key;

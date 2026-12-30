@@ -1,7 +1,8 @@
 import { guideCopy } from "../data/guideCopy";
-import { useLocation, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { useEffect, useRef } from "react";
-import { paths } from "../../../shared/navigation/paths";
+import { href, paths } from "../../../shared/navigation/paths";
+import { guideActions, relatedGuides } from "../data/guideLinks";
 import { useBack } from "../../../shared/navigation/useBack";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { closeOnEscape } from "../../../shared/ui/Dialog";
@@ -35,6 +36,7 @@ export function Guide() {
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => { dialog.current?.focus({ preventScroll: true }); }, [guideId]);
   if (!data) return <Missing />;
+  const action = guideActions[data.id];
   const moveIn = !!state?.guideList && (data.id === "metro" || data.id === "kiosk");
   return (
     <div lang={lang} className={styles.stage}>
@@ -54,7 +56,7 @@ export function Guide() {
           <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)}</p></div>
           <button type="button" aria-label={backLabel} onClick={back}><LineIcon name="close" /></button>
         </header>
-        <div key={data.id} className={styles.steps}>
+        <div key={data.id} className={styles.steps} data-restore-scroll="guide-steps">
           {data.steps.map(([title, caption], i) => (
             <section className={styles.step} key={caption}>
               {data.images.includes(i + 1) && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
@@ -81,8 +83,32 @@ export function Guide() {
               <p lang="ko">{data.phrase}</p>
             </details>
           )}
+          <nav className={styles.related} aria-labelledby="related-title">
+            <h2 id="related-title">{tr("함께 보면 좋은 가이드")}</h2>
+            {relatedGuides(data.id).map(item => (
+              <Link key={item.id} to={href.guide(item.id)} state={state}>
+                {tr(item.title)}
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="m7 4 5 5-5 5" />
+                </svg>
+              </Link>
+            ))}
+          </nav>
         </div>
-        {data.type === "긴급" && <EmergencyButton label={tr("긴급 연락처")} />}
+        {(action || data.type === "긴급") && (
+          <div className={styles.actions} key={"actions-" + data.id}>
+            {action && (
+              <a className="v-btn" href={action.url} target="_blank" rel="noopener noreferrer"
+                aria-label={tr(action.label) + " · " + tr("새 탭에서 열기")}>
+                {tr(action.label)}
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 15 15 5M5 5h10v10" />
+                </svg>
+              </a>
+            )}
+            {data.type === "긴급" && <EmergencyButton label={tr("긴급 연락처")} />}
+          </div>
+        )}
       </div>
     </div>
   );

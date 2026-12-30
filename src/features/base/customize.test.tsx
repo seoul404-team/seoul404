@@ -170,17 +170,17 @@ it("말풍선은 마지막 클릭부터 2.5초 뒤에 사라지고 포포를 다
 
 it("기본 방 미리보기는 되돌리거나 취소할 수 있으며 저장해야만 바뀐다", async () => {
   const router = await openEditor();
-  click("기본 방");
+  click("초기화");
   expect(button("배치한 별자리 제도대")).toBeTruthy();
   click("되돌리기");
   expect(screen.queryByRole("button", { name: "배치한 별자리 제도대" })).toBeNull();
-  click("기본 방");
+  click("초기화");
   fireEvent.click(screen.getByRole("link", { name: "취소" }));
   const edit = await screen.findByRole("link", { name: "꾸미기" });
   expect(load().equipped).toEqual([]);
   fireEvent.click(edit);
-  await screen.findByRole("button", { name: "기본 방" });
-  click("기본 방");
+  await screen.findByRole("button", { name: "초기화" });
+  click("초기화");
   click("저장");
   await screen.findByRole("link", { name: "꾸미기" });
   expect(load().equipped).toContain("지구");
@@ -381,13 +381,27 @@ it("축소 화면에서 터치로 잡은 위치를 유지하고 취소된 드래
   router.dispose();
 });
 
+it("게임에서 돌아오면 저장하지 않은 옷과 선택 탭을 복원한다", async () => {
+  const router = await openEditor();
+  click("포포 옷장");
+  click("액세서리");
+  click("갓");
+  click("노리개");
+  click("게임하러 가기");
+  await waitFor(() => expect(router.state.location.state?.discoveryOrigin?.path).toBe(paths.customize));
+  await act(() => router.navigate(-1));
+  expect((await screen.findByRole("button", {name:"갓"})).getAttribute("aria-pressed")).toBe("true");
+  expect(load().equipped).not.toContain("갓");
+});
+
 it("포포의 여덟 방향과 착용 상태는 함께 저장되고, 잠긴 옷은 착용되지 않는다", async () => {
   const router = await openEditor();
   click("포포 옷장");
   click("액세서리");
   click("노리개");
   expect(screen.getByText("별 4개를 모으면 열려요.")).toBeTruthy();
-  click("확인");
+  expect(screen.queryByRole("button", {name:"되돌리기"})).toBeNull();
+  click("목록으로");
   click("갓");
   const cat = button("포포 돌리기");
   const poses = new Set<string>();

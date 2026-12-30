@@ -1,0 +1,13 @@
+.empty[data-kind] {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 36px 8px; border: 0; text-align: center; color: #1c1c1e;
+  svg { width: 72px; height: 54px; }
+  h3 { font-size: 18px; line-height: 1.4; font-weight: 700; }
+  p { font-size: 14px; line-height: var(--body-leading, 20px); color: #636366; margin-top: 6px; word-break: keep-all; text-wrap: balance; }
+  &[data-kind="places"] { padding-block: 16px; }
+  &[data-kind="saved"] { min-height: 100%; }
+}
+:global(.sm-saved) .empty[data-kind] {
+  gap: 10px; padding: 8px 0 16px;
+  svg { width: 48px; height: 36px; }
+}
