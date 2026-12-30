@@ -80,6 +80,13 @@ select {
     letter-spacing: var(--tracking-body);
   }
 }
+// iPhone Safari는 16px보다 작은 입력칸을 누르면 화면을 확대한다. 안내 문구만 14px로 둔다.
+input {
+  font-size: 16px;
+  &::placeholder {
+    font-size: 14px;
+  }
+}
 button,
 a {
   cursor: pointer;
