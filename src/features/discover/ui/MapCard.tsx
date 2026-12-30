@@ -1,11 +1,10 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { useEffect, useState } from "react";
+import { useSaving } from "../hooks/useSaving";
 import { href } from "../../../shared/navigation/paths";
 import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { GalleryImages, PlaceLockContent, PlacePhoto, SaveIcon, title, type usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
-import { SaveGroups, Shape } from "./SaveGroups";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
 
@@ -33,17 +32,10 @@ export function MapCard({ place, reveal, close, expand, distance, steps, inline 
     aria-label={steps ? tr("숨은 명소") + " · " + label : tr("장소 정보 닫기")} {...handleProps}>
     {collapsed && <span>{label}</span>}
   </button>;
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-  const [changed, setChanged] = useState(false);
+  const { save, say, view } = useSaving(reveal);
   const group = saved(place.id) ? groupFor(place.id) : undefined;
   const caption = place.id === "tower" ? "해 질 무렵이 제일 예쁘다냥!" :
     place.id === "jamdubong" ? "노을 질 때 오면 제일 예쁘다냥!" : place.summary;
-  useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(""), 4000);
-    return () => clearTimeout(timer);
-  }, [message]);
   if (hidden && inline) return <article className="tv-lock" aria-label={label}>
     <PlaceLockContent place={place} locationShown />
   </article>;
@@ -61,18 +53,14 @@ export function MapCard({ place, reveal, close, expand, distance, steps, inline 
     try {
       if (navigator.share) return await navigator.share({ title: place.name, url });
       await navigator.clipboard.writeText(url);
-      setMessage(tr("장소 링크를 복사했어요"));
+      say(tr("장소 링크를 복사했어요"));
     } catch (err) {
-      if ((err as Error).name !== "AbortError") setMessage(tr("공유할 수 없어요"));
-    } finally { setChanged(false); }
-  }
-  function openGroups() {
-    setMessage("");
-    setSaving(true);
+      if ((err as Error).name !== "AbortError") say(tr("공유할 수 없어요"));
+    }
   }
   const actions = <footer>
-    <button className="sm-save" aria-pressed={!!group} aria-haspopup="dialog" onClick={openGroups}>
-      {group ? <Shape shape={group.shape} /> : <SaveIcon saved={false} />}
+    <button className="sm-save" aria-pressed={!!group} aria-haspopup="dialog" onClick={() => save(place.id)}>
+      <SaveIcon saved={!!group} art={group && mapIcon(group.shape)} />
       {tr(group ? "저장됨" : reveal ? "저장하기" : "저장")}
     </button>
     {!reveal && <button aria-label={tr("공유")} onClick={share}><img src={mapIcon("share")} alt="" /></button>}
@@ -117,15 +105,6 @@ export function MapCard({ place, reveal, close, expand, distance, steps, inline 
       </div>
       {!collapsed && actions}
     </article>}
-    {saving && <SaveGroups placeId={place.id} close={() => setSaving(false)} done={g => {
-      setSaving(false);
-      setChanged(!!g);
-      setMessage(g ? tr(g.name) + tr("에 찜했다냥!") : tr("저장을 취소했어요"));
-    }} />}
-    {message && !saving && <div className="sm-toast" role="status" data-reveal={reveal}>
-      {changed && group && <Shape shape={group.shape} />}
-      <strong>{message}</strong>
-      {changed && <button aria-haspopup="dialog" onClick={openGroups}>{tr("그룹 바꾸기")}</button>}
-    </div>}
+    {view}
   </>;
 }

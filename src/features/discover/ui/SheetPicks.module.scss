@@ -12,7 +12,7 @@
 
 .badge {
   flex:none; padding:0 9px; border-radius:7px; background:var(--ground, #f2f2f3); color:var(--ink, #1c1c1e); font-style:normal;
-  @include title(13px, 24px);
+  font-size:13px; line-height:24px; font-weight:600;
 }
 .courses {
   @include strip(12px);
@@ -43,13 +43,14 @@
   .photo { height:136px; border-radius:18px; }
   strong {
     margin-top:9px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere;
-    @include title(15px, 21px);
+    font-size:15px; line-height:21px; font-weight:600;
   }
 }
 .save {
   position:absolute; top:0; right:0; width:44px; height:44px; display:grid; place-items:center;
   &::before { content:""; position:absolute; width:32px; height:32px; border-radius:50%; background:white; }
   > * { position:relative; width:16px; height:16px; }
+  &[data-saved="true"] { color:var(--popo-marked); &::before { background:var(--popo-mark); } }
 }
 .game {
   display:block; padding:22px 20px 20px; border-radius:20px; background:$ink; color:white;

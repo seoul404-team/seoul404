@@ -63,7 +63,7 @@
   align-items: center;
   gap: 14px;
   > span:not(.thumb, .silhouette, :global(.line-icon)) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  strong { display: block; @include title(16px, 22px); }
+  strong { display: block; font-size: 16px; line-height: 22px; font-weight: 600; }
   small { display: block; margin-top: 3px; font-size: 13px; line-height: 18px; }
 }
 .course {
