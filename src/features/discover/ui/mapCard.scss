@@ -20,9 +20,9 @@
       min-width:50px; height:50px; border-radius:20px; background:#f2f2f3; font-size:14px; font-weight:700;
     }
     > :first-child { width:92px; }
-    > :last-child, [aria-pressed="true"] { background:#1c1c1e; color:white; }
+    > :last-child { background:#1c1c1e; color:white; }
+    [aria-pressed="true"] { background:var(--popo-mark); color:var(--popo-marked); }
     > :last-child { flex:1; }
-    .sm-shape { width:18px; filter:invert(1); }
   }
   p { font-size:14px; line-height:var(--body-leading, 20px); color:#636366; }
 }
@@ -74,15 +74,6 @@
   .sm-card-heading { justify-content:space-between; padding:0; button {font-size:18px;} }
   p { margin-top:5px; }
   footer > :first-child { flex:1; border-radius:16px; border:1px solid #d1d1d4; }
-}
-.sm-toast {
-  position:absolute; left:16px; right:16px; bottom:calc(100% - var(--sheet-top, 62%) + 16px); padding:0 17px;
-  display:flex; align-items:center; gap:9px; min-height:48px; background:#1c1c1e; color:white;
-  border-radius:16px; font-size:14px;
-  .sm-shape { width:18px; filter:invert(1); }
-  strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  button { flex:none; margin-left:auto; padding-block:14px; }
-  &[data-reveal="true"] {bottom:318px;}
 }
 .rm-sheet:has(.sm-groups,.sm-create) {
   background:rgb(0 0 0 / 55%);

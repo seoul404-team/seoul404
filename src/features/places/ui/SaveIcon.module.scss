@@ -6,4 +6,6 @@
   height: 22px;
   background: currentColor;
   mask: center / contain no-repeat;
+  // 저장하면 포포 색으로 채워지는 변화가 잘 보이게, 저장 전에는 회색 선으로 둔다.
+  &[data-saved="false"] { background: #8e8e93; }
 }

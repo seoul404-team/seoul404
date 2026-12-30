@@ -527,10 +527,13 @@ it("남산의 추천과 저장 모양은 실제 개방 기록과 일치하고 �
   expect(sheet.queryByText("다산성곽길")).toBeNull();
   const { mapIcon } = await import("../src/features/discover/ui/mapArt");
   const save = sheet.getByLabelText("남산골한옥마을 저장 그룹 변경");
-  expect(save.querySelector("img")?.getAttribute("src")).toBe(mapIcon("fish"));
+  expect(save.querySelector("i")!.style.maskImage).toContain(mapIcon("fish"));
   fireEvent.click(save);
   fireEvent.click(await screen.findByRole("button", { name:/쉬어 갈 곳 0곳/ }));
-  expect(save.querySelector("img")?.getAttribute("src")).toBe(mapIcon("yarn"));
+  expect(save.querySelector("i")!.style.maskImage).toContain(mapIcon("yarn"));
+  // 끌기용 transform이 걸린 시트 밖에 떠야 화면 기준으로 자리를 잡는다.
+  const toast = (await screen.findByText(/에 찜했다냥!/)).closest(".sm-toast")!;
+  expect(toast.closest(".sm-map")).toBeNull();
   fireEvent.click(sheet.getByText("비 오는 날 가기 좋은 곳"));
   await screen.findByText("남산도서관");
   expect(screen.getByText("카페 피크닉")).toBeTruthy();
@@ -829,7 +832,7 @@ it("핀 카드에서 그룹을 만들고 이동한 뒤 저장한 곳을 그룹�
   const pin = within(screen.getByLabelText("지도 영역")).getByLabelText("N서울타워");
   const { mapIcon } = await import("../src/features/discover/ui/mapArt");
   expect(mapIcon("heart")).toMatch(/^data:image\/svg/);
-  expect(card.getByText("저장됨").querySelector(".sm-shape")?.getAttribute("src")).toBe(mapIcon("heart"));
+  expect(card.getByText("저장됨").querySelector("i")?.style.maskImage).toContain(mapIcon("heart"));
   expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
   expect(pin.querySelector(".sm-dot")).toBeNull();
   expect(pin.querySelector(".sm-saved-badge")).toBeNull();

@@ -6,8 +6,8 @@ import { Link } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { areas, CardPhoto, places, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { caption } from "../data/courses";
+import { useSaving } from "../hooks/useSaving";
 import { useSheetSteps, type SheetStep } from "../hooks/useSheetSteps";
-import { SaveGroups } from "./SaveGroups";
 import { DistrictBadge, SaveButton, SheetPicks } from "./SheetPicks";
 import { WalkingPopo } from "./WalkingPopo";
 
@@ -26,7 +26,7 @@ type Props = {
 export function RecommendationSheet({ step, stops, changeSheet, filter, area, results, course, choose, following }: Props) {
   const { tr, fill, unlockText } = useDiscoveryCopy();
   const { isOpen, countOpen } = useTravel();
-  const [saving, setSaving] = useState<string>();
+  const { save, saving, view } = useSaving();
   const all = filter === "전체";
   const picks = all && !course;
   const items = course?.stops ?? (area ? results.filter(p => p.area === area) : results);
@@ -90,7 +90,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
             if (step === 1 && list.current!.scrollTop > 0) changeSheet(2);
             else followScroll();
           }}>
-          {picks ? <SheetPicks area={area} choose={choose} save={setSaving} /> : <>
+          {picks ? <SheetPicks area={area} choose={choose} save={save} /> : <>
             {items.map(p => {
               const locked = !isOpen(p);
               const content = <>
@@ -102,7 +102,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
               </>;
               return <div className="sm-recommendation" key={p.id}>
                 <button type="button" onClick={() => choose(p)} {...previewIntent(p, locked)}>{content}</button>
-                {!locked && <SaveButton place={p} className="sm-save" save={setSaving} />}
+                {!locked && <SaveButton place={p} className="sm-save" save={save} />}
               </div>;
             })}
             {!items.length && <p className="sm-empty">{tr("이 조건에 맞는 곳이 없어요")}</p>}
@@ -118,7 +118,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
           </>}
         </div>
       )}
-      {saving && <SaveGroups placeId={saving} close={() => setSaving(undefined)} done={() => setSaving(undefined)} />}
+      {view}
     </article>
   );
 }

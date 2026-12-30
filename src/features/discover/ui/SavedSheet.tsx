@@ -22,7 +22,7 @@ export function SavedSheet({ list, group, select, close, choose }: {
     <HorizontalScroll as="nav" aria-label={tr("저장 그룹")} wheel>
       <button aria-pressed={!group} onClick={() => select()}>{tr("전체")}</button>
       {groups.map(g => <button key={g.id} aria-pressed={group === g.id} onClick={() => select(g.id)}>
-        <Shape shape={g.shape} />{g.name}
+        <Shape shape={g.shape} />{tr(g.name)}
       </button>)}
     </HorizontalScroll>
     <div key={group}>

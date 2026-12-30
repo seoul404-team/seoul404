@@ -268,12 +268,7 @@ $ink:#1c1c1e;
 }
 .editor .options[data-pairs="true"]{max-height:289px}
 .editor .drawer{height:calc(clamp(326px,42cqh,430px) + var(--safe-bottom))}
-.editor:lang(ko), .editor:lang(ko) button, .editor:lang(ko) .meta strong,
-.editor:lang(ko) :global(.rm-tools) .modes button {
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-synthesis: none;
-}
+.editor, .editor h1, .editor h2 { font-family:var(--font-body); font-synthesis:none; }
 .editor .thumb { content-visibility: auto; }
 
 @container(max-height:765px) and (min-aspect-ratio:1/2){
