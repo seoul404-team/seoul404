@@ -60,7 +60,7 @@
 
   .v-header {
     height: auto;
-    min-height: 108px;
+    min-height: calc(var(--screen-top) + 68px);
     h1 {
       overflow-wrap: anywhere;
       white-space: normal;

@@ -30,7 +30,7 @@ $line: #d1d1d4;
 
 .tv-guides {
   background: #fefefe;
-  padding-block: max(52px, var(--safe-top)) 120px;
+  padding-block: calc(var(--screen-top) + 12px) 120px;
   letter-spacing: -0.02em;
   h1 {
     font-size: 24px;

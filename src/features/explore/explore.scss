@@ -1,6 +1,7 @@
 @use "../../shared/styles/tokens" as *;
 
 .ga-explore {
+  --explore-top: max(28px, var(--safe-top));
   isolation: isolate;
   height: 100%;
   position: relative;
@@ -9,12 +10,13 @@
   header {
     position: absolute;
     z-index: 1;
-    inset: -32px 0 auto;
-    height: 141px;
+    // 그늘은 화면 맨 위부터 이어지고 버튼만 상태 표시줄 아래에 둔다.
+    inset: 0 0 auto;
+    height: calc(var(--explore-top) + 93px);
     display: flex;
     align-items: center;
     // 화살표는 다른 화면의 v-header와 같은 자리, 목록은 그 반대쪽
-    padding: 0 18px;
+    padding: var(--explore-top) 18px 49px;
     color: white;
     background: linear-gradient(#0c082080, transparent 94%);
     font-weight: 700;
@@ -49,7 +51,7 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  scroll-padding-block: 112px 202px;
+  scroll-padding-block: calc(var(--explore-top) + 96px) 202px;
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
@@ -289,7 +291,7 @@
 .ga-map-tools {
   position: absolute;
   z-index: 1;
-  top: 66px;
+  top: calc(var(--explore-top) + 50px);
   right: 14px;
   display: grid;
   gap: 6px;

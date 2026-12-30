@@ -9,6 +9,8 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+  // 시안의 932px 화면에는 시계가 있는 상태 표시줄 자리가 들어 있다. 실제 폰은 그 자리를 기기가 따로 그리므로 아래에서 뺀다.
+  --screen-top: max(40px, var(--safe-top));
   --app-width: min(100vw - var(--safe-left) - var(--safe-right), 26.875rem);
   --app-height: min(100vh, 58.25rem);
   --app-radius: 1.75rem;
@@ -20,6 +22,8 @@
     --app-height: min(100dvh, 58.25rem);
   }
   @media (max-width: 32rem) {
+    // 시계 아래에도 이미 18px쯤 비어 있으므로 화면마다 더하는 여백에서 그만큼 뺀다.
+    --screen-top: max(0px, var(--safe-top) - 18px);
     --app-width: calc(100vw - var(--safe-left) - var(--safe-right));
     --app-height: 100vh;
     --app-radius: 0px;
@@ -55,6 +59,12 @@ body {
   color: #1c1c1e;
   word-break: keep-all;
   overscroll-behavior: none;
+}
+// 화면을 끝까지 채우지 못하는 iOS에서는 남는 띠가 body 색으로 칠해지므로 화면 맨 위와 색을 맞춘다.
+@media (max-width: 32rem) {
+  body { background: #fefefe; }
+  body:has(.sm-map) { background: #f4f5f2; }
+  body:has(.rm-base) { background: #838894; }
 }
 a,
 button,
@@ -198,8 +208,8 @@ a:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 108px;
-  padding: max(58px, var(--safe-top)) 24px 0 18px;
+  height: calc(var(--screen-top) + 68px);
+  padding: calc(var(--screen-top) + 18px) 24px 0 18px;
   flex: none;
   h1 {
     flex: 1;

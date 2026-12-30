@@ -59,7 +59,7 @@ it("검색어가 있어야 패널을 열고 빈 화면에 별도 버튼을 노�
 const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion") }));
   vi.mocked(drawMapTile).mockClear();
   vi.resetModules();
   mockLocation();

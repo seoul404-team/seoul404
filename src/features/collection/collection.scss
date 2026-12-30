@@ -16,7 +16,7 @@
   }
 }
 .rm-collection {
-  padding-block: 62px 115px;
+  padding-block: calc(var(--screen-top) + 22px) 115px;
   .rm-chips {
     gap: $space-button;
     margin: 14px 0 18px;
