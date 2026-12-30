@@ -1,7 +1,8 @@
+import { recoveringScreen } from "../../shared/navigation/recovery";
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { deferred, ScreenLoadError } from "../../shared/navigation/screen";
-import { hasNewBuild, recoveringScreen } from "./RouteError";
+import { hasNewBuild } from "./RouteError";
 
 afterEach(() => {
   document.head.replaceChildren();
