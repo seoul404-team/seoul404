@@ -9,15 +9,16 @@ import { useGameStore } from "../../progress";
 import { lastSounds, restoredSounds, skipSounds, stampSounds } from "../data/sounds";
 import { useSounds } from "../hooks/useSounds";
 import { useStampTime } from "../hooks/useStampTime";
+import { parseChapterId } from "../model/chapterId";
 import { beats, finale } from "../model/stampBoard";
 import { StampBoard } from "../ui/StampBoard";
 
 export function ChapterClear() {
-  const c = Number(useParams().chapterId);
+  const c = parseChapterId(useParams().chapterId);
   const { state: from } = useLocation();
   const goBack = useBack(paths.gameList);
   const { state, stamps, completed, cleared } = useGameStore();
-  const won = stamps.includes(c);
+  const won = c !== undefined && stamps.includes(c);
   const latest = state.runs.find((r) => r.first && r.stars);
   // 카드 화면에서 "스탬프 받기"로 왔을 때만 새로 찍는다. 게임 목록에서 다시 보면 완성된 기판만 보여준다.
   const fresh = !!from?.stamped && won && !!latest?.chapterClear && games.some((g) => g.code === latest.code && g.chapter === c);
@@ -27,7 +28,7 @@ export function ChapterClear() {
   const [skipped, setSkipped] = useState(!moving);
   const sounds = last ? (skipped ? restoredSounds : lastSounds) : skipped ? skipSounds : stampSounds;
   useSounds(fresh && state.sound ? sounds : undefined);
-  if (!chapters[c - 1]) return <Missing />;
+  if (c === undefined) return <Missing />;
   const { t, area: areaName, lang, back } = gameCopy(state.language);
   const area = areaName(c);
   const hit = time - beats.hit;

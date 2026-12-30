@@ -88,7 +88,8 @@ export function ComicStrip({ chapter, language: stored, sound, lastHint, onDone 
   const comic = comics[chapter - 1];
   const language = languageKey(stored);
   const { lang } = common[language];
-  const t = (id: keyof typeof comicCopy) => comicCopy[id][languages.indexOf(language)];
+  const at = languages.indexOf(language);
+  const t = (id: keyof typeof comicCopy) => comicCopy[id][at];
   const [panel, setPanel] = useState(0);
   const [auto, setAuto] = useState(savedAuto);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -139,14 +140,14 @@ export function ComicStrip({ chapter, language: stored, sound, lastHint, onDone 
     <div
       className="st-comic"
       role="dialog"
-      aria-label="컷씬"
+      aria-label={t("label")}
       onKeyDown={closeOnEscape(onDone)}
     >
       <button
         type="button"
         className="st-page"
         ref={page}
-        aria-label={`${comic.alt}. ${panel + 1} / ${comic.panels}`}
+        aria-label={`${comic.alt[at]} ${panel + 1} / ${comic.panels}`}
         onClick={() => {
           // 두 번 눌러 칸이 한꺼번에 넘어가는 것을 막는다.
           if (performance.now() - entered.current[panel] < 320) return;

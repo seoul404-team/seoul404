@@ -95,6 +95,29 @@ it.each([true, false])("게임 내 나가기로 선택한 지점에 복귀하고
   }
   fireEvent.click(await screen.findByRole("button", { name: "시작하기" }));
   const frame = await screen.findByTitle<HTMLIFrameElement>("1-2 미니게임");
+  const entry = router.state.location.state;
+  const send = (type: string, origin = "null", source = frame.contentWindow, code = "1-2") => {
+    window.dispatchEvent(new MessageEvent("message", { source, origin, data: { type, code } }));
+  };
+  act(() => {
+    send("arcade:controls");
+    send("arcade:guided");
+    send("arcade:playing", "https://example.com");
+    send("arcade:playing", "null", null);
+    send("arcade:playing", "null", frame.contentWindow, "1-1");
+  });
+  expect(router.state.location.pathname).toBe(href.tutorial("1-2"));
+  expect(saved().guided).toContain("1-2");
+  const documentBefore = frame.srcdoc;
+  act(() => send("arcade:playing"));
+  await waitFor(() => expect(router.state.location.pathname).toBe(href.play("1-2")));
+  expect(router.state.historyAction).toBe("REPLACE");
+  expect(router.state.location.state).toEqual(entry);
+  expect(screen.getByTitle("1-2 미니게임")).toBe(frame);
+  expect(frame.srcdoc).toBe(documentBefore);
+  const key = router.state.location.key;
+  act(() => send("arcade:playing"));
+  expect(router.state.location.key).toBe(key);
   act(() => {
     window.dispatchEvent(new MessageEvent("message", {
       source: frame.contentWindow, origin: "null", data: { type: "arcade:exit", code: "1-2" },

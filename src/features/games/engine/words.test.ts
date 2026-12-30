@@ -48,3 +48,14 @@ it("번역에는 한국어가 남지 않고 끼워 넣는 자리가 맞는다", 
         for (const [, n] of text.matchAll(/\{(\d)\}/g)) expect(Number(n), key).toBeLessThan(slots);
       }
 });
+
+it("끝없는 남산의 회차, 탈것, 남은 하트 수를 번역에도 표시한다", () => {
+  for (const index of [1, 2, 3]) {
+    const words = stageWords("1-1", index);
+    for (const key of ["케이블카", "로켓"]) expect(words[key]).toBeTruthy();
+    for (const key of ["{} · {}회차", "{} 출동!", "{} 구조! 하트 {}개 남음"]) {
+      const slots = key.split("{}").length - 1;
+      for (let n = 0; n < slots; n++) expect(words[key], key).toContain(`{${n}}`);
+    }
+  }
+});
