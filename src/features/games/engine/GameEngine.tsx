@@ -1,5 +1,6 @@
 import { KeyboardGuide, validControls, type Controls } from "./KeyboardGuide";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { reloadScreen } from "../../../shared/navigation/recovery";
 import { ScreenLoadError } from "../../../shared/navigation/screen";
 import { useLanguage } from "../../progress";
 import { gameCopy } from "../data/copy";
@@ -75,7 +76,7 @@ function Stage({
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState("");
   const [loadError, setLoadError] = useState<ScreenLoadError>();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"game" | "offline-game" | "offline-load">();
   const [ready, setReady] = useState(false);
   const [controls, setControls] = useState<Controls>();
   const exit = useEffectEvent(onExit);
@@ -91,9 +92,9 @@ function Stage({
 
   useEffect(() => {
     let closed = false;
-    const fail = () => {
+    const fail = (reason: NonNullable<typeof failure> = navigator.onLine ? "game" : "offline-game") => {
       if (!closed) {
-        setFailed(true);
+        setFailure(reason);
         failing();
       }
       closed = true;
@@ -142,7 +143,7 @@ function Stage({
       }, (error) => {
         if (closed) return;
         // 스테이지 파일도 배포마다 바뀐다. 실행 중 오류와 오프라인 안내는 게임에서 처리한다.
-        if (navigator.onLine === false) return fail();
+        if (navigator.onLine === false) return fail("offline-load");
         setLoadError(new ScreenLoadError(error, startedAt));
       });
     return () => {
@@ -168,20 +169,25 @@ function Stage({
     const observer = new ResizeObserver(() => sizeStage(el));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [html, failed]);
+  }, [html, failure]);
 
   const { t, lang } = gameCopy(initial.language);
   if (loadError) throw loadError;
-  if (failed && navigator.onLine === false)
+  if (failure === "offline-load" || failure === "offline-game")
     return (
       <section className="ga-offline" lang={lang} role="alert">
         <img src="/v8/confirmed/offline.webp" alt="" />
         <h1>{t("offline")}</h1>
         <p>{t("offlineHint")}</p>
-        <button className="v-btn" type="button" onClick={onRetry}>{t("retry")}</button>
+        <button className="v-btn" type="button" onClick={() => {
+          if (!navigator.onLine) return;
+          // WebKit은 같은 문서에서 실패한 import를 다시 요청하지 않을 수 있다.
+          if (failure === "offline-load") reloadScreen(false);
+          else onRetry();
+        }}>{t("retry")}</button>
       </section>
     );
-  if (failed)
+  if (failure)
     return (
       <section lang={lang} role="alert">
         <p>{t("failed")}</p>

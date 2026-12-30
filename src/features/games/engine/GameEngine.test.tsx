@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { act, render, screen, cleanup } from "@testing-library/react";
+import { act, render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { expect, it, afterEach, vi } from "vitest";
 import { games } from "../data/games";
+import * as documentLoader from "./stageDocument";
+import * as recovery from "../../../shared/navigation/recovery";
 import { GameEngine } from "./GameEngine";
 import { stageDocument } from "./stageDocument";
 
@@ -216,4 +218,24 @@ it("안내를 다 보면 바깥에 알리고, 본 기록이 바뀌어도 하던 
   await act(() => new Promise((done) => setTimeout(done, 50)));
   expect(screen.getByTitle<HTMLIFrameElement>("1-1 미니게임")).toBe(frame);
   expect(frame.srcdoc).toBe(doc);
+});
+
+it("오프라인에서 스테이지 로딩이 실패하면 연결 복구 후 첫 재시도로 문서를 다시 연다", async () => {
+  const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const load = vi.spyOn(documentLoader, "stageDocument").mockRejectedValueOnce(new Error("offline"));
+  const reload = vi.spyOn(recovery, "reloadScreen").mockReturnValue(true);
+  const finish = vi.fn();
+  try {
+    render(<GameEngine code="1-1" onExit={vi.fn()} onFinish={finish} />);
+    const retry = await screen.findByRole("button", { name: "다시 시도" });
+    fireEvent.click(retry);
+    expect(reload).not.toHaveBeenCalled();
+    online.mockReturnValue(true);
+    fireEvent.click(retry);
+    expect(reload).toHaveBeenCalledExactlyOnceWith(false);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(finish).not.toHaveBeenCalled();
+  } finally {
+    vi.restoreAllMocks();
+  }
 });

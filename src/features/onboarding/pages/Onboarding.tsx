@@ -31,7 +31,6 @@ function prepareAccountFonts(copy: ReturnType<typeof welcomeCopy>) {
   return Promise.allSettled([
     document.fonts.load("700 20px Paperlogy", copy.guest),
     document.fonts.load("500 16px Paperlogy", providers),
-    document.fonts.load("400 12px Paperlogy", copy.transfer),
   ]);
 }
 
@@ -101,7 +100,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     },
     [state.gift, state.onboarded, update],
   );
-  // 3188:16231의 네 버튼은 같은 선물 화면으로 이동하며 인증 상태를 변경하지 않습니다.
+  // 3188:16231의 네 버튼은 같은 선물 화면으로 이동한다. 소셜 버튼은 시연용이며 실제로 인증하지 않는다.
   function showGift() {
     const welcomeReturn = entry?.welcomeReturn;
     if (state.gift || state.onboarded) {
@@ -130,10 +129,9 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
         <div className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
           <header>
             <h1>{copy.welcome}</h1>
-            <p>{copy.transfer}</p>
           </header>
           <img src={stretch} alt="" />
-          <button className="v-btn" onClick={showGift}>
+          <button className="v-btn" onClick={() => { update({ linked: "" }); showGift(); }}>
             {copy.guest}
           </button>
           <div>{copy.or}</div>

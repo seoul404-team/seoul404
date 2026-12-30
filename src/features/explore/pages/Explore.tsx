@@ -59,7 +59,7 @@ function FilmMark({ seen }: { seen?: boolean }) {
 }
 
 export function Explore() {
-  const { state: request } = useLocation();
+  const { key, state: request } = useLocation();
   const { origin, next: discoveryOrigin, onReturnLink } = useDiscoveryHistory();
   const navigate = useNavigate();
   const { state, stars, next, openChapter, canPlay, cleared, completed } = useGameStore();
@@ -70,13 +70,21 @@ export function Explore() {
   const [selected, select] = useState(() =>
     requested && canPlay(requested.code) ? requested : current,
   );
-  const [panel, setPanel] = useState<"game" | { target: Game; fromPlace?: boolean } | null>(() => {
+  const [panel, setPanel] = useState<"game" | "ending" | { target: Game; fromPlace?: boolean } | null>(() => {
     if (requested && !canPlay(requested.code)) return { target: requested, fromPlace: !!request?.placeId };
     return request?.placeId || request?.gameId ? "game" : null;
   });
   const finished = completed === games.length;
-  const [endingHint, setEndingHint] = useState(false);
-  const focused = panel && panel !== "game" ? panel.target : selected;
+  const locked = typeof panel === "object" ? panel : null;
+  const focused = locked?.target ?? selected;
+  useEffect(() => {
+    if (!panel) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) setPanel(null);
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [panel]);
   // 동네의 첫 게임 앞에 처음 도착하면 대사를 한 번 자동으로 연다.
   const [story, setStory] = useState<{ kind: "talk" | "comic"; chapter: number } | null>(() => {
     const { chapter, code } = selected;
@@ -89,21 +97,29 @@ export function Explore() {
   const map = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const point = useRef<HTMLButtonElement>(null);
+  const endingPoint = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLElement>(null);
   const [time, setTime] = useState(savedTime);
   const night = isNight(time);
   const [zone, setZone] = useState(selected.chapter);
+  // 하위 화면에서 뒤로 오면 이 방문의 지도를 복원한다. 다른 곳에서 새로 연 지도는 자체 시작 지점을 쓴다.
+  function rememberView() {
+    if (map.current) window.history.replaceState({
+      ...window.history.state, exploreView: { key, top: map.current.scrollTop, zone },
+    }, "");
+  }
   // 맵을 보는 중에 "자유 모드"를 켜고 끄면 고른 게임도 열린 동네에 맞춘다.
   useLayoutEffect(() => {
+    if (finished && panel === "ending") setPanel(null);
     if (story && story.chapter > openChapter) setStory(null);
     if (selected.chapter > openChapter) {
       positioned.current = false;
       select(current);
       setPanel(null);
-    } else if (panel && panel !== "game" && panel.target.chapter <= openChapter) {
-      openGame(panel.target);
+    } else if (locked && locked.target.chapter <= openChapter) {
+      openGame(locked.target);
     }
-  }, [openChapter]);
+  }, [openChapter, finished]);
   useLayoutEffect(() => {
     function center() {
       const view = map.current;
@@ -125,8 +141,13 @@ export function Explore() {
       if (y < top || y > bottom)
         view.scrollTo?.({ top: view.scrollTop + y - (y < top ? top + 30 : bottom - 30), behavior: "smooth" });
     }
-    if (!positioned.current) center();
-    else if (panel) reveal();
+    const saved = window.history.state?.exploreView;
+    if (!positioned.current && map.current && saved?.key === key && Number.isFinite(saved.top)) {
+      map.current.scrollTop = saved.top;
+      setZone(saved.zone);
+      placeMarkers(map.current);
+    } else if (!positioned.current) center();
+    else if (panel && panel !== "ending") reveal();
     positioned.current = true;
     window.addEventListener("resize", center);
     return () => window.removeEventListener("resize", center);
@@ -140,28 +161,26 @@ export function Explore() {
       void navigate(paths.exploration, { replace: true, state: { code: game.code, discoveryOrigin: origin } });
   }
   return (
-    <section className="ga-explore" lang={lang} data-node-id={panel && panel !== "game" ? "3188:12409" : "3188:12355"}>
+    <section className="ga-explore" lang={lang} data-node-id={locked ? "3188:12409" : "3188:12355"}>
       <div
         className="ga-scroll"
         ref={map}
-        onClick={() => {
-          setPanel(null);
-          setEndingHint(false);
-        }}
+        onClick={() => setPanel(null)}
         onScroll={(e) => {
           const el = e.currentTarget;
           placeMarkers(el);
           if (!el.scrollHeight) return;
           // 다른 구간까지 탐색한 뒤 화면 밖 게임의 시작 버튼이 남지 않도록 한다.
-          if (panel === "game" && point.current) {
-            const top = point.current.offsetTop - el.scrollTop;
-            if (top + point.current.offsetHeight < 74 || top > el.clientHeight) setPanel(null);
+          const anchor = panel === "ending" ? endingPoint.current : point.current;
+          if (panel && anchor) {
+            const top = anchor.offsetTop - el.scrollTop;
+            if (top + anchor.offsetHeight < 74 || top > el.clientHeight) setPanel(null);
           }
           const y = ((el.scrollTop + el.clientHeight * 0.45) / el.scrollHeight) * 3600;
           // 고른 게임이 화면에 보이면 그 동네 이름을 유지한다.
           const spot = point.current ? point.current.offsetTop - el.scrollTop : -1;
           const bottom = el.clientHeight - (popup.current?.offsetHeight ?? 0) - 20;
-          setZone(panel && spot > 70 && spot < bottom ? focused.chapter : chapterAt(y));
+          setZone(panel && panel !== "ending" && spot > 70 && spot < bottom ? focused.chapter : chapterAt(y));
         }}
       >
         <div className="ga-land">
@@ -187,12 +206,11 @@ export function Explore() {
                   aria-label={title(g)}
                   ref={focused === g ? point : undefined}
                   aria-pressed={selected === g}
-                  aria-expanded={!!panel && focused === g}
+                  aria-expanded={!!panel && panel !== "ending" && focused === g}
                   aria-disabled={blocked}
                   style={mapPosition(g.code)}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setEndingHint(false);
                     if (blocked) {
                       setPanel({ target: g });
                       return;
@@ -231,7 +249,6 @@ export function Explore() {
                     onClick={(e) => {
                       e.stopPropagation();
                       setPanel(null);
-                      setEndingHint(false);
                       setStory({ kind, chapter });
                     }}
                   >
@@ -248,17 +265,17 @@ export function Explore() {
               <img src={filmFrames.open} alt="" />
               <FilmMark seen={state.films?.includes("intro")} />
             </button>
-            <button type="button" className="ga-film" style={filmSpots.ending} aria-disabled={!finished}
+            <button type="button" className="ga-film" style={filmSpots.ending} ref={endingPoint} aria-expanded={finished ? undefined : panel === "ending"} aria-disabled={!finished}
               aria-label={finished ? t("ending") : t("toEnding", games.length - completed)}
               data-new={(finished && !state.films?.includes("ending")) || undefined}
               onClick={(e) => {
                 if (finished) {
                   wakeSound();
+                  rememberView();
                   return navigate(paths.ending, { state: { fromMap: true } });
                 }
                 e.stopPropagation();
-                setPanel(null);
-                setEndingHint(true);
+                setPanel("ending");
               }}>
               <span>
                 <img className={finished ? "ga-wave" : undefined} src={`/v8/explore/film-${finished ? "ending" : "locked"}.webp`} alt="" />
@@ -281,7 +298,7 @@ export function Explore() {
           <Star size={24} alt={t("star")} />
           {stars} / {maxStars}
         </span>
-        <Link to={paths.gameList} state={{ chapter: focused.chapter, discoveryOrigin }} aria-label={t("openList")}>
+        <Link to={paths.gameList} onClick={rememberView} state={{ chapter: zone, discoveryOrigin }} aria-label={t("openList")}>
           <img src="/v8/map-list.svg" alt="" />
         </Link>
       </header>
@@ -297,20 +314,17 @@ export function Explore() {
           {times[time]}
         </button>
       </div>
-      {endingHint && !finished && (
+      {panel === "ending" && !finished && (
         <article className="ga-popup" ref={popup}>
           <p role="status" className="ga-lock-notice">
             <LineIcon name="lock" size={16} />
             <strong>{t("endingLocked", games.length)}</strong>
           </p>
-          <button className="v-btn" onClick={() => {
-            setEndingHint(false);
-            openGame(current);
-          }}>{t("current")}</button>
+          <button className="v-btn" onClick={() => openGame(current)}>{t("current")}</button>
         </article>
       )}
-      {!panel && !(endingHint && !finished) && (
-        <Link className="ga-book" to={paths.collection} aria-label={t("book")}>
+      {!panel && (
+        <Link className="ga-book" onClick={rememberView} to={paths.collection} aria-label={t("book")}>
           <span>
             {t("book")}
             <Star size={38} />
@@ -318,9 +332,9 @@ export function Explore() {
           <i aria-hidden="true" onAnimationEnd={twinkleLater}><b /><b /><b /></i>
         </Link>
       )}
-      {panel && panel !== "game" && (
+      {locked && (
         <article className="ga-popup" ref={popup}>
-          <LockNotice {...panel} />
+          <LockNotice {...locked} />
           <button className="v-btn" onClick={() => openGame(current)}>{t("current")}</button>
         </article>
       )}

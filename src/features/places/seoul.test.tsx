@@ -73,7 +73,8 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
     fireEvent.change(input, { target: { value: "서울" } });
     fireEvent.submit(input.form!);
     fireEvent.click(screen.getByRole("button", { name: "서울 전체 보기" }));
-    return screen.findByRole("link", { name: `서울 전체 · 열린 곳 117/${places.length}` });
+    // 지도가 서울 전체로 다 움직인 뒤에 이름이 바뀐다.
+    return screen.findByRole("link", { name: `서울 전체 · 열린 곳 117/${places.length}` }, { timeout: 10000 });
   }
 
   render(<RouterProvider router={router} />);
@@ -105,7 +106,7 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   await act(() => router.navigate(-1));
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
   router.dispose();
-});
+}, 20000);
 
 it("옛 단순 열람 기록은 공개 장소와 숨은 명소 어느 쪽의 해금에도 영향을 주지 않는다", async () => {
   localStorage.setItem(

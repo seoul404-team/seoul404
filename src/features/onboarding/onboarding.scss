@@ -162,7 +162,7 @@ $line: #d1d1d4;
   }
   > img {
     position: absolute;
-    left: 169px;
+    left: calc(50% - 48px);
     top: 329px;
     display: block;
     width: 96px;
@@ -201,8 +201,8 @@ $line: #d1d1d4;
   .pr-social {
     position: absolute;
     top: 594px;
-    left: 28px;
-    right: 30px;
+    left: 26px;
+    right: 26px;
     margin: 0;
     padding: 0;
     gap: 8px;

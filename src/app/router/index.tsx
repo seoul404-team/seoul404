@@ -1,8 +1,9 @@
+import { recoveringScreen } from "../../shared/navigation/recovery";
 import { useState } from "react";
 import { createBrowserRouter, Navigate, useLocation, useMatches, type RouteObject } from "react-router";
 import { paths } from "../../shared/navigation/paths";
 import { useGameStore } from "../../features/progress";
-import { recoveringScreen, RouteError } from "./RouteError";
+import { RouteError } from "./RouteError";
 import { NotFound } from "./NotFound";
 import { Shell } from "../layouts/Shell";
 import { onboardingRoutes } from "../../features/onboarding/routes";
