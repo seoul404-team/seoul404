@@ -31,6 +31,40 @@ async function openEditor(newRoom = false) {
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
 
+it("장소 필터에서 해금 조건을 확인하고 획득한 액자를 물건과 함께 저장한다", async () => {
+  const router = await openEditor();
+  click("기념품");
+  expect(screen.getByText("기념품 · 31")).toBeTruthy();
+  click("장소");
+  expect(screen.getByText("기념품 · 15")).toBeTruthy();
+  click("서울함공원");
+  expect(screen.getByText(/2-3 한강 드론쇼/)).toBeTruthy();
+  click("목록으로");
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ best: { "1-2": 1, "5-2": 3 } }));
+  click("보유만");
+  expect(screen.getByText("기념품 · 2")).toBeTruthy();
+  expect(button("뜰안")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "서울함공원" })).toBeNull();
+  click("다산성곽길");
+  const frame = button("배치한 다산성곽길");
+  expect(frame.querySelector("img")?.getAttribute("src")).toBeTruthy();
+  fireEvent.click(frame);
+  expect(screen.queryByRole("button", { name: "돌리기" })).toBeNull();
+  expect(button("빼기")).toBeTruthy();
+  expect(button("정보")).toBeTruthy();
+  fireEvent.keyDown(frame, { key: "ArrowRight" });
+  click("물건");
+  click("돈까스 접시");
+  click("저장");
+  await screen.findByRole("link", { name: "꾸미기" });
+  const saved = load();
+  expect(saved.equipped).toEqual(["다산성곽길", "돈까스 접시"]);
+  expect(saved.room?.props["다산성곽길"]).toBeTruthy();
+  expect(button("배치한 다산성곽길")).toBeTruthy();
+  router.dispose();
+});
+
 it("처음 꾸밀 때 지구의 밤을 보여 주고 저장 전에는 기록을 바꾸지 않는다", async () => {
   const router = await openEditor(true);
   const position = (name: string) => {
@@ -320,7 +354,12 @@ it("끌었다가 돌아오거나 짧게 탭해도 배치와 위치가 유지되�
   fireEvent.click(beanbag);
   expect(beanbag.parentElement?.style.left).toBe(initialX);
   expect(screen.getByText("꾸민 물건 1개")).toBeTruthy();
-  expect(button("돌리기")).toBeTruthy();
+  for (const label of ["돌리기", "빼기", "정보"]) {
+    const action = button(label);
+    expect(action.textContent).toBe("");
+    expect(action.title).toBe(label);
+    expect(action.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+  }
   click("빼기");
   expect(screen.getByText("꾸민 물건 0개")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "빼기" })).toBeNull();
