@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { verifyPhoto } from "../netlify/media/release.mjs";
+import { addPhotoLimits } from "./place-photo-limits.mjs";
 
 const requireOptimized = process.argv.includes("--optimized");
 const origin = "https://seoul404.arcademy.workers.dev";
@@ -80,9 +81,7 @@ for (const [id, place] of catalog) {
     failures.push(id + " — 정적 사진 목록 불일치");
     continue;
   }
-  files.set(photo.hero, 960);
-  files.set(photo.sheet, 640);
-  for (const name of photo.gallery) files.set(name, 640);
+  addPhotoLimits(files, place, photo);
 }
 await inspect(files, async (name, cap) => {
   const response = await media("/media/static/" + name);
