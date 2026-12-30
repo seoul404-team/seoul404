@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import { verifyPhoto } from "../netlify/media/release.mjs";
 
 const requireOptimized = process.argv.includes("--optimized");
 const origin = "https://seoul404.netlify.app";
@@ -71,43 +72,25 @@ await inspect(new Map(extraRows.map(row => [row.object_path, row.place_id])), as
   decoded++;
 });
 
-const manifest = await (await media("/media/versions")).json();
-let covers = 0;
-let sheets = 0;
-await inspect(catalog, async (id, place) => {
-  if (place.unlock_game_code !== null) return;
-  for (const variant of ["hero", "sheet"]) {
-    const response = await media("/media/" + variant + "/" + id);
-    if (response.headers.get("x-photo-tag") !== manifest.tags[id]) throw Error(variant + " 버전 불일치");
-    await decode(Buffer.from(await response.arrayBuffer()), variant === "hero" ? 960 : 640);
-    if (variant === "hero") covers++;
-    else sheets++;
-  }
-});
-const published = new Set();
-await inspect(new Map(Object.entries(manifest.packs)), async (key, pack) => {
-  if (!pack.url.startsWith("/media/pack/") || new URL(pack.url, origin).origin !== origin)
-    throw Error("잘못된 묶음 경로");
-  const bytes = Buffer.from(await (await media(pack.url)).arrayBuffer());
-  let offset = 0;
-  for (const [id, size] of Object.entries(pack.sizes)) {
-    if (!Number.isSafeInteger(size) || size <= 0 || offset + size > bytes.length)
-      throw Error(id + " 묶음 크기 오류");
-    try { await decode(bytes.subarray(offset, offset + size)); }
-    catch { failures.push(id + " — 배포 사진 디코딩 실패"); }
-    if (published.has(id)) failures.push(id + " — 중복 배포");
-    published.add(id);
-    if (catalog.get(id)?.unlock_game_code !== null) failures.push(id + " — 공개 묶음 대상 밖");
-    offset += size;
-  }
-  if (offset !== bytes.length) throw Error(key + " 묶음 크기 불일치");
-});
+const manifest = JSON.parse(readFileSync(".static/manifest.json", "utf8"));
+const files = new Map();
 for (const [id, place] of catalog) {
-  if (!manifest.tags[id] || manifest.tags[id] !== tags.get(paths.get(id)))
-    failures.push(id + " — Storage와 운영 버전 불일치");
-  if (place.unlock_game_code === null && !published.has(id)) failures.push(id + " — 공개 묶음 누락");
+  const photo = manifest.photos[id];
+  if (!photo || photo.gallery.length !== extraRows.filter(row => row.place_id === id).length) {
+    failures.push(id + " — 정적 사진 목록 불일치");
+    continue;
+  }
+  files.set(photo.hero, 960);
+  files.set(photo.sheet, 640);
+  for (const name of photo.gallery) files.set(name, 640);
 }
-console.log(`장소 ${catalog.size}곳, DB 등록 ${count}건, Storage 디코딩 ${decoded}장, 운영 상세 ${covers}장·시트 ${sheets}장·공개 묶음 ${published.size}장, 오류 ${failures.length}건`);
+await inspect(files, async (name, cap) => {
+  const response = await media("/media/static/" + name);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  verifyPhoto(name, bytes);
+  await decode(bytes, cap);
+});
+console.log(`장소 ${catalog.size}곳, DB 등록 ${count}건, Storage 디코딩 ${decoded}장, 정적 파일 ${files.size}개, 오류 ${failures.length}건`);
 if (failures.length) {
   failures.forEach(message => console.error(message));
   process.exitCode = 1;

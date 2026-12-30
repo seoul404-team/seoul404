@@ -20,3 +20,6 @@ coverage/
 place-coordinates.csv
 /supabase/migrations/20261223113000_v52_place_map.sql
 src/shared/fonts/.cache/
+
+# Local Netlify folder
+.netlify

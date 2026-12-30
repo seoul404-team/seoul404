@@ -12,6 +12,7 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "prepare:static": "node --env-file-if-exists=.env.local scripts/prepare-static.mjs",
+    "pack:static": "node scripts/pack-static.mjs",
     "build:static": "npm run typecheck && node scripts/build-static.mjs",
     "preview:static": "vite preview --mode static --outDir dist-static",
     "photos:manage": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.photos.local scripts/manage-place-photos.mjs"

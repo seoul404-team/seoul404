@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { verifyPhoto } from "../netlify/media/release.mjs";
 import { appendFile, readFile, writeFile, mkdir } from "node:fs/promises";
 import { build } from "vite";
 import { storageKey } from "../src/features/progress/storage/key.ts";
@@ -38,8 +38,7 @@ await mkdir(target, { recursive: true });
 for (const name of files) {
   if (!/^[a-f0-9]{24}\.webp$/.test(name)) throw Error("잘못된 사진 경로");
   const bytes = await readFile(".static/media/" + name);
-  if (createHash("sha256").update(bytes).digest("hex").slice(0, 24) + ".webp" !== name)
-    throw Error("사진 내용 불일치 " + name);
+  verifyPhoto(name, bytes);
   await writeFile(target + "/" + name, bytes);
 }
 console.log("정적 사진", files.size, "개 검증 완료");
