@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { gameCopy, games } from "../src/features/games";
@@ -80,6 +80,36 @@ it.each(["English", "日本語", "中文"])("%s: 동네 대사에 한국어가 �
     expect(done).toHaveBeenCalledOnce();
     cleanup();
   });
+});
+
+it.each([
+  { language: "한국어", label: "컷씬", scenes: ["남산", "드론", "도서관", "숲", "청계천"] },
+  { language: "English", label: "Comic", scenes: ["Namsan", "drone", "Library", "forest", "Cheonggyecheon"] },
+  { language: "日本語", label: "マンガ", scenes: ["南山", "ドローン", "図書館", "森", "清渓川"] },
+  { language: "中文", label: "漫画", scenes: ["南山", "无人机", "图书馆", "森林", "清溪川"] },
+])("$language: 모든 챕터에서 컷씬 이름과 설명, 현재 칸 번호를 읽을 수 있다", async ({ language, label, scenes }) => {
+  const { ComicStrip } = await import("../src/features/story");
+  const now = vi.spyOn(performance, "now");
+  try {
+    for (const [i, scene] of scenes.entries()) {
+      const panels = i === 4 ? 3 : 4;
+      const done = vi.fn();
+      now.mockReturnValue(0);
+      const view = render(<ComicStrip chapter={i + 1} language={language} sound={false} lastHint="back" onDone={done} />);
+      expect(screen.getByRole("dialog", { name: label })).toBeTruthy();
+      for (let panel = 1; panel <= panels; panel++) {
+        const name = new RegExp(`${scene}.* ${panel} / ${panels}$`);
+        const page = screen.getByRole("button", { name });
+        if (language !== "한국어") expect(texts()).toEqual([]);
+        now.mockReturnValue(panel * 1000);
+        fireEvent.click(page);
+      }
+      expect(done).toHaveBeenCalledOnce();
+      view.unmount();
+    }
+  } finally {
+    now.mockRestore();
+  }
 });
 
 it.each(["English", "日本語", "中文"])("%s: 컷씬 아래 안내와 자동 버튼에 한국어가 남지 않는다", async (language) => {
