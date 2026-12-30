@@ -10,10 +10,10 @@ const text = {
   view: ["보기 모드", "View mode", "表示モード", "查看模式"],
   free: ["자유 모드", "Free mode", "フリーモード", "自由模式"],
   explore: ["탐사 모드", "Explore mode", "探査モード", "探索模式"],
-  freeHint: ["게임부터 아이템까지 다 열렸어요.", "All games and items are open.", "ゲームもアイテムもすべて開放中です。", "所有游戏和物品均已解锁。"],
-  freeOff: ["끄면 내 기록으로 돌아가요.", "Turn it off to return to your progress.", "オフにすると自分の記録に戻ります。", "关闭后恢复你的进度。"],
-  exploreHint: ["게임을 깰 때마다 새로운 게 열려요.", "Clear games to unlock new things.", "ゲームをクリアするたびに新しいものが開放されます。", "每通关一个游戏都会解锁新内容。"],
-  exploreOn: ["켜면 전부 볼 수 있어요.", "Turn it on to see everything.", "オンにするとすべて見られます。", "开启后可查看全部内容。"],
+  freeHint: ["게임부터 아이템까지 다 열렸어요.", "All games and items are open.", "ゲームもアイテムも全開放。", "所有游戏和物品均已解锁。"],
+  freeOff: ["끄면 내 기록으로 돌아가요.", "Turn it off to return to your progress.", "オフで元の記録に戻ります。", "关闭后恢复你的进度。"],
+  exploreHint: ["게임을 깰 때마다 새로운 게 열려요.", "Clear games to unlock new things.", "クリアごとに新要素を解放。", "每次通关都会解锁新内容。"],
+  exploreOn: ["켜면 전부 볼 수 있어요.", "Turn it on to see everything.", "オンですべて見られます。", "开启后可查看全部内容。"],
 } as const;
 
 // 앱 화면 틀 안에는 자리가 없으므로 body에 붙여 바깥 오른쪽 위 여백에 놓는다.
