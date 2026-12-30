@@ -23,3 +23,5 @@ src/shared/fonts/.cache/
 
 # Local Netlify folder
 .netlify
+.wrangler/
+.dev.vars*
