@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { createBrowserRouter, matchRoutes, Navigate, useLocation, useMatches, type RouteObject } from "react-router";
+import { createBrowserRouter, Navigate, useLocation, useMatches, type RouteObject } from "react-router";
 import { paths } from "../../shared/navigation/paths";
-import { resetVisitPreferences, useGameStore } from "../../features/progress";
+import { useGameStore } from "../../features/progress";
 import { recoveringScreen, RouteError } from "./RouteError";
 import { NotFound } from "./NotFound";
 import { Shell } from "../layouts/Shell";
@@ -74,12 +74,5 @@ export function createSeoulRouter() {
     : navigation?.type === "back_forward" ? "back_forward" : "navigate";
   const recoveredKey = recovered ? window.history.state?.key ?? "default" : undefined;
   const routes = createSeoulRoutes(() => <BrowserEntry mode={mode} />, recoveredKey);
-  // 첫 화면에서 이전 선택이 잠깐 보이지 않도록 라우터를 열기 전에 한 번만 초기화한다.
-  if (!recovered && mode !== "back_forward") {
-    const route = matchRoutes(routes, window.location.pathname)?.at(-1)?.route.id;
-    if (route !== "notFound" && (mode !== "navigate" || route === "onboarding")) {
-      resetVisitPreferences();
-    }
-  }
   return createBrowserRouter(routes);
 }

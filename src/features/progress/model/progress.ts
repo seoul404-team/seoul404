@@ -2,8 +2,6 @@ import { guestName } from "./guestName";
 import { chapters, gameByCode, games, type Game } from "../../games";
 import { type Outcome, type Run, type State } from "./types";
 
-export const defaultPreferences = { language: "한국어", country: "" };
-
 export function initialState(nickname = guestName()): State {
   return {
     viewedChapters: [],
@@ -15,7 +13,8 @@ export function initialState(nickname = guestName()): State {
     saveGroups: [],
     nickname,
     color: 0,
-    ...defaultPreferences,
+    language: "한국어",
+    country: "",
     sound: true,
     location: false,
     linked: "",
