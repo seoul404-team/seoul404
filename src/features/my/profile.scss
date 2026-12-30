@@ -79,12 +79,20 @@ $line: #d1d1d4;
   }
   > div {
     min-width: 0;
-    position: relative;
-    top: 11px;
   }
   small {
+    display: block;
     font-size: 12px;
     color: #d1d1d4;
+  }
+  .pr-login {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+    color: white;
+    // 검은 애플 로고도 어두운 카드에서 보이게 흰 바탕을 깐다.
+    img { flex: none; width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: white; }
   }
   strong {
     display: block;

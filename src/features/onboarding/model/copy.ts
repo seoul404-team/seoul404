@@ -11,7 +11,6 @@ type Copy = {
   confirm: string;
   arrival: string;
   welcome: string;
-  transfer: string;
   guest: string;
   or: string;
   providers: [string, string, string];
@@ -34,7 +33,6 @@ const copy: Record<(typeof languages)[number], Copy> = {
     confirm: "이 언어로 할래요",
     arrival: "서울에 도착한 포포",
     welcome: "가입 없이\n바로 시작할까냥?",
-    transfer: "기록은 나중에 마이 › 계정 연결에서 옮길 수 있어요",
     guest: "게스트로 시작하기",
     or: "또는",
     providers: ["카카오로 계속하기", "구글로 계속하기", "애플로 계속하기"],
@@ -60,7 +58,6 @@ const copy: Record<(typeof languages)[number], Copy> = {
     confirm: "Use English",
     arrival: "Popo arrives in Seoul",
     welcome: "Ready to play\nas a guest?",
-    transfer: "You can transfer your progress later in MY › Link account.",
     guest: "Continue as guest",
     or: "or",
     providers: ["Continue with Kakao", "Continue with Google", "Continue with Apple"],
@@ -86,7 +83,6 @@ const copy: Record<(typeof languages)[number], Copy> = {
     confirm: "日本語で始める",
     arrival: "ソウルに着いたポポ",
     welcome: "登録なしで\n始めるかにゃ？",
-    transfer: "記録はあとでマイ › アカウント連携から移行できます",
     guest: "ゲストで始める",
     or: "または",
     providers: ["カカオで続ける", "Googleで続ける", "Appleで続ける"],
@@ -112,7 +108,6 @@ const copy: Record<(typeof languages)[number], Copy> = {
     confirm: "使用中文",
     arrival: "波波抵达首尔",
     welcome: "无需注册，\n现在开始喵？",
-    transfer: "稍后可在「我的 › 关联账号」中转移记录",
     guest: "以游客身份开始",
     or: "或",
     providers: ["使用 Kakao 继续", "使用 Google 继续", "使用 Apple 继续"],

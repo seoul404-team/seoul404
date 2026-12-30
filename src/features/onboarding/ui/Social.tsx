@@ -12,12 +12,16 @@ const providers = [
 ] as const;
 
 export function Social({ onContinue }: { onContinue: () => void }) {
-  const { state } = useGameStore();
+  const { state, update } = useGameStore();
   const copy = welcomeCopy(state.language);
   return (
     <section className="pr-social" lang={copy.lang}>
       {providers.map(({ name, icon }, index) => (
-        <button key={name} className="v-btn light" onClick={onContinue}>
+        <button key={name} className="v-btn light" onClick={() => {
+          // 실제 인증 없이 고른 서비스만 기억해 MY에 표시한다.
+          update({ linked: name });
+          onContinue();
+        }}>
           <img width="20" height="20" alt="" src={icon} />
           {copy.providers[index]}
         </button>

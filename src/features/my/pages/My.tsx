@@ -15,7 +15,7 @@ import { Switch } from "../ui/Switch";
 
 // 첫 진입과 긴급 연락처 직행 모두 같은 원화를 추가 요청 없이 표시한다.
 const myArt = import.meta.glob<string>([
-  "/public/v8/profile/{CallPhone,Mark,Flag,Globe,Sound,Pin,Star}.svg",
+  "/public/v8/profile/{CallPhone,Mark,Flag,Globe,Sound,Pin,Star,Kakao,Google,Apple}.svg",
   "/public/v8/{stamp,empty}-*.webp",
 ], { eager: true, query: "?inline", import: "default" });
 
@@ -25,6 +25,8 @@ export function My({ emergency = false }: { emergency?: boolean }) {
   const { saved } = useTravel({ refresh: state.saved.length > 0 });
   const savedCount = new Set(state.saved.filter(saved)).size;
   const landed = landing(state.trip?.start);
+  const provider = (["Kakao", "Google", "Apple"] as const).find(name => name === state.linked);
+  const signedIn = provider && t.signedIn[provider];
   const rows = [
     ["CallPhone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"],
     ["Mark", t.saved, paths.saved, t.count(savedCount)],
@@ -40,11 +42,14 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <header>
           <h1>{t.my}</h1>
         </header>
-        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={`${displayNickname(state)} · ${t.profile} · ${t.color}`}>
+        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={[displayNickname(state), signedIn, t.profile, t.color].filter(Boolean).join(" · ")}>
           <Avatar color={state.color} background={state.background}>
             <EditIcon />
           </Avatar>
           <div>
+            {provider && <small className="pr-login">
+              <img src={myArt[`/public/v8/profile/${provider}.svg`]} alt="" />{signedIn}
+            </small>}
             <strong>{displayNickname(state)}</strong>
             <small>{landed ? `${t.landed} ${landed.date}` : t.setLanding}</small>
           </div>
