@@ -73,6 +73,22 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   router.dispose();
 });
 
+it.each(["01", "1.0", "1e0", "0x1", "+1", "%201", "0", "6"])("잘못된 챕터 %s로는 도장과 컷씬을 열 수 없다", async (id) => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish } = await import("../src/features/progress");
+  for (const game of games.filter((game) => game.chapter === 1)) {
+    finish(game, game.code, { stars: 1, score: 500, unit: "점" });
+  }
+  for (const page of ["clear", "comic"]) {
+    const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [`/chapters/${id}/${page}`] });
+    const view = render(<RouterProvider router={router} />);
+    await screen.findByRole("heading", { name: "해당 정보를 찾을 수 없어요" });
+    expect(screen.getByRole("link").getAttribute("href")).toBe(paths.discover);
+    view.unmount();
+    router.dispose();
+  }
+});
+
 it("획득하지 않은 스탬프에는 컨페티를 표시하지 않는다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.chapterClear("1")] });
