@@ -27,6 +27,7 @@
   // 일본어와 중국어는 바깥 앱과 같은 글꼴을 stageDocument.ts가 GameLang으로 넣어 준다.
   const CJK = /^(ja|zh)/.test(options.lang || "");
   let posted = false;
+  let startedPlaying = false;
   // 바깥 소개 글이 위에 떠 있는 동안은 배경만 그리고 기다린다.
   let holding = !!options.hold;
   function report(type, result = {}) {
@@ -1115,6 +1116,10 @@
     }
     skipArm = false;
     mode = "play";
+    if (!startedPlaying) {
+      startedPlaying = true;
+      parent.postMessage({ type: "arcade:playing", code: options.code }, options.parentOrigin);
+    }
     $("over").hidden = true;
     $("stage").inert = $("pad").inert = false;
     BGM.start(G);

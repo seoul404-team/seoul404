@@ -30,6 +30,7 @@ type GameEngineProps = {
   showTutorial?: boolean;
   // 안내를 끝까지 봤거나 건너뛰었을 때 부른다.
   onGuided?: () => void;
+  onPlaying?: () => void;
 };
 
 function validResult(value: Result) {
@@ -71,6 +72,7 @@ function Stage({
   sound = true,
   showTutorial = true,
   onGuided,
+  onPlaying,
 }: GameEngineProps & { onRetry: () => void }) {
   const language = useLanguage();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -83,6 +85,7 @@ function Stage({
   const finish = useEffectEvent(onFinish);
   const failing = useEffectEvent(() => onFail?.());
   const guided = useEffectEvent(() => onGuided?.());
+  const playing = useEffectEvent(() => onPlaying?.());
   // 다른 탭의 설정이나 기록이 바뀌어도 이 판의 문서는 유지하고, 소리만 실시간으로 전달한다.
   const [initial] = useState(() => ({
     language, hold, showTutorial, sound,
@@ -92,6 +95,7 @@ function Stage({
 
   useEffect(() => {
     let closed = false;
+    let startedPlaying = false;
     const fail = (reason: NonNullable<typeof failure> = navigator.onLine ? "game" : "offline-game") => {
       if (!closed) {
         setFailure(reason);
@@ -123,6 +127,9 @@ function Stage({
         if (validControls(message)) setControls(message);
       } else if (message.type === "arcade:guided") {
         guided();
+      } else if (message.type === "arcade:playing" && !startedPlaying) {
+        startedPlaying = true;
+        playing();
       } else if (message.type === "arcade:error") {
         fail();
       }
