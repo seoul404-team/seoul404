@@ -326,6 +326,11 @@ $default-pin-label: #58585d;
 }
 .osm-window.sm-live {
   height:calc(100% - var(--map-footer));
+  // 접힌 장소 시트까지 배경을 이어도 지도 자체의 측정 높이는 그대로 둔다.
+  .sm-map:has(> .sm-card[data-step="0"]) > & {
+    overflow: visible;
+    clip-path: inset(0 0 min(0px, calc(100% - var(--sheet-top))) 0);
+  }
   background:#f8f8f8; isolation:isolate; z-index:0;
 }
 .sm-tiles {
