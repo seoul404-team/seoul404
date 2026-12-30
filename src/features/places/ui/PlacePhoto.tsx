@@ -1,14 +1,14 @@
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { byId, placePlaceholder, type Place } from "../data/catalog";
+import type { Place } from "../data/catalog";
 import { cachedPhoto, evictPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
 import { PlaceImage } from "./PlaceImage";
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError" | "ref"> & { placeId: string };
 
-type PhotoProps = Props & { pending?: ReactNode; photoOnly?: boolean };
+type PhotoProps = Props & { pending?: ReactNode };
 
-function Photo({ placeId, pending, photoOnly, ...props }: PhotoProps) {
-  const [src, setSrc] = useState<string>();
+function Photo({ placeId, pending, ...props }: PhotoProps) {
+  const [src, setSrc] = useState<string | null>();
 
   useLayoutEffect(() => {
     let revision = 0;
@@ -20,7 +20,7 @@ function Photo({ placeId, pending, photoOnly, ...props }: PhotoProps) {
         if (url && !blob && !removed) return;
         if (url) URL.revokeObjectURL(url);
         url = blob && URL.createObjectURL(blob);
-        setSrc(url ?? placePlaceholder);
+        setSrc(url ?? null);
       }
       if (removed) return show();
       const cached = cachedPhoto(placeId);
@@ -36,23 +36,18 @@ function Photo({ placeId, pending, photoOnly, ...props }: PhotoProps) {
     };
   }, [placeId]);
 
-  if (!src && pending !== undefined) return pending;
-  if (photoOnly && src === placePlaceholder) return null;
-  const fallback = src === placePlaceholder && window.placeGallery?.staticPhotos && byId(placeId)?.thumb;
-  if (fallback) return <PlaceImage {...props} src={fallback} data-image-kind="pixel" />;
+  if (src === null) return null;
+  if (!src) return pending ?? null;
   return (
     <img
       {...props}
-      alt={src && src !== placePlaceholder ? props.alt : ""}
       src={src}
       fetchPriority="high"
       decoding="sync"
       data-image-kind="photo"
-      data-placeholder={src === placePlaceholder}
       onError={() => {
-        if (!src || src === placePlaceholder) return;
         evictPhoto(placeId);
-        setSrc(placePlaceholder);
+        setSrc(null);
       }}
     />
   );

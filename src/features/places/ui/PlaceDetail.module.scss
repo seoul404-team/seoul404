@@ -30,7 +30,6 @@
     height: 100%;
     object-fit: cover;
   }
-  > [data-placeholder="true"] { object-fit: contain; padding: 100px; }
 }
 .body {
   position: relative;

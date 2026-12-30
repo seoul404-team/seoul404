@@ -23,9 +23,8 @@ it("테스트 브라우저의 실제 Object URL을 통해 응답의 사진 바�
   const blob = await new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/webp" } }).blob();
   vi.mocked(getPlacePhoto).mockResolvedValueOnce(blob);
   const { container, unmount } = render(<PlacePhoto placeId="market" alt="망원시장 사진" />);
-  const img = container.querySelector("img")!;
-  await waitFor(() => expect(img.src).toMatch(/^blob:/));
-  const url = img.src;
+  await waitFor(() => expect(container.querySelector("img")?.src).toMatch(/^blob:/));
+  const url = container.querySelector("img")!.src;
   expect(new Uint8Array(await (await fetch(url)).arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
   unmount();
   await expect(fetch(url)).rejects.toThrow();
@@ -38,15 +37,13 @@ it("실사만 Storage에서 가져오고 화면을 떠날 때 임시 URL을 해�
     static revokeObjectURL = revokeObjectURL;
   });
   const { container, unmount } = render(<PlacePhoto placeId="hotteok" alt="" />);
-  const first = container.querySelector("img")!;
-  expect(first.hasAttribute("src")).toBe(false);
-  await waitFor(() => expect(first.getAttribute("src")).toBe("blob:hotteok"));
-  expect(container.querySelector("img")).toBe(first);
+  expect(container.querySelector("img")).toBeNull();
+  await waitFor(() => expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:hotteok"));
   expect(getPlacePhoto).toHaveBeenCalledWith("hotteok");
   const image = container.querySelector("img")!;
   expect(image.dataset.imageKind).toBe("photo");
   fireEvent.error(image);
-  expect(image.getAttribute("src")).toBe(placePlaceholder);
+  expect(container.querySelector("img")).toBeNull();
   unmount();
   expect(revokeObjectURL).toHaveBeenCalledWith("blob:hotteok");
 });
@@ -74,8 +71,8 @@ it("장소가 바뀐 뒤 늦게 도착한 사진이 다음 장소에 노출되�
   });
   const { container, rerender } = render(<PlacePhoto placeId="coex" alt="" />);
   rerender(<PlacePhoto placeId="market" alt="" />);
+  await waitFor(() => expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:second"));
   const current = container.querySelector("img")!;
-  await waitFor(() => expect(current.getAttribute("src")).toBe("blob:second"));
   await act(async () => resolveFirst(new Blob(["stale"])));
   expect(create).toHaveBeenCalledTimes(1);
   expect(current.getAttribute("src")).toBe("blob:second");
@@ -101,13 +98,12 @@ it("이미 받은 사진은 첫 페인트 전에 표시하고 Storage를 다시 
   expect(getPlacePhoto).not.toHaveBeenCalled();
 });
 
-it("응답을 기다릴 때는 핀도 실사도 요청하지 않고 실패가 확정될 때만 핀을 표시한다", async () => {
+it("정적 사진이 늦거나 실패해도 대체 이미지를 표시하지 않는다", async () => {
+  vi.stubGlobal("placeGallery", { staticPhotos: {} });
   vi.mocked(getPlacePhoto).mockResolvedValueOnce(undefined);
-  const { container } = render(<PlacePhoto placeId="coex" alt="" />);
-  const img = container.querySelector("img")!;
-  expect(img.getAttribute("src")).toBeNull();
-  await waitFor(() => expect(img.getAttribute("src")).toBe(placePlaceholder));
-  expect(container.querySelector("img")).toBe(img);
+  const { container } = render(<PlacePhoto placeId="coex" alt="" pending={<span />} />);
+  expect(container.querySelector("span")).toBeTruthy();
+  await waitFor(() => expect(container.childElementCount).toBe(0));
 });
 
 it("손을 떼기 전에 사진을 요청하고 데이터 절약 모드에서는 선취를 생략한다", () => {
@@ -128,8 +124,8 @@ it("열어 둔 화면에서 사진이 교체되고 이전 버전의 늦은 응�
     static revokeObjectURL = revoke;
   });
   const { container, unmount } = render(<PlacePhoto placeId="tower" alt="" />);
+  await waitFor(() => expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:5"));
   const img = container.querySelector("img")!;
-  await waitFor(() => expect(img.getAttribute("src")).toBe("blob:5"));
   const refresh = vi.mocked(subscribePhoto).mock.calls.at(-1)![1];
   let resolve!: (blob: Blob) => void;
   vi.mocked(getPlacePhoto).mockReturnValueOnce(new Promise((done) => { resolve = done; }));
@@ -143,7 +139,7 @@ it("열어 둔 화면에서 사진이 교체되고 이전 버전의 늦은 응�
   await act(async () => refresh(false));
   expect(img.getAttribute("src")).toBe("blob:3");
   act(() => refresh(true));
-  expect(img.getAttribute("src")).toBe(placePlaceholder);
+  expect(container.querySelector("img")).toBeNull();
   unmount();
   expect(revoke).toHaveBeenCalledWith("blob:3");
 });

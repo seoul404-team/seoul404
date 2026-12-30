@@ -6,8 +6,6 @@
   overflow: hidden;
   background: $paper;
   > * { width: 100% !important; height: 100% !important; border-radius: 0 !important; display: block; object-fit: cover; }
-  > :global([data-image-kind="photo"]) { position: absolute; inset: 0; }
-  > :global([data-image-kind="photo"][data-placeholder="true"]) { display: none; }
 }
 .grid {
   display: grid;

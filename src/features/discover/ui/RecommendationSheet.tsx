@@ -94,7 +94,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
             {items.map(p => {
               const locked = !isOpen(p);
               const content = <>
-                {locked ? <Thumb place={p} locked /> : <CardPhoto pixel place={p} />}
+                {locked ? <Thumb place={p} locked /> : <CardPhoto place={p} />}
                 <span>
                   <strong>{tr(locked ? p.hint : p.name)}</strong>
                   <small>{locked ? unlockText(unlock(p), p.game, p.minStars) : tr(caption(p))}</small>
