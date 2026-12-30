@@ -13,9 +13,10 @@ import { PlacePhoto } from "./PlacePhoto";
 import { Thumb } from "./Thumb";
 import styles from "./PlaceTile.module.scss";
 
-// 화면에 가까워진 사진만 받는다. 받는 동안은 빈 바탕을, 사진을 받지 못했을 때만 그 장소의 도트 썸네일을 보여 준다.
-// 발견 시트는 처음부터 사진 아래에 도트 썸네일(pixel)을 깔아 둔다.
-export function CardPhoto({ place, className = "", pixel = false }: { place: Place; className?: string; pixel?: boolean }) {
+// 동네 상세는 실사만 쓰고, 발견 시트는 사진 아래에 도트 썸네일을 깔아 둔다.
+export function CardPhoto({ place, className = "", pixel = false, photoOnly = false }: {
+  place: Place; className?: string; pixel?: boolean; photoOnly?: boolean;
+}) {
   const frame = useRef<HTMLSpanElement>(null);
   const [near, setNear] = useState(false);
   const [missing, setMissing] = useState(() => !canPrefetch());
@@ -35,12 +36,14 @@ export function CardPhoto({ place, className = "", pixel = false }: { place: Pla
     return () => { observer.disconnect(); cancel?.(); };
   }, [near, place.id]);
   return <span ref={frame} className={styles.photo + " " + className}>
-    {(pixel || missing) && <Thumb place={place} locked={false} />}
-    {near && <PlacePhoto placeId={place.id} alt="" />}
+    {!photoOnly && (pixel || missing) && <Thumb place={place} locked={false} />}
+    {near && <PlacePhoto placeId={place.id} alt="" photoOnly={photoOnly} />}
   </span>;
 }
 
-export function PlaceTile({ place, filter, showArea = false }: { place: Place; filter?: string; showArea?: boolean }) {
+export function PlaceTile({ place, filter, showArea = false, photoOnly }: {
+  place: Place; filter?: string; showArea?: boolean; photoOnly?: boolean;
+}) {
   const { key } = useLocation();
   const { tr, unlockText } = useDiscoveryCopy();
   const { locked } = useTravel();
@@ -48,7 +51,7 @@ export function PlaceTile({ place, filter, showArea = false }: { place: Place; f
   return <Link className={styles.tile} to={href.place(place.id)} state={{ filter, listKey: hidden ? key : undefined }} data-place={place.id} data-locked={hidden}
     {...previewIntent(place, hidden)}>
     {hidden ? <span className={styles.locked}><Thumb place={place} locked /><i><LineIcon name="lock" size={16} /></i></span> :
-      <CardPhoto place={place} className={styles.square} />}
+      <CardPhoto place={place} className={styles.square} photoOnly={photoOnly} />}
     <strong>{tr(hidden ? place.hint : place.name)}</strong>
     {(hidden || showArea) && <small>{hidden ? unlockText(unlock(place), place.game, place.minStars) : tr(title(place.area))}</small>}
   </Link>;

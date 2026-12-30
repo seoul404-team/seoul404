@@ -5,9 +5,9 @@ import { PlaceImage } from "./PlaceImage";
 
 type Props = Omit<ComponentProps<"img">, "src" | "onError" | "ref"> & { placeId: string };
 
-type PhotoProps = Props & { pending?: ReactNode };
+type PhotoProps = Props & { pending?: ReactNode; photoOnly?: boolean };
 
-function Photo({ placeId, pending, ...props }: PhotoProps) {
+function Photo({ placeId, pending, photoOnly, ...props }: PhotoProps) {
   const [src, setSrc] = useState<string>();
 
   useLayoutEffect(() => {
@@ -37,6 +37,7 @@ function Photo({ placeId, pending, ...props }: PhotoProps) {
   }, [placeId]);
 
   if (!src && pending !== undefined) return pending;
+  if (photoOnly && src === placePlaceholder) return null;
   const fallback = src === placePlaceholder && window.placeGallery?.staticPhotos && byId(placeId)?.thumb;
   if (fallback) return <PlaceImage {...props} src={fallback} data-image-kind="pixel" />;
   return (
