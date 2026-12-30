@@ -2,7 +2,7 @@
 
 서울에 불시착한 고양이 외계인 포포와 동네를 탐색하는 모바일 웹 게임입니다. 미니게임을 깨고 물건과 장소 카드를 모아 기지를 꾸미고, 여권에 동네별 도장을 찍습니다.
 
-[서비스 열기](https://seoul404.netlify.app/) · [작업 목록](https://github.com/seoul404-team/seoul404/issues) · [개발 지침](./AGENTS.md)
+[서비스 열기](https://seoul404.arcademy.workers.dev/) · [작업 목록](https://github.com/seoul404-team/seoul404/issues) · [개발 지침](./AGENTS.md)
 
 **게임은 5개 챕터 16개이고 별은 최대 48개입니다.** 게임 구성과 진행 규칙은 아래 4장이, 화면 디자인은 메인시안 V8이 기준입니다.
 
@@ -27,16 +27,17 @@ npm run dev
 | `npm run build` | 타입 검사 후 `dist/`에 일반 빌드 생성 |
 | `npm run preview` | 빌드 결과를 로컬에서 확인 |
 | `npm run photos:manage` | 원본 보관 및 모바일 전송본 업로드·기존 파일 변환 |
-| `npm run check:photos` | 게스트 권한으로 Storage WebP와 정적 배포 사진 검사 |
+| `npm run check:photos` | 게스트 권한으로 Supabase Storage의 WebP와 Cloudflare 운영 사이트의 정적 사진 검사 |
 | `npm run prepare:static` | 변경 사진과 공개 데이터를 준비하고 연결을 검사 |
 | `npm run pack:static` | 검증한 자료를 `.static/current.json.gz`로 묶기 |
 | `npm run build:static` | `dist-static/`에 정적 배포본 생성 |
 | `npm run build:cloudflare` | 고정된 사진과 장소 자료를 검증·복원하고 Workers용 `dist-static/` 생성 |
+| `npm run preview:static` | `dist-static/`의 정적 빌드 결과를 로컬에서 확인 |
 | `npm run test:supabase` | 실제 Supabase의 GraphQL, 장소 데이터, 게스트 사진·픽셀 아이콘 조회 검사 |
 
 ### 환경변수
 
-환경변수 없이 실행하면 저장소에 포함된 장소 데이터와 픽셀 에셋을 사용합니다. Supabase의 최신 장소와 실사 사진을 조회하려면 담당자에게 아래 두 값을 받아 프로젝트 루트의 `.env.local`에 넣습니다. 운영 및 PR 미리보기는 공용 저장소의 검증된 자료를 사용합니다.
+환경변수 없이 실행하면 저장소에 포함된 장소 데이터와 픽셀 에셋을 사용합니다. Supabase의 최신 장소와 실사 사진을 조회하려면 담당자에게 아래 두 값을 받아 프로젝트 루트의 `.env.local`에 넣습니다. Cloudflare 운영 빌드는 비공개 GitHub Release에 보관한 사진과 장소 자료를 사용합니다.
 
 ```dotenv
 VITE_SUPABASE_URL=
@@ -55,9 +56,17 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 | 진행 관리 | React `useSyncExternalStore` · `localStorage` |
 | 서버 통신 | Supabase JS SDK · PostgreSQL · GraphQL · Storage |
 | 검증 | Vitest · Testing Library |
-| 배포 | GitHub `main` → Netlify · Cloudflare Workers |
+| 운영 배포 | GitHub `main` → Cloudflare Workers |
 
 **현재 저장 범위** — 진행 기록과 설정은 이 브라우저에 저장됩니다. 브라우저 저장이 차단되면 현재 탭의 메모리만 사용합니다. 다른 기기와 동기화되지 않습니다. 프로필 배경으로 고른 사진도 360px로 줄여 이 브라우저에만 저장하며 서버로 보내지 않습니다.
+
+### 운영 배포
+
+**시연과 공유에는 [seoul404.arcademy.workers.dev](https://seoul404.arcademy.workers.dev/)를 사용합니다.** 평소처럼 작업 브랜치에서 PR을 올리고 리뷰를 거쳐 `main`에 머지하면 Cloudflare가 자동으로 빌드합니다. 배포가 성공하면 같은 주소에 변경 사항이 반영됩니다. 팀원이 따로 배포 명령을 실행할 필요는 없습니다.
+
+- **배포 확인** — Cloudflare 대시보드의 `Workers & Pages → seoul404 → Deployments`에서 해당 커밋의 배포 상태를 확인합니다. 빌드가 실패하면 직전 배포본이 유지됩니다.
+- **머지 전 확인** — Cloudflare와 Netlify 모두 PR 미리보기를 생성하지 않습니다. `npm run dev`로 로컬에서 변경 사항을 확인합니다.
+- **기존 사이트** — [Netlify](https://seoul404.netlify.app/)는 마지막 배포본을 유지합니다. 자동 빌드를 중지해 이후 머지한 변경 사항은 반영되지 않습니다. 주소별로 진행 기록이 따로 저장되며, 홈 화면 바로가기는 새 주소에서 다시 추가해야 합니다.
 
 ### 장소와 이미지
 
@@ -65,19 +74,15 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 - 현재 5개 동네 147곳 중 유명한 곳 117곳은 처음부터 열려 있습니다. 숨은 명소 30곳은 `unlock_game_code`에 연결된 스테이지의 최고 별 개수로 판정합니다. 1-1 끝없는 남산에서는 별 1개로 잠두봉 포토아일랜드, 별 3개로 일미집이 열립니다. 나머지 스테이지는 별 1개부터 열립니다. 고요서사는 처음부터 열려 있고 클리프 서울은 5-1 해방촌 108계단에서 열립니다. 남산에서 여러 분류에 속한 장소는 해당 필터에 각각 표시되며 개방 수에는 한 번만 포함됩니다. 목록 열람이나 저장은 개방 수에 영향을 주지 않습니다.
 - 공통 아이콘과 첫 선택 시 즉시 표시할 지도 핀·픽셀 썸네일은 인라인 묶음으로 받습니다. 장소 일러스트는 사용하는 화면에서 같은 해상도의 개별 파일로 받습니다.
 - 실사는 Supabase에서 관리합니다. 원본은 서버 전용 `place-image-originals`에 그대로 보관하고, `place-images`는 기존 경로에 화면용 WebP를 제공합니다. 동네 화면의 표지는 남산 `tower`, 망원동 `market`, 강남 `starfield`, 성수 `forest`, 을지로 `euljiro-27`의 대표 사진을 사용합니다.
-- `main` 자동 배포와 PR 미리보기는 Netlify Blobs의 공용 저장소 `seoul404-static-v1`에서 `current.json.gz`를 한 번 읽어 정적 빌드를 만듭니다. 누락·손상·장소 목록 불일치 시 빌드를 중단해 기존 배포를 유지합니다. 일반 빌드와 방문 시 Supabase를 호출하지 않습니다.
-- 담당자가 사진이나 DB를 변경한 경우에만 아래 절차로 자료를 갱신합니다. Netlify CLI에서 서울404 프로젝트 연결을 확인하고 기존 파일을 백업합니다. 새 작업 폴더에서는 백업을 `.static/current.json.gz`에 두고 `netlify build`로 복원하면 이전 전송본을 재사용합니다.
-  1. `npm run prepare:static`으로 바뀐 사진만 Storage에서 받습니다. 장소 이름·영업시간 등은 앱의 장소 스냅샷과 일치해야 합니다. 분류·필요 별·지도 좌표·대사관 번호도 함께 갱신합니다.
-  2. `npm run pack:static`과 `npm run build:static`을 실행하고 `npm run preview:static`에서 확인합니다. 사진과 자료는 Git에서 제외합니다.
-  3. `netlify blobs:set seoul404-static-v1 current.json.gz --input .static/current.json.gz`로 검증한 자료를 교체한 뒤 Netlify에서 `main` 배포를 다시 실행합니다. 이후 코드만 수정할 때는 평소대로 머지하면 됩니다.
-- 공개 대표 사진은 장소를 선택할 때 요청합니다. 직접 진입한 표지·상세는 HTML에서 앱 코드와 병렬로 요청하며 긴 변이 최대 960px입니다. 시트용 전송본은 최대 640px입니다. 화면 전환은 사진을 기다리지 않으며 같은 사진을 동시에 요청하면 진행 중인 다운로드를 공유합니다.
+- 운영 사이트는 빌드에 포함된 장소 데이터와 사진을 제공합니다. Supabase에서 사진이나 장소 정보를 바꾼 경우에는 아래 [정적 자료 갱신](#정적-자료-갱신) 절차를 거쳐야 운영 사이트에 반영됩니다.
+- 공개 대표 사진은 장소를 선택할 때 요청합니다. 직접 진입한 표지·상세는 HTML에서 앱 코드와 병렬로 요청하며 긴 변이 최대 960px입니다. 별도로 만든 시트용 사진은 긴 변이 최대 640px입니다. 숨은 명소는 시트에서도 대표 사진을 그대로 사용합니다. 화면 전환은 사진을 기다리지 않으며 같은 사진을 동시에 요청하면 진행 중인 다운로드를 공유합니다.
 - 숨은 명소도 화면용 WebP를 정적 파일에 포함합니다. 게임 진행에 따라 노출하며, 파일 주소를 알면 직접 열람할 수 있습니다. 내용이 바뀐 사진만 주소가 바뀝니다. 공개 철회 시 브라우저 캐시와 과거 배포의 사본도 고려하세요.
 - 발견 시트, 동네 화면, 장소 목록과 코스의 열린 장소는 화면에 가까워질 때 대표 사진을 여섯 장씩 요청합니다. 실사 영역은 사진을 기다리거나 불러오지 못해도 도트 썸네일로 바꾸지 않습니다.
 - 실사 누락 제보는 장소와 화면을 함께 확인합니다. 장소 상세 표지는 대표 실사, 발견 지도 카드의 가로 갤러리도 실사로 구성합니다. 작은 지도 핀과 잠긴 장소는 픽셀 이미지입니다.
 - 여러 장을 등록하려면 팀 검토 후 [갤러리 마이그레이션](./supabase/migrations/20261224110000_place_image_gallery.sql)과 [원본 보관 마이그레이션](./supabase/migrations/20261224113000_place_image_originals.sql)을 순서대로 적용합니다. 대표 사진은 순서 0과 기존 경로를 유지하고 추가 사진은 장소마다 양수 순서와 고유 파일명을 씁니다. 지도 카드와 장소 상세가 선택한 곳의 사진만 조회합니다.
 - 운영 담당자는 Git에서 제외되는 `.env.photos.local`에 서버 전용 `SEOUL404_PHOTO_ADMIN_KEY`를 설정합니다. 아래 사진 등록 명령은 JPEG·PNG·WebP·AVIF 원본을 보관한 뒤 긴 변을 기준으로 대표 사진은 최대 960px, 추가 사진은 최대 640px WebP로 저장합니다. 사진의 가로·세로 비율을 유지하며 작은 사진은 확대하지 않습니다. 같은 등록과 원본으로 재실행할 수 있습니다.
 - 기존 숨은 명소만 미리 검사하려면 `npm run photos:manage -- backfill --hidden`을 실행합니다. 전체 사진을 바꾸려면 `--hidden`을 뺍니다. 운영 변경 승인 후 같은 명령에 `--apply`를 붙입니다. 기존 Storage 경로는 유지되며 변경분은 정적 자료 갱신 후 배포에 반영됩니다.
-- 일괄 추가 및 이관 이후 `npm run check:photos -- --optimized`를 실행합니다. Storage 사진을 모두 내려받으므로 재검사가 필요한 경우에만 실행합니다. 운영 배포의 사진은 현재 로컬 자료와 대조합니다.
+- 사진을 일괄 추가하거나 이관했다면 Cloudflare 배포 완료 후 `npm run check:photos -- --optimized`를 실행합니다. [사진 검사 스크립트](./scripts/check-place-photos.mjs)는 로컬 `.static/manifest.json`에 있는 파일을 운영 사이트에서 조회하므로 배포한 버전과 같은 자료를 사용합니다. Supabase Storage의 사진도 모두 내려받으므로 전체 검사가 필요할 때만 실행합니다. 숨은 명소의 대표 사진을 시트에 함께 쓰면 현재 검사에서 시트용 640px 제한을 초과했다고 표시될 수 있습니다.
 - 글꼴 네 가지는 모든 글자를 묶음으로 나눠 앱과 함께 배포합니다. 브라우저가 화면에 나온 글자의 묶음만 받으므로 문구나 번역을 바꿔도 글꼴을 다시 만들지 않습니다. 구조와 글꼴 교체 방법은 [글꼴 문서](./src/shared/fonts/README.md)에 있습니다.
 - 게임 속 글자는 스테이지에 한국어로 쓰고 [번역표](./src/features/games/engine/words.ts)에 세 언어를 더합니다. 한국어 문구를 고치면 번역표의 한국어 칸도 똑같이 고쳐야 하며, 빠지면 테스트가 실패합니다.
 - 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
@@ -100,14 +105,20 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 `npm run photos:manage -- upload ./photos.json`으로 검사하고, 샘플과 연결 정보를 확인한 뒤 같은 명령에 `--apply`를 붙여 저장합니다.
 
-Netlify는 `npm run build:static`으로 생성한 `dist-static/`을 배포합니다. `public/_redirects`의 `/* /index.html 200` 규칙으로 세부 주소를 직접 열거나 새로고침할 수 있습니다.
+### 정적 자료 갱신
 
-### Cloudflare Workers 배포
+사진이나 장소 데이터를 변경한 담당자만 다음 작업을 진행합니다. 코드만 변경한 경우에는 기존 자료를 그대로 사용합니다.
 
-- Workers Builds에서 운영 브랜치를 `main`, 빌드 명령을 `npm run build:cloudflare`, 배포 명령을 `npx wrangler deploy`로 설정합니다. 미리보기 빌드는 끕니다. Node.js 버전은 `.nvmrc`를 따릅니다.
-- 빌드 전용 Secret `STATIC_RELEASE_TOKEN`에는 정적 자료용 비공개 저장소 한 곳의 Contents 읽기 권한만 부여한 GitHub 토큰을 등록합니다. 로컬에서는 해당 버전의 `.static/current.json.gz`를 사용합니다.
-- 자료 교체 시 위에서 검증한 동일한 묶음을 비공개 Release에 새 파일로 올리고 [복원 스크립트](./scripts/cloudflare-release.mjs)의 파일 ID와 SHA-256을 함께 갱신합니다. 검증이 실패하면 배포를 중단합니다.
-- [Worker](./cloudflare/worker.ts)가 앱 경로를 루트 문서로 연결합니다. Cloudflare 빌드에서만 출력 폴더의 Netlify용 `_redirects`를 제외합니다. 다른 도메인에서 처음 열면 기존 주소의 진행 기록과 홈 화면 설치는 공유되지 않습니다.
+1. `npm run prepare:static`으로 장소와 사진 목록을 검증하고 자료를 준비합니다. 장소 이름·영업시간 등은 앱의 장소 스냅샷과 일치해야 합니다. 분류·필요 별·지도 좌표·대사관 번호도 함께 갱신합니다. 로컬에 검증된 사진이 있으면 재사용합니다.
+2. `npm run pack:static`으로 `.static/current.json.gz`를 만듭니다. `npm run build:static`과 `npm run preview:static`을 차례로 실행해 변경 내용을 확인합니다.
+3. 검증한 묶음을 정적 자료용 비공개 저장소의 새 GitHub Release에 첨부합니다. 과거 커밋을 다시 빌드할 수 있도록 이전 파일은 유지합니다. 사진과 묶음 파일은 Git에 커밋하지 않습니다.
+4. [복원 스크립트](./scripts/cloudflare-release.mjs)의 `assetId`와 `digest`를 새 첨부 파일의 ID와 SHA-256 값으로 함께 갱신합니다. `npm run build:cloudflare`로 검증한 뒤 스크립트와 관련 변경 사항을 같은 PR에 포함합니다.
+
+### Cloudflare Workers 빌드 설정
+
+- Workers Builds의 운영 브랜치는 `main`, 빌드 명령은 `npm run build:cloudflare`, 배포 명령은 `npx wrangler deploy`입니다. Node.js 버전은 [`.nvmrc`](./.nvmrc)를 따릅니다.
+- 빌드 전용 Secret `STATIC_RELEASE_TOKEN`에는 정적 자료용 비공개 저장소 한 곳에만 Contents 읽기 권한을 부여한 GitHub 토큰을 사용합니다. 로컬에서 토큰 없이 빌드할 때는 같은 버전의 `.static/current.json.gz`가 필요합니다. 파일 누락, SHA-256 불일치, 장소 목록 불일치 시 빌드가 중단됩니다.
+- [Wrangler 설정](./wrangler.jsonc)에 따라 `dist-static/`의 정적 파일을 배포합니다. [Worker](./cloudflare/worker.ts)가 앱 경로를 루트 문서로 연결하므로 Cloudflare 빌드에서는 Netlify용 `_redirects`를 제외합니다.
 
 ## 3. 개발 구조
 
