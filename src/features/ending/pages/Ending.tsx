@@ -25,7 +25,7 @@ function Farewell() {
   useEffect(() => seeFilm("ending"), []);
   const finish = useCallback(() => setPlaying(false), []);
   const { state: from } = useLocation();
-  const goBack = useBack(paths.base);
+  const goBack = useBack(from?.fromMap ? paths.exploration : paths.base);
   const { t, lang } = endingCopy(state.language);
   return (
     <div lang={lang} className={playing ? "rm-farewell" : "rm-ending"} data-node-id="3188:14118">
@@ -48,7 +48,11 @@ function Farewell() {
           <Link to={paths.recap} className="v-btn">
             {t("look")}
           </Link>
-          <Link to={from?.fromMap ? paths.exploration : paths.base} className="v-btn">
+          <Link to={from?.fromMap ? paths.exploration : paths.base} className="v-btn" onClick={event => {
+            if (!from?.fromMap || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            goBack();
+          }}>
             {t(from?.fromMap ? "toMap" : "toBase")}
           </Link>
         </>
