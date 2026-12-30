@@ -3,6 +3,7 @@ Object.assign(IM, {
   nmEve: img("@media/nmEve.webp@"),
   nmMaple: img("@media/nmMaple.webp@"),
   nmNight: img("@media/nmNight.webp@"),
+  nmOrbit: img("@media/nmOrbit.webp@"),
   nmObj: img("@media/nmObj.webp@"),
 });
 /* 11. 끝없는 남산 */
@@ -46,7 +47,7 @@ Object.assign(IM, {
       cam: 0,
       top: 0,
       fly: 0,
-      fish: 0,
+      charge: 0,
       dead: false,
       won: false,
       hadBest: options.bestScore ?? 0,
@@ -81,7 +82,7 @@ Object.assign(IM, {
         x: px,
         y,
         w,
-        k: mv || h > GOALPX ? "cloud" : "roof",
+        k: mv || aboveTower(y) ? "cloud" : "roof",
         vx: mv ? rnd(45, 75 + 55 * d) * (Math.random() < 0.5 ? -1 : 1) : 0,
         shake: 0,
         c: Math.floor(Math.random() * 4),
@@ -95,7 +96,7 @@ Object.assign(IM, {
           x: Math.max(4, Math.min(W - PW - 4, cx)),
           y: y + gap * 0.45,
           w: PW,
-          k: "dalgona",
+          k: "fragile",
           vx: 0,
           c: 0,
         });
@@ -123,12 +124,37 @@ Object.assign(IM, {
         c: Array.isArray(c) ? c[i % c.length] : c,
       });
   }
+  // 높이는 게임 기록(m). 고도별 배경과 착지할 물체를 같은 경계에서 교체한다.
+  const ORBIT = 850;
   const ZONES = [
-    [0, "남산 숲길"],
-    [160, "노을 지는 남산"],
-    [320, "남산의 밤"],
-    [440, "거의 다 왔어!"],
+    [0, "남산 자락", 0],
+    [220, "노을 전망대", 1],
+    [GOAL, "서울 상공", 2],
+    [660, "성층권", 3],
+    [ORBIT, "지구 궤도", 4],
+    [1060, "은하수", 5],
+    [1270, "우주정거장", 6],
+    [1490, "달 기지", 7],
+    [1730, "화성 협곡", 8],
+    [2010, "토성의 고리", 9],
+    [2320, "얼음 행성", 10],
   ];
+  // 첫 항해 뒤에는 지구로 되돌아가지 않고 외우주 구간을 순환한다.
+  const DEEP = [5, 6, 7, 8, 9, 10];
+  function zoneAt(m) {
+    const leg = Math.floor((m - 2650) / 300);
+    if (leg >= 0) {
+      const scene = DEEP[leg % DEEP.length];
+      return { start: 2650 + 300 * leg, end: 2950 + 300 * leg, name: ZONES[scene][1], scene, lap: 2 + Math.floor(leg / DEEP.length) };
+    }
+    const i = ZONES.findLastIndex(([height]) => m >= height);
+    const [start, name, scene] = ZONES[Math.max(0, i)];
+    return { start, name, scene, end: ZONES[i + 1]?.[0] ?? 2650 };
+  }
+  const altitude = (y) => -y / PX;
+  const rideName = () => Math.max(s.top, -s.y) >= GOALPX ? "로켓" : "케이블카";
+  const inSpace = (y) => altitude(y) >= ORBIT;
+  const aboveTower = (y) => altitude(y) >= GOAL;
 
   function step(dt) {
     s.t += dt;
@@ -170,15 +196,15 @@ Object.assign(IM, {
         if (p.drum && Math.abs(s.x - p.x - p.w / 2) < 32) {
           s.vy = -1260;
           beep(180, 900, 0.3, "square", 0.07);
-          say("덩!", s.x, s.y - 50);
+          say(aboveTower(p.y) ? "점화!" : "덩!", s.x, s.y - 50);
           burst(s.x, s.y, ["#ff5c5c", "#4d8bff", "#ffe05c"], 14);
         } else {
           s.vy = JUMP;
           beep(330, 620, 0.1);
         }
-        if (p.k === "dalgona") {
+        if (p.k === "fragile") {
           p.gone = 0;
-          burst(s.x, s.y, "#e8a53a", 12);
+          burst(s.x, s.y, aboveTower(p.y) ? "#acefff" : "#e8a53a", 12);
           beep(160, 70, 0.15, "sawtooth");
         } else burst(s.x, s.y, "#ffffff55", 4);
         break;
@@ -207,11 +233,11 @@ Object.assign(IM, {
           /* 위에서 밟기는 넉넉하게 */ s.vy = -960;
           feat();
           s.sq = 1;
-          s.fish = Math.min(5, s.fish + 1);
+          s.charge = Math.min(5, s.charge + 1);
           burst(b.x, by, "#b9c2dd", 14);
-          say("구구! 붕어빵 +1", s.x, s.y - 60);
+          say(aboveTower(b.y) ? "붕어빵 +1" : "구구! 붕어빵 +1", s.x, s.y - 60);
           beep(500, 1100, 0.16);
-          cable();
+          launch();
         } else {
           s.dead = true;
           s.vy = -300;
@@ -225,10 +251,10 @@ Object.assign(IM, {
       for (const f of s.F) {
         if (!f.got && Math.abs(f.x - s.x) < 29 && f.y > s.y - 72 && f.y < s.y + 10) {
           f.got = true;
-          s.fish++;
+          s.charge++;
           beep(880, 1320, 0.12, "triangle", 0.09);
           burst(f.x, f.y, "#ffcf6b", 8);
-          cable();
+          launch();
         }
       }
     for (const f of s.fx) {
@@ -252,20 +278,28 @@ Object.assign(IM, {
       };
     for (const p of s.P) {
       if (!vis(p)) continue;
-      if (p.k === "dalgona") tell("d", "달고나 발판: 밟으면 부서져요!", p);
-      else if (p.vx) tell("c", "구름 발판: 옆으로 움직여요", p);
-      if (p.drum) tell("j", "장구: 밟으면 높이 튀어요!", p);
+      if (p.k === "fragile") {
+        if (aboveTower(p.y)) tell("glass", "금 간 유리는 한 번만!", p);
+        else tell("d", "달고나는 밟으면 부서져요", p);
+      } else if (p.vx) {
+        if (inSpace(p.y)) tell("rail", "화살표 발판은 움직여요", p);
+        else tell("c", "흰구름은 고정, 먹구름만 움직여요", p);
+      }
+      if (p.drum) {
+        if (aboveTower(p.y)) tell("boost", "추진판으로 높이 점프!", p);
+        else tell("j", "장구로 높이 점프!", p);
+      }
     }
-    for (const f of s.F)
-      if (vis(f)) {
-        tell("f", "붕어빵 5개 = 케이블카 출동!", f);
-        break;
-      }
-    for (const b of s.B)
-      if (vis(b)) {
-        tell("b", "비둘기: 위에서 밟으면 OK, 옆은 위험!", b);
-        break;
-      }
+    for (const f of s.F) {
+      if (!vis(f)) continue;
+      if (aboveTower(f.y)) tell("rocket", "붕어빵 5개로 로켓 발사!", f);
+      else tell("f", "붕어빵 5개로 케이블카 타기!", f);
+    }
+    for (const b of s.B) {
+      if (!vis(b)) continue;
+      if (aboveTower(b.y)) tell("bot", "드론은 위에서만 밟아요", b);
+      else tell("b", "비둘기는 위에서만 밟아요", b);
+    }
     const low = s.cam + VH + 80;
     s.P = s.P.filter((p) => p.y < low && !(p.gone > 0.5));
     s.B = s.B.filter((b) => b.y < low);
@@ -273,17 +307,14 @@ Object.assign(IM, {
     s.fx = s.fx.filter((f) => f.l > 0);
     s.txt = s.txt.filter((t) => t.l > 0);
     const m = Math.floor(s.top / PX);
-    let z = 0;
-    ZONES.forEach((v, i) => {
-      if (m >= v[0]) z = i;
-    });
-    if (z !== s.zone && m < GOAL) {
-      s.zone = z;
-      s.banner = { t: ZONES[z][1], l: 1.6 };
+    const zone = zoneAt(m);
+    if (zone.start !== s.zone) {
+      s.zone = zone.start;
+      s.banner = { t: zone.name + (zone.lap ? " · " + zone.lap + "회차" : ""), l: 1.8 };
     }
     if (!s.won && m >= GOAL) {
       s.won = true;
-      s.banner = { t: "남산타워 격파!", l: 3 };
+      s.banner = { t: "남산타워 통과!", l: 3 };
       burst(s.x, s.y - 40, ["#ff5c5c", "#ffe05c", "#8cdb3c", "#6db3ff"], 70);
       [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, 0.18, "square", 0.06), i * 110));
     }
@@ -304,7 +335,7 @@ Object.assign(IM, {
         s.vx = 0;
         s.y = s.cam + H - 10;
         s.fly = 1.1;
-        say("케이블카가 구해줬다! (" + (3 - s.saved) + "번 남음)", W / 2, s.y - 150);
+        say(rideName() + " 구조! 하트 " + (3 - s.saved) + "개 남음", W / 2, s.y - 150);
         beep(220, 880, 0.6, "triangle", 0.1);
       } else {
         s.dead = false;
@@ -315,64 +346,166 @@ Object.assign(IM, {
       }
     }
   }
-  function cable() {
-    if (s.fish < 5 || s.fly > 0) return;
-    s.fish = 0;
+  function launch() {
+    if (s.charge < 5 || s.fly > 0) return;
+    s.charge = 0;
     s.fly = 1.8;
-    say("케이블카 출동!", W / 2, s.y - 110);
+    say(rideName() + " 출동!", W / 2, s.y - 110);
     beep(220, 880, 0.6, "triangle", 0.1);
   }
   /* 그리기 */
-  const starAt = (i) => [(i * 97.3) % W, (i * 61.7) % 600, 1 + (i % 3) * 0.6];
-  function draw() {
-    const climb = Math.max(0, -(s.cam + H - 84)),
-      m = climb / PX,
-      b0 = VH - 466 * DOT,
-      sky = Math.min(1, Math.max(0, (climb - GOALPX) / 4000));
-    /* 배경은 화면 아래에 맞춰 시작해서 천천히 내려감. 480m에 타워 꼭대기(115줄)가 포포 높이에 오고, 그 위로는 더 빨리 멀어짐 */
-    const top = b0 + (310 - b0 - 115 * DOT) * Math.min(1, climb / GOALPX) + Math.max(0, climb - GOALPX) * 0.2;
-    /* 낮, 저녁, 밤 : 235m와 475m 앞뒤 25m 동안 섞어서 바꿈. c = 그림 맨 위 하늘색 */
-    const lay = (im, c, al) => {
-      if (al <= 0) return;
-      x.globalAlpha = al;
-      x.fillStyle = c;
-      x.fillRect(0, 0, W, VH);
-      if (im.naturalWidth && top < VH) snap((z) => x.drawImage(bigOf(im, z), 0, Math.round(top * z)));
-      x.globalAlpha = 1;
+  // nmOrbit의 첫 칸은 출발점 표지판, 다음 아홉 칸은 상공부터의 배경이다.
+  const PANEL = 500;
+  function sprite(u, v, w, h, cx, cy) {
+    snap((z) => {
+      const k = DOT * z;
+      x.drawImage(IM.nmOrbit, u, 5 * PANEL + v, w, h,
+        Math.round(cx * z - w * k / 2), Math.round(cy * z - h * k / 2),
+        Math.round(w * k), Math.round(h * k));
+    });
+  }
+  function mountain(m, top) {
+    // 같은 구도의 원본 세 장을 한 좌표에 맞추고, 위에서부터 시간대가 바뀌게 한다.
+    const layer = (image, sky, until) => {
+      if (until <= -up) return;
+      x.save();
+      x.beginPath();
+      x.rect(0, -up - 1, W, until + up + 1);
+      x.clip();
+      x.fillStyle = sky;
+      x.fillRect(0, -up - 1, W, VH + up + 1);
+      snap((z) => x.drawImage(bigOf(image, z), 0, Math.round(top * z)));
+      x.restore();
     };
-    const e = clamp((m - 210) / 50, 0, 1),
-      n = clamp((m - 450) / 50, 0, 1);
-    if (e < 1) lay(IM.nmDay, "#529aeb", 1);
-    if (n < 1) lay(IM.nmEve, "#98abf6", e);
-    lay(IM.nmNight, "#21213b", n);
-    if (sky) {
-      x.globalAlpha = sky;
-      x.fillStyle = "#0b0b1c";
-      x.fillRect(0, 0, W, VH);
-      x.globalAlpha = 1;
+    const edge = (start) => -up + (VH + up) * clamp((m - start) / 88, 0, 1);
+    if (m < 233) layer(IM.nmDay, "#529aeb", VH);
+    if (m < 416) layer(IM.nmEve, "#98abf6", edge(145));
+    layer(IM.nmNight, "#21213b", edge(328));
+
+    // 표지판과 수풀까지만 읽는다. 지면은 drawGround가 충돌 위치에 따로 그린다.
+    if (-s.cam - 82 * DOT < VH) {
+      snap((z) => {
+        const ground = Math.round(-s.cam * z);
+        const height = Math.round(387 * DOT * z);
+        x.drawImage(IM.nmOrbit, 0, 0, 215, 387, 0, ground - height, cv.width, height);
+      });
     }
-    if (n) {
-      x.fillStyle = "#fff";
-      for (let i = 0; i < 70; i++) {
-        const [a, b, r] = starAt(i),
-          yy = (b + climb * 0.06) % 600;
-        if (yy < top + 40) {
-          x.globalAlpha = n * (0.25 + 0.6 * sky);
-          const q = DOT * (r > 2 ? 2 : 1);
-          x.fillRect(Math.round(a / DOT) * DOT, Math.round(yy / DOT) * DOT, q, q);
-        }
+    const climb = -s.cam - (H - 84);
+    if (climb < 520)
+      snap((z) => x.drawImage(bigOf(IM.nmMaple, z), -Math.round(climb * 0.5 * z),
+        Math.round((-up - climb * 0.15) * z)));
+  }
+  function scenery() {
+    const m = (-s.cam - (H - 330)) / PX;
+    const height = PANEL * DOT;
+    const summit = H - 330 - 115 * DOT;
+    const panel = (id, y) => {
+      const tile = id - 1;
+      snap((z) => {
+        const a = Math.round(y * z);
+        const b = Math.round((y + height) * z);
+        x.drawImage(IM.nmOrbit, (tile % 2) * 215, Math.floor(tile / 2) * PANEL,
+          215, PANEL, 0, a, cv.width, b - a);
+      });
+      if (id === 2) sprite(268, 22, 69, 39, (s.t * 24 + 220) % (W + 120) - 60, y + 135 * DOT);
+      if (id === 3) sprite(341, 17, 29, 47, 68 + Math.sin(s.t) * 6, y + 170 * DOT);
+      if (id === 4 || id === 6) sprite(375, 20, 52, 36, W - 75 + Math.sin(s.t * 0.45) * 22, y + 115 * DOT);
+    };
+
+    // 정상에서 송신탑 끝과 포포의 높이를 맞추고 그 위로 상공을 잇는다.
+    if (m < GOAL) {
+      const foot = Math.min(VH, H + 68) - 466 * DOT;
+      const from = (330 - 84) / PX;
+      const top = foot + (summit - foot) * clamp((m - from) / (GOAL - from), 0, 1);
+      mountain(m, Math.max(top, Math.min(-s.cam, VH) - 466 * DOT));
+      const sky = summit - (GOAL - m) * 6;
+      if (sky > -up) panel(2, sky - height);
+      return;
+    }
+    const zone = zoneAt(m);
+    const progress = (m - zone.start) / (zone.end - zone.start);
+    const entry = -250 * DOT;
+    const start = zone.start === GOAL ? summit - height : entry;
+    const top = start + (entry + height - start) * progress;
+    // 인접한 구간이 같은 픽셀 경계를 공유하도록 카메라 위치로만 스크롤한다.
+    let current = zone;
+    for (let y = top + height; y < VH; y += height) {
+      if (current.start === GOAL) {
+        mountain(m, y);
+        break;
       }
-      x.globalAlpha = 1;
+      current = zoneAt(current.start - 1);
+      panel(current.scene, y);
     }
-    /* 단풍 가지 : 시작할 때만 보이고 왼쪽 위로 빠짐 */
-    if (climb < 520 && IM.nmMaple.naturalWidth)
-      snap((z) =>
-        x.drawImage(
-          bigOf(IM.nmMaple, z),
-          -Math.round(climb * 0.5 * z),
-          Math.round((Math.max(-up, b0) - climb * 0.15) * z),
-        ),
-      );
+    panel(zone.scene, top);
+    if (top > -up) panel(zoneAt(zone.end).scene, top - height);
+  }
+  // 윗돌과 석축을 한 번에 그려 두면 카메라가 움직여도 줄눈과 바닥 사이가 벌어지지 않는다.
+  let wall;
+  function drawGround(y) {
+    if (y >= s.cam + VH) return;
+    snap((z) => {
+      const top = Math.round(y * z);
+      const depth = Math.ceil((s.cam + VH) * z) - top + 1;
+      if (!wall || wall.width !== cv.width || wall.height < depth) {
+        const [u, w, h] = NB.wall;
+        const k = DOT * z;
+        const edge = Math.round(h * k);
+        wall = document.createElement("canvas");
+        wall.width = cv.width;
+        wall.height = Math.max(depth, edge);
+        const g = wall.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        g.drawImage(IM.nmObj, u, 0, w, h, 0, 0, wall.width, edge);
+
+        // 마지막 두 줄의 돌을 두 배 크기로 쌓고 줄눈을 엇갈리게 배치한다.
+        const rows = Math.max(1, Math.round(20 * k));
+        const width = Math.ceil(w / 2);
+        for (let a = edge, i = 0; a < wall.height; a += rows, i++) {
+          const offset = (i * 37) % (w - width);
+          g.drawImage(IM.nmObj, u + offset, h - 10, width, 10, 0, a, wall.width, rows);
+        }
+        const shade = g.createLinearGradient(0, edge, 0, edge + 110 * k);
+        shade.addColorStop(0, "#1b193c88");
+        shade.addColorStop(0.12, "#29244255");
+        shade.addColorStop(1, "#17132fd9");
+        g.fillStyle = shade;
+        g.fillRect(0, edge, wall.width, wall.height - edge);
+      }
+      x.drawImage(wall, 0, top);
+    });
+  }
+  function platform(p, a) {
+    if (p.k === "fragile") {
+      const y = p.y + (p.gone || 0) * 160;
+      x.globalAlpha = p.gone === undefined ? 1 : Math.max(0, 1 - p.gone * 2);
+      if (!aboveTower(p.y)) nob(p.gone === undefined ? "dalg0" : "dalg1", a, y + 13 * DOT);
+      else sprite(118, 0, 56, 15, a, y + 7 * DOT);
+      x.globalAlpha = 1;
+    } else if (inSpace(p.y)) {
+      const scene = zoneAt(altitude(p.y)).scene;
+      const index = p.vx ? 1 : scene >= 7 ? scene - 4 : 0;
+      sprite(index * 59, 0, 56, 15, a, p.y + 7 * DOT);
+    } else if (p.k === "roof") nob("roof" + p.c, a, p.y + 14 * DOT);
+    else nob(p.vx ? "cloud1" : "cloud0", a, p.y + 15 * DOT);
+    if (p.drum) {
+      if (aboveTower(p.y)) sprite(0, 22, 34, 15, a, p.y - 6 * DOT);
+      else nob("drum", a, p.y + DOT);
+    }
+  }
+  function rocket(ch) {
+    const cy = s.y - 35;
+    sprite(258 + 28 * (Math.floor(s.t * 12) % 2), 72, 21, 24, s.x, cy + 38 * DOT);
+    sprite(198, 16, 58, 56, s.x, cy);
+    x.save();
+    x.beginPath();
+    x.ellipse(s.x, cy + DOT * 2, 13 * DOT, 12 * DOT, 0, 0, Math.PI * 2);
+    x.clip();
+    cocoAt(s.x, cy + 28, ch * 0.63, 1, 1, 0, 6, 1);
+    x.restore();
+  }
+  function draw() {
+    scenery();
 
     x.save();
     x.translate(0, -s.cam);
@@ -390,23 +523,24 @@ Object.assign(IM, {
       txt(t, W - 8, y - 6, 14, c, { al: "right", st: INK });
     };
     if (s.hadBest) line(s.hadBest, "최고 기록 " + s.hadBest + "m", "#8bf0e0");
-    line(GOAL, "남산타워 480m", "#ffe05c");
     for (const p of s.P) {
       if (p.k === "ground") {
-        nob("wall", W / 2, 14 * DOT);
+        drawGround(p.y);
         continue;
       }
-      const a = p.x + p.w / 2;
-      if (p.k === "dalgona") {
-        x.globalAlpha = p.gone === undefined ? 1 : Math.max(0, 1 - p.gone * 2);
-        nob(p.gone === undefined ? "dalg0" : "dalg1", a, p.y + (p.gone || 0) * 160 + 13 * DOT);
-        x.globalAlpha = 1;
-      } else if (p.k === "roof") nob("roof" + p.c, a, p.y + 14 * DOT);
-      else nob(p.y < -320 * PX && p.c < 2 ? "cloud1" : "cloud0", a, p.y + 15 * DOT);
-      if (p.drum) nob("drum", a, p.y + DOT);
+      platform(p, p.x + p.w / 2);
     }
-    for (const f of s.F) pix("fish", f.x, f.y + Math.sin(s.t * 4 + f.x) * 3);
-    for (const b of s.B) at(b.x, b.y + Math.sin(b.t * 3) * 6, () => bird(b.t, b.vx > 0), 1, b.hit ? -1 : 1);
+    for (const f of s.F) {
+      const y = f.y + Math.sin(s.t * 4 + f.x) * 3;
+      pix("fish", f.x, y);
+    }
+    for (const b of s.B) {
+      const variant = inSpace(b.y) ? (zoneAt(altitude(b.y)).scene % 2) + 1 : 0;
+      at(b.x, b.y + Math.sin(b.t * 3) * 6, () => {
+        if (aboveTower(b.y)) sprite(70 + 42 * variant, 18, 37, 32, 0, 0);
+        else bird(b.t, b.vx > 0);
+      }, 1, b.hit ? -1 : 1);
+    }
     const ch = CAT2; /* 배경 도트와 같은 크기. 올라갈 때 늘리면 도트가 길쭉해져서 착지할 때만 찌그러짐 */
     const body = (off) => {
       const q = s.sq * 0.22;
@@ -421,7 +555,8 @@ Object.assign(IM, {
         1 - q,
       );
     };
-    if (s.fly > 0 && mode !== "over") {
+    if (s.fly > 0 && mode !== "over" && s.top >= GOALPX) rocket(ch);
+    else if (s.fly > 0 && mode !== "over") {
       x.fillStyle = "#dfe6ff";
       x.fillRect(s.x - DOT, s.y - 700, 2 * DOT, 610);
       nob("car", s.x, s.y + 6 * DOT);
@@ -442,10 +577,10 @@ Object.assign(IM, {
     }
     for (const t of s.txt) {
       x.globalAlpha = Math.min(1, t.l * 2);
-      setF(20);
+      setF(16);
       const hw = Math.min(W / 2, x.measureText(t.t).width / 2 + 8),
         tx = clamp(t.x, hw, W - hw);
-      txt(t.t, tx, t.y, 20, t.c, { st: INK, max: W - 16 });
+      txt(t.t, tx, t.y, 16, t.c, { st: INK, max: W - 16 });
     }
     x.globalAlpha = 1;
     x.restore();
@@ -459,7 +594,7 @@ Object.assign(IM, {
 
   games.push({
     instructions: {
-      g: "남산 계단을 끝없이 올라가요",
+      g: "남산에서 우주까지 올라가요",
       m: "화면 왼쪽·오른쪽을 눌러 움직여요. 점프는 저절로 해요",
       pc: "← → 로 움직여요. 점프는 저절로 해요",
       w: "떨어지면 하트가 줄어요. 3개를 다 쓰면 끝!",
@@ -471,8 +606,8 @@ Object.assign(IM, {
     goal: 300,
     unit: "m",
     side: true,
-    hint: "낮 → 노을 → 밤 → 우주!",
-    how: "처음 보는 발판은 이름이 떠요",
+    hint: "남산타워 너머, 화성까지 도전!",
+    how: "흰구름은 제자리, 먹구름은 좌우로 움직여요",
     pad: LR,
     coach: {
       steps: [
@@ -505,7 +640,7 @@ Object.assign(IM, {
     top() {
       hearts(3 - (s.saved || 0));
       for (let i = 0; i < 5; i++) {
-        x.globalAlpha = i < s.fish ? 1 : 0.35;
+        x.globalAlpha = i < s.charge ? 1 : 0.35;
         pix("fish", 22 + i * 23, 84);
       }
       x.globalAlpha = 1;
