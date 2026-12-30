@@ -304,8 +304,8 @@ a:active {
   border-radius: var(--nav-radius);
   padding: 0 var(--tab-gap);
   background: #ffffffdb;
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   a {
     position: relative;
     display: flex;
