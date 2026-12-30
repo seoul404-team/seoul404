@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { useGameStore } from "../progress";
@@ -33,6 +33,28 @@ it("내 위치 안내 생략은 다른 화면으로 가지 않고 바로 켜고 
   fireEvent.click(screen.getByRole("switch", { name: "내 위치 안내 생략" }));
   expect(result.current.state.location).toBe(before);
   expect(screen.queryByText("계정 연결")).toBeNull();
+  router.dispose();
+});
+
+it("스탬프를 누르면 여권을 펼치고, 닫기나 Esc로 닫으면 마이에 남는다", async () => {
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  render(<RouterProvider router={router} />);
+  const stamps = screen.getByRole("button", { name: /망원동/ });
+  fireEvent.click(stamps);
+  const passport = await screen.findByRole("dialog", { name: "포포 여권, 스탬프 0개" });
+  fireEvent.click(screen.getByRole("img", { name: "포포 여권, 스탬프 0개" }));
+  expect(screen.getByRole("dialog")).toBe(passport);
+  expect(screen.getByRole("status").textContent).toBe("망원동 게임 0 / 3동네 게임을 다 깨면 스탬프가 찍혀요");
+  fireEvent.click(screen.getByRole("button", { name: "을지로 · 미획득" }));
+  expect(screen.getByRole("status").textContent).toContain("을지로 게임 0 / 4");
+  expect(screen.getByRole("button", { name: "을지로 · 미획득" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("dialog")).toBe(passport);
+  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  fireEvent.click(stamps);
+  fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(router.state.location.pathname).toBe("/my");
   router.dispose();
 });
 
@@ -105,7 +127,13 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   }
   expect(screen.queryByText(/시안용 예시/)).toBeNull();
   const art = container.querySelectorAll(".pr-my img");
-  expect(art).toHaveLength(12);
+  expect(art).toHaveLength(6);
+  const lines = [...container.querySelectorAll<HTMLElement>(".pr-options .line-icon:first-child")];
+  expect(lines.map((icon) => icon.dataset.icon)).toEqual(["bookmark", "flag", "globe", "volume", "map-pin", "star"]);
+  for (const icon of lines) {
+    expect(icon.style.width).toBe("20px");
+    expect(icon.style.maskImage).toMatch(/^url\("data:image\//);
+  }
   expect(container.querySelector(".pr-my > header a")).toBeNull();
   expect(container.querySelector(".pr-pass .pr-color-edit")?.closest("a")?.getAttribute("href")).toBe("/my/profile");
   for (const image of art) expect(image.getAttribute("src")).toMatch(/^data:image\//);
@@ -221,4 +249,26 @@ it("강조색 위 글자는 어떤 포포를 골라도 읽을 수 있다", () =>
     // 어두운 카드 위에서도 강조 도형이 보인다.
     expect(ratio(glow, "#1c1c1e")).toBeGreaterThanOrEqual(3);
   }
+});
+
+it("여권 속 받은 스탬프를 누르면 뒤집혀 다 깬 날이 나오고, 날짜가 없으면 입국일이 보인다", async () => {
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  const { result } = renderHook(useGameStore);
+  const best = Object.fromEntries(["1-1", "1-2", "1-3", "2-1", "2-2", "2-3"].map((code) => [code, 2]));
+  act(() => result.current.update({ best, stampDays: { 1: "2026-12-16" }, trip: { start: "2026-12-08", end: "" } }));
+  render(<RouterProvider router={router} />);
+  fireEvent.click(screen.getByRole("button", { name: /남산/ }));
+  const namsan = await screen.findByRole("button", { name: "남산 · 획득 · 2026.12.16" });
+  expect(namsan.textContent).toBe("남산2026.12.16");
+  expect(namsan.dataset.flipped).toBeUndefined();
+  fireEvent.click(namsan);
+  expect(namsan.dataset.flipped).toBe("true");
+  const mangwon = screen.getByRole("button", { name: "망원동 · 획득 · 2026.12.08" });
+  fireEvent.click(mangwon);
+  expect(namsan.dataset.flipped).toBeUndefined();
+  expect(mangwon.dataset.flipped).toBe("true");
+  expect(mangwon.textContent).toBe("망원동2026.12.08");
+  expect(screen.getByRole("status").textContent).toBe("");
+  act(() => result.current.update({ best: {}, stampDays: undefined, trip: undefined }));
+  router.dispose();
 });
