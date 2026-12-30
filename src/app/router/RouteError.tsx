@@ -1,3 +1,4 @@
+import { reloadScreen } from "../../shared/navigation/recovery";
 import { useEffect, useState } from "react";
 import { useLocation, useRouteError } from "react-router";
 import { useGameStore } from "../../features/progress";
@@ -20,8 +21,6 @@ export async function hasNewBuild(signal: AbortSignal) {
   return !!latest && latest !== current;
 }
 
-const recoveryKey = "seoul404:screen-recovery";
-
 // WebKit은 실패한 모듈의 HTML 응답도 새로고침 뒤에 재사용할 수 있다.
 // 실패한 로딩 구간에 요청한 앱 파일만 본문 없이 재검증한다.
 function revalidateModules(startedAt: number, signal: AbortSignal) {
@@ -32,28 +31,6 @@ function revalidateModules(startedAt: number, signal: AbortSignal) {
   }
   for (const url of assets) {
     void fetch(url, { method: "HEAD", cache: "reload", signal }).catch(() => {});
-  }
-}
-
-function reloadScreen(automatic: boolean) {
-  try {
-    window.sessionStorage.setItem(recoveryKey, window.location.href);
-  } catch {
-    // 복구 표시를 저장할 수 없으면 직접 누른 재시도만 허용한다.
-    if (automatic) return false;
-  }
-  window.location.reload();
-  return true;
-}
-
-// 새 문서에서도 같은 화면이 실패하면 자동으로 다시 열지 않는다.
-export function recoveringScreen() {
-  try {
-    const target = window.sessionStorage.getItem(recoveryKey);
-    window.sessionStorage.removeItem(recoveryKey);
-    return target === window.location.href;
-  } catch {
-    return false;
   }
 }
 
