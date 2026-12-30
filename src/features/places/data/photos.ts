@@ -134,6 +134,8 @@ async function fetchGalleryPhoto(path: string) {
 }
 
 export function galleryPhoto(path: string): Promise<Blob | undefined> {
+  const base = gallery();
+  if (base?.staticPhotos) return Promise.resolve(base.request(path)).then(blob => blob ?? undefined);
   const cached = cachedBlob(path);
   if (cached) return Promise.resolve(cached);
   const existing = pending.get(path);
@@ -151,6 +153,13 @@ export async function getPlacePhoto(id: string): Promise<Blob | undefined> {
   if (tag === null || !/^[a-z0-9-]+$/.test(id) || !byId(id)) return;
   const cached = cachedPhoto(id);
   if (cached) return cached;
+  const base = gallery();
+  if (base?.staticPhotos) {
+    const photo = await base.request(id);
+    if (photo) failed.delete(id);
+    else failed.add(id);
+    return photo ?? undefined;
+  }
   const key = id + ":" + (tag ?? "");
   const existing = pending.get(key) ?? pending.get(id + ":");
   if (existing) return existing;
@@ -192,7 +201,7 @@ export function watchPlacePhotos() {
   let stopped = false;
   let last = 0;
   async function refresh(initial?: Promise<unknown>) {
-    if (checking || document.hidden || Date.now() - last < 15000) return;
+    if (base?.staticPhotos || checking || document.hidden || Date.now() - last < 15000) return;
     checking = true;
     last = Date.now();
     try {
@@ -214,7 +223,7 @@ export function watchPlacePhotos() {
     }
     void refresh();
   };
-  const timer = window.setInterval(resume, 300000);
+  const timer = base?.staticPhotos ? undefined : window.setInterval(resume, 300000);
   document.addEventListener("visibilitychange", resume);
   window.addEventListener?.("online", resume);
   return () => {

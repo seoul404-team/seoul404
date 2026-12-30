@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", ["VITE_", "NETLIFY"]);
   const areas = Object.fromEntries(snapshot.filter(p => p.unlock_game_code === null).map(p => [p.id, p.area_id]));
   return {
+    define: { __STATIC_DATA__: "null" },
     test: {
       setupFiles: ["./tests/photo-blob.setup.mjs"],
       // 일반 UI 테스트는 스냅샷과 테스트 응답으로 실행하고, 실제 연결은 supabase 모드에서 확인한다.
@@ -63,7 +64,17 @@ export default defineConfig(({ mode }) => {
       {
         name: "onboarding-reload",
         configureServer(server) { server.middlewares.use(markHardReload); },
-        configurePreviewServer(server) { server.middlewares.use(markHardReload); },
+        configurePreviewServer(server) {
+          server.middlewares.use(markHardReload);
+          if (mode === "static") {
+            server.middlewares.use((request, response, next) => {
+              const { url } = request as Connect.IncomingMessage & { url?: string };
+              if (url?.startsWith("/media/static/"))
+                response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+              next();
+            });
+          }
+        },
       },
       {
         name: "guest-photo-start",
@@ -71,7 +82,7 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: {
           order: "pre",
           handler() {
-            if (env.NETLIFY !== "true") return;
+            if (mode === "static" || env.NETLIFY !== "true") return;
             const args = JSON.stringify([areas]).replaceAll("<", "\\u003c");
             return [{ tag: "script", children: `(${startGallery})(...${args})`, injectTo: "head" }];
           },

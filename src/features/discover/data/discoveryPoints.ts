@@ -5,6 +5,7 @@ import { discoveryLayout } from "../model/discoveryLayout";
 import { minZoomFor, project, seoul, tileSize, viewport, type Coordinates, type View } from "../model/streetMap";
 import { hiddenPreviewPoints } from "./hiddenPoints";
 import { fetchMapPoints, type MapPoints } from "./mapPoints";
+import { staticData } from "../../../shared/api/static";
 import { publicPoints, towerView } from "./publicPoints";
 import { mapCamera, rotateGround, unrotateGround } from "../model/mapCamera";
 
@@ -32,11 +33,14 @@ export function areaAtCenter(view: View, points: MapPoints) {
   return area;
 }
 
+const fixedPoints = staticData && new Map(staticData.points.map(point => [point.id, point]));
+
 export function useDiscoveryPoints(): MapPoints {
   const catalog = usePlaces();
-  const [remote, setRemote] = useState<MapPoints>();
+  const [remote, setRemote] = useState<MapPoints | undefined>(fixedPoints ?? undefined);
 
   useEffect(() => {
+    if (fixedPoints) return;
     const request = new AbortController();
     fetchMapPoints(request.signal).then((points) => {
       if (!request.signal.aborted) setRemote(points);

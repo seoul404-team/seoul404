@@ -69,6 +69,35 @@ it("갤러리 CDN 장애 시 같은 경로의 축소본을 Storage에서 한 번
   expect(download).toHaveBeenCalledExactlyOnceWith(path, {}, { signal: expect.any(AbortSignal) });
 });
 
+it("정적 숨은 명소는 필요한 별을 얻은 뒤에만 대표 사진과 갤러리 두 장을 선요청한다", async () => {
+  const fetch = vi.fn(async (url: string) => new Response(url, { headers: { "Content-Type": "image/webp" } }));
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("window", {});
+  vi.stubGlobal("location", { pathname: "/places/ilmi/detail" });
+  vi.stubGlobal("navigator", {});
+  const files = ["a", "b", "c", "d"].map(char => char.repeat(24) + ".webp");
+  const initialize = (stars: number) => {
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ onboarded: true, best: { "1-1": stars } }) });
+    startGallery({}, { ilmi: { hero: files[0], sheet: files[0], gallery: files.slice(1), unlock: ["1-1", 3] } }, "test");
+  };
+  initialize(2);
+  expect(fetch).not.toHaveBeenCalled();
+  initialize(3);
+  await Promise.all([getPlacePhoto("ilmi"), galleryPhoto("/media/static/" + files[1])]);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(files.slice(0, 3).map(file => "/media/static/" + file));
+  expect(download).not.toHaveBeenCalled();
+});
+
+it("정적 파일이 누락돼도 Storage로 재요청하지 않는다", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+  vi.stubGlobal("window", {});
+  vi.stubGlobal("location", { pathname: "/" });
+  vi.stubGlobal("navigator", {});
+  startGallery({ tower: "namsan" }, { tower: { hero: "tower.webp", sheet: "tower.webp", gallery: [] } });
+  expect(await getPlacePhoto("tower")).toBeUndefined();
+  expect(download).not.toHaveBeenCalled();
+});
+
 const packs: PhotoPack[] = [
   { area: "covers", url: "/covers", sizes: { "gangnam-03": 2, "seongsu-07": 2 } },
   ...Array.from({ length: 9 }, (_, i) => ({
