@@ -216,7 +216,6 @@ $ink:#1c1c1e;
 .frameSample img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .scene .frame{position:absolute;width:186px;height:186px;left:122px;top:201px;image-rendering:pixelated}
 .scene .floor{background-repeat:repeat-y;height:max(960px,150cqh);background-color:#d6c7b5}
-.editor .meta .defaultRoom{padding-inline:10px;min-height:30px;border:1px solid #dedee2;border-radius:16px;color:$ink;font-weight:600}
 .floorMeasure{position:absolute;top:0;width:0;height:calc(100cqh - 108px - var(--safe-bottom));visibility:hidden;pointer-events:none}
 .scene .hull{overflow:visible}
 .scene :global(.rm-stage){overflow:visible}
@@ -303,3 +302,46 @@ $ink:#1c1c1e;
 }
 
 .roomCount{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.unlockDetail {
+  overflow-y:auto;
+  flex:1;
+  padding:16px 18px max(20px,var(--safe-bottom));
+  display:grid;
+  grid-template-rows:minmax(max-content,1fr) auto auto;
+  gap:16px;
+  > p {padding:0;text-align:center;font-size:13px;line-height:20px}
+}
+.unlockItem {
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr);
+  align-items:center;
+  gap:14px;
+  .thumb {width:96px;height:96px;aspect-ratio:1;margin:0}
+  .thumb img {max-width:100%;max-height:100%;object-fit:contain}
+  h2 {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px;line-height:24px}
+  small {font-size:13px;line-height:20px;padding:2px 9px;border-radius:14px;background:var(--popo-soft)}
+  p {padding:4px 0 0;font-size:14px;line-height:20px;word-break:keep-all}
+}
+.itemBack {
+  position:absolute;
+  inset:2px auto auto 12px;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  height:44px;
+  padding-right:8px;
+  font-size:14px;
+  font-weight:600;
+  color:$ink;
+}
+.unlockActions {
+  button {padding:10px 8px;min-height:52px;font-size:14px;border-radius:16px;word-break:keep-all}
+}
+@container (height < 780px) {
+  .unlockDetail {gap:8px;padding-block:10px max(12px,var(--safe-bottom))}
+  .unlockItem {grid-template-columns:68px minmax(0,1fr)}
+  .editor .unlockDetail .thumb {width:68px;height:68px;min-height:0;grid-template:100% / 100%}
+  .unlockItem .thumb > * {scale:.7}
+}

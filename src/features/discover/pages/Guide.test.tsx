@@ -7,6 +7,37 @@ import { popoColors } from "../../../shared/assets/popo";
 import { useGameStore } from "../../progress";
 import { Guide } from "./Guide";
 import { GuideList } from "./GuideList";
+import { guides } from "../data/guides";
+import { guideActions, relatedGuides } from "../data/guideLinks";
+import { guideCopy } from "../data/guideCopy";
+
+it("각 가이드에서 다른 가이드 두 개를 추천하고 실행 버튼을 번역한다", () => {
+  for (const guide of guides) {
+    const ids = relatedGuides(guide.id).map(item => item.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids).not.toContain(guide.id);
+  }
+  for (const language of ["English", "日本語", "中文"]) {
+    const { tr } = guideCopy(language);
+    for (const action of Object.values(guideActions)) {
+      expect(tr(action!.label)).not.toMatch(/[가-힣]/);
+    }
+  }
+});
+
+it("약국 외부 링크를 제공하고 관련 가이드에서 뒤로 가면 약국으로 돌아온다", async () => {
+  const router = createMemoryRouter([{ path: paths.guide, element: <Guide /> }], {
+    initialEntries: [href.guide("pharmacy")],
+  });
+  render(<RouterProvider router={router} />);
+  const action = screen.getByRole("link", { name: /주변 약국 찾기/ });
+  expect(action.getAttribute("href")).toBe("https://www.e-gen.or.kr/egen/search_pharmacy.do");
+  expect(action.getAttribute("target")).toBe("_blank");
+  fireEvent.click(screen.getByRole("link", { name: "아플 때 병원 찾기" }));
+  await screen.findByRole("dialog", { name: "아플 때 병원 찾기" });
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  await screen.findByRole("dialog", { name: "문 연 약국 찾기" });
+});
 
 afterEach(() => {
   cleanup();
@@ -107,7 +138,7 @@ function visit(pathname: string, area?: string) {
   return router;
 }
 
-it("기본 추천은 남산의 시장, 역, 식당 순이며 각 가이드의 순서만 보여준다", async () => {
+it("남산의 시장, 역, 식당 추천은 각 단계 다음에 관련 가이드 두 개를 보여준다", async () => {
   const router = visit(paths.guides);
   const cards = () => within(screen.getByRole("navigation", { name: "동네 추천 가이드" }));
   const cases = [
@@ -120,8 +151,11 @@ it("기본 추천은 남산의 시장, 역, 식당 순이며 각 가이드의 �
     fireEvent.click(cards().getByRole("link", { name: name + " " + caption }));
     const dialog = within(await screen.findByRole("dialog", { name }));
     expect(router.state.location.pathname).toBe(href.guide(id));
-    expect(dialog.getAllByRole("heading", { level: 2 })).toHaveLength(count);
-    expect(dialog.queryByRole("link")).toBeNull();
+    const headings = dialog.getAllByRole("heading", { level: 2 });
+    expect(headings).toHaveLength(count + 1);
+    expect(headings.at(-1)?.textContent).toBe("함께 보면 좋은 가이드");
+    expect(dialog.getAllByRole("link").map(link => link.getAttribute("href")))
+      .toEqual(relatedGuides(id).map(item => href.guide(item.id)));
     expect(dialog.queryByText(/스텝/)).toBeNull();
     fireEvent.click(dialog.getByRole("button", { name: "뒤로" }));
     await screen.findByRole("heading", { name: "여행 가이드" });
@@ -171,17 +205,31 @@ it.each(["가로바", "바깥 영역", "Esc"])("긴급 연락처를 %s로 닫아
   const entry = router.state.location;
   fireEvent.click(screen.getByRole("button", { name: "긴급 연락처" }));
   const panel = await screen.findByRole("dialog", { name: "긴급 연락처" });
-  expect(router.state.location).toBe(entry);
+  expect(router.state.location.pathname).toBe(entry.pathname);
+  expect(router.state.location.state.guideOverlayKey).toBe(entry.key);
   expect(within(panel).getByText("112")).toBeTruthy();
   if (method === "가로바") fireEvent.click(within(panel).getByRole("button", { name: "긴급 연락처 닫기" }));
   if (method === "바깥 영역") fireEvent.click(panel);
   if (method === "Esc") fireEvent(panel, new Event("cancel", { cancelable: true }));
+  await act(async () => {});
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(router.state.location).toBe(entry);
   expect(screen.getByRole("article")).toBe(list);
   expect(list.scrollTop).toBe(120);
   expect(screen.getByDisplayValue("병원")).toBeTruthy();
   expect(screen.getByRole("button", { name: "긴급", pressed: true })).toBeTruthy();
+  router.dispose();
+});
+
+it("빈 검색은 버튼 없이 안내하고 검색어를 지우면 선택한 분류가 유지된다", async () => {
+  const router = visit(paths.guides);
+  fireEvent.click(screen.getByRole("button", { name: "교통" }));
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "우주여행" } });
+  expect(await screen.findByText("일치하는 가이드가 없어요")).toBeTruthy();
+  expect(screen.queryByText("전체 가이드 보기")).toBeNull();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+  expect(screen.getByRole("button", { name: "교통", pressed: true })).toBeTruthy();
+  expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
   router.dispose();
 });
 

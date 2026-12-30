@@ -25,6 +25,7 @@ import { UnlockEffect } from "./DiscoveryPins";
 import { LocationPrompt } from "./LocationPrompt";
 import { OutsideSeoul } from "./OutsideSeoul";
 import { SavedSheet } from "./SavedSheet";
+import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { WalkingPopo } from "./WalkingPopo";
 
 const chips = ["전체", "저장한 곳", ...filters.filter(f => f !== "전체" && f !== "저장한 곳")];
@@ -35,7 +36,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   const { key, state } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
-  const { saved, isOpen, groupFor, countOpen } = useTravel();
+  const { saved, isOpen, groupFor } = useTravel();
   const { state: progress } = useGameStore();
   const { restored, remember } = useMapHistory();
   const [query, setQuery] = useState("");
@@ -86,7 +87,8 @@ export function SeoulMap({ filter }: { filter: string }) {
   const lockOpen = !!active && !grouped && !isOpen(active);
   const term = query.trim().toLowerCase();
   const matchesText = (value: string) => [value, tr(value)].some(text => text.toLowerCase().includes(term));
-  const districts = areas.filter(area => matchesText(title(area)));
+  const seoul = !!term && matchesText("서울");
+  const districts = seoul ? areas : term ? areas.filter(area => matchesText(title(area))) : [];
   const matches = term ? places.filter(p => matchesText(isOpen(p) ? p.name : p.hint) || matchesText(title(p.area))) : [];
   function distance(place: Place) {
     const target = points.get(place.id);
@@ -115,8 +117,10 @@ export function SeoulMap({ filter }: { filter: string }) {
   const stepped = (active?.game || grouped) && !reveal ? card : undefined;
   // 장소 선택 중에는 하단 탭이 없으므로 접힌 제목 높이만 남긴다.
   const cardTop = card.step === 0 ? layout.collapsed + mapFooter : card.step === 1 ? layout.open : layout.full;
+  // 빈 목록은 포포와 안내 문구가 하단 탭 위에 보이도록 한다.
+  const savedTop = results.length ? layout.saved : Math.min(layout.saved, Math.max(0, size.height - 292));
   const sheet = reveal ? layout.reveal : stepped ? cardTop : lockOpen ? layout.locked : active ? layout.summary :
-    savedOnly ? layout.saved : expanded ? layout.open : layout.collapsed;
+    savedOnly ? savedTop : expanded ? layout.open : layout.collapsed;
   const layoutStyle = {
     "--map-footer": `${mapFooter}px`,
     "--map-header-offset": `${layout.headerOffset}px`,
@@ -153,7 +157,8 @@ export function SeoulMap({ filter }: { filter: string }) {
     // 돌아왔을 때 개방 효과가 다시 재생되지 않게 요약으로 바꿔 둔다.
     if (reveal) await change({ reveal: false });
     await navigate(href.placeDetail(p.id), {
-      state: { fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea },
+      state: { fromMapKey: key, filter: state?.filter, group: state?.group, mapArea: state?.mapArea,
+        course: active?.id === p.id ? courseId : undefined },
     });
   }
   function resetSearch() { setQuery(""); setSearching(false); }
@@ -348,19 +353,17 @@ export function SeoulMap({ filter }: { filter: string }) {
             name: walkingCourses[courseId].name, stops: coursePins.map(s => s.place), close: () => showDistrict(courseId),
           } : undefined}
           choose={p => choose(p)} following={following} />}
-      {searching && <div className="sm-results" role="region" aria-label={tr("검색 결과")}>
-        {!term && <>
-          <button onClick={() => showDistrict("seoul")}>{tr("서울 전체 보기")}</button>
-          <button onClick={() => navigate(paths.placeList, { state:{ filter } })}>
-            {tr("목록으로 보기")}<small>{tr("열린 곳")} {countOpen(places)} / {places.length}</small>
-          </button>
-        </>}
+      {searching && term && <div className="sm-results" role="region" aria-label={tr("검색 결과")}>
+        {seoul && <button onClick={() => showDistrict("seoul")}>{tr("서울 전체 보기")}</button>}
         {districts.map(area =>
           <button key={area} onClick={() => showDistrict(area)}>{tr(title(area))} {tr("동네 보기")}</button>)}
         {matches.map(p => <button key={p.id} onClick={() => choose(p)} {...photoIntent(isOpen(p) ? p.id : undefined, { gallery: true })}>
           {tr(isOpen(p) ? p.name : p.hint)}<small>{tr(title(p.area))} · {tr(isOpen(p) ? p.category : "잠김")}</small>
         </button>)}
-        {term && !matches.length && !districts.length && <p className="sm-empty">{tr("일치하는 장소가 없어요")}</p>}
+        {!seoul && !matches.length && !districts.length && (
+          <EmptyPopo kind="places" color={progress.color} title={tr("일치하는 장소가 없어요")}
+            hint={tr("다른 장소 이름이나 동네 이름으로 검색해 보세요.")} />
+        )}
       </div>}
       {outside && <OutsideSeoul close={() => setOutside(false)} />}
       {asking && <LocationPrompt resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}

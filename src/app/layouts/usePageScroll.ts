@@ -11,7 +11,7 @@ export function usePageScroll(step?: string) {
     pathname.startsWith(paths.discover) || pathname.startsWith("/places/") || pathname === paths.saved;
   // 잠금 안내와 바로 아래 동네 화면은 세로 목록과 가로 갤러리 위치를 공유한다.
   const districtKey = pathname.startsWith("/places/") && typeof state?.districtKey === "string" ? state.districtKey : undefined;
-  const entry = travel ? districtKey ?? key : pathname;
+  const entry = travel ? districtKey ?? state?.guideOverlayKey ?? key : pathname;
   const ref = useRef<HTMLElement>(null);
   const records = useRef(new Map<string, Map<string, Offset>>());
 

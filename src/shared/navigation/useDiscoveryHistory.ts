@@ -5,7 +5,7 @@ import { paths } from "./paths";
 type Origin = { path: string; index?: number; steps: number };
 
 function isDiscovery(path: string) {
-  return path === paths.discover || path === paths.placeList ||
+  return path === paths.customize || path === paths.discover || path === paths.placeList ||
     path.startsWith("/discover/districts/") || path.startsWith("/places/");
 }
 

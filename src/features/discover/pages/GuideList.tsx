@@ -1,5 +1,6 @@
 import { Dialog } from "../../../shared/ui/Dialog";
 import { GuideIcon } from "../ui/GuideIcon";
+import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { guideCopy } from "../data/guideCopy";
 import { useGameStore } from "../../progress";
 import { EmergencyButton } from "../../my";
@@ -152,12 +153,8 @@ export function GuideList({ background = false }: { background?: boolean }) {
         </Link>
       ))}
       {!list.length && (
-        <div className="tv-empty">
-          <p>{tr("일치하는 가이드가 없어요")}</p>
-          <button className="v-btn soft" onClick={() => search({ query: "", type: "전체" })}>
-            {tr("전체 가이드 보기")}
-          </button>
-        </div>
+        <EmptyPopo kind="guides" color={color} title={tr("일치하는 가이드가 없어요")}
+          hint={tr("검색어를 줄이거나 다른 분류를 선택해 보세요.")} />
       )}
     </article>
   );

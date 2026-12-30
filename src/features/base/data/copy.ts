@@ -4,6 +4,9 @@ import { common, languageKey, languages } from "../../../shared/i18n";
 import { catalogLabel, type Labels } from "../../../shared/i18n/catalog";
 
 const text = {
+  areaGames: ["# 게임 보러 가기", "View games in #", "#のゲームを見る", "查看#的游戏"],
+  itemList: ["목록으로", "Back to list", "一覧に戻る", "返回列表"],
+  draftHint: ["게임에서 돌아오면 이어서 꾸밀 수 있어요.", "Your edits will be here when you return.", "ゲームから戻ると、続きから模様替えできます。", "游戏返回后可继续装饰。"],
   complete: ["서울 탐사 완료", "Seoul explored", "ソウル探査完了", "首尔探索完成"],
   decorate: ["꾸미기", "Decorate", "模様替え", "装饰"],
   talk: ["포포와 대화", "Talk to Popo", "ポポと話す", "和波波聊天"],
@@ -60,8 +63,7 @@ const text = {
   roomMode: ["방 꾸미기","Room","部屋","房间装饰"],
   accessories: ["액세서리","Accessories","小物","配饰"],
   seoulTime: ["서울 시각","Seoul time","ソウル時間","首尔时间"],
-  central: ["포포 가운데로","Center Popo","ポポを中央へ","波波居中"],
-  defaultRoom: ["기본 방","Default room","初期の部屋","默认房间"],
+  defaultRoom: ["초기화","Reset","リセット","重置"],
   bare: ["벗기기","Clear","外す","脱下"],
   directions: ["정면/왼쪽 앞/왼쪽/왼쪽 뒤/뒷면/오른쪽 뒤/오른쪽/오른쪽 앞", "Front/Front left/Left/Back left/Back/Back right/Right/Front right", "正面/左前/左/左後ろ/背面/右後ろ/右/右前", "正面/左前/左侧/左后/背面/右后/右侧/右前"],
 } satisfies Record<string, Labels>;

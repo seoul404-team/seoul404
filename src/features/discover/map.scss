@@ -111,11 +111,6 @@ $default-pin-label: #58585d;
   .sm-save { display:grid; place-items:center; width:44px; height:44px; margin-right:-12px; }
   .sm-save img { width:20px; height:20px; }
 }
-.sm-empty {
-  text-align: center;
-  padding: 48px 0;
-  color: #636366;
-}
 .sm-map {
   --sm-context-top: max(calc(22px + var(--map-header-offset) / 2), var(--safe-top));
   --sm-search-top: max(calc(58px + var(--map-header-offset)), var(--safe-top));

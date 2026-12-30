@@ -4,6 +4,16 @@ import { catalogLabel } from "../../../shared/i18n/catalog";
 
 // Keep the original Korean strings as search terms and filter keys.
 const translations: Record<string, [string, string, string]> = {
+  "검색어를 줄이거나 다른 분류를 선택해 보세요.": ["Try a shorter search or another category.", "短いキーワードや別のカテゴリで探してみてください。", "试试更短的关键词或其他分类。"],
+  "함께 보면 좋은 가이드": ["Related guides", "関連ガイド", "相关指南"],
+  "주변 화장실 찾기": ["Find nearby restrooms", "近くのトイレを探す", "查找附近的洗手间"],
+  "주변 지하철역 찾기": ["Find nearby subway stations", "近くの地下鉄駅を探す", "查找附近的地铁站"],
+  "주변 약국 찾기": ["Find nearby pharmacies", "近くの薬局を探す", "查找附近的药店"],
+  "분실물 조회하기": ["Search found items", "拾得物を検索する", "查询失物"],
+  "ATM 찾기": ["Find an ATM", "ATMを探す", "查找自动取款机"],
+  "환전소 찾기": ["Find currency exchange", "両替所を探す", "查找兑换点"],
+  "우체국 찾기": ["Find a post office", "郵便局を探す", "查找邮局"],
+  "새 탭에서 열기": ["Opens in a new tab", "新しいタブで開く", "在新标签页打开"],
   "교통카드 사기": ["Transit tickets", "乗車券の購入", "购买车票"],
   "일회용 교통카드 사기": ["Buy a single-ride ticket", "地下鉄の 1 回用乗車券を買う", "购买地铁单程票"],
   "발매기에서 언어 고르기": ["Choose a language", "言語を選ぶ", "选择语言"],
@@ -105,7 +115,6 @@ const translations: Record<string, [string, string, string]> = {
   "긴급": ["Emergency", "緊急", "紧急"],
   "약국 · 병원": ["Pharmacy · Hospital", "薬局・病院", "药店 · 医院"],
   "일치하는 가이드가 없어요": ["No matching guides", "該当するガイドがありません", "未找到相关指南"],
-  "전체 가이드 보기": ["Show all guides", "すべてのガイドを見る", "查看全部指南"],
   "시장에서 현금 내기": ["Pay cash at a market", "市場で現金を払う", "在市场用现金付款"],
   "망원시장 3분": ["Mangwon Market · 3 min", "望遠市場まで3分", "望远市场 · 3分钟"],
   "해방촌 신흥시장 8분": ["Haebangchon Sinheung Market · 8 min", "解放村の新興市場まで8分", "解放村新兴市场 · 8分钟"],
