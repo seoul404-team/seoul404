@@ -27,13 +27,14 @@ const bounds = {
   "chevrons-right": frame,
 } as const;
 
-// 크기는 24와 16 두 가지다. 줄이면 선이 얇아지므로 16은 같은 굵기(1.5)로 따로 그린 "-16" 그림을 쓴다.
+// 크기는 24와 16이고, 마이 목록만 20이다. 줄이면 선이 얇아지므로 20과 16은 같은 굵기(1.5)로 따로 그린 "-20", "-16" 그림을 쓴다.
+type Medium = "bookmark" | "flag" | "globe" | "volume" | "map-pin" | "star";
 type Small = "chevron-right" | "chevron-down" | "play" | "map-pin" | "locate-fixed" | "lock" | "close" | "rotate" | "external";
-type Props = { name: keyof typeof bounds; size?: 24 } | { name: Small; size: 16 };
+type Props = { name: keyof typeof bounds; size?: 24 } | { name: Medium; size: 20 } | { name: Small; size: 16 };
 
 export function LineIcon({ name, size = 24 }: Props) {
-  const [width, height] = size === 16 ? [16, 16] : bounds[name as keyof typeof bounds];
-  const src = icons[`./icons/${name}${size === 16 ? "-16" : ""}.svg`];
+  const [width, height] = size !== 24 ? [size, size] : bounds[name as keyof typeof bounds];
+  const src = icons[`./icons/${name}${size !== 24 ? `-${size}` : ""}.svg`];
   return (
     <span
       aria-hidden="true"
