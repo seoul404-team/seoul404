@@ -1,7 +1,14 @@
-import { games, starsPerItem } from "../../games";
+import { games, starsPerItem, type Game } from "../../games";
 import { sets, art } from "../data/studio";
 export const categories = ["액세서리","기념품","가구","벽지","바닥","소품","창밖","진열장","소재","시간","의상","창틀"];
-export const decor = sets.map((group,i)=>i===1?games.map(g=>g.item):group);
+// 도감과 같은 스테이지 순서. 막차 잡기(3-3)는 장소 없이 교통카드만 있다.
+export const souvenirs = new Map<string, Game>();
+for (const game of games) {
+  if (game.place) souvenirs.set(game.place, game);
+  souvenirs.set(game.item, game);
+}
+export const isPlaceCard = (name: string) => souvenirs.get(name)?.place === name;
+export const decor = sets.map((group,i)=>i===1?[...souvenirs.keys()]:group);
 export const tabs = [2,5,3,4,11,6,9,7,1];
 const byName = new Map<string, { group: number; index: number }>();
 decor.forEach((items, group) => items.forEach((name, index) => {
@@ -24,7 +31,8 @@ export function chapterFor(name:string){
 }
 export function availableDecor(saved:string[],stars:number,cleared:(code:string)=>boolean,stamps:number[]=[]){
  const unlocked=(name:string)=>{const chapter=chapterFor(name);return chapter===6?stamps.length===5:!chapter||stamps.includes(chapter)};
- const owned=new Set([...decor[0].filter((n,i)=>i>starTiers?unlocked(n):stars>=i*starsPerItem),...games.filter(g=>cleared(g.code)).map(g=>g.item),...decor.slice(2).flat().filter(unlocked)]);
+ const owned=new Set([...decor[0].filter((n,i)=>i>starTiers?unlocked(n):stars>=i*starsPerItem),...decor.slice(2).flat().filter(unlocked)]);
+ for (const [name, game] of souvenirs) if (cleared(game.code)) owned.add(name);
  const equipped=[...new Set(saved.filter(n=>owned.has(n)))];
  for(const n of [...equipped])if(saved.includes("flip:"+n))equipped.push("flip:"+n);
  return {owned,equipped};
