@@ -1,11 +1,11 @@
-import { mediaStore } from "./store.mjs";
-import { publish } from "./publish.mjs";
-import { publishAlbums } from "./albums.mjs";
+import { readFile } from "node:fs/promises";
+import { getStore } from "@netlify/blobs";
+import { storeName, releaseKey, restoreRelease } from "./release.mjs";
 
-// 독립 저장소를 처음 구성할 때만 실행한다. 배포 디렉터리에는 사진을 쓰지 않는다.
-export async function onPreBuild() {
-  const store = mediaStore();
-  if (!await store.getMetadata("catalog")) await publish(store);
-  try { await publishAlbums(store); }
-  catch (error) { console.warn("Gallery CDN warmup deferred", error.message); }
+// Netlify CLI의 로컬 빌드에는 호스팅 환경의 Blobs 연결 정보가 없다.
+export async function onPreBuild({ constants }) {
+  const data = constants.IS_LOCAL
+    ? await readFile(".static/" + releaseKey)
+    : await getStore({ name: storeName, consistency: "strong" }).get(releaseKey, { type: "arrayBuffer" });
+  await restoreRelease(data);
 }

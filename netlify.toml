@@ -1,8 +1,9 @@
-[[plugins]]
-  package = "./netlify/media"
+[build]
+  command = "npm run build:static"
+  publish = "dist-static"
 
 [functions]
-  node_bundler = "esbuild"
+  directory = "netlify/static-functions"
 
-[functions."refresh-photos"]
-  external_node_modules = ["sharp"]
+[[plugins]]
+  package = "./netlify/media"

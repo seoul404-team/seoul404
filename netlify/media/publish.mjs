@@ -67,7 +67,7 @@ export async function versions() {
   return manifest;
 }
 
-async function optimize(id, tag) {
+export async function optimize(id, tag) {
   const path = "/storage/v1/object/place-images/" + id + ".webp?v=" + tag;
   const response = await guest(path).catch(() => guest(path));
   if (!response.ok || !response.headers.get("content-type")?.startsWith("image/webp")

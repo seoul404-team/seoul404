@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { guest, tagOf } from "../netlify/media/publish.mjs";
+import { guest, optimize, tagOf } from "../netlify/media/publish.mjs";
 import { openPhoto, webPhoto, heroWidth, galleryWidth } from "../netlify/media/resize.mjs";
 import places from "../src/features/places/data/places.snapshot.json" with { type: "json" };
 import contacts from "../src/features/my/data/embassy.snapshot.json" with { type: "json" };
@@ -10,7 +10,6 @@ const media = root + "/media";
 const manifest = root + "/manifest.json";
 const catalog = new Map(places.map(place => [place.id, place]));
 const hash = bytes => createHash("sha256").update(bytes).digest("hex").slice(0, 24);
-const origin = "https://seoul404.netlify.app";
 
 async function read(path, options) {
   const response = await guest(path, options);
@@ -92,18 +91,12 @@ async function save(bytes, cap) {
 async function download({ id, path, tag }) {
   const hero = path === id + ".webp";
   const hidden = Boolean(catalog.get(id).unlock_game_code);
-  if (!hidden) {
-    const urls = hero ? ["hero/" + id, "sheet/" + id] : ["gallery/" + id + "/" + tag + "/" + path.split("/")[1]];
-    const files = await Promise.all(urls.map(async (url, index) => {
-      const response = await fetch(origin + "/media/" + url, { signal: AbortSignal.timeout(15000) });
-      if (!response.ok || (hero && response.headers.get("x-photo-tag") !== tag))
-        throw Error("운영 사진 버전 불일치 " + path);
-      return save(Buffer.from(await response.arrayBuffer()), hero && !index ? heroWidth : galleryWidth);
-    }));
-    return files;
+  if (hero && !hidden) {
+    const { hero: large, sheet } = await optimize(id, tag);
+    return [await save(large, heroWidth), await save(sheet, galleryWidth)];
   }
   const response = await guest("/storage/v1/object/place-images/" + path + "?v=" + tag, { signal: AbortSignal.timeout(15000) });
-  if (!response.ok || tagOf(response.headers.get("etag")) !== tag) throw Error("숨은 명소 사진 오류 " + path);
+  if (!response.ok || tagOf(response.headers.get("etag")) !== tag) throw Error("장소 사진 오류 " + path);
   const bytes = Buffer.from(await response.arrayBuffer());
   const image = await openPhoto(bytes);
   const cap = hero ? heroWidth : galleryWidth;
@@ -144,6 +137,7 @@ const photos = Object.fromEntries(places.map(({ id }) => {
 }));
 const data = await dataSnapshot();
 if (JSON.stringify(rows) !== JSON.stringify(await registrations())) throw Error("준비 중 사진 목록 변경");
-await writeFile(manifest + ".tmp", JSON.stringify({ photos, ...data }));
+const sources = Object.fromEntries(rows.map(({ path, tag }) => [hash(path + tag), files[path]]));
+await writeFile(manifest + ".tmp", JSON.stringify({ photos, sources, ...data }));
 await rename(manifest + ".tmp", manifest);
 console.log("장소", places.length, "사진", rows.length, "분류", data.rules.length, "좌표", data.points.length, "연락처", Object.keys(data.phones).length);
