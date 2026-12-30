@@ -8,7 +8,7 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
 import { chapters, gameByCode, gameCopy, games, maxStars, type Game } from "../../games";
-import { seeStory, useGameStore } from "../../progress";
+import { seeGuide, seeStory, useGameStore } from "../../progress";
 import { ComicStrip, Talk } from "../../story";
 import { bubbleSpot, chapterAt, filmSpots, fogHeight, mapPosition } from "../data/mapPoints";
 import { bubblePicture, filmFrames, newDot, playMark, stagePicture, steppingStones } from "../model/pixelArt";
@@ -99,6 +99,9 @@ export function Explore() {
   const point = useRef<HTMLButtonElement>(null);
   const endingPoint = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLElement>(null);
+  // 맵은 아래에서 위로 이어진다. 한 번이라도 직접 위로 올려 보면 안내를 거둔다.
+  const goUp = !state.guided?.includes("map") && !panel && !story && selected.chapter < chapters.length;
+  const lowest = useRef(0);
   const [time, setTime] = useState(savedTime);
   const night = isNight(time);
   const [zone, setZone] = useState(selected.chapter);
@@ -170,6 +173,10 @@ export function Explore() {
           const el = e.currentTarget;
           placeMarkers(el);
           if (!el.scrollHeight) return;
+          if (goUp) {
+            lowest.current = Math.max(lowest.current, el.scrollTop);
+            if (el.scrollTop < lowest.current - 120) seeGuide("map");
+          }
           // 다른 구간까지 탐색한 뒤 화면 밖 게임의 시작 버튼이 남지 않도록 한다.
           const anchor = panel === "ending" ? endingPoint.current : point.current;
           if (panel && anchor) {
@@ -314,6 +321,20 @@ export function Explore() {
           {times[time]}
         </button>
       </div>
+      {goUp && (
+        <button
+          type="button"
+          className="ga-go-up"
+          onClick={() => {
+            const view = map.current!;
+            view.scrollTo({ top: view.scrollTop - view.clientHeight * 0.6, behavior: "smooth" });
+            seeGuide("map");
+          }}
+        >
+          <LineIcon name="chevron-down" size={16} />
+          {t("goUp")}
+        </button>
+      )}
       {panel === "ending" && !finished && (
         <article className="ga-popup" ref={popup}>
           <p role="status" className="ga-lock-notice">

@@ -308,6 +308,31 @@
   }
 }
 
+// 고른 포포 색의 도트 버튼으로, 처음 눈이 가는 포포 아래쪽 가운데에 둔다. 도감 버튼보다 아래라 겹치지 않는다.
+.ga-go-up {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 18px 2px 14px;
+  border: 2px solid #14152f;
+  border-radius: 14px;
+  background: var(--popo-glow);
+  color: var(--popo-on-glow);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: inset 0 -3px #0003, 0 2px #0000004d;
+  .line-icon { rotate: 180deg; }
+  // 아직 안 본 말풍선과 같은 움직임으로 버튼 전체가 뜬다.
+  @media (prefers-reduced-motion: no-preference) { animation: ga-float 1.6s steps(1) infinite; }
+}
+
 .ga-book {
   position: absolute;
   right: 14px;
