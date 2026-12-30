@@ -47,13 +47,16 @@ const spring = (p: number) => p === 1 ? 1 : 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 
 const jolt = (now: number, from: number, length: number, size: number) =>
   now >= from && now < from + length ? (Math.floor((now - from) * 15) % 2 ? size : -size) : 0;
 
-type Style = { size: number; weight?: number; color?: string; align?: CanvasTextAlign; font?: string };
-function write(pen: Pen, text: string, x: number, y: number, { size, weight = 400, color = ink, align = "left", font = "Paperlogy" }: Style) {
+type Style = { size: number; weight?: number; color?: string; align?: CanvasTextAlign; font?: string; max?: number };
+// 그리는 카드의 언어에 맞춘 글꼴. 카드마다 그리기 직전에 정한다.
+let family = "Paperlogy";
+function write(pen: Pen, text: string, x: number, y: number, { size, weight = 400, color = ink, align = "left", font = family, max }: Style) {
   pen.font = `${weight} ${size}px ${font}`;
   pen.fillStyle = color;
   pen.textAlign = align;
   pen.textBaseline = "middle";
-  pen.fillText(text, x, y);
+  // 번역이 길어 자리를 넘으면 max 너비에 맞춰 좁힌다.
+  pen.fillText(text, x, y, max);
 }
 
 function wrap(pen: Pen, text: string, width: number) {
@@ -61,6 +64,12 @@ function wrap(pen: Pen, text: string, width: number) {
     const last = lines.at(-1);
     if (last !== undefined && pen.measureText(last + " " + word).width <= width) lines[lines.length - 1] = last + " " + word;
     else lines.push(word);
+    // 일본어와 중국어는 띄어쓰기가 없으므로 글자 사이에서 줄을 바꾼다.
+    for (let long = lines.at(-1)!; pen.measureText(long).width > width && long.length > 1; long = lines.at(-1)!) {
+      let cut = long.length - 1;
+      while (cut > 1 && pen.measureText(long.slice(0, cut)).width > width) cut--;
+      lines.splice(-1, 1, long.slice(0, cut), long.slice(cut));
+    }
     return lines;
   }, []));
 }
@@ -93,7 +102,7 @@ function drawBox(pen: Pen, _: RecapData, now: number) {
 }
 
 // 서울행은 왼쪽, 고향행은 오른쪽에서 들어오고 포포가 고향행 위에 내려앉는다.
-function drawTickets(pen: Pen, { dates }: RecapData, now: number) {
+function drawTickets(pen: Pen, { dates, copy: { t } }: RecapData, now: number) {
   const caption = { size: 14, weight: 500, color: "#3a4a5c" };
   const first = slow(during(now, 0.1, 0.45));
   const second = slow(during(now, 0.5, 0.45));
@@ -102,15 +111,15 @@ function drawTickets(pen: Pen, { dates }: RecapData, now: number) {
   place(pen, image("seoul"), 23 - (1 - first) * 430, 0, 384, 197);
   if (fall) place(pen, image("stretch"), 250, 206 - (1 - fall ** 2) * 330 + thud, 137, 108.5);
   place(pen, image("home"), 41 + (1 - second) * 430, 310 + thud, 348, 128);
-  if (now >= 0.6) write(pen, shortDay(dates.start) + " 서울 도착", 42, 188, caption);
-  if (now >= 1.5) write(pen, dates.end ? shortDay(dates.end) + " 고향으로 출발" : "출발하는 날은 아직 비어 있어요", 42, 460, caption);
+  if (now >= 0.6) write(pen, t("arrived", shortDay(dates.start)), 42, 188, caption);
+  if (now >= 1.5) write(pen, dates.end ? t("leaving", shortDay(dates.end)) : t("leavingNone"), 42, 460, caption);
 }
 
 const marks = [[26, 314], [138, 314], [250, 314], [82, 434], [194, 434]] as const;
 const stampAt = 1.25; // 표지가 다 넘어간 뒤(recap.scss의 rc-cover)
 const markImage = (i: number, earned: boolean) => `/v8/${earned ? "stamp" : "empty"}-${i + 1}.webp`;
 
-function drawPassport(pen: Pen, { dates, stamps }: RecapData, now: number) {
+function drawPassport(pen: Pen, { dates, stamps, copy: { t } }: RecapData, now: number) {
   const plain = (date: string) => date.slice(2).replaceAll("-", "");
   pen.beginPath();
   pen.roundRect(0, 0, 376, 576, 18);
@@ -123,12 +132,12 @@ function drawPassport(pen: Pen, { dates, stamps }: RecapData, now: number) {
   box(pen, 10, 260, 356, 14, "#0000000d");
   box(pen, 10, 274, 356, 14, "#0000000d");
   box(pen, 10, 202, 356, 58, "#ffffff8c");
-  write(pen, "여권 PASSPORT", 26, 32, { size: 13, weight: 700, color: "#1d2b5e" });
+  write(pen, t("passport"), 26, 32, { size: 13, weight: 700, color: "#1d2b5e" });
   logo(pen, 266, 24, 84, "#1d2b5e");
   place(pen, image("photo"), 26, 52, 104, 134);
   for (const [name, value, x, y] of [
-    ["이름 Name", "포포 / FOFO", 144, 57], ["국적 Nationality", "포포네 별", 144, 99], ["여권 번호 No.", "M404-0001", 252, 99],
-    ["입국 Entry", dots(dates.start), 144, 141], ["출국 Exit", dates.end ? dots(dates.end) : "-", 252, 141],
+    [t("name"), t("popoName"), 144, 57], [t("nation"), t("planet"), 144, 99], [t("number"), "M404-0001", 252, 99],
+    [t("entry"), dots(dates.start), 144, 141], [t("exit"), dates.end ? dots(dates.end) : "-", 252, 141],
   ] as const) {
     write(pen, name, x, y, { size: 10, color: "#8a7f6d" });
     write(pen, value, x, y + 17, { size: 15, weight: 700 });
@@ -136,7 +145,7 @@ function drawPassport(pen: Pen, { dates, stamps }: RecapData, now: number) {
   const code = { size: 13, weight: 500, color: "#2b2b2b" };
   write(pen, "P<FOFO<<SEOUL404<<<<<<<<<<<<<", 26, 219, code);
   write(pen, `M4040001<4FOF${plain(dates.start)}<<<${dates.end ? plain(dates.end) : "<<<<<<"}<<7`, 26, 241, code);
-  write(pen, "사증 VISAS", 26, 295, { size: 12, weight: 700, color: "#1d2b5e" });
+  write(pen, t("visas"), 26, 295, { size: 12, weight: 700, color: "#1d2b5e" });
   write(pen, "404", 344, 295, { size: 12, weight: 500, color: "#a3957c", align: "right" });
   // 받은 스탬프는 차례로 크게 내려와 찍힌다.
   marks.forEach(([x, y], i) => {
@@ -150,12 +159,12 @@ function drawPassport(pen: Pen, { dates, stamps }: RecapData, now: number) {
 }
 
 // 많이 한 게임 여덟 개까지만 적고 나머지는 한 줄로 묶어, 작은 휴대폰에서도 한눈에 보이게 한다.
-export function receiptRows({ rows }: RecapData) {
+export function receiptRows({ rows, copy: { t } }: RecapData) {
   const sorted = [...rows].sort((a, b) => b.plays - a.plays);
   if (sorted.length <= 9) return sorted.map(({ name, plays }) => ({ name, plays }));
   const rest = sorted.slice(8);
   return [...sorted.slice(0, 8).map(({ name, plays }) => ({ name, plays })),
-    { name: `다른 게임 ${rest.length}개`, plays: rest.reduce((sum, row) => sum + row.plays, 0) }];
+    { name: t("others", rest.length), plays: rest.reduce((sum, row) => sum + row.plays, 0) }];
 }
 
 const receiptHeight = (data: RecapData) => 290 + receiptRows(data).length * 26;
@@ -164,6 +173,8 @@ const receiptHeight = (data: RecapData) => 290 + receiptRows(data).length * 26;
 function drawReceipt(pen: Pen, data: RecapData, now: number) {
   const rows = receiptRows(data);
   const height = receiptHeight(data);
+  const { t } = data.copy;
+  const unit = t("playUnit");
   box(pen, 0, 0, 264, height - 6, "#ffffff");
   for (let x = 0; x < 264; x += 12) box(pen, x, height - 6, 6, 6, "#ffffff");
   const line = (y: number) => { for (let x = 16; x < 248; x += 12) box(pen, x, y, 6, 2, "#c7c7cc"); };
@@ -173,16 +184,16 @@ function drawReceipt(pen: Pen, data: RecapData, now: number) {
   rows.forEach(({ name, plays }, i) => {
     const y = 108 + i * 26;
     if (!i) box(pen, 8, y - 13, 248, 25, "#ffe05c");
-    write(pen, name, 18, y, { size: 13, weight: i ? 500 : 700 });
-    write(pen, plays.toLocaleString() + "판", 246, y, { size: 14, weight: 700, align: "right" });
+    write(pen, name, 18, y, { size: 13, weight: i ? 500 : 700, max: 180 });
+    write(pen, plays.toLocaleString() + unit, 246, y, { size: 14, weight: 700, align: "right" });
   });
   const y = 95 + rows.length * 26;
   line(y + 8);
-  write(pen, "모두", 18, y + 42, { size: 18, weight: 700 });
-  write(pen, "판", 246, y + 44, { size: 16, weight: 700, align: "right" });
-  write(pen, Math.round(data.total * slow(during(now, 1.8, 0.8))).toLocaleString(), 224, y + 40, { size: 36, font: "Galmuri11", align: "right" });
+  write(pen, t("total"), 18, y + 42, { size: 18, weight: 700 });
+  write(pen, unit, 246, y + 44, { size: 16, weight: 700, align: "right" });
+  write(pen, Math.round(data.total * slow(during(now, 1.8, 0.8))).toLocaleString(), unit ? 224 : 246, y + 40, { size: 36, font: "Galmuri11", align: "right" });
   line(y + 72);
-  write(pen, "태운 건 환불 안 돼요", 132, y + 94, { size: 13, color: "#636366", align: "center" });
+  write(pen, t("refund"), 132, y + 94, { size: 13, color: "#636366", align: "center" });
   for (let x = 34, i = 0; x < 228; i++) {
     const width = [2, 4, 2, 6, 2, 2, 4][i % 7];
     box(pen, x, y + 116, width, 46, ink);
@@ -213,12 +224,12 @@ function drawType(pen: Pen, { traveler }: RecapData, now: number) {
   place(pen, image("type-" + traveler.no), 16, 18, 258, 218);
   box(pen, 18, 252, 62, 24, ink);
   write(pen, "NO." + String(traveler.no).padStart(2, "0"), 49, 265, { size: 12, color: "#ffffff", align: "center" });
-  pen.font = "500 24px Paperlogy";
+  pen.font = "500 24px " + family;
   wrap(pen, traveler.name, 254).forEach((text, i) => write(pen, text, 18, 302 + i * 30, { size: 24, weight: 500 }));
   box(pen, 18, 366, 254, 2, "#e5e5ea");
   write(pen, traveler.label, 18, 402, { size: 14, weight: 500, color: "#636366" });
   write(pen, traveler.unit, 272, 402, { size: 16, weight: 700, align: "right" });
-  const unit = pen.measureText(traveler.unit).width;
+  const unit = traveler.unit ? pen.measureText(traveler.unit).width : -6;
   const grown = traveler.amount * slow(during(now, 1.2, 0.8));
   write(pen, countText(grown, traveler.unit), 266 - unit, 398, { size: 32, font: "Galmuri11", align: "right" });
 }
@@ -287,6 +298,7 @@ export function play(canvas: HTMLCanvasElement, card: Card, data: RecapData, onR
     pen.setTransform(3, 0, 0, 3, 0, 0);
     pen.clearRect(0, 0, width, height);
     pen.imageSmoothingEnabled = false;
+    family = data.copy.font;
     draw(pen, data, now);
   }
   Promise.all([fonts(data), prepare(images)]).then(() => {
@@ -317,8 +329,10 @@ export function play(canvas: HTMLCanvasElement, card: Card, data: RecapData, onR
 
 // 캔버스는 글꼴을 기다려 주지 않으므로 쓸 글자를 먼저 받는다.
 async function fonts(data: RecapData) {
-  const text = JSON.stringify([data.words, data.rows, data.traveler]) + "여권 사증 이름 국적 번호 입국 출국 포포네 별 서울 도착 고향으로 출발하는 날은 아직 비어 있어요 모두 판 태운 건 환불 안 돼요 다른 게임 개";
-  await Promise.all(["400 12px Paperlogy", "500 14px Paperlogy", "700 28px Paperlogy", "400 36px Galmuri11"].map(font => document.fonts?.load(font, text)));
+  const { t, font } = data.copy;
+  const drawn = ["arrived", "leaving", "leavingNone", "passport", "name", "popoName", "nation", "planet", "number", "entry", "exit", "visas", "others", "total", "refund", "playUnit"] as const;
+  const text = JSON.stringify([data.words, data.rows, data.traveler, drawn.map(id => t(id))]);
+  await Promise.all(["400 12px " + font, "500 14px " + font, "700 28px " + font, "400 36px Galmuri11"].map(face => document.fonts?.load(face, text)));
 }
 
 // 저장하거나 공유하는 세로 이미지. 화면의 버튼과 진행 바는 넣지 않는다.
@@ -342,12 +356,13 @@ export async function cardImage(card: Card, data: RecapData): Promise<File> {
     pen.fillStyle = glow;
     pen.fillRect(0, 0, w, h);
   }
-  pen.font = "700 28px Paperlogy";
+  family = data.copy.font;
+  pen.font = "700 28px " + family;
   const lines = wrap(pen, title, 382);
   lines.forEach((line, i) => write(pen, line, 24, 58 + i * 39, { size: 28, weight: 700, color }));
   let top = 58 + lines.length * 39;
   if (text) {
-    write(pen, text, 24, top, { size: 15, color: soft });
+    write(pen, text, 24, top, { size: 15, color: soft, max: 382 });
     top += 21;
   }
   // 남은 자리 가운데에 원래 비율로 놓는다.
@@ -367,5 +382,5 @@ export async function cardImage(card: Card, data: RecapData): Promise<File> {
   pen.restore();
   const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, "image/png"));
   if (!blob) throw new Error("이미지를 만들지 못했어요");
-  return new File([blob], `서울404-${title.split("\n")[0]}.png`, { type: "image/png" });
+  return new File([blob], `${data.copy.index ? "SEOUL404" : "서울404"}-${title.split("\n")[0].replace(/[\\/:*?"<>|]/g, "")}.png`, { type: "image/png" });
 }

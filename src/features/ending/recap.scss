@@ -14,6 +14,8 @@
     line-height: 1.4;
     white-space: pre-line;
     word-break: keep-all;
+    // 띄어쓰기가 없는 언어는 글자 사이에서 줄을 바꾼다.
+    &:lang(ja), &:lang(zh) { word-break: normal; }
   }
 }
 .rc-top {
