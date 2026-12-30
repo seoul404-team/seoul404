@@ -82,38 +82,6 @@
     &[data-ready="true"] { opacity: 1; }
   }
 }
-// 여권은 종이 크기에 딱 맞춰, 표지가 왼쪽 제본선을 축으로 넘어가게 한다.
-.rc-page[data-card="passport"] {
-  .rc-art { container-type: size; }
-  .rc-paper {
-    flex: none;
-    width: min(100cqw, 100cqh * 376 / 576);
-    aspect-ratio: 376 / 576;
-    perspective: 1400px;
-  }
-}
-.rc-cover {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform-origin: left;
-  transform-style: preserve-3d;
-  img, i {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-  }
-  // 표지 안쪽 면
-  i {
-    border: 10px solid #1d2b5e;
-    border-radius: 18px;
-    background: #fdf6ec;
-    transform: rotateY(180deg);
-  }
-}
 .rc-printer {
   position: relative;
   z-index: 1;
@@ -308,14 +276,6 @@
   // 유형은 카드가 뒤집힌 다음에 알려 준다.
   .rc-page[data-card="type"] :is(h1 span:last-child, .rc-text, .rc-friend) { animation: rc-up 400ms 1.15s ease-out both; }
   .rc-page[data-card="receipt"] .rc-paper canvas[data-ready="true"] { animation: rc-print 1.8s steps(18) both; }
-  // 덮인 채로 작게 있다가 펼쳐지면서 다가온다.
-  .rc-page[data-card="passport"] .rc-paper:has(canvas[data-ready="true"]) { animation: rc-near 1.1s ease-in-out both; }
-  .rc-cover { visibility: visible; }
-  canvas[data-ready="true"] + .rc-cover {
-    animation: rc-cover 1.2s both;
-    // 표지 전체를 흐리게 하면 앞뒤 면 구분이 사라지므로 안쪽 면만 흐려진다.
-    i { animation: rc-fade 150ms 1.05s both; }
-  }
   // 통 아래 캡슐이 쏙 빠져 출구로 떨어지고, 멈추지 않고 한 번에 굴러 나온다.
   .rc-machine { animation: rc-up 300ms ease-out both; }
   .rc-settle { animation: rc-settle 300ms calc(350ms + var(--wait) * 0.4) ease-in both; }
@@ -340,16 +300,6 @@
 }
 @keyframes rc-up { from { opacity: 0; transform: translateY(16px); } }
 @keyframes rc-print { from { transform: translateY(-100%); } }
-@keyframes rc-fade { to { opacity: 0; } }
-@keyframes rc-near {
-  0%, 30% { transform: scale(0.86); }
-  100% { transform: none; }
-}
-@keyframes rc-cover {
-  0%, 26% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); }
-  88%, 99% { visibility: visible; transform: rotateY(-178deg); }
-  100% { visibility: hidden; transform: rotateY(-178deg); }
-}
 @keyframes rc-show { from, to { visibility: visible; } }
 // 통이 빈 만큼 한 번에 내려앉는다.
 @keyframes rc-settle { from { transform: translate(var(--x), var(--y)) rotate(var(--turn)); } }
