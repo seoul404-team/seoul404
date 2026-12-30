@@ -8,6 +8,7 @@ import { games, gameTitle } from "../src/features/games";
 HTMLElement.prototype.scrollTo = () => {};
 beforeEach(() => {
   localStorage.clear();
+  history.replaceState(null, "");
   vi.resetModules();
 });
 afterEach(cleanup);
@@ -278,6 +279,46 @@ it("스크롤로 선택한 지점이 화면에서 사라지면 시작 패널이 
   fireEvent.scroll(scroll, { target: { scrollTop: 1800 } });
   expect(screen.queryByText("게임하러 가기")).toBeNull();
   router.dispose();
+});
+
+it.each(["잠긴 게임", "잠긴 엔딩"])("%s 안내는 지점이 보일 때 유지하고 화면 밖 이동이나 Esc로 닫는다", async (kind) => {
+  const router = await visit(paths.exploration);
+  fireEvent.click(screen.getByText("SKIP"));
+  const anchor = kind === "잠긴 게임" ? getPoint(15) : screen.getByRole("button", { name: /엔딩까지/ });
+  const scroll = document.querySelector(".ga-scroll")!;
+  Object.defineProperties(scroll, { clientHeight: { value: 812 }, scrollHeight: { value: 3600 } });
+  Object.defineProperty(anchor, "offsetTop", { value: 450 });
+  fireEvent.click(anchor);
+  fireEvent.scroll(scroll, { target: { scrollTop: 40 } });
+  expect(screen.getByRole("status")).toBeTruthy();
+  fireEvent.scroll(scroll, { target: { scrollTop: 950 } });
+  expect(screen.queryByRole("status")).toBeNull();
+  fireEvent.click(anchor);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("status")).toBeNull();
+  router.dispose();
+});
+
+it("스크롤한 동네의 목록을 열고 뒤로 오면 같은 맵 위치를 복원한다", async () => {
+  const previous = history.state;
+  const router = await visit(paths.exploration);
+  try {
+    fireEvent.click(screen.getByText("SKIP"));
+    const scroll = document.querySelector(".ga-scroll")!;
+    Object.defineProperties(scroll, { clientHeight: { value: 812 }, scrollHeight: { value: 3600 } });
+    fireEvent.scroll(scroll, { target: { scrollTop: 210 } });
+    const heading = screen.getByRole("heading").textContent;
+    fireEvent.click(screen.getByRole("link", { name: "목록" }));
+    await screen.findByRole("heading", { name: "게임 목록" });
+    expect(router.state.location.state?.chapter).toBe(5);
+    fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+    await screen.findByRole("link", { name: "목록" });
+    expect(document.querySelector(".ga-scroll")?.scrollTop).toBe(210);
+    expect(screen.getByRole("heading").textContent).toBe(heading);
+  } finally {
+    history.replaceState(previous, "");
+    router.dispose();
+  }
 });
 
 it("도감의 미획득 카드에서도 안개에 덮인 게임을 우회할 수 없다", async () => {
