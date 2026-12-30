@@ -24,6 +24,11 @@ it("V8의 모든 게임은 해당 코드의 실행 파일과 내장 리소스만
     const bodyFont = html.match(/font-family: Pretendard;[^}]*?base64,([^)]*)/);
     expect(bodyFont).not.toBeNull();
     expect(bodyFont![1].length).toBeLessThan(300_000);
+    const decodeImages = html.indexOf("await Promise.all(assets)");
+    const paintPopo = html.indexOf("popoPaint();");
+    expect(decodeImages).toBeGreaterThan(-1);
+    expect(paintPopo).toBeGreaterThan(decodeImages);
+    expect(paintPopo).toBeLessThan(html.indexOf("enterStage(games[0])"));
     const decodeFaces = html.indexOf("Array.from(document.fonts, face => face.load())");
     expect(decodeFaces).toBeGreaterThan(-1);
     expect(html.indexOf("enterStage(games[0])")).toBeGreaterThan(decodeFaces);
