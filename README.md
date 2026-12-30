@@ -72,6 +72,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 - 기존 숨은 명소만 미리 검사하려면 `npm run photos:manage -- backfill --hidden`을 실행합니다. 전체 사진을 바꾸려면 `--hidden`을 뺍니다. 운영 변경 승인 후 같은 명령에 `--apply`를 붙입니다. 기존 장소 사진의 주소는 유지되며 CDN은 변경된 Storage 버전을 동기화합니다.
 - 일괄 추가 및 이관 이후 `npm run check:photos -- --optimized`를 실행합니다. 게스트 권한으로 받을 수 있는 사진의 형식, 크기, CDN 버전과 숨은 명소의 공개 묶음 혼입을 검사합니다. 배포 직후 버전 차이가 있으면 동기화 다음 주기에 확인합니다.
 - 글꼴 네 가지는 모든 글자를 묶음으로 나눠 앱과 함께 배포합니다. 브라우저가 화면에 나온 글자의 묶음만 받으므로 문구나 번역을 바꿔도 글꼴을 다시 만들지 않습니다. 구조와 글꼴 교체 방법은 [글꼴 문서](./src/shared/fonts/README.md)에 있습니다.
+- 게임 속 글자는 스테이지에 한국어로 쓰고 [번역표](./src/features/games/engine/words.ts)에 세 언어를 더합니다. 한국어 문구를 고치면 번역표의 한국어 칸도 똑같이 고쳐야 하며, 빠지면 테스트가 실패합니다.
 - 스키마와 접근 정책은 [마이그레이션](./supabase/migrations/), 초기 데이터와 이미지 명세는 [시드](./supabase/seed/)에 있습니다. 앱 빌드나 배포에서 운영 DB에 SQL을 실행하지 않습니다.
 - 기준 설계는 [V8 v5.2 ERD](./supabase/schema/Seoul404_v5_2.dbml)입니다. [이관 기록과 후속 변경](./supabase/schema/README.md)을 확인하세요. 발견 지도는 `seoul404_v52`의 장소 좌표를 조회하고 목록·가격·이미지 등은 기존 `public` 카탈로그를 사용합니다. [남산 필터와 개방 조건](./supabase/migrations/20261223122500_namsan_discovery.sql)은 기존 v5.2 장소 이관을 마친 운영 DB에 적용한 기록입니다.
 

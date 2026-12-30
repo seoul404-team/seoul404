@@ -71,6 +71,7 @@ function Stage({
   showTutorial = true,
   onGuided,
 }: GameEngineProps & { onRetry: () => void }) {
+  const language = useLanguage();
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState("");
   const [loadError, setLoadError] = useState<ScreenLoadError>();
@@ -128,6 +129,7 @@ function Stage({
       .then(({ stageDocument }) =>
         stageDocument({
           code,
+          language,
           parentOrigin: window.location.origin,
           showTutorial: guide,
           hold: held,
@@ -150,7 +152,7 @@ function Stage({
       closed = true;
       window.removeEventListener("message", receive);
     };
-  }, [code, colorIndex, sound, guide, bestScore, held]);
+  }, [code, language, colorIndex, sound, guide, bestScore, held]);
 
   useEffect(() => {
     const el = frame.current;
@@ -167,7 +169,7 @@ function Stage({
     return () => observer.disconnect();
   }, [html, failed]);
 
-  const { t, lang } = gameCopy(useLanguage());
+  const { t, lang } = gameCopy(language);
   if (loadError) throw loadError;
   if (failed && navigator.onLine === false)
     return (

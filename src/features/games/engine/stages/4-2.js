@@ -127,6 +127,24 @@ Object.assign(IM, {
     }
     return o;
   };
+  /* 번역은 글자 폭이 달라서, 시험지 폭에 들어가는 가장 큰 크기를 고른다 */
+  let fitted = [];
+  const fitQ = (t) => {
+    if (fitted[0] !== t)
+      for (const [z, n, gap] of [[22, 2, 18], [20, 3, 13], [18, 3, 12], [16, 4, 10]]) {
+        const full = (PW - 14) * DOT;
+        let rows = lines(tr(t), z, full);
+        /* 줄 수가 늘지 않는 만큼 폭을 좁혀 마지막 줄에 한두 글자만 남지 않게 한다 */
+        for (let w = full - 8; w > full / 2; w -= 8) {
+          const even = lines(tr(t), z, w);
+          if (even.length > rows.length) break;
+          rows = even;
+        }
+        fitted = [t, [rows, z, gap]];
+        if (rows.length <= n) break;
+      }
+    return fitted[1];
+  };
   games.push({
     instructions: {
       g: "한국 생활 예절 문제를 맞혀요",
@@ -273,9 +291,7 @@ Object.assign(IM, {
       );
       for (let i = 0; i < PW - 16; i += 4) dt2(ox + 8 + i, PY + 18, 2, 1, "#b9c6e8");
       sheetAt(PC, [q[3] * 44, 44, 40], cx, (PY + 61) * DOT);
-      const l = wrap(q[0], 13),
-        sz = l.length > 2 ? 20.5 : 24,
-        gp = l.length > 2 ? 13 : 18;
+      const [l, sz, gp] = options.words ? fitQ(q[0]) : ((r) => (r.length > 2 ? [r, 20.5, 13] : [r, 24, 18]))(wrap(q[0], 13));
       l.forEach((t, i) =>
         txt(t, cx, (PY + (l.length > 2 ? 85.5 : 87) + (i - (l.length - 1) / 2) * gp) * DOT, sz, "#14213d"),
       );
@@ -288,7 +304,7 @@ Object.assign(IM, {
           ok ? 28 : 22,
           ok ? "#2e8b1f" : "#d8343f",
         );
-        if (e) txt(e, cx, (PY + 125.5) * DOT, 15, "#4c5270", { sans: 1, w: 700 });
+        if (e) txt(e, cx, (PY + 125.5) * DOT, 15, "#4c5270", { max: (PW - 12) * DOT, sans: 1, w: 700 });
         const k = Math.min(1, age * 7),
           r = Math.round(16 + (1 - k) * 16),
           a = ox + PW - 27,

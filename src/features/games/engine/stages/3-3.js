@@ -757,8 +757,9 @@ Object.assign(IM, {
       dbox(12, 49, 191, 45, PAPER, EDGE);
       const bw = LG[cur.l][0].length < 9 ? 19 : LG[cur.l][0].length + 8;
       mark(cur.l, 17 + (bw >> 1), 62);
-      txt(cur.n, (17 + bw + 4) * DOT, 62 * DOT + 7.5, cur.n.length > 5 ? 17 : 20, "#14152f", { al: "left" });
+      txt(cur.n, (17 + bw + 4) * DOT, 62 * DOT + 7.5, cur.n.length > 5 ? 17 : 20, "#14152f", { al: "left", max: 112 });
       txt(stA(n).n + " 환승까지 " + (n - st) + "역", W - 32, 62 * DOT + 5, 11.5, "#555c74", {
+        max: 122,
         sans: 1,
         w: 700,
         al: "right",
