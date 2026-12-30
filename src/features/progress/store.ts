@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Game } from "../games";
-import { defaultPreferences, everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
+import { everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Outcome, type State } from "./model/types";
 import { load, readChangedState, readRoom, save, storageKey, watchStoredState, writeRoom } from "./storage/local";
 import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
@@ -150,12 +150,6 @@ function changeProgress(change: Change) {
   }
   publish();
   return true;
-}
-
-export function resetVisitPreferences() {
-  const { language, country } = defaultPreferences;
-  if (current.language === language && current.country === country) return;
-  update({ language, country });
 }
 
 export function finish(game: Game, id: string, result: Outcome) {

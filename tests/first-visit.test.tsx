@@ -115,15 +115,13 @@ it.each([paths.discover, paths.guides, paths.base, paths.my])("승차권이 없�
   router.dispose();
 });
 
-it("MY 새로고침은 국적과 언어만 기본값으로 돌리고 저장한 장소와 게임 기록은 유지한다", async () => {
+it("MY 새로고침은 국적과 언어, 저장한 장소와 게임 기록을 모두 유지한다", async () => {
   const existing = { onboarded: true, gift: true, saved: ["tower"], best: { "1-1": 3 }, sound: false };
   localStorage.setItem(key, JSON.stringify({ ...existing, country: "그리스", language: "English" }));
   const router = await openBrowser(paths.my, "reload");
-  await screen.findByText("미설정");
-  expect(screen.getByText("한국어")).toBeTruthy();
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ ...existing, country: "", language: "한국어" });
-  fireEvent.click(screen.getByText("긴급 연락처"));
-  expect(await screen.findByText("국적을 선택해 주세요.")).toBeTruthy();
+  expect(await screen.findByText("Greece")).toBeTruthy();
+  expect(screen.getByText("English")).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ ...existing, country: "그리스", language: "English" });
   router.dispose();
 });
 
@@ -516,8 +514,9 @@ it.each([
   const existing = { gift: true, onboarded: true, best: { "1-1": 3 }, saved: ["tower"] };
   localStorage.setItem(key, JSON.stringify({ ...existing, country: "그리스", language: "English" }));
   const router = await throughSplash(() => openBrowser(path, type, history, type === "reload"));
-  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ country: "", language: "한국어" });
-  expect(screen.getByRole("button", { name: "한국어" }).getAttribute("aria-pressed")).toBe("true");
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ country: "그리스", language: "English" });
+  expect(screen.getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "한국어" }));
   expect(router.state.location).toMatchObject({ pathname: paths.onboarding, hash: "" });
   fireEvent.click(screen.getByText("이 언어로 할래요"));
   fireEvent.click(screen.getByText("게스트로 시작하기"));

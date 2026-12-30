@@ -5,13 +5,13 @@ export function preloadFonts(files: Record<string, string>, picker: string[], lo
   storageKey: string, sectionOf: typeof fontSection, plan: typeof fontFiles) {
   let pathname = location.pathname.replace(/\/+$/, "").toLowerCase();
   let language = "ko";
-  // 라우터(app/router)가 정하는 첫 화면과 언어를 따른다. 새로고침하면 언어는 한국어로 시작한다.
+  // 라우터(app/router)가 정하는 첫 화면과 저장된 언어를 따른다.
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   const reload = navigation?.type === "reload";
   const hard = reload && navigation.serverTiming?.some(metric => metric.name === "seoul404-hard-reload");
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-    if (!reload) language = locales[stored?.language] ?? "ko";
+    language = locales[stored?.language] ?? "ko";
     if (hard || (!stored?.onboarded && !reload)) pathname = picker[0];
     else if (!pathname) pathname = stored?.onboarded ? "/discover" : picker[0];
   } catch {
