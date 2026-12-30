@@ -1,7 +1,8 @@
 import "../story.scss";
 import { useEffect, useRef, useState } from "react";
+import { common, languageKey, languages } from "../../../shared/i18n";
 import { closeOnEscape } from "../../../shared/ui/Dialog";
-import { comics, type ComicArt } from "../data/comics";
+import { comicCopy, comics, type ComicArt } from "../data/comics";
 import { beep } from "./beep";
 
 // 131 × 233 그림에서 검은 바깥 테두리 안쪽과, 칸을 나누는 사선의 [왼쪽 끝, 오른쪽 끝] 높이. 다섯 장이 같다.
@@ -81,10 +82,13 @@ function paint(
   });
 }
 
-type Props = { chapter: number; sound: boolean; lastHint: string; onDone: () => void };
+type Props = { chapter: number; language: string; sound: boolean; lastHint: "map" | "back" | "ending"; onDone: () => void };
 
-export function ComicStrip({ chapter, sound, lastHint, onDone }: Props) {
+export function ComicStrip({ chapter, language: stored, sound, lastHint, onDone }: Props) {
   const comic = comics[chapter - 1];
+  const language = languageKey(stored);
+  const { lang } = common[language];
+  const t = (id: keyof typeof comicCopy) => comicCopy[id][languages.indexOf(language)];
   const [panel, setPanel] = useState(0);
   const [auto, setAuto] = useState(savedAuto);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -155,16 +159,17 @@ export function ComicStrip({ chapter, sound, lastHint, onDone }: Props) {
       <button
         type="button"
         className="v-skip st-auto"
+        lang={lang}
         aria-pressed={auto}
         onClick={() => {
           savedAuto = !auto;
           setAuto(savedAuto);
         }}
       >
-        자동
+        {t("auto")}
       </button>
       <button type="button" className="v-skip" onClick={onDone}>SKIP</button>
-      <p ref={hint}>{last ? lastHint : "화면을 누르면 넘어가요"}</p>
+      <p ref={hint} lang={lang}>{t(last ? lastHint : "next")}</p>
     </div>
   );
 }
