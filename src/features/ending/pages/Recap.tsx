@@ -10,15 +10,15 @@ import { artOf, backdrops, backdropStyle, cardImage, receiptRows } from "../mode
 import { makeRecap, type Card, type RecapData } from "../model/recap";
 import { CardArt } from "../ui/CardArt";
 import { HiddenColor } from "../ui/HiddenColor";
+import { Passport } from "../ui/Passport";
 import { useDotMotion } from "../ui/useDotMotion";
 
-function describe(card: Card, data: RecapData) {
+function describe(card: Exclude<Card, "passport">, data: RecapData) {
   const { t } = data.copy;
   const unit = t("playUnit");
   switch (card) {
     case "box": return t("boxArt");
     case "tickets": return t("ticketsArt");
-    case "passport": return t("passportArt", data.stamps.length);
     case "receipt": return t("receiptArt", receiptRows(data).map(({ name, plays }) => `${name} ${plays}${unit}`).join(", "), data.total + unit);
     case "type": return t("typeArt", data.traveler?.name ?? "");
     case "photos": return t("photosArt");
@@ -130,10 +130,11 @@ export function Recap() {
       </div>
       <div className="rc-art" key={card} ref={motion}>
         {card === "receipt" && <div className="rc-printer" style={{ "--ratio": paper.width / paper.height } as CSSProperties}><img src="/v8/recap/printer.webp" alt="" /><img src="/v8/recap/slot.webp" alt="" /></div>}
-        <div className="rc-paper">
-          <CardArt card={card} data={data} label={describe(card, data)} />
-          {card === "passport" && <div className="rc-cover" aria-hidden="true"><img src="/v8/recap/cover.webp" alt="" /><i /></div>}
-        </div>
+        {card === "passport" ? <Passport data={data} /> : (
+          <div className="rc-paper">
+            <CardArt card={card} data={data} label={describe(card, data)} />
+          </div>
+        )}
       </div>
       {index > 0 && <button type="button" className="rc-zone rc-prev" aria-label={t("previous")} onClick={() => move(-1)} />}
       {card !== "photos" && <button type="button" className="rc-zone rc-next" aria-label={t("next")} onClick={() => move(1)} />}

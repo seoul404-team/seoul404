@@ -115,23 +115,40 @@ function drawTickets(pen: Pen, { dates, copy: { t } }: RecapData, now: number) {
   if (now >= 1.5) write(pen, dates.end ? t("leaving", shortDay(dates.end)) : t("leavingNone"), 42, 460, caption);
 }
 
-const marks = [[26, 314], [138, 314], [250, 314], [82, 434], [194, 434]] as const;
-const stampAt = 1.25; // 표지가 다 넘어간 뒤(recap.scss의 rc-cover)
+// 여권 그림 안에서 스탬프 자리(100 × 100)의 왼쪽 위
+export const marks = [[26, 314], [138, 314], [250, 314], [82, 434], [194, 434]] as const;
+const stampAt = 1.25; // 표지가 다 넘어간 뒤(passport.scss의 rc-cover)
 const markImage = (i: number, earned: boolean) => `/v8/${earned ? "stamp" : "empty"}-${i + 1}.webp`;
 
-function drawPassport(pen: Pen, { dates, stamps, copy: { t } }: RecapData, now: number) {
+// 물결무늬 원화(712 × 517)는 476줄마다 되풀이된다. top에서 시작하는 무늬를 from부터 to까지 빈 곳 없이 잇는다.
+function waves(pen: Pen, top: number, from: number, to: number) {
+  for (let y = from; y < to;) {
+    const row = ((y - top) * 2 + 476) % 476;
+    const rows = Math.min(517 - row, (to - y) * 2);
+    pen.drawImage(pictures.get(image("pattern"))!, 0, row, 712, rows, 10, y, 356, rows / 2);
+    y += rows / 2;
+  }
+}
+
+function drawPassport(pen: Pen, { dates, stamps, blank, copy: { t } }: RecapData, now: number) {
   const plain = (date: string) => date.slice(2).replaceAll("-", "");
   pen.beginPath();
   pen.roundRect(0, 0, 376, 576, 18);
   pen.fillStyle = "#1d2b5e";
   pen.fill();
+  // 속지 모서리는 표지 안쪽 면(passport.scss)과 같은 둥글기다.
+  pen.save();
+  pen.beginPath();
+  pen.roundRect(10, 10, 356, 556, 8);
+  pen.clip();
   box(pen, 10, 10, 356, 264, "#fdf6ec");
   box(pen, 10, 274, 356, 292, "#fbf4e6");
-  place(pen, image("pattern"), 10, 12, 356, 258.5);
-  place(pen, image("pattern"), 10, 282, 356, 258.5);
+  waves(pen, 12, 10, 274);
+  waves(pen, 282, 274, 566);
   box(pen, 10, 260, 356, 14, "#0000000d");
   box(pen, 10, 274, 356, 14, "#0000000d");
   box(pen, 10, 202, 356, 58, "#ffffff8c");
+  pen.restore();
   write(pen, t("passport"), 26, 32, { size: 13, weight: 700, color: "#1d2b5e" });
   logo(pen, 266, 24, 84, "#1d2b5e");
   place(pen, image("photo"), 26, 52, 104, 134);
@@ -150,7 +167,7 @@ function drawPassport(pen: Pen, { dates, stamps, copy: { t } }: RecapData, now: 
   // 받은 스탬프는 차례로 크게 내려와 찍힌다.
   marks.forEach(([x, y], i) => {
     const order = stamps.indexOf(i + 1);
-    const press = order < 0 ? 0 : during(now, stampAt + order * 0.24, 0.14);
+    const press = order < 0 || blank ? 0 : during(now, stampAt + order * 0.24, 0.14);
     const mark = pictures.get(markImage(i, press > 0))!;
     const scale = 100 / Math.max(mark.naturalWidth, mark.naturalHeight) * (press ? 1.8 - 0.8 * press : 1);
     const [width, height] = [mark.naturalWidth * scale, mark.naturalHeight * scale];
@@ -263,7 +280,7 @@ export const artOf = (card: Card, data: RecapData): Art => ({
   box: { width: 400, height: 528, length: 2.5, draw: drawBox, images: ["box", ...things.map(([name]) => name)].map(image) },
   tickets: { width: 430, height: 474, length: 1.6, draw: drawTickets, images: ["seoul", "home", "stretch"].map(image) },
   passport: {
-    width: 376, height: 576, length: stampAt + data.stamps.length * 0.24, draw: drawPassport,
+    width: 376, height: 576, length: data.blank ? 0 : stampAt + data.stamps.length * 0.24, draw: drawPassport,
     images: [wordmark, image("pattern"), image("photo"), ...marks.flatMap((_, i) =>
       data.stamps.includes(i + 1) ? [markImage(i, true), markImage(i, false)] : [markImage(i, false)])],
   },

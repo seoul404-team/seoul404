@@ -77,21 +77,26 @@ $line: #d1d1d4;
     width: 72px;
     height: 72px;
   }
-  > div {
-    min-width: 0;
-    position: relative;
-    top: 11px;
-  }
+  > div { min-width: 0; }
   small {
+    display: block;
+    margin-bottom: 4px;
     font-size: 12px;
     color: #d1d1d4;
+  }
+  .pr-login {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+    // 검은 애플 로고도 어두운 카드에서 보이게 흰 바탕을 깐다.
+    img { flex: none; width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: white; }
   }
   strong {
     display: block;
     font-family: var(--font-title);
     font-size: 20px;
     font-weight: 600;
-    margin-bottom: 7px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -137,7 +142,7 @@ $line: #d1d1d4;
     justify-content: space-between;
     padding: $space-row 2px 0 10px;
   }
-  span {
+  button {
     display: grid;
     justify-items: center;
     gap: 8px;
@@ -155,6 +160,146 @@ $line: #d1d1d4;
     image-rendering: pixelated;
   }
 }
+.rm-dialog.pr-passport[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: max(20px, var(--safe-top)) $space-side max(24px, calc(var(--safe-bottom) + 12px));
+  background: #000000b3;
+  > button {
+    align-self: flex-end;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    color: white;
+  }
+  > .pr-open {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    margin: 12px 0 16px;
+  }
+  .pr-record {
+    flex: none;
+    align-self: center;
+    min-height: 58px;
+    margin: 0;
+    color: $ink;
+    line-height: 20px;
+    text-align: center;
+    span {
+      display: block;
+      padding: 10px 18px;
+      border-radius: 20px;
+      background: white;
+    }
+  }
+  strong { margin-right: 6px; }
+  small {
+    display: block;
+    color: $gray;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  // 여권 그림의 빈자리에 스탬프를 올린다. 누르면 세로축으로 돌아 뒷면이 나온다.
+  .rc-passport button {
+    position: absolute;
+    left: calc(var(--px) * var(--x));
+    top: calc(var(--px) * var(--y));
+    width: calc(var(--px) * 100);
+    height: calc(var(--px) * 100);
+    &:has([data-slam]) { z-index: 1; }
+    > span {
+      display: block;
+      position: relative;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+    > span > * {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+    }
+    > span > img { object-fit: contain; image-rendering: pixelated; }
+    > span > span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--px) * 5);
+      background: center / contain no-repeat;
+      image-rendering: pixelated;
+      color: var(--ink);
+      font-size: calc(var(--px) * 12);
+      line-height: 1.2;
+      transform: rotateY(180deg);
+    }
+    b { font-size: calc(var(--px) * 18); }
+    // 남산은 세모라 좁은 위쪽을 비우고 아래에 모은다.
+    &:first-of-type > span > span {
+      justify-content: flex-end;
+      gap: calc(var(--px) * 2);
+      padding-bottom: calc(var(--px) * 12);
+      font-size: calc(var(--px) * 10.5);
+      b { font-size: calc(var(--px) * 15); }
+      &:lang(en) b { font-size: calc(var(--px) * 13); }
+    }
+    &[data-flipped] > span { transform: rotateY(180deg); }
+  }
+  // 그림이 준비되기 전에 표지만 먼저 보이지 않게 한다.
+  .rc-passport:has(canvas[data-ready="false"]) { opacity: 0; }
+  // 넘긴 표지는 사라지지 않고 왼쪽에 붙어 있다.
+  .rc-cover { visibility: visible; transform: rotateY(-180deg); }
+}
+// 올라오면서 바로 펼쳐지도록 리캡보다 짧게 움직인다.
+@media (prefers-reduced-motion: no-preference) {
+  .pr-passport[open] {
+    animation: pr-dim .2s both;
+    > button { animation: pr-show .2s both; }
+    .rc-passport button > span { transition: transform .4s ease-in-out; }
+    .rc-passport > div:has(canvas[data-ready="true"]) { animation: pr-rise .35s cubic-bezier(.2, .8, .3, 1) both; }
+    canvas[data-ready="true"] ~ .rc-cover {
+      animation: pr-open .8s both;
+      i { animation: none; }
+    }
+    // 표지가 펼쳐지면 도장이 점점 진해지면서 내리꽂히고, 닿는 순간(data-hit) 여권이 흔들리며 기록이 나온다.
+    // 흔들림은 도장이 닿는 시각에 맞춰 두어 한 박자 늦지 않게 한다.
+    [data-slam] { opacity: 0; }
+    canvas[data-ready="true"] ~ button [data-slam] { opacity: 1; animation: pr-slam .4s .933s both; }
+    .rc-passport > div:has(canvas[data-ready="true"]):where(:has([data-slam])) {
+      animation: pr-rise .35s cubic-bezier(.2, .8, .3, 1) both, pr-shake .34s 1.333s;
+    }
+    > .pr-record { animation: pr-show .2s .867s both; }
+    &:has([data-slam]):not([data-hit]) > .pr-record { visibility: hidden; }
+    &[data-leaving] {
+      animation: pr-undim .27s both;
+      .rc-passport > div:has(canvas[data-ready="true"]) { animation: pr-fall .27s ease-in both; }
+      > button, > .pr-record { visibility: hidden; }
+    }
+  }
+}
+@keyframes pr-show { from { opacity: 0; } }
+@keyframes pr-dim { from { background-color: transparent; } }
+@keyframes pr-undim { to { background-color: transparent; } }
+@keyframes pr-open { 0%, 26% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .4, 1); } }
+@keyframes pr-slam {
+  0% { opacity: 0; transform: translateY(-46%) scale(2); filter: drop-shadow(0 34px 0 #00000026); animation-timing-function: ease-in; }
+  80% { opacity: 1; }
+  100% { transform: none; filter: drop-shadow(0 0 0 #00000026); }
+}
+@keyframes pr-shake {
+  0% { transform: translateY(12px) scale(.965); }
+  30% { transform: translateY(-7px) scale(1.01); }
+  60% { transform: translateY(4px); }
+  100% { transform: none; }
+}
+@keyframes pr-rise { from { transform: translateY(100cqh); } }
+@keyframes pr-fall { to { transform: translateY(120cqh); } }
 .pr-options {
   padding: 6px $space-side 0;
   border-top: 8px solid #e5e5e7;
@@ -164,11 +309,6 @@ $line: #d1d1d4;
     height: 53px;
     align-items: center;
     font-size: 16px;
-  }
-  img {
-    width: 22px;
-    height: 22px;
-    margin-right: 13px;
   }
   span:not(.pr-switch, .line-icon) {
     font-weight: 400;
@@ -183,6 +323,7 @@ $line: #d1d1d4;
     max-width: 53%;
   }
   .line-icon { margin-left: 8px; color: $gray; }
+  .line-icon:first-child { margin: 0 14px 0 1px; color: inherit; }
 }
 .pr-switch {
   width: 48px;

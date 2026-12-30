@@ -106,3 +106,16 @@ it("리캡 횟수는 게임별로 더하고 판 기록에는 남기지 않는다
   expect(state.feats).toEqual({ [game.code]: 7 });
   expect(state.runs[0]).not.toHaveProperty("feats");
 });
+
+it("동네의 게임을 처음 다 깬 날만 남기고 다시 해도 바꾸지 않는다", () => {
+  const list = games.filter((game) => game.chapter === 1);
+  const result = { stars: 1, score: 10, unit: "점" };
+  let state = initialState();
+  for (const game of list) {
+    expect(state.stampDays).toBeUndefined();
+    state = recordRun(state, game, game.code, result, new Date(2026, 11, 16, 23));
+  }
+  expect(state.stampDays).toEqual({ 1: "2026-12-16" });
+  state = recordRun(state, list[0], "again", { ...result, stars: 3 }, new Date(2026, 11, 20));
+  expect(state.stampDays).toEqual({ 1: "2026-12-16" });
+});
