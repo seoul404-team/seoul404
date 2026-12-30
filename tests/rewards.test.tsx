@@ -24,6 +24,8 @@ it.each([
   });
   render(<RouterProvider router={router} />);
   fireEvent.click(await screen.findByText("카드 받기"));
+  // 카드가 나오는 동안 한 번 누르면 바로 다 보인다.
+  fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장을 받았어요/ }));
   fireEvent.click(await screen.findByText("숨은 명소가 열렸어요!"));
   expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain(opened);
   if (stars < 3) expect(screen.queryByText("일미집")).toBeNull();
@@ -39,6 +41,8 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("카드 받기"));
+  // 카드가 나오는 동안 한 번 누르면 바로 다 보인다.
+  fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장을 받았어요/ }));
   const stamp = await screen.findByText("스탬프 받기");
   expect(document.querySelectorAll('.ga-cards > [aria-hidden="true"] > i')).toHaveLength(34);
   expect(stamp.getAttribute("href")).toBe(href.chapterClear("1"));
@@ -46,11 +50,16 @@ it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으�
   expect(cards).toHaveLength(2);
   cards.forEach((card) => expect(card.getAttribute("href")).toBe(paths.collection));
   fireEvent.click(stamp);
-  expect(await screen.findByText("남산 스탬프를 받았어요!")).toBeTruthy();
-  expect(document.querySelectorAll('.ga-clear > [aria-hidden="true"] > i')).toHaveLength(34);
+  // 복구가 끝나기 전에는 이전 퍼센트를 보여주고, 화면을 누르면 끝으로 넘어간다.
+  const title = await screen.findByRole("heading", { name: "남산 스탬프를 받았어요!" });
+  expect(document.querySelector(".ga-rate")?.textContent).toBe("13%");
+  fireEvent.click(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }));
+  expect(title.textContent).toBe("남산 스탬프를 받았어요!");
+  // 색종이는 카드 화면에서만 터진다.
+  expect(document.querySelector('.ga-clear > [aria-hidden="true"] > i')).toBeNull();
   expect(router.state.location.pathname).toBe(href.chapterClear("1"));
-  expect(screen.getByText("13% → 19%")).toBeTruthy();
-  expect(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }).querySelectorAll("img")).toHaveLength(5);
+  expect(document.querySelector(".ga-rate")?.textContent).toBe("19%");
+  expect(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }).parentElement?.dataset.lit).toBe("1");
   expect(screen.getByText("마이에서 보기").getAttribute("href")).toBe(paths.my);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
@@ -70,7 +79,11 @@ it("획득하지 않은 스탬프에는 컨페티를 표시하지 않는다", as
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   expect(await screen.findByText("게임 목록 보기")).toBeTruthy();
+  // 바로 열어 돌아갈 곳이 없으면 게임 목록으로 간다.
+  const back = screen.getByRole("button", { name: "뒤로" });
   expect(document.querySelector('.ga-clear > [aria-hidden="true"] > i')).toBeNull();
+  fireEvent.click(back);
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.gameList));
   router.dispose();
 });
 
@@ -87,9 +100,9 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
   });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("카드 2장을 받았어요")).toBeTruthy();
+  fireEvent.click(screen.getByText("카드 2장을 받았어요"));
   fireEvent.click(screen.getByText("스탬프 받기"));
-  expect(await screen.findByText("을지로 스탬프를 받았어요!")).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "을지로 스탬프를 받았어요!" })).toBeTruthy();
   fireEvent.click(screen.getByText("다음 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
@@ -113,6 +126,7 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   render(<RouterProvider router={router} />);
   expect(await screen.findByRole("link", { name: "훈훈호떡 장소 카드 도감에서 보기" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();
+  fireEvent.click(screen.getByText("카드 2장을 받았어요"));
   fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!/ }));
   expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("알맹상점 망원점");
   expect(router.state.location).toMatchObject({
@@ -122,7 +136,7 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   router.dispose();
 });
 
-it("가운데 동네가 비어 있어도 복구율의 별은 끝낸 동네 수만큼 왼쪽부터 켜진다", async () => {
+it("가운데 동네가 비어 있어도 기판은 끝낸 동네를, 기지의 별은 끝낸 수만큼 켠다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish } = await import("../src/features/progress");
   // 예전 기록이 있으면 3장보다 4장이 먼저 끝나 있을 수 있다.
@@ -137,8 +151,33 @@ it("가운데 동네가 비어 있어도 복구율의 별은 끝낸 동네 수�
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.chapterClear("4")] });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
-  expect(lit(await screen.findByRole("img", { name: "챕터 스탬프 3 / 5" }))).toEqual([true, true, true, false, false]);
+  const board = await screen.findByRole("img", { name: "챕터 스탬프 3 / 5" });
+  expect(board.parentElement?.dataset.lit).toBe("1 2 4");
+  // 게임 목록에서 다시 보러 왔을 때는 새로 받았다고 하지 않는다.
+  expect(screen.getByRole("heading", { name: "성수 스탬프" })).toBeTruthy();
+  expect(screen.queryByText("성수 스탬프를 받았어요!")).toBeNull();
+  expect(document.querySelector('.ga-clear > [aria-hidden="true"] > i')).toBeNull();
   await router.navigate(paths.base);
   expect(lit(await screen.findByRole("img", { name: "챕터 완료 3 / 5" }))).toEqual([true, true, true, false, false]);
+  router.dispose();
+});
+
+it("카드를 나눠 주는 동안 누르면 다른 화면으로 가지 않고 카드를 바로 다 보여준다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish } = await import("../src/features/progress");
+  finish(games[0], "first", { stars: 1, score: 500, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("first")] });
+  await waitFor(() => expect(router.state.initialized).toBe(true));
+  render(<RouterProvider router={router} />);
+  const next = await screen.findByRole("link", { name: /다음 게임/ });
+  const screenOf = () => document.querySelector<HTMLElement>(".ga-cards")!;
+  expect(screenOf().dataset.step).toBe("deal");
+  expect(document.querySelector('.ga-back-face')).toBeTruthy();
+  fireEvent.click(next);
+  expect(router.state.location.pathname).toBe(href.cards("first"));
+  expect(screenOf().dataset.step).toBe("done");
+  expect(document.querySelector('.ga-back-face')).toBeNull();
+  fireEvent.click(next);
+  await waitFor(() => expect(router.state.location.pathname).not.toBe(href.cards("first")));
   router.dispose();
 });

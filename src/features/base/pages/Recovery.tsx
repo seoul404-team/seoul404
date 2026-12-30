@@ -11,7 +11,7 @@ export function Recovery() {
   return (
     <div className="rm-recovery" lang={copy.lang}>
       <Header title={t("restore")} backLabel={copy.back} back={paths.base} />
-      <strong>{percent}%</strong>
+      <strong>{percent}<span>%</span></strong>
       <p>
         {t("cleared", completed).replace("{total}", String(games.length))}
       </p>

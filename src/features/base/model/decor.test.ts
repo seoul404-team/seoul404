@@ -1,5 +1,21 @@
 import { expect, it } from "vitest";
-import { availableDecor, decor, itemGroup, numberOf, slot } from "./decor";
+import { games } from "../../games";
+import { availableDecor, decor, isPlaceCard, itemGroup, numberOf, slot } from "./decor";
+
+it("기념품은 스테이지별 장소 15장과 물건 16개이며 막차 잡기는 교통카드만 연다", () => {
+  const all = decor[1];
+  expect(new Set(all).size).toBe(31);
+  expect(all.filter(isPlaceCard)).toHaveLength(15);
+  expect(all.includes("")).toBe(false);
+  for (const game of games) {
+    const expected = game.code === "3-3" ? ["교통카드"] : [game.place, game.item];
+    for (const best of [0, 1, 2, 3]) {
+      const { owned, equipped } = availableDecor(all, best, code => code === game.code && best > 0);
+      expect(equipped).toEqual(best ? expected : []);
+      expect(all.filter(name => owned.has(name))).toEqual(equipped);
+    }
+  }
+});
 
 it("이름으로 찾은 분류와 번호가 기존 목록의 첫 위치와 일치한다", () => {
   for (const name of [...decor.flat(), "포포", "flip:빈백", ""]) {

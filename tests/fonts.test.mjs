@@ -56,3 +56,13 @@ it("미리 받는 묶음은 실제로 있고 다른 언어나 화면의 묶음�
   expect(fontSection("/MY/LANGUAGE/", pickerPaths)).toBe("shared");
   expect(fontFiles("ko", fontSection("/base", pickerPaths)).some(name => name.includes("travel"))).toBe(false);
 });
+
+it("온보딩의 첫 요청만 조정하고 MY 언어 설정의 기존 묶음은 유지한다", () => {
+  const first = fontSection("/ONBOARDING/", pickerPaths);
+  for (const lang of ["ko", "en"]) {
+    expect(fontFiles(lang, first)).toEqual(["pretendard-shared", "paperlogy-700-shared"]);
+  }
+  expect(fontFiles("ja", first)).toContain("paperlogy-500-ja-shared");
+  expect(fontFiles("zh-Hans", first)).toContain("noto-latin-all");
+  expect(fontFiles("ja", fontSection("/my/language", pickerPaths))).not.toContain("paperlogy-500-ja-shared");
+});

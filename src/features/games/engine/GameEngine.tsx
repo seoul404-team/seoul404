@@ -82,9 +82,12 @@ function Stage({
   const finish = useEffectEvent(onFinish);
   const failing = useEffectEvent(() => onFail?.());
   const guided = useEffectEvent(() => onGuided?.());
-  const [held] = useState(hold);
-  // 안내를 본 기록이 바뀌어도 하고 있는 판은 다시 불러오지 않는다.
-  const [guide] = useState(showTutorial);
+  // 다른 탭의 설정이나 기록이 바뀌어도 이 판의 문서는 유지하고, 소리만 실시간으로 전달한다.
+  const [initial] = useState(() => ({
+    language, hold, showTutorial, sound,
+    colorIndex: Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex <= 5 ? colorIndex : 0,
+    bestScore: Number.isSafeInteger(bestScore) ? bestScore : 0,
+  }));
 
   useEffect(() => {
     let closed = false;
@@ -129,15 +132,9 @@ function Stage({
       .then(({ stageDocument }) =>
         stageDocument({
           code,
-          language,
+          ...initial,
           parentOrigin: window.location.origin,
-          showTutorial: guide,
-          hold: held,
           safeTop: safeTop(),
-          colorIndex:
-            Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex <= 5 ? colorIndex : 0,
-          sound,
-          bestScore: Number.isSafeInteger(bestScore) ? bestScore : 0,
         }),
       )
       .then((doc) => {
@@ -152,14 +149,18 @@ function Stage({
       closed = true;
       window.removeEventListener("message", receive);
     };
-  }, [code, language, colorIndex, sound, guide, bestScore, held]);
+  }, [code, initial]);
+
+  useEffect(() => {
+    if (ready) frame.current?.contentWindow?.postMessage({ type: "arcade:sound", code, sound }, "*");
+  }, [code, ready, sound]);
 
   useEffect(() => {
     const el = frame.current;
-    if (!held || hold || !ready || !el) return;
-    el.contentWindow?.postMessage({ type: "arcade:begin" }, "*");
-    el.focus();
-  }, [held, hold, ready]);
+    if (hold || !ready || !el) return;
+    if (initial.hold) el.contentWindow?.postMessage({ type: "arcade:begin" }, "*");
+    el.focus({ preventScroll: true });
+  }, [initial.hold, hold, ready]);
 
   useEffect(() => {
     const el = frame.current;
@@ -169,7 +170,7 @@ function Stage({
     return () => observer.disconnect();
   }, [html, failed]);
 
-  const { t, lang } = gameCopy(language);
+  const { t, lang } = gameCopy(initial.language);
   if (loadError) throw loadError;
   if (failed && navigator.onLine === false)
     return (
@@ -210,7 +211,7 @@ function Stage({
           </div>
         )}
       </div>
-      {controls && !hold && <KeyboardGuide {...controls} />}
+      {controls && !hold && <KeyboardGuide {...controls} language={initial.language} />}
     </div>
   );
 }

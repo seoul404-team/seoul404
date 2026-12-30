@@ -331,18 +331,25 @@ it.each([
   router.dispose();
 });
 
-it.each(["카카오", "구글", "애플"])(
-  "%s 버튼은 V8 선물 화면으로 이동하고 실제 계정을 연결하지 않는다",
-  async (provider) => {
+it.each([["카카오", "Kakao"], ["구글", "Google"], ["애플", "Apple"]])(
+  "%s 버튼은 선물 화면으로 이동하고 MY에 로그인 중으로 표시하며, 게스트로 시작하면 표시를 지운다",
+  async (provider, linked) => {
     localStorage.setItem(key, JSON.stringify({ welcomeStep: "guest" }));
     const router = await open();
     const button = await screen.findByRole("button", { name: provider + "로 계속하기" });
-    expect(screen.getByText("기록은 나중에 마이 › 계정 연결에서 옮길 수 있어요")).toBeTruthy();
+    expect(screen.queryByText(/계정 연결/)).toBeNull();
     expect(screen.getAllByRole("button")).toHaveLength(4);
     expect(screen.queryByText(/소셜 로그인|SNS 로그인/)).toBeNull();
     fireEvent.click(button);
     expect(screen.getByText("선물 받기")).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem(key)!).linked).toBeFalsy();
+    expect(JSON.parse(localStorage.getItem(key)!).linked).toBe(linked);
+    await act(() => router.navigate(paths.my));
+    expect(await screen.findByText(provider + "로 로그인 중")).toBeTruthy();
+    await act(() => router.navigate(paths.onboarding, { state: { startAtSplash: true } }));
+    fireEvent.click(await screen.findByLabelText("서울404 시작"));
+    fireEvent.click(await screen.findByText("이 언어로 할래요"));
+    fireEvent.click(await screen.findByText("게스트로 시작하기"));
+    expect(JSON.parse(localStorage.getItem(key)!).linked).toBe("");
     router.dispose();
   },
 );

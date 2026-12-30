@@ -98,8 +98,8 @@ const text = {
   stampHow: ["이 동네의 모든 게임을 클리어하세요", "Clear every game in this area", "このエリアの全ゲームをクリアしよう", "通关该地区的所有游戏"],
   recovery: ["서울 데이터 복구율", "Seoul data recovery", "ソウルデータ復旧率", "首尔数据恢复进度"],
   stampCount: ["챕터 스탬프 {0} / {1}", "Chapter stamps {0} / {1}", "チャプタースタンプ {0} / {1}", "章节印章 {0} / {1}"],
-  areaDone: ["{0} 데이터를 모두 되찾았어요", "All {0} data restored", "{0}のデータをすべて取り戻しました", "{0}的数据已全部找回"],
-  restore: ["회로 복구하기", "Restore the circuit", "回路を復旧する", "修复电路"],
+  restored: ["서울 데이터 복구 완료!", "Seoul data restored!", "ソウルデータ復旧完了！", "首尔数据恢复完成！"],
+  restoring: ["{0} 데이터 복구 중…", "Restoring {0} data…", "{0}データを復旧中…", "正在恢复{0}数据…"],
   seeMy: ["마이에서 보기", "View in MY", "MYで見る", "在 MY 中查看"],
   seeList: ["게임 목록 보기", "View games", "ゲーム一覧を見る", "查看游戏列表"],
   // 착용 아이템

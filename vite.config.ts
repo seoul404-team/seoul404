@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv, type Connect } from "vite";
-import { fontFiles, fontSection, pickerPaths } from "./src/shared/fonts/plan.ts";
+import { fontFiles, fontSection, fontSections, pickerPaths } from "./src/shared/fonts/plan.ts";
 import { preloadFonts } from "./src/shared/fonts/entry.ts";
 import { common } from "./src/shared/i18n/index.ts";
 import { storageKey } from "./src/features/progress/storage/key.ts";
@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
             }
           }
           const used = new Set(["ko", "ja", "zh"].flatMap(lang =>
-            (["shared", "travel", "profile", "activity"] as const).flatMap(section => fontFiles(lang, section))));
+            fontSections.flatMap(section => fontFiles(lang, section))));
           const locales = Object.fromEntries(Object.entries(common).map(([name, { lang }]) => [name, lang]));
           const args = [Object.fromEntries([...used].map(name => [name, files[name]])), pickerPaths, locales, storageKey]
             .map(value => JSON.stringify(value)).join(",");

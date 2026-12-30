@@ -20,12 +20,18 @@ const stretch = "/v8/profile/stretch.svg";
 const dance = "/v8/profile/dance.svg";
 const ticket = "/v8/room/ticket.webp";
 
-function preloadWelcome(step?: string) {
-  if (step !== "guest") {
-    preload(stretch, { as: "image", fetchPriority: "low" });
+function prepareAccountFonts(copy: ReturnType<typeof welcomeCopy>) {
+  if (!document.fonts?.load) return;
+  // 한국어·영어는 언어 선택 화면과 같은 글꼴을 사용한다.
+  const providers = copy.providers.join("");
+  if (copy.lang.startsWith("zh")) {
+    return document.fonts.load('500 16px "Noto Sans SC"', providers).catch(() => {});
   }
-  preload(dance, { as: "image", fetchPriority: "low" });
-  preload(ticket, { as: "image", fetchPriority: "low" });
+  if (copy.lang !== "ja") return;
+  return Promise.allSettled([
+    document.fonts.load("700 20px Paperlogy", copy.guest),
+    document.fonts.load("500 16px Paperlogy", providers),
+  ]);
 }
 
 // 3188:15075는 재생이 끝나거나 화면을 누르면 언어 선택으로 넘어간다.
@@ -34,16 +40,6 @@ function Splash({ next }: { next: () => void }) {
     const timer = window.setTimeout(next, 5400);
     return () => window.clearTimeout(timer);
   }, [next]);
-
-  useEffect(() => {
-    // 첫 프레임을 그린 후에만 이후 장면의 추가 원화를 요청한다.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        if (!window.placeGallery?.saveData) preloadWelcome();
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   return (
     <div className="pr-splash" data-node-id="3188:15075" role="status" aria-label="서울404 시작"
@@ -75,11 +71,26 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   const copy = welcomeCopy(state.language);
   const { state: entry } = useLocation();
   const [step, setStep] = useState(entry?.startAtSplash ? undefined : state.welcomeStep);
-  const preparing = !replay && (step === "story" || step === "guest" || step === "gift");
+  const choosing = !step || step === "language";
+  const needsGift = !state.gift && !state.onboarded;
+  const welcome = !replay && (needsGift || entry?.repeatWelcome === true);
   useEffect(() => {
-    if (!preparing) return;
-    prepareDiscovery();
-  }, [preparing]);
+    if (!welcome || window.placeGallery?.saveData) return;
+    if (choosing) preload(stretch, { as: "image", fetchPriority: "low" });
+    else window.prepareTabFonts?.(copy.lang);
+    if (needsGift) preload(dance, { as: "image", fetchPriority: "low" });
+    // 현재 화면의 글꼴을 먼저 받는다. 사용자 입력과 화면 전환은 이 작업을 기다리지 않는다.
+    let cancelled = false;
+    const frame = requestAnimationFrame(async () => {
+      await document.fonts?.ready;
+      if (cancelled) return;
+      if (choosing) await prepareAccountFonts(copy);
+      if (cancelled) return;
+      if (needsGift) preload(ticket, { as: "image", fetchPriority: "low" });
+      if (!choosing) prepareDiscovery();
+    });
+    return () => { cancelled = true; cancelAnimationFrame(frame); };
+  }, [welcome, choosing, needsGift, copy]);
   const showLanguage = useCallback(() => setStep("language"), []);
   // 다시 보기 중에는 기존 승차권과 안내 완료 기록을 유지합니다.
   const advance = useCallback(
@@ -89,7 +100,7 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
     },
     [state.gift, state.onboarded, update],
   );
-  // 3188:16231의 네 버튼은 같은 선물 화면으로 이동하며 인증 상태를 변경하지 않습니다.
+  // 3188:16231의 네 버튼은 같은 선물 화면으로 이동한다. 소셜 버튼은 시연용이며 실제로 인증하지 않는다.
   function showGift() {
     const welcomeReturn = entry?.welcomeReturn;
     if (state.gift || state.onboarded) {
@@ -108,10 +119,9 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
   }
 
   if (replay) return <Story next={goBack} />;
-  if (!entry?.repeatWelcome && (state.onboarded || state.gift)) return <Entry />;
+  if (!welcome) return <Entry />;
   // 자동 전환이 시작되기 전에 다음 장면의 원화를 요청한다. 현재 화면의 재생 시간은 유지한다.
   if (!step) preload("/v8/profile/gaze.svg", { as: "image" });
-  if (step && step !== "gift") preloadWelcome(step);
   switch (step) {
     case "story": // 이전 버전에서 인트로 도중 중단한 사용자도 계정 선택으로 이어진다.
     case "guest":
@@ -119,10 +129,9 @@ export function Onboarding({ replay = false }: { replay?: boolean }) {
         <div className="pr-welcome pr-guest" data-node-id="3188:16231" lang={copy.lang}>
           <header>
             <h1>{copy.welcome}</h1>
-            <p>{copy.transfer}</p>
           </header>
           <img src={stretch} alt="" />
-          <button className="v-btn" onClick={showGift}>
+          <button className="v-btn" onClick={() => { update({ linked: "" }); showGift(); }}>
             {copy.guest}
           </button>
           <div>{copy.or}</div>

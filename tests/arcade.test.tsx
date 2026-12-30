@@ -67,6 +67,8 @@ it("첫 게임의 성공을 카드와 목록에 반영하고 같은 장소의 �
   );
   expect(nearby.getByRole("link", { name: /소요쉼터/ }).getAttribute("target")).toBe("_blank");
   fireEvent.click(await screen.findByText("카드 받기"));
+  // 카드가 나오는 동안 한 번 누르면 바로 다 보인다.
+  fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장을 받았어요/ }));
   expect(await screen.findByText("자물쇠")).toBeTruthy();
   expect(screen.getByText("잠두봉 포토아일랜드")).toBeTruthy();
   expect(screen.queryByText("일미집")).toBeNull();
@@ -111,6 +113,7 @@ it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방
   await screen.findByLabelText("지도 영역");
   expect(map().queryByLabelText(/옛 성곽을 따라 걷는|다산성곽길/)).toBeNull();
   fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
+  fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   const results = within(await screen.findByLabelText("검색 결과"));
   fireEvent.click(results.getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   fireEvent.click(await screen.findByText("게임으로 열기"));
@@ -126,6 +129,8 @@ it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방
     }));
   });
   fireEvent.click(await screen.findByText("카드 받기"));
+  // 카드가 나오는 동안 한 번 누르면 바로 다 보인다.
+  fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장을 받았어요/ }));
   const reveal = await screen.findByText("숨은 명소가 열렸어요!");
   expect(router.state.location.state?.secretPin).toBe("dasan");
   fireEvent.click(reveal);

@@ -16,16 +16,12 @@
     margin: $space-side 0 6px;
     font-size: 42px;
     line-height: 50px;
+    font-weight: 600;
+    span { margin-left: 2px; font-size: .6em; }
   }
   p {
     font-size: 14px;
     color: #d1d1d4;
-  }
-  svg {
-    display: block;
-    margin: 28px 0 50px;
-    width: 100%;
-    image-rendering: pixelated;
   }
   section {
     padding: $space-inner;
@@ -43,53 +39,25 @@
     border: 1.5px solid white;
   }
 }
+// 스탬프 화면과 같은 기판(rewards/ui/StampBoard) 위에 동네로 가는 링크를 얹는다.
 .rm-board {
-  &, a, b { letter-spacing: -0.28px; }
   position: relative;
   container-type: inline-size;
-  font:
-    700 20px Galmuri11,
-    monospace;
-  margin: $space-section 0;
-  svg {
-    margin: 0;
-  }
+  margin: 24px 0;
   a {
     position: absolute;
-    width: 16.75%;
-    height: 10.44%;
-    color: var(--chip);
-    display: grid;
-    align-items: center;
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0 10%;
-      background: repeating-linear-gradient(90deg, currentColor 0 8%, transparent 8% 20%);
-    }
-    &:hover b {
-      background: #343435;
-    }
-    &:nth-child(n + 4) span { top: 106%; }
-    &:nth-child(5) span { top: 32%; left: 100%; }
-    &:hover b, &:focus-visible b { color: white; }
-  }
-  b {
-    z-index: 1;
-    height: 36px;
-    line-height: 28px;
-    font-size: 3.6cqw;
-    text-align: center;
-    color: transparent;
-    background: #1c1c1e;
-    border: 4px solid var(--chip);
-  }
-  span {
-    position: absolute;
-    top: -44%;
-    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 26%;
+    height: 24cqw;
+    transform: translate(-50%, -9.5cqw);
     color: #d1d1d4;
     font: 500 12px/17px var(--font-body);
-    text-align: center;
+    letter-spacing: -0.28px;
+    white-space: nowrap;
+    // 위쪽 두 동네는 선이 아래로 나가서 이름을 위에 둔다.
+    &:nth-of-type(-n + 2) { align-items: flex-start; transform: translate(-50%, -14.5cqw); }
+    &:hover, &:focus-visible { color: white; }
   }
 }

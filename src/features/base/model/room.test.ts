@@ -1,6 +1,20 @@
 import { expect, it } from "vitest";
-import { decor } from "./decor";
-import { arrange, constrain, equip, nextDirection, sprites, toolbarCenter } from "./room";
+import { decor, isPlaceCard } from "./decor";
+import { arrange, constrain, dimensions, equip, nextDirection, sprites, toolbarCenter } from "./room";
+
+it("진열장 없는 벽에 장소 액자 15개를 걸어도 창틀과 다른 액자를 가리지 않는다", () => {
+  const names = decor[1].filter(isPlaceCard);
+  const { props } = arrange(["진열장 없음", ...names]);
+  const [size] = dimensions(names[0]);
+  names.forEach((name, i) => {
+    const { x, y } = props[name];
+    expect(Math.abs(x - 215) >= 93 + size / 2).toBe(true);
+    for (const other of names.slice(0, i)) {
+      const p = props[other];
+      expect(Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) >= size).toBe(true);
+    }
+  });
+});
 
 it("저장 좌표가 섞인 방에서도 가구와 러그, 벽 소품을 같은 순서와 좌표로 배치한다", () => {
   const items = ["민트 소파", "빈백", "망원경", "원목 책상", "머그컵", "원형 러그",

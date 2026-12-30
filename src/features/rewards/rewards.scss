@@ -13,24 +13,6 @@
   @include map-backdrop;
   background-position: center -2300px;
 
-  .ga-celebration-heading, .ga-celebration-popo, .ga-stamp {
-    display: block;
-    margin-inline: auto;
-    image-rendering: pixelated;
-  }
-  .ga-celebration-heading, &.ga-clear > h1 {
-    margin-top: 100px;
-    height: 71px;
-    line-height: 71px;
-    width: auto;
-  }
-  .ga-celebration-popo {
-    position: absolute;
-    inset: 694px 0 auto;
-    width: 120px;
-    height: 104px;
-    object-fit: contain;
-  }
   footer {
     position: absolute;
     inset: auto 20px 34px;
@@ -83,6 +65,8 @@
       rotate: 45deg;
     }
   }
+}
+.ga-cards, .ga-clear {
   footer {
     inset: auto 24px max(34px, var(--safe-bottom));
     grid-template-columns: 130px 1fr;
@@ -93,7 +77,7 @@
       line-height: 1.2;
       border: 2px solid #14152f;
       box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
-      &:last-child { box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d; color: #14152f; }
+      &:last-child { position: relative; box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d; color: #14152f; }
     }
   }
 }
@@ -111,7 +95,7 @@
     width: min(200px, 50cqw - 37px);
     text-align: center;
     color: $ink;
-    &::before, &::after {
+    &::before, &::after, > .ga-back-face, > .ga-shine {
       content: "";
       position: absolute;
       z-index: -1;
@@ -150,17 +134,6 @@
   }
   strong { margin-top: 10px; font-size: 16px; line-height: 22px; }
 }
-.ga-meter {
-  display: flex;
-  justify-content: space-between;
-  background: #121024c7;
-  border: 2px solid #ffffff38;
-  border-radius: 14px;
-  text-align: left;
-  padding: 14px 18px;
-  margin-inline: 20px;
-  color: white;
-}
 .ga-reward-info {
   display: flex;
   align-items: center;
@@ -174,40 +147,108 @@
   font-weight: 700;
   color: #ffe05c;
 }
+// 카드 위를 계단 모양 빛이 가끔 한 번 훑고 지나간다.
+.ga-pair a > .ga-shine {
+  inset: 0;
+  z-index: 1;
+  --edge: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='192' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M88 0h24v16h-24zM120 0h8v16h-8zM80 16h24v16h-24zM112 16h8v16h-8zM72 32h24v16h-24zM104 32h8v16h-8zM64 48h24v16h-24zM96 48h8v16h-8zM56 64h24v16h-24zM88 64h8v16h-8zM48 80h24v16h-24zM80 80h8v16h-8zM40 96h24v16h-24zM72 96h8v16h-8zM32 112h24v16h-24zM64 112h8v16h-8zM24 128h24v16h-24zM56 128h8v16h-8zM16 144h24v16h-24zM48 144h8v16h-8zM8 160h24v16h-24zM40 160h8v16h-8zM0 176h24v16h-24zM32 176h8v16h-8z'/%3E%3C/svg%3E") -140px 0 / 128px 100% no-repeat;
+  opacity: .55;
+  pointer-events: none;
+}
+// 카드 뒤집기. 시간은 hooks/useCardDeal의 deal에서 받는다.
+.ga-pair a > .ga-back-face {
+  inset: 0;
+  z-index: 2;
+  --edge: 8px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--ground) 0 0) center / calc(100% - 20px) calc(100% - 20px) no-repeat white;
+  // 게임에서 쓰는 포포 그림의 첫 칸
+  i { width: 120px; height: 104px; margin-top: -14px; background: 0 0 / 960px 104px no-repeat; image-rendering: pixelated; }
+}
+.ga-spark {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: -2;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  opacity: 0;
+  color: #ffe05c;
+  box-shadow: 0 -104px, 0 104px white, -100px 0 var(--popo-glow), 100px 0, -78px -90px white, 78px -90px var(--popo-glow),
+    -78px 90px, 78px 90px white, -40px -112px var(--popo-glow), 40px -112px, -40px 112px var(--popo-glow), 40px 112px;
+}
+.ga-cards {
+  &[data-step="deal"] :is(.ga-new, h1, .ga-reward-info, footer) { visibility: hidden; }
+  &:is([data-step="deal"], [data-step="open"]) .ga-pair > a {
+    animation: ga-appear .2s steps(4), ga-flip .24s var(--flip) step-end;
+    .ga-back-face { animation: ga-gone .01s calc(var(--flip) + .12s) forwards; }
+    .ga-spark { animation: ga-burst .42s calc(var(--flip) + .12s) steps(6); }
+  }
+  &[data-step="open"] :is(.ga-reward-info, footer) { animation: ga-rise .24s .2s steps(4) backwards; }
+}
+@keyframes ga-appear {
+  from { scale: .6; opacity: 0; }
+  60% { scale: 1.08; opacity: 1; }
+}
+@keyframes ga-flip {
+  0% { transform: translateY(-8px) scaleX(.7); }
+  25% { transform: translateY(-12px) scaleX(.2); }
+  50% { transform: translateY(-12px) scaleX(.2); filter: brightness(1.8); }
+  75% { transform: translateY(-8px) scaleX(.75); filter: brightness(1.4); }
+}
+@keyframes ga-gone { to { visibility: hidden; } }
+@keyframes ga-burst {
+  from { opacity: 1; scale: .7; }
+  60% { opacity: 1; }
+  to { opacity: 0; scale: 1.3; }
+}
+@keyframes ga-rise { from { opacity: 0; translate: 0 16px; } }
+// 게임 결과 화면의 NEW 딱지와 같은 자리, 같은 움직임
+.ga-stamp-new { position: absolute; top: -14px; right: -6px; }
+@media (prefers-reduced-motion: no-preference) {
+  // 뒤집힌 카드는 두 장이 같이 천천히 뜨고, 4초에 한 번 빛이 왼쪽 카드에서 오른쪽 카드로 지나간다.
+  .ga-cards:not([data-step="deal"]) .ga-pair > a {
+    animation: ga-float 4s .6s step-end infinite;
+    .ga-shine { animation: ga-shine 4s .9s steps(10) infinite; }
+    &:nth-child(2) .ga-shine { animation-delay: 1.15s; }
+  }
+  .ga-stamp-new { animation: ga-nudge 1.8s step-end infinite; }
+}
+@keyframes ga-float {
+  0%, 92% { translate: 0; }
+  12%, 74% { translate: 0 -2px; }
+  26% { translate: 0 -4px; }
+}
+@keyframes ga-shine { 14%, 100% { background-position-x: calc(100% + 140px); } }
+@keyframes ga-thump { 0% { scale: 1.5; } 25% { scale: 1.3; } 50% { scale: .94; } 75% { scale: 1.05; } }
+@keyframes ga-nudge {
+  0%, 16% { translate: 0 -2px; }
+  8% { translate: 0 -4px; }
+  24%, 100% { translate: 0; }
+}
+// 기지의 복구 화면과 같은 구성: 큰 퍼센트, 한 줄 안내, 회로 기판
 .ga-clear {
-  background-position: center -1500px;
-  .ga-celebration-heading { width: 253px; }
-  .ga-stamp { margin-top: 15px; width: 192px; height: 192px; }
-  > h2 { margin-top: 8px; font-size: 22px; line-height: 30px; }
-  > small { display: block; margin-top: 4px; font-size: 14px; line-height: var(--body-leading, 20px); color: #fffc; }
-  .ga-celebration-popo { top: 618px; }
-}
-.ga-meter {
-  margin-top: 16px;
-  height: 136px;
-  flex-direction: column;
-  p {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 16px;
-    font-weight: 700;
-    b { color: #ffe05c; font-size: 18px; }
-  }
-  small { color: #fffc; font-size: 13px; line-height: 18px; }
-}
-.ga-chapter-circuit {
-  position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  &::before, span {
-    position: absolute;
-    left: 18px;
-    height: 8px;
-    background: #ffffff38;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: max(var(--safe-top) + 44px, clamp(52px, 100cqh - 774px, 102px)) 24px 0;
+  text-align: left;
+  background: #303032;
+  > * { flex: none; }
+  // 다른 화면의 뒤로가기와 같은 크기와 왼쪽 자리. 글자 바로 위에 놓인다.
+  .ga-back { display: grid; width: 44px; height: 44px; margin: -44px 0 0 -6px; place-items: center; }
+  .ga-rate { font-size: clamp(36px, 5.5cqh, 48px); line-height: 1.17; font-weight: 600; }
+  .ga-rate span { margin-left: 2px; font-size: .6em; }
+  .ga-rate[data-done] { color: var(--popo-glow); }
+  .ga-rate[data-full] { transform-origin: 0 60%; animation: ga-thump .4s step-end; }
+  > h2 { font-size: 18px; line-height: 26px; min-height: 26px; font-weight: 700; }
+  > small { font-size: 13px; line-height: var(--body-leading, 18px); color: #fffc; }
+  // 버튼과 겹치지 않도록 남은 높이에 맞춰 줄어든다.
+  > a {
+    align-self: center;
+    width: min(100%, 354px, (100cqh - 280px) * 354 / 432);
+    margin-top: clamp(12px, 2.6cqh, 24px);
   }
-  &::before { content: ""; right: 18px; }
-  span { background: #ffe05c; }
-  img { position: relative; width: 36px; height: 36px; image-rendering: pixelated; }
 }

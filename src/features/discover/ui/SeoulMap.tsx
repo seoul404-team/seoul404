@@ -11,6 +11,7 @@ import { areaAtCenter, districtView, seoulOverview, useDiscoveryPoints } from ".
 import { courseStops, isWalkingCourse, walkingCourses } from "../data/courses";
 import { towerView } from "../data/publicPoints";
 import { discoveryLayout, mapFooter } from "../model/discoveryLayout";
+import { searchSuggestions } from "../model/searchSuggestions";
 import { courseMapStops, courseMapView } from "../model/courseMap";
 import { project, viewport, type Fix, type MapSize, type View } from "../model/streetMap";
 import { inSeoul } from "../model/districtGeometry";
@@ -36,11 +37,12 @@ export function SeoulMap({ filter }: { filter: string }) {
   const { key, state } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
-  const { saved, isOpen, groupFor } = useTravel();
+  const { saved, isOpen, groupFor, countOpen } = useTravel();
   const { state: progress } = useGameStore();
   const { restored, remember } = useMapHistory();
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [asking, setAsking] = useState(false);
   const [allowFollow, setAllowFollow] = useState(false);
   const [outside, setOutside] = useState(false);
@@ -88,8 +90,11 @@ export function SeoulMap({ filter }: { filter: string }) {
   const term = query.trim().toLowerCase();
   const matchesText = (value: string) => [value, tr(value)].some(text => text.toLowerCase().includes(term));
   const seoul = !!term && matchesText("서울");
-  const districts = seoul ? areas : term ? areas.filter(area => matchesText(title(area))) : [];
+  const districts = !term || seoul ? areas : areas.filter(area => matchesText(title(area)));
   const matches = term ? places.filter(p => matchesText(isOpen(p) ? p.name : p.hint) || matchesText(title(p.area))) : [];
+  // 잠긴 명소의 이름은 추천 검색어로 알려 주지 않는다.
+  const suggestions = searching && term && !submitted ? searchSuggestions(query,
+    ["서울", ...areas.map(title), ...places.filter(isOpen).map(p => p.name)].map(word => tr(word))) : [];
   function distance(place: Place) {
     const target = points.get(place.id);
     return fix && target ? (meters(fix, target) / 1000).toFixed(1) + "km" : undefined;
@@ -161,7 +166,11 @@ export function SeoulMap({ filter }: { filter: string }) {
         course: active?.id === p.id ? courseId : undefined },
     });
   }
-  function resetSearch() { setQuery(""); setSearching(false); }
+  function resetSearch() { setQuery(""); setSearching(false); setSubmitted(false); }
+  function submitSearch(text: string) {
+    setQuery(text);
+    setSubmitted(!!text.trim());
+  }
   useEffect(() => {
     if (!searching) return;
     function dismissOutside(event: PointerEvent) {
@@ -309,13 +318,18 @@ export function SeoulMap({ filter }: { filter: string }) {
           else if (expanded && coursePins) change({ expanded: false, full: false });
           else if (expanded || savedOnly) selectFilter("전체");
         }} />
-      <label className="sm-search" data-tour="search" inert={reveal || lockOpen}>
-        <LineIcon name="search" />
-        <input type="search" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
+      <form className="sm-search" role="search" data-tour="search" inert={reveal || lockOpen} onSubmit={e => {
+        e.preventDefault();
+        submitSearch(query);
+        // 결과를 가리지 않도록 화면 키보드를 내린다.
+        if (term && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      }}>
+        <label><LineIcon name="search" />
+        <input type="search" enterKeyHint="search" autoComplete="off" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
           onFocus={startSearch} onClick={startSearch}
-          onChange={e => { startSearch(); setQuery(e.target.value); }} />
-        {searching && <button aria-label={tr("검색 닫기")} onClick={resetSearch}><LineIcon name="close" /></button>}
-      </label>
+          onChange={e => { startSearch(); setQuery(e.target.value); setSubmitted(false); }} /></label>
+        {searching && <button type="button" aria-label={tr("검색 닫기")} onClick={resetSearch}><LineIcon name="close" /></button>}
+      </form>
       <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")} wheel>
         {chips.map(f => <button key={f} aria-pressed={filter === f} disabled={reveal || lockOpen} onClick={e => {
           selectFilter(f);
@@ -353,7 +367,20 @@ export function SeoulMap({ filter }: { filter: string }) {
             name: walkingCourses[courseId].name, stops: coursePins.map(s => s.place), close: () => showDistrict(courseId),
           } : undefined}
           choose={p => choose(p)} following={following} />}
-      {searching && term && <div className="sm-results" role="region" aria-label={tr("검색 결과")}>
+      {searching && !term && <div className="sm-results" role="region" aria-label={tr("동네별로 보기")}>
+        <button onClick={() => showDistrict("seoul")}>{tr("서울 전체 보기")}</button>
+        <button onClick={() => navigate(paths.placeList, { state:{ filter } })}>
+          {tr("목록으로 보기")}<small>{tr("열린 곳")} {countOpen(places)} / {places.length}</small>
+        </button>
+        {districts.map(area =>
+          <button key={area} onClick={() => showDistrict(area)}>{tr(title(area))} {tr("동네 보기")}</button>)}
+      </div>}
+      {!!suggestions.length && <div className="sm-results" role="region" aria-label={tr("추천 검색어")}>
+        {suggestions.map(word => <button key={word} className="sm-suggestion" onClick={() => submitSearch(word)}>
+          <LineIcon name="search" />{word}
+        </button>)}
+      </div>}
+      {searching && term && submitted && <div className="sm-results" role="region" aria-label={tr("검색 결과")}>
         {seoul && <button onClick={() => showDistrict("seoul")}>{tr("서울 전체 보기")}</button>}
         {districts.map(area =>
           <button key={area} onClick={() => showDistrict(area)}>{tr(title(area))} {tr("동네 보기")}</button>)}

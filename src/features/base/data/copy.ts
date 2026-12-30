@@ -48,7 +48,7 @@ const text = {
   turn: ["포포 돌리기", "Rotate Popo", "ポポを回転", "旋转波波"],
   count: ["꾸민 물건 #개", "Items placed: #", "配置したアイテム：# 個", "已布置 # 件物品"],
   tabs: ["착용/기념품/가구/벽지/바닥", "Outfits/Souvenirs/Furniture/Walls/Floor", "着せ替え/お土産/家具/壁紙/床", "装扮/纪念品/家具/壁纸/地板"],
-  tips: ["별을 4개 모을 때마다 하나씩 열려요/기념품은 게임을 깨면 하나씩 받아요/가구를 원하는 곳에 놓아 보세요/벽지를 누르면 바로 미리 보여요/바닥을 누르면 바로 미리 보여요", "Unlock an outfit every 4 stars./Clear a game to earn a souvenir./Drag furniture to place it./Tap a wallpaper to preview it./Tap a floor to preview it.", "星を 4 個集めるごとに衣装が開放されます。/ゲームをクリアするとお土産がもらえます。/家具を好きな場所に置いてみよう。/壁紙をタップしてプレビュー。/床をタップしてプレビュー。", "每集齐 4 颗星解锁一件装扮。/每通关一个游戏就能获得一件纪念品。/把家具拖到喜欢的位置。/点击壁纸即可预览。/点击地板即可预览。"],
+  tips: ["별을 4개 모을 때마다 하나씩 열려요/게임을 깨면 기념품을 받아요. 장소 카드는 벽에 걸 수 있어요./가구를 원하는 곳에 놓아 보세요/벽지를 누르면 바로 미리 보여요/바닥을 누르면 바로 미리 보여요", "Unlock an outfit every 4 stars./Clear games to earn souvenirs. Hang place cards on the wall./Drag furniture to place it./Tap a wallpaper to preview it./Tap a floor to preview it.", "星を 4 個集めるごとに衣装が開放されます。/ゲームをクリアしてお土産を集めよう。場所カードは壁に飾れます。/家具を好きな場所に置いてみよう。/壁紙をタップしてプレビュー。/床をタップしてプレビュー。", "每集齐 4 颗星解锁一件装扮。/通关游戏可获得纪念品。地点卡可以挂在墙上。/把家具拖到喜欢的位置。/点击壁纸即可预览。/点击地板即可预览。"],
   kit: ["# 게임을 모두 깨면 세트가 열려요.", "Clear all games in # to unlock the set.", "#の全ゲームをクリアして開放。", "通关#的全部游戏即可解锁。"],
   finale: ["16개 게임을 모두 깨면 열려요.", "Clear all 16 games to unlock.", "全16ゲームクリアで開放。", "通关全部16个游戏即可解锁。"],
   collapse: ["접기","Collapse","閉じる","收起"],

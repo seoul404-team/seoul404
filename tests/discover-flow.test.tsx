@@ -31,35 +31,54 @@ vi.mock("../src/features/discover/data/mapPoints", () => ({
 
 HTMLElement.prototype.scrollTo = () => {};
 function search(text: string) {
-  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: text } });
+  const input = screen.getByLabelText<HTMLInputElement>("장소 검색");
+  fireEvent.change(input, { target: { value: text } });
+  fireEvent.submit(input.form!);
   return within(screen.getByLabelText("검색 결과"));
 }
 function tiles(grid: HTMLElement) {
   return Array.from(grid.querySelectorAll<HTMLCanvasElement>("canvas.osm-tile"), tile => tile.dataset.tile!);
 }
 
-it("검색어가 있어야 패널을 열고 빈 화면에 별도 버튼을 노출하지 않는다", async () => {
+it("검색창을 누르면 둘러보기, 입력 중에는 추천 검색어, 엔터를 치면 결과를 보여 준다", async () => {
   const router = await visit(paths.saved);
   expect(await screen.findByText("아직 저장한 곳이 없어요")).toBeTruthy();
   expect(screen.queryByRole("link", { name: "서울 장소 둘러보기" })).toBeNull();
   await act(() => router.navigate(paths.discover));
   const input = await screen.findByLabelText("장소 검색");
   fireEvent.focus(input);
-  expect(screen.queryByLabelText("검색 결과")).toBeNull();
+  const browse = () => within(screen.getByLabelText("동네별로 보기"));
+  expect(browse().getAllByRole("button").map(button => button.textContent)).toEqual([
+    "서울 전체 보기", expect.stringContaining("목록으로 보기"), ...areas.map(area => title(area) + " 동네 보기")]);
   fireEvent.change(input, {target: {value: "   "}});
+  expect(browse()).toBeTruthy();
+
+  fireEvent.change(input, {target: {value: "망원시"}});
+  expect(screen.queryByLabelText("동네별로 보기")).toBeNull();
   expect(screen.queryByLabelText("검색 결과")).toBeNull();
+  fireEvent.click(within(screen.getByLabelText("추천 검색어")).getByRole("button", {name: "망원시장"}));
+  expect(within(screen.getByLabelText("검색 결과")).getByRole("button", {name: /^망원시장/})).toBeTruthy();
+  expect(screen.queryByLabelText("추천 검색어")).toBeNull();
+
+  // 엔터를 치기 전에는 결과가 없다고 알리지 않고, 잠긴 명소의 이름도 추천하지 않는다.
+  for (const value of ["우주여행", "다산성곽길"]) {
+    fireEvent.change(input, {target: {value}});
+    expect(screen.queryByText("일치하는 장소가 없어요")).toBeNull();
+    expect(screen.queryByLabelText("추천 검색어")).toBeNull();
+  }
   const empty = search("우주여행");
   expect(empty.getByText("일치하는 장소가 없어요")).toBeTruthy();
   expect(empty.queryByRole("button")).toBeNull();
   fireEvent.change(input, {target: {value: ""}});
   expect(screen.queryByLabelText("검색 결과")).toBeNull();
+  expect(browse()).toBeTruthy();
   router.dispose();
 });
 
 const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion") }));
   vi.mocked(drawMapTile).mockClear();
   vi.resetModules();
   mockLocation();
@@ -598,7 +617,7 @@ it("도감에서 승차권을 열어도 게임 카드 수와 기존 저장 데�
 
 it("회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {
   const router = await visit(paths.recovery);
-  expect(screen.getByText("0%")).toBeTruthy();
+  expect(document.querySelector(".rm-recovery > strong")?.textContent).toBe("0%");
   fireEvent.click(screen.getByLabelText("성수 게임 0 / 3"));
   expect((await screen.findByRole("status")).textContent).toContain("4-1 서울숲 따릉이 단계는 안개에 덮여");
   expect(screen.queryByText("4-1 서울숲 따릉이")).toBeNull();

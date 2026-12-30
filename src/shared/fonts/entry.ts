@@ -1,5 +1,11 @@
 import type { fontFiles, fontSection } from "./plan";
 
+declare global {
+  interface Window {
+    prepareTabFonts?: (language: string) => void;
+  }
+}
+
 // HTML의 첫 스크립트로 실행한다. 앱 코드를 기다리지 않고 글꼴을 함께 받아 첫 글자부터 우리 글꼴로 그린다.
 export function preloadFonts(files: Record<string, string>, picker: string[], locales: Record<string, string>,
   storageKey: string, sectionOf: typeof fontSection, plan: typeof fontFiles) {
@@ -18,7 +24,8 @@ export function preloadFonts(files: Record<string, string>, picker: string[], lo
     pathname = picker[0];
   }
 
-  const first = plan(language, sectionOf(pathname, picker));
+  const section = sectionOf(pathname, picker);
+  const first = plan(language, section);
   for (const name of first) {
     if (!files[name]) continue;
     const link = document.createElement("link");
@@ -33,10 +40,19 @@ export function preloadFonts(files: Record<string, string>, picker: string[], lo
   // 첫 화면을 다 받은 뒤 다른 탭의 글꼴도 준비해 이동할 때 글자가 늦지 않게 한다.
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return;
-  addEventListener("load", () => setTimeout(() => {
-    const later = new Set((["travel", "activity", "profile"] as const).flatMap(section => plan(language, section)));
+  const prepare = (lang: string) => setTimeout(async () => {
+    if (section === "onboarding") await document.fonts?.ready;
+    const later = new Set((["travel", "activity", "profile"] as const).flatMap(section => plan(lang, section)));
     for (const name of later) {
       if (files[name] && !first.includes(name)) fetch(files[name], { priority: "low" }).catch(() => {});
     }
-  }, 1500), { once: true });
+  }, 1500);
+  if (section === "onboarding") {
+    window.prepareTabFonts = lang => {
+      delete window.prepareTabFonts;
+      prepare(lang);
+    };
+  } else {
+    addEventListener("load", () => prepare(language), { once: true });
+  }
 }

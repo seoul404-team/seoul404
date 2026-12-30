@@ -217,6 +217,7 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 - iPhone은 Safari의 **공유 → 홈 화면에 추가**, Android는 Chrome 메뉴의 **홈 화면에 추가**로 설치합니다. 주소창 없이 앱처럼 열립니다.
 - 이름과 아이콘은 [manifest.webmanifest](./public/manifest.webmanifest)와 `public/icons/`, iPhone용은 `index.html`에서 관리합니다. 아이콘은 포포 색을 바꿔도 그대로입니다.
 - iPhone은 Safari와 홈 화면 앱의 저장 공간이 달라 진행 기록을 공유하지 않습니다. 오프라인 실행은 지원하지 않습니다.
+- iPhone 앱은 화면을 상태 표시줄 뒤까지 채웁니다. 이 설정은 아이콘을 추가할 때 정해지므로 바꾼 뒤에는 아이콘을 지우고 다시 추가해야 합니다.
 
 ## 6. 팀 작업
 
