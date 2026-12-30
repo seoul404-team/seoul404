@@ -301,7 +301,7 @@ $ink:#1c1c1e;
 .editor :global(.rm-hero){position:absolute;inset:0;height:100%;width:100%}
 .editor .drawer{position:absolute;bottom:0;left:0;width:100%;margin:0;max-height:100%;overflow:clip}
 .editor .scene .surface{top:0;bottom:auto;transform-origin:center top}
-.editor .chips{height:52px;padding-block:2px 13px}
+.editor .chips{height:52px;padding-block:6px 9px}
 @media (prefers-reduced-motion:no-preference){
  .editor .drawer[data-sliding="false"]{transition:height 160ms ease-out}
 }
