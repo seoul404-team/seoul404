@@ -111,7 +111,7 @@ Object.assign(IM, {
       }
     }
   }
-  const say = (t, x, y, c = "#ffe05c") => s.txt.push({ t, x, y, c, l: 1 });
+  const say = (t, x, y, c = "#ffe05c") => s.txt.push({ t: tr(t), x, y, c, l: 1 });
   function burst(px, py, c, n = 10) {
     for (let i = 0; i < n; i++)
       s.fx.push({
@@ -248,7 +248,7 @@ Object.assign(IM, {
       tell = (k, t, v) => {
         if (s.seen[k]) return;
         s.seen[k] = 1;
-        s.txt.push({ t, x: v.x + (v.w || 0) / 2, y: v.y - 30, c: "#fff", l: 2.6 });
+        s.txt.push({ t: tr(t), x: v.x + (v.w || 0) / 2, y: v.y - 30, c: "#fff", l: 2.6 });
       };
     for (const p of s.P) {
       if (!vis(p)) continue;
@@ -443,16 +443,16 @@ Object.assign(IM, {
     for (const t of s.txt) {
       x.globalAlpha = Math.min(1, t.l * 2);
       setF(20);
-      const hw = x.measureText(t.t).width / 2 + 8,
+      const hw = Math.min(W / 2, x.measureText(t.t).width / 2 + 8),
         tx = clamp(t.x, hw, W - hw);
-      txt(t.t, tx, t.y, 20, t.c, { st: INK });
+      txt(t.t, tx, t.y, 20, t.c, { st: INK, max: W - 16 });
     }
     x.globalAlpha = 1;
     x.restore();
 
     if (s.banner) {
       x.globalAlpha = Math.min(1, s.banner.l * 2);
-      txt(s.banner.t, W / 2, 116, 28, "#ffe05c", { st: INK });
+      txt(s.banner.t, W / 2, 116, 28, "#ffe05c", { st: INK, max: W - 16 });
       x.globalAlpha = 1;
     }
   }

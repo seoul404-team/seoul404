@@ -345,6 +345,7 @@
         dbox(36, 65, 143, 20, PAPER, EDGE);
         dt2(39, 82, 137, 2, SHADE);
         txt("오늘의 메뉴 " + FN[today] + " ×2", W / 2 - 108, TOP + 55, 14, TEXT, {
+          max: 138,
           sans: 1,
           w: 900,
           al: "left",

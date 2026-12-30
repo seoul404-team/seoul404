@@ -2,6 +2,30 @@
 // rewards live in React. The frame never reads account or browser storage.
 {
   const options = /* OPTIONS */ {};
+  /* 번역 : 게임은 한국어로 쓰고, 글자를 화면에 내보낼 때만 바꾼다. {}가 든 문구는 숫자나 이름을 끼워 넣는다 */
+  const words = new Map(Object.entries(options.words || {})),
+    phrases = [...words]
+      .filter(([k]) => k.includes("{}"))
+      .sort(([a], [b]) => b.length - a.length)
+      .map(([k, v]) => [new RegExp("^" + k.replace(/[.*+?^$|()[\]\\]/g, "\\$&").replaceAll("{}", "(.+?)") + "$"), v]),
+    done = new Map();
+  function tr(t) {
+    if (!words.size || !/[가-힣]/.test(t)) return t;
+    if (words.has(t)) return words.get(t);
+    if (done.has(t)) return done.get(t);
+    let to = t;
+    for (const [rule, text] of phrases) {
+      const found = rule.exec(t);
+      if (!found) continue;
+      to = text.replace(/\{(\d)\}/g, (_, n) => tr(found[+n + 1]));
+      break;
+    }
+    if (done.size > 500) done.clear();
+    done.set(t, to);
+    return to;
+  }
+  // 일본어와 중국어는 바깥 앱과 같은 글꼴을 stageDocument.ts가 GameLang으로 넣어 준다.
+  const CJK = /^(ja|zh)/.test(options.lang || "");
   let posted = false;
   // 바깥 소개 글이 위에 떠 있는 동안은 배경만 그리고 기다린다.
   let holding = !!options.hold;
@@ -26,6 +50,7 @@
   function codeOf() {
     return options.code;
   }
+  const nameOf = (g) => codeOf(g) + " " + tr(g.title);
   window.addEventListener("error", () => report("arcade:error"));
   const assets = [];
   function img(src) {
@@ -171,16 +196,22 @@
   const setF = (size, o = {}) => {
     if (o.dot) {
       /* 스토리 대사창과 같은 도트 글씨 */
-      x.font = `400 ${size}px "Galmuri11",monospace`;
+      x.font = `400 ${size}px ${CJK ? "GameLang," : ""}"Galmuri11",monospace`;
       x.letterSpacing = "0px";
       return;
     }
     const [z, w] = o.raw ? [size, 700] : dsOf(size);
-    x.font = `${o.w === 500 && z < 17 ? 500 : w} ${z * (o.k || 1)}px ${z < 18 ? '"Pretendard"' : '"Paperlogy","Galmuri11"'},sans-serif`;
-    x.letterSpacing = -(z < 18 ? 0.02 : 0.025) * z * (o.k || 1) + "px";
+    x.font = `${o.w === 500 && z < 17 ? 500 : w} ${z * (o.k || 1)}px ${CJK ? "GameLang," : ""}${z < 18 ? '"Pretendard"' : '"Paperlogy","Galmuri11"'},sans-serif`;
+    x.letterSpacing = CJK ? "0px" : -(z < 18 ? 0.02 : 0.025) * z * (o.k || 1) + "px";
   };
+  /* o.max 칸의 폭. 번역이 더 길면 칸에 맞게 줄인다 */
   const txt = (t, a, b, size, c = "#fff", o = {}) => {
+    t = tr(String(t));
     setF(size, o);
+    if (o.max && words.size) {
+      const w = x.measureText(t).width;
+      if (w > o.max) setF(size, { ...o, k: ((o.k || 1) * o.max) / w });
+    }
     x.textAlign = o.al || "center";
     x.textBaseline = "alphabetic";
     /* o.st 글자 뒤 그림자 색. 테두리 없이 배경과 구분되게 한다. 그림자는 화면 배율을 안 따라가서 직접 곱한다 */
@@ -208,7 +239,23 @@
   };
   /* 점수 말고 게임마다 세는 숫자: 오른쪽 별 아래. 막대나 판이 있으면 그 아래 */
   const stat = (t, b = 90, c = "#fff") => holding || txt(t, W - 14, b, 16, c, { al: "right", st: INK });
+  /* 폭에 맞춰 줄을 나눈다. 일본어와 중국어는 글자 사이에서 나누고 문장부호는 앞 글자에 붙인다 */
+  const lines = (t, size, max) => {
+    setF(size);
+    const han = /[\u3040-\u30ff\u4e00-\u9fff]/.test(t),
+      gap = han ? "" : " ",
+      parts = han
+        ? t.match(/[「“（《]*(?:[!-~]+ ?|[^「“（《])[、。！？，：；）」》”…ーぁぃぅぇぉっゃゅょァィゥェォッャュョ]*/gu)
+        : t.split(" ");
+    return parts.reduce((rows, part) => {
+      const next = rows.length ? rows.at(-1) + gap + part : part;
+      if (rows.length && x.measureText(next).width <= max) rows[rows.length - 1] = next;
+      else rows.push(part);
+      return rows;
+    }, []);
+  };
   const pill = (t, a, b, size) => {
+    t = tr(t);
     setF(size);
     const w = x.measureText(t).width + size * 1.8,
       h = size * 2.2;
@@ -721,7 +768,7 @@
     BAD = "#ff8a80",
     MINT = "#8bf0e0";
   const pop = (t, a, b, c = YEL, size = MID) => {
-    pops.push({ t, x: clamp(a, 60, W - 60), y: b, c, l: 1, size });
+    pops.push({ t: tr(t), x: clamp(a, 60, W - 60), y: b, c, l: 1, size });
   };
   const PARTY = ["#ff5c5c", "#ffe05c", "#8cdb3c", "#6db3ff"];
   let flyS = [];
@@ -885,22 +932,14 @@
   }
   function hud() {
     hudShade();
-    txt(codeOf(G) + " " + G.title, W / 2, 25, 14, "#fff", { st: INK });
+    txt(nameOf(G), W / 2, 25, 14, "#fff", { st: INK, max: 186 });
     txt(Math.floor(S).toLocaleString("ko-KR") + G.unit, W / 2, 65, 20, "#fff", { st: INK });
     const n = stars(G, S);
     for (let i = 0; i < 3; i++) hudStar(W - 65 + i * 23, 58, i < n);
   }
   function howTo() {
     /* 카드 너비를 넘으면 낱말 단위로 줄을 바꾼다 */
-    const wrap = (t, size) => {
-      setF(size);
-      return t.split(" ").reduce((rows, word) => {
-        const next = rows.length ? rows.at(-1) + " " + word : word;
-        if (rows.length && x.measureText(next).width <= W - 88) rows[rows.length - 1] = next;
-        else rows.push(word);
-        return rows;
-      }, []);
-    };
+    const wrap = (t, size) => lines(tr(t), size, W - 88);
     const rows = [
       ...wrap(G.hint, 16).map((t) => [t, 16, TEXT, 24]),
       ...(G.how ? wrap(G.how, 13).map((t, i) => [t, 13, "#746b8e", i ? 20 : 25]) : []),
@@ -964,7 +1003,7 @@
     $("lv").replaceChildren(
       ...G.levels.map((t, i) => {
         const b = document.createElement("button");
-        b.textContent = t;
+        b.textContent = tr(t);
         b.className = i === G.level ? "sel" : "";
         b.setAttribute("aria-pressed", i === G.level);
         b.addEventListener("click", () => {
@@ -1089,7 +1128,7 @@
     BGM.stop();
     panel({
       layout: "paused",
-      h: codeOf(G) + " " + G.title,
+      h: nameOf(G),
       p: "잠깐 쉬는 중이에요",
       btns: [
         ["계속하기", play, 1],
@@ -1102,7 +1141,7 @@
     if (G.levels) {
       mode = "ready";
       panel({
-        h: codeOf(G) + " " + G.title,
+        h: nameOf(G),
         p: "난이도를 골라요",
         lv: 1,
         btns: [
@@ -1121,6 +1160,13 @@
       skipArm = fromTut;
       play();
     }
+  }
+  /* 틀(frame.html)에 적힌 글자 */
+  function localize() {
+    if (!words.size) return;
+    document.documentElement.lang = options.lang;
+    for (const e of document.querySelectorAll("[aria-label]")) e.setAttribute("aria-label", tr(e.getAttribute("aria-label")));
+    $("cname").textContent = tr($("cname").textContent);
   }
   function enterStage(g) {
     G = g;
@@ -1654,7 +1700,7 @@
       ...(g.pad || []).map((p, i) => {
         const b = document.createElement("button"),
           t = gl(p.t);
-        b.textContent = p.no ? "" : p.t;
+        b.textContent = p.no ? "" : tr(p.t);
         b.style.setProperty("--c", p.c || YEL);
         b.className =
           { "←": "k-l", "◀": "k-l", "→": "k-r", "▶": "k-r", "↑": "k-u", "↓": "k-d" }[t] || "k-act";
@@ -1665,7 +1711,7 @@
           m.alt = "";
           b.prepend(m);
         }
-        if (p.a) b.setAttribute("aria-label", p.a);
+        if (p.a) b.setAttribute("aria-label", tr(p.a));
         if (LAY === "pick") b.dataset.k = /^[OX]$/.test(t) ? t : i + 1;
         b.addEventListener("pointerdown", (e) => {
           e.preventDefault();
@@ -1685,7 +1731,7 @@
     );
     // 키보드 안내판은 이 프레임보다 넓은 바깥 화면에 그린다.
     parent.postMessage(
-      { type: "arcade:controls", code: options.code, title: codeOf(g) + " " + g.title, text: descOf(g).pc, keys: keyRows(g) },
+      { type: "arcade:controls", code: options.code, title: nameOf(g), text: tr(descOf(g).pc), keys: keyRows(g).map((row) => row.map(tr)) },
       options.parentOrigin,
     );
   }
@@ -1750,13 +1796,13 @@
     $("pause-popo").hidden = o.layout !== "paused";
     $("phelp").hidden = o.layout !== "paused" || !G.coach;
     $("ot").textContent = o.h;
-    $("op").textContent = o.p || "";
+    $("op").textContent = tr(o.p || "");
     $("lv").hidden = !o.lv;
     if (o.lv) levelBtns();
     $("btns").replaceChildren(
       ...o.btns.map(([label, action, primary]) => {
         const button = document.createElement("button");
-        button.textContent = label;
+        button.textContent = tr(label);
         button.className = primary ? "pri" : "sec";
         button.addEventListener("click", action);
         return button;
@@ -1844,10 +1890,10 @@
   function tutShow() {
     const c = tutC[tutI],
       last = tutI === tutC.length - 1;
-    $("tcode").textContent = codeOf(G) + " " + G.title;
-    $("tline").textContent = c.t;
-    $("tsub").textContent = last ? "목표 점수를 넘으면 별을 받아요. 3개까지!" : "";
-    $("tnext").textContent = last ? "시작하기" : "다음";
+    $("tcode").textContent = nameOf(G);
+    $("tline").textContent = tr(c.t);
+    $("tsub").textContent = tr(last ? "목표 점수를 넘으면 별을 받아요. 3개까지!" : "");
+    $("tnext").textContent = tr(last ? "시작하기" : "다음");
     $("skip").style.visibility = last ? "hidden" : "";
     $("dots").replaceChildren(...tutC.map((_, i) => el("i", i === tutI ? "on" : "")));
     $("demo").replaceChildren(...demoEls(c.demo, c.t));
@@ -1868,7 +1914,7 @@
   function el(tag, cls, txt) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (txt != null) e.textContent = txt;
+    if (txt != null) e.textContent = tr(txt);
     return e;
   }
   function demoEls(kind, t) {
@@ -2018,12 +2064,12 @@
     coKey = "";
     coAt = performance.now();
     $("cnum").textContent = coI + 1 + " / " + G.coach.steps.length;
-    $("ctitle").textContent = (isPC() && s.pt) || s.t;
-    $("csub").textContent = miss || (coReview && (s.act || s.drag) ? "" : (isPC() && s.pc) || s.s || "");
+    $("ctitle").textContent = tr((isPC() && s.pt) || s.t);
+    $("csub").textContent = tr(miss || (coReview && (s.act || s.drag) ? "" : (isPC() && s.pc) || s.s || ""));
     $("csub").hidden = !$("csub").textContent;
     $("cbub").classList.toggle("miss", !!miss);
     $("cnext").hidden = coTry();
-    $("cnext").textContent = last ? (coReview ? "계속하기" : G.levels ? "난이도 고르기" : "시작하기") : "다음";
+    $("cnext").textContent = tr(last ? (coReview ? "계속하기" : G.levels ? "난이도 고르기" : "시작하기") : "다음");
     $("cskip").hidden = last;
     if (!coTry()) setTimeout(() => $("cnext").focus({ preventScroll: true }), 0);
     coachPlace();
@@ -2115,7 +2161,7 @@
     if (r === false) return coachShow(coStep().miss);
     if (r === "more") return;
     $("csub").hidden = false;
-    $("csub").textContent = "좋아요!";
+    $("csub").textContent = tr("좋아요!");
     $("cbub").classList.remove("miss");
     $("chands").replaceChildren();
     coWait = 0.75;
@@ -2191,7 +2237,7 @@
           : VH - 82,
       t = isPC() ? descOf(G).pc : descOf(G).m;
     talkBox(24, y, W - 48, 48);
-    txt(t, W / 2, y + 29, Math.min(15, 330 / t.length), TEXT);
+    txt(t, W / 2, y + 29, words.size ? 15 : Math.min(15, 330 / t.length), TEXT, { max: W - 72 });
     x.globalAlpha = 1;
   }
 
@@ -2435,6 +2481,7 @@
       do {
         await Promise.all(Array.from(document.fonts, face => face.load()));
       } while (Array.from(document.fonts).some(face => face.status !== "loaded"));
+      localize();
       enterStage(games[0]);
       ro.observe($("game"));
       requestAnimationFrame(loop);

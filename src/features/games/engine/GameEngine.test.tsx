@@ -47,6 +47,49 @@ it("목록에 있는 모든 게임에 화면을 밝히는 안내가 있다", asy
   expect(coached).toEqual(games.map(({ code }) => code));
 });
 
+it("고른 언어의 번역을 게임에 넣고 한국어에는 넣지 않는다", async () => {
+  const open = (language?: string) => stageDocument({
+    code: "3-1", language, parentOrigin: window.location.origin, sound: true, colorIndex: 0, showTutorial: true, bestScore: 0,
+  });
+  const english = await open("English");
+  expect(english).toContain('"lang":"en"');
+  expect(english).toContain('"코엑스 길 건너기":"COEX Crossing"');
+  expect(english).toContain('"{}칸":"{0} steps"');
+  expect(english).toContain('"풍덩!":"Splash!"');
+  expect(await open("한국어")).toBe(await open());
+  expect(await open()).not.toContain('"words":');
+});
+
+it("일본어와 중국어는 앱이 가진 글꼴 묶음 중 게임이 쓰는 것만 게임에 넣는다", async () => {
+  const style = document.createElement("style");
+  const face = (family: string, weight: string, file: string, range: string) =>
+    `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url("/${file}.woff2") format("woff2"); unicode-range: ${range}; }`;
+  style.textContent = [
+    face("Paperlogy", "600", "ja", "U+3040-30FF"), face("Paperlogy", "500", "medium", "U+3040-30FF"),
+    face("Paperlogy", "600", "unused", "U+0370-03FF"), face("Noto Sans SC", "100 900", "zh", "U+3001-9FFF"),
+  ].join("\n");
+  document.head.append(style);
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: URL) => {
+    asked.push(url.pathname);
+    return new Response(new Blob(["font"]));
+  }));
+  const open = (language: string) => stageDocument({
+    code: "3-1", language, parentOrigin: window.location.origin, sound: true, colorIndex: 0, showTutorial: true, bestScore: 0,
+  });
+  try {
+    await open("English");
+    expect(asked).toEqual([]);
+    await open("日本語");
+    expect(asked.splice(0).sort()).toEqual(["/ja.woff2", "/zh.woff2"]);
+    await open("中文");
+    expect(asked).toEqual(["/zh.woff2"]);
+  } finally {
+    vi.unstubAllGlobals();
+    style.remove();
+  }
+});
+
 it("현재 게임 프레임이 보낸 종료 결과만 한 번 전달한다", async () => {
   const finish = vi.fn();
   const exit = vi.fn();

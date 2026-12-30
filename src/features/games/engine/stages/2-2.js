@@ -236,7 +236,7 @@ Object.assign(IM, {
           dt2(l - 1, 110 + j, e - l + 3, 1, "#14152f");
           if (e > l) dt2(l, 110 + j, e - l + 1, 1, PAPER);
         }
-        txt(cust[0], W / 2, TOP + 36, 20, TEXT);
+        txt(cust[0], W / 2, TOP + 36, 20, TEXT, { max: 181 * DOT });
         stat(bowl + "그릇", TOP + 134);
         seq.forEach((k, j) => {
           const on = j === i && msg <= 0,
