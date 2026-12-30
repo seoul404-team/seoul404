@@ -157,6 +157,17 @@ export function SeoulMap({ filter }: { filter: string }) {
     });
   }
   function resetSearch() { setQuery(""); setSearching(false); }
+  useEffect(() => {
+    if (!searching) return;
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest(".sm-search, .sm-results")) {
+        resetSearch();
+      }
+    }
+    document.addEventListener("pointerdown", dismissOutside, true);
+    return () => document.removeEventListener("pointerdown", dismissOutside, true);
+  }, [searching]);
+
   function dismissPanel() {
     if (active || expanded || savedOnly) {
       change({ ...clearPanel, filter: savedOnly ? "전체" : filter });
