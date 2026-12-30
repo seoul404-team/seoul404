@@ -1,14 +1,20 @@
 import "../rewards.scss";
+import { useState, type CSSProperties } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { NewBadge } from "../../../shared/ui/NewBadge";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
 import { DotTitle, gameByCode, gameCopy, games } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars, useDiscoveryCopy } from "../../places";
 import { useGameStore } from "../../progress";
+import { popoColors, popoSheet } from "../../../shared/assets/popo";
+import { cardSounds, skipCardSounds } from "../data/sounds";
+import { deal, useCardDeal } from "../hooks/useCardDeal";
+import { useSounds } from "../hooks/useSounds";
 
 export function Rewards() {
   usePlaces();
@@ -18,6 +24,9 @@ export function Rewards() {
   const { state, nextAfter, cleared, stamps, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
+  const { moving, step, skip } = useCardDeal();
+  const [skipped, setSkipped] = useState(false);
+  useSounds(moving && state.sound && run?.first ? (skipped ? skipCardSounds : cardSounds) : undefined);
   if (!run?.first || !run.stars || !game || !cleared(game.code)) return <Missing />;
   const { t, title, local, lang } = gameCopy(state.language);
   const item = local(game.item);
@@ -41,20 +50,47 @@ export function Rewards() {
       : pendingChapter
         ? { to: href.comic(String(pendingChapter)), label: t("story") }
         : { to: href.tutorial(next), label: title(nextGame), next: true };
+  // 뒷면과 뒤집힐 때 튀는 조각. 움직임이 끝나면 치운다.
+  // 몸과 같은 색 위에서는 포포가 묻힌다. 검정과 라임은 서로 뒤집고, 나머지는 연한 색을 깐다.
+  const ground = ["검정", "라임"].includes(popoColors[state.color]?.name ?? "검정") ? "var(--popo-mark)" : "var(--popo-soft)";
+  const cover = step !== "done" && (
+    <>
+      <i className="ga-back-face" aria-hidden="true"><i style={{ backgroundImage: `url("${popoSheet(state.color)}")` }} /></i>
+      <i className="ga-spark" aria-hidden="true" />
+    </>
+  );
   return (
-    <div className="ga-cards ga-celebrate" lang={lang} data-node-id="4046:138211" data-chapter={game.chapter}>
-      <DotTitle className="ga-new" word="NEW!" />
+    <div
+      className="ga-cards ga-celebrate"
+      lang={lang}
+      data-node-id="4046:138211"
+      data-chapter={game.chapter}
+      data-step={step}
+      style={{ "--flip": deal.flip + "s", "--ground": ground } as CSSProperties}
+      onClickCapture={step === "deal" ? (event) => {
+        // 카드가 다 나오기 전에 누르면 건너뛰기만 한다.
+        event.preventDefault();
+        event.stopPropagation();
+        setSkipped(true);
+        skip();
+      } : undefined}
+    >
+      <DotTitle key={step === "deal" ? "wait" : "show"} className="ga-new" word="NEW!" />
       <h1>{t("gotCards", place ? 2 : 1)}</h1>
       <div className="ga-pair">
         {place && (
           <Link to={paths.collection} state={{ code: game.code, place: true }} aria-label={t("placeCard", placeName!)}>
             <CardArt card={{ game, place: true }} />
             <strong>{placeName}</strong>
+            <i className="ga-shine" aria-hidden="true" />
+            {cover}
           </Link>
         )}
         <Link to={paths.collection} state={{ code: game.code, place: false }} aria-label={t("itemCard", item)}>
           <CardArt card={{ game, place: false }} />
           <strong>{item}</strong>
+          <i className="ga-shine" aria-hidden="true" />
+          {cover}
         </Link>
       </div>
       <Link
@@ -67,11 +103,12 @@ export function Rewards() {
       </Link>
       <footer>
         <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>{t("replay")}</Link>
-        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
+        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, stamped: stamp }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
+          {stamp && <NewBadge className="ga-stamp-new" />}
         </Link>
       </footer>
-      <Confetti />
+      {step !== "deal" && <Confetti />}
     </div>
   );
 }

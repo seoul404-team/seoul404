@@ -395,7 +395,7 @@
 .rm-custom, .rm-recovery {
   @include typography.readable;
   &:is(:lang(ja), :lang(zh)) {
-    .rm-board, .rm-board a, .rm-board span, .rm-board b, .rm-tools h1 { font-family: inherit; font-weight: 500; }
+    .rm-tools h1 { font-family: inherit; font-weight: 500; }
     .rm-chips button, .rm-options button, .v-btn { font-weight: 400; }
   }
 }
@@ -403,4 +403,4 @@
   gap: $space-button;
   button { padding-inline: 9px; font-size: 12px; }
 }
-.rm-recovery:lang(en) .rm-board span { font-size: 3cqw; }
+.rm-recovery:lang(en) .rm-board a { font-size: 3cqw; }

@@ -261,7 +261,8 @@ it("완료하지 않은 이야기와 엔딩으로 직접 들어가도 진행 보
   await screen.findByRole("heading", { name: "게임 목록" });
   expect(router.state.location.pathname).toBe(paths.gameList);
   await act(() => router.navigate(paths.ending));
-  await screen.findByText("0%");
+  await screen.findByText("%", { selector: "strong span" });
+  expect(document.querySelector(".rm-recovery > strong")?.textContent).toBe("0%");
   expect(router.state.location.pathname).toBe(paths.recovery);
   router.dispose();
 });
