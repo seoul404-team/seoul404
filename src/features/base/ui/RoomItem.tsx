@@ -2,7 +2,9 @@ import { baseCopy } from "../data/copy";
 import { useRef, type PointerEvent } from "react";
 import { asset } from "../../../shared/assets/room";
 import { useLanguage, type Placement, type Room } from "../../progress";
-import { artwork, itemGroup } from "../model/decor";
+import { findPlace, placeArtSrc } from "../../places";
+import { artwork, isPlaceCard, itemGroup, souvenirs } from "../model/decor";
+import styles from "./Studio.module.scss";
 import { displayItem, dragTarget, dimensions, directions, modelY, pixelOffset, sprites, stage, toolbarCenter } from "../model/room";
 
 // 두 모드의 기본 배치와 첫 분류(침대) 12개는 방과 목록에 같은 PNG를 사용한다.
@@ -11,6 +13,15 @@ const firstFurniture = import.meta.glob<string>("/public/v8/studio/{2-11,2-57,2-
 });
 
 export function RoomSprite({ name, direction = 0, preview = false }: { name: string; direction?: number; preview?: boolean }) {
+  const game = souvenirs.get(name);
+  if (game?.place === name) {
+    const place = findPlace(game);
+    return (
+      <span className={styles.postcard} aria-hidden="true">
+        {place && <img alt="" draggable={false} src={placeArtSrc(place.thumb)} />}
+      </span>
+    );
+  }
   if (sprites[name] === "studio" || itemGroup(name) === 5) {
     const path = artwork(name);
     const inline = firstFurniture["/public" + path];
@@ -59,6 +70,21 @@ export type RoomEditor = {
   info: (name: string) => void;
 };
 
+function ActionButton({ label, onClick, children }: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick}>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </svg>
+    </button>
+  );
+}
+
 export function Actions({
   editor,
   name,
@@ -78,13 +104,22 @@ export function Actions({
       aria-label={t("edit", name ? label(name) : t("popo"))}
       style={{ marginLeft: offset }}
     >
-      {turn && <button onClick={() => editor.turn(name ?? "포포")}>{t("rotate")}</button>}
+      {turn && (
+        <ActionButton label={t("rotate")} onClick={() => editor.turn(name ?? "포포")}>
+          <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8.25M21 3v5.25h-5.25" />
+        </ActionButton>
+      )}
       {name && (
         <>
-          <button onClick={() => editor.remove(name)}>
-            {t(itemGroup(name) === 0 ? "takeOff" : "remove")}
-          </button>
-          <button onClick={() => editor.info(name)}>{t("info")}</button>
+          <ActionButton label={t(itemGroup(name) === 0 ? "takeOff" : "remove")} onClick={() => editor.remove(name)}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12h8" />
+          </ActionButton>
+          <ActionButton label={t("info")} onClick={() => editor.info(name)}>
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="8" r="1.15" fill="currentColor" stroke="none" />
+            <path d="M12 11.5V16" />
+          </ActionButton>
         </>
       )}
     </div>
@@ -193,7 +228,6 @@ export function RoomItem({
     <div
       className={"rm-prop" + (cat?" rm-pet":"")} data-kind={itemGroup(name)}
       data-direction={direction}
-      data-below={menu.y > y}
       style={{
         left: x, top: y, width, height, zIndex: z,
         transform: `translate(${pixelOffset(x, width, stage.width / 2)}px, ${pixelOffset(y, height, 391)}px)`,
@@ -240,8 +274,9 @@ export function RoomItem({
         )}
       </button>
     </div>
-    {selected && editor && !dress && <div className="rm-context" style={{position:"absolute",left:menu.x,top:menu.y>y?y+height/2+62:y-height/2,zIndex:10000}}>
-      <Actions editor={editor} name={cat ? undefined : name} turn/>
+    {selected && editor && !dress && <div className="rm-context" data-below={menu.y > y}
+      style={{position:"absolute",left:menu.x,top:menu.y>y?y+height/2:y-height/2,zIndex:10000}}>
+      <Actions editor={editor} name={cat ? undefined : name} turn={!isPlaceCard(name)}/>
     </div>}
     </>
   );
