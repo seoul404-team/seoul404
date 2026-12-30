@@ -1,6 +1,6 @@
 import { popoColors } from "../../../shared/assets/popo";
 import { numberOf } from "../model/decor";
-import { popoUnified } from "./popoUnified";
+import { anchors, motionFrame, type PopoPose } from "./popoUnified";
 
 function PixelLayer({ paths, ears, feet, body, shaded = false }: {
   paths: Record<string, string>; ears: string; feet: string; body: string; shaded?: boolean;
@@ -314,40 +314,52 @@ function HeartSpecs({view, tilted}:{view:number; tilted:boolean}) {
   </g>;
 }
 
-type RoomPopoProps = { motion?:"home"|"edit"; popoLabel: string; coat?: string; outfitLabel?: string; direction: number; outfit?: string; color: number };
+type RoomPopoProps = { action?: PopoPose; motion?:"home"|"edit"; popoLabel: string; coat?: string; outfitLabel?: string; direction: number; outfit?: string; color: number };
 
-export function RoomPopo({ coat, direction, outfit, color, popoLabel, outfitLabel, motion }: RoomPopoProps) {
+export function RoomPopo({ coat, direction, outfit, color, popoLabel, outfitLabel, motion, action = "sit" }: RoomPopoProps) {
   const { body, ears, feet } = popoColors[color] ?? popoColors[0];
   const mirror = direction > 4;
   const view = mirror ? 8 - direction : direction;
   const index = outfit ? numberOf(outfit) : -1;
   const collar = index === 7 || index === 14;
   const heartSpecs = outfit === "하트 안경";
-  const shadedEyes = outfit === "선글라스" || (heartSpecs && view < 3);
   const garmentIndex = coat === "한복" || outfit === "한복" ? 6 : coat ? numberOf(coat) : -1;
-  const center = centers[view];
   const kind = garmentIndex >= 0 && garmentIndex < 7 ? garmentIndex : 7;
-  const frames = (popoUnified[view] ?? popoUnified[0])[kind];
-
   function pose(tilted: boolean) {
-    const headwear = !collar && !heartSpecs && hats[index];
-    const left = Math.max(0, center - 16 - (tilted ? 2 : 0));
-    return <g className={motion === "home" ? (tilted ? "rm-popo-tilt-pose" : "rm-popo-neutral") : undefined}>
-      {headwear && <Ink colors={headwear} x={left} y={index === 6 || index === 11 ? 7 : 0} />}
-      <PixelLayer paths={frames[tilted ? 1 : 0]} ears={ears} feet={feet} body={body} shaded={shadedEyes} />
-      {outfit === "갓" && (tilted ? tiltedGat : gat)[view]}
-      {outfit === "선글라스" && (tilted ? tiltedGlasses : glasses)[view]}
-      {heartSpecs && <HeartSpecs view={view} tilted={tilted} />}
+    const step = tilted ? "tilt" : action;
+    const frame = motionFrame(view, kind, step);
+    const {face,x,y,size} = anchors(view,step);
+    const shades = outfit === "선글라스";
+    const headwear = !collar && !heartSpecs && !shades && outfit !== "갓" && outfit !== "노리개" && hats[index];
+    const center = centers[face];
+    const front = [22,15,10,6,22][face];
+    const dx = Math.round(x - front * size);
+    const dy = Math.round(y - 24 * size);
+    const crown = Math.max(0, center - 16 - (tilted ? 2 : 0));
+    const head = `translate(${dx} ${dy}) scale(${size})`;
+    const neckScale = Math.min(size, (44 - y) / 20);
+    const neckX = Math.round(x + (face === 1 || face === 2 ? 4 : 0) - center * neckScale);
+    const neckY = Math.round(y - 24 * neckScale);
+    return <g className={motion === "home" && action === "sit" ? (tilted ? "rm-popo-tilt-pose" : "rm-popo-neutral") : undefined}>
+      {headwear && <g transform={head}><Ink colors={headwear} x={crown} y={index === 6 || index === 11 ? 7 : 0}/></g>}
+      <PixelLayer paths={frame} ears={ears} feet={feet} body={body} shaded={shades || (heartSpecs && face < 3)} />
+      <g transform={head}>
+        {outfit === "갓" && (tilted ? tiltedGat : gat)[face]}
+        {shades && (tilted ? tiltedGlasses : glasses)[face]}
+        {heartSpecs && <HeartSpecs view={face} tilted={tilted} />}
+      </g>
+      <g transform={`translate(${neckX} ${neckY}) scale(${neckScale})`}>
+        {outfit === "노리개" && norigae[face]}
+        {collar && <Ink colors={hats[index]} x={center - 16} y={index === 7 ? 26 : 27} />}
+      </g>
     </g>;
   }
 
   return <svg role="img" aria-label={popoLabel} aria-description={outfitLabel}
-    width="100%" height="100%" viewBox="0 0 44 44" shapeRendering="crispEdges" color={body}>
+    overflow="visible" data-pose={action} width="100%" height="100%" viewBox="0 0 44 44" shapeRendering="crispEdges" color={body}>
     <g transform={mirror ? "translate(44 0) scale(-1 1)" : undefined}>
-      {pose(false)}
-      {motion === "home" && pose(true)}
-      {outfit === "노리개" && norigae[view]}
-      {collar && <Ink colors={hats[index]} x={center - 16} y={index === 7 ? 26 : 27} />}
+      {pose(action === "tilt")}
+      {motion === "home" && action === "sit" && pose(true)}
     </g>
   </svg>;
 }
