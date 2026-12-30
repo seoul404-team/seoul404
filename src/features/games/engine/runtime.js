@@ -1484,16 +1484,22 @@
     fit();
   }
   addEventListener("message", (event) => {
-    if (event.origin !== options.parentOrigin || event.source !== parent ||
-        event.data?.type !== "arcade:begin" || !holding || !G) return;
-    holding = false;
-    $("game").classList.remove("hold");
-    opening();
-  });
-  addEventListener("message", (event) => {
-    if (event.origin !== options.parentOrigin || event.source !== parent ||
-        event.data?.type !== "arcade:viewport") return;
-    const {width,height} = event.data;
+    if (event.origin !== options.parentOrigin || event.source !== parent) return;
+    const data = event.data;
+    if (data?.type === "arcade:begin" && holding && G) {
+      holding = false;
+      $("game").classList.remove("hold");
+      return opening();
+    }
+    if (data?.type === "arcade:sound") {
+      if (data.code !== options.code || typeof data.sound !== "boolean" || sound === data.sound) return;
+      sound = data.sound;
+      if (!sound) BGM.stop();
+      else if (mode === "play") BGM.start(G);
+      return;
+    }
+    if (data?.type !== "arcade:viewport") return;
+    const {width,height} = data;
     if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
         width <= 0 || height <= 0 || width > 4096 || height > 4096) return;
     if (width === viewport?.width && height === viewport?.height) return;

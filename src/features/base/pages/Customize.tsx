@@ -13,7 +13,7 @@ import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } fr
 import { propGroups } from "../data/cozyProps";
 import { wallpaperArt } from "../data/catalogArt";
 import { roomSetup } from "../model/starterRoom";
-import { equippedIndex, chapterFor, decor, itemGroup, numberOf, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
+import { equippedIndex, chapterFor, decor, isPlaceCard, itemGroup, numberOf, souvenirs, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
 import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage, sampleSize } from "../model/room";
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
@@ -180,7 +180,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   }, [resume]);
 
   const locked = info && !owned.has(info);
-  const prize = locked && games.find(g => g.item === info);
+  const prize = locked && souvenirs.get(info);
   const chapter = locked ? chapterFor(info) : 0;
   const area = chapter > 0 && chapter <= chapters.length ? chapter : undefined;
   const rows = area ? games.filter(g => g.chapter === area) : games;
@@ -239,7 +239,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     setSheet(1);
   }
   function description(name:string) {
-    const game=games.find(g=>g.item===name);
+    const game=souvenirs.get(name);
     if(game) return t(owned.has(name)?"reward":"earn",game.code+" "+label(game.name));
     const chapter=chapterFor(name);
     if(chapter && !owned.has(name)) return chapter===6?t("finale"):t("kit",label(chapters[chapter-1]));
@@ -310,10 +310,14 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const material=equippedIndex(items, 8);
   const frame=equippedIndex(items, 11);
   const view=equippedIndex(items, 6);
-  const groups:readonly string[]=tab===2?furnitureGroups:tab===3?wallGroups:tab===4?floorGroups:tab===5?propGroups:[];
+  const groups:readonly string[]=tab===1?["장소","물건"]:tab===2?furnitureGroups:tab===3?wallGroups:tab===4?floorGroups:tab===5?propGroups:[];
   const languageIndex=({ko:0,en:1,ja:2,"zh-Hans":3} as Record<string,number>)[copy.lang]??0;
   const options=useMemo(()=>{
     const allOptions=tab===10?["한복",...decor[10]]:tab===0?decor[0].filter(n=>n!=="한복"):tab===7?[...decor[7],...decor[8]]:decor[tab];
+    if (tab === 1) {
+      return allOptions.filter(name => (!only || owned.has(name)) &&
+        (!sub || sub === (isPlaceCard(name) ? "장소" : "물건")));
+    }
     return allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
       .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
   },[tab,sub,only,owned]);
@@ -421,7 +425,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
           </section> : <>
           {!!groups.length&&<div className={styles.subchips} key={tab} onWheel={e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))e.currentTarget.scrollLeft+=e.deltaY}} aria-label={title(tab)+" 분류"}>
             {["전체",...groups].map(g=><button key={g} aria-pressed={(sub||"전체")===g}
-              onClick={e=>{setSub(g==="전체"?"":g);e.currentTarget.scrollIntoView?.({inline:"nearest",block:"nearest"})}}>{groupLabel(g,languageIndex)}</button>)}
+              onClick={e=>{setSub(g==="전체"?"":g);e.currentTarget.scrollIntoView?.({inline:"nearest",block:"nearest"})}}>{tab===1 ? label(g) : groupLabel(g,languageIndex)}</button>)}
           </div>}
           <div className={styles.meta}>
             <strong>{title(tab)} · {options.length}</strong>

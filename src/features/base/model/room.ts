@@ -1,5 +1,5 @@
 import type { Placement, Room } from "../../progress";
-import { decor, equippedIndex, itemGroup, numberOf, slot } from "./decor";
+import { decor, equippedIndex, isPlaceCard, itemGroup, numberOf, slot } from "./decor";
 
 export const sprites: Record<string, string> = {
   자물쇠: "lock",
@@ -18,6 +18,7 @@ export const sprites: Record<string, string> = {
   포장마차: "stall",
   "소원 동전": "coin",
   교통카드: "card",
+  ...Object.fromEntries(decor[1].filter(isPlaceCard).map(name => [name, "place"])),
   ...Object.fromEntries(decor[2].map(name => [name, "studio"])),
 };
 
@@ -51,6 +52,7 @@ export function pixelOffset(center: number, size: number, origin: number) {
 }
 
 export function sampleSize(name: string) {
+  if (isPlaceCard(name)) return { width: 54, height: 54, src: undefined };
   // 긴 러그의 무늬와 술은 한 칸용으로 다시 그린 도트를 쓴다.
   if (name === "원형 러그") return { width: 78, height: 30, src: "/v8/studio/thumb-5-20.png" };
   if (name === "체크 러그") return { width: 80, height: 32, src: "/v8/studio/thumb-5-21.png" };
@@ -70,6 +72,7 @@ export function modelY(n:string,y:number,edge:number) {
  return floorY(y+half,edge,stage.height)-half;
 }
 export const dimensions=(name:string)=>{
+ if(isPlaceCard(name))return [54,54];
  const group=itemGroup(name),position=numberOf(name);
  const index=group===2?furnitureArtIds[position]:position;
  if(group===2&&index>=30){const {width,height}=furnitureSprite(index-30);return [width,height]}
@@ -79,7 +82,7 @@ export const dimensions=(name:string)=>{
 const limit=(x:number,l:number,h:number)=>Math.max(l,Math.min(x,h));
 export const isRug=(n:string)=>itemGroup(n)===5&&[20,21,22].includes(numberOf(n));
 
-export const onWall=(n:string)=>itemGroup(n)===5&&(numberOf(n)>=40?extraProps[numberOf(n)-40]?.placement==="wall":[3,25,26,27,28,29,32,33].includes(numberOf(n)));
+export const onWall=(n:string)=>isPlaceCard(n)||itemGroup(n)===5&&(numberOf(n)>=40?extraProps[numberOf(n)-40]?.placement==="wall":[3,25,26,27,28,29,32,33].includes(numberOf(n)));
 const portable=(n:string)=>itemGroup(n)===5&&!isRug(n)&&!onWall(n)&&(numberOf(n)>=40?extraProps[numberOf(n)-40]?.placement==="desk":![9,23,24].includes(numberOf(n)));
 const surfaces:Record<string,number>={"원형 테이블":.12,"원목 책상":.26,"협탁":.28,"철제 작업대":.43,"소반":.24,"LP 수납장":.21};
 function surfaceRatio(n:string){
@@ -138,6 +141,21 @@ function* positions(poses:number[][], floor:boolean, h:number) {
  if(floor)for(let k=0;k<9*13;k++)yield [23+(k%13)*32,510+Math.floor(k/13)*39-h/2];
 }
 
+// 진열장이 없는 쪽은 창틀 바깥 두 열, 진열장이 있는 쪽은 선반 높이에 맞춘다.
+function framePositions(shelf: number) {
+ const positions: number[][] = [];
+ for (let row = 0; row < 4; row++) {
+   const y = 120 + row * 60;
+   if (shelf === 2 || shelf === 3) positions.push([92, y], [32, y]);
+   if (shelf === 1 || shelf === 3) positions.push([338, y], [398, y]);
+ }
+ for (const y of [159, 219, 279, 339]) {
+   if (shelf === 0 || shelf === 1) positions.push([68, y]);
+   if (shelf === 0 || shelf === 2) positions.push([362, y]);
+ }
+ return positions;
+}
+
 export function arrange(items:string[],saved?:Room):Room {
  const props:Room["props"]={};
  const movable=items.filter(n=>[1,2,5].includes(itemGroup(n)));
@@ -154,8 +172,8 @@ export function arrange(items:string[],saved?:Room):Room {
  if(props[n])continue;
  const g=itemGroup(n);
  const size=dimensions(n),[w,h]=size;
- const wall=onWall(n),rug=isRug(n);
- const poses=rug?[[215,440],[125,435],[310,435]]:wall?[[84,163],[351,151],[129,282],[287,288]]:[[113,439-h/2],[317,439-h/2],[50,465-h/2],[380,465-h/2],[153,470-h/2],[277,470-h/2],[215,420-h/2]];
+ const wall=onWall(n),rug=isRug(n),frame=isPlaceCard(n);
+ const poses=frame?framePositions(shelf):rug?[[215,440],[125,435],[310,435]]:wall?[[84,163],[351,151],[129,282],[287,288]]:[[113,439-h/2],[317,439-h/2],[50,465-h/2],[380,465-h/2],[153,470-h/2],[277,470-h/2],[215,420-h/2]];
  // Floor furniture must start on the deck, even when the room is crowded.
  const floor=g===2||g===5&&!wall;
  const direction=items.includes("flip:"+n)?4:0;
@@ -163,8 +181,10 @@ export function arrange(items:string[],saved?:Room):Room {
  if(!props.포포)others.push(["포포",{x:215,y:363,direction:0}]);
  const bounds=others.map(([key,pos])=>{
    const [a,b]=dimensions(key);
-   return {pos, sameLayer:rug===isRug(key), dx:(a+w)/2+3, dy:(b+h)/2+3, weight:key==="포포"?6:1};
+   return {pos, sameLayer:rug===isRug(key), dx:(a+w)/2+3, dy:(b+h)/2+3, weight:key==="포포"||frame&&isPlaceCard(key)?6:1};
  });
+ // 가구 때문에 빈자리를 다시 찾을 때도 창을 피해 배치한다.
+ if(frame)bounds.push({pos:{x:215,y:184,direction:0},sameLayer:true,dx:93+w/2,dy:93+h/2,weight:3});
  const cost=(p:Placement)=>{
    let score=0;
    for(const {pos,sameLayer,dx,dy,weight} of bounds){
