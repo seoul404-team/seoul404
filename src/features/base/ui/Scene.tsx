@@ -6,6 +6,7 @@ import {equippedIndex,itemGroup,slot,periodOf} from "../model/decor";
 import {arrange,dimensions,displayItem,stage} from "../model/room";
 import {RoomItem,type RoomEditor} from "./RoomItem";
 import {RoomPopo} from "./RoomPopo";
+import {useRoam} from "../hooks/useRoam";
 import styles from "./Studio.module.scss";
 
 // 첫 화면과 바닥 24종을 기지 번들에 포함한다. 바닥 선택은 별도 이미지 요청을 기다리지 않는다.
@@ -42,7 +43,7 @@ type SceneProps={period:number;items:string[];mode?:"base"|"dress"|"furnish";dra
 const motions = ["curious", "tilt", "hop", "purr", "bounce", "peek"] as const;
 export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps){
  const {state}=useGameStore();
- const {t,label,directions,dialogue}=baseCopy(state.language);
+ const {t,dialogue}=baseCopy(state.language);
  const {props,popoDirection}=useMemo(()=>draft??arrange(items,state.room),[draft,items,state.room]);
  const active=(g:number)=>items.find(n=>slot(n)===g);
  const index=(group:number)=>equippedIndex(items, group);
@@ -81,10 +82,7 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const depth=mode==="base"?Math.max(500,...Object.entries(props).map(([n,p])=>
    Math.ceil(displayItem(n,p,props,shelf,edge).y+dimensions(n)[1]/2)+12)):edge;
  const shown=(i:number)=>!shelf||shelf===i+1;
- const catPosition=props.포포??{x:215,y:363,direction:0};
- const catScreen=displayItem("포포",catPosition,props,shelf,edge);
- const bubbleLeft=catPosition.x>stage.width/2;
- const cat=<RoomPopo motion={mode==="base"?"home":"edit"} popoLabel={t("popo")} outfit={outfit} coat={coat} direction={popoDirection} color={state.color} outfitLabel={[coat,outfit].filter(Boolean).map(n=>label(n!)).join(" · ")}/>;
+ const home={x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection};
  return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
  data-reaction={mode==="base"&&speaking?motion:undefined}
  style={mode==="base"?{minHeight:Math.ceil(depth*scale)}:undefined}
@@ -106,18 +104,39 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
 
   </div>
   <div className="rm-stage" style={{top:0,width:stage.width,height:depth}}>
-   <RoomItem props={props} shelf={shelf} edge={edge} name="포포" onTalk={mode==="base"?talk:undefined} position={{x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection}} dress={dress} active={dress || editor?.selected==="포포"} editor={editor} description={[coat,outfit].filter(Boolean).map(n=>label(n!)).concat(directions[popoDirection]).join(" · ")}>
-    {cat}
-   </RoomItem>
-   {mode==="base"&&speaking&&<button type="button" className={styles.speech} data-left={bubbleLeft}
-     aria-label={t("talk")} onClick={talk}
-     style={{left:bubbleLeft?undefined:catPosition.x+30,right:bubbleLeft?stage.width-catPosition.x+30:undefined,
-       top:catScreen.y-100}}>
-     <span aria-live="polite" aria-atomic="true">{dialogue[turn%dialogue.length]}</span>
-     <img src="/v8/confirmed/bubble-tail.webp" alt=""/>
-   </button>}
+   <Resident key={mode==="base"?[home.x,home.y,home.direction].join("-"):mode} home={home} props={props}
+     shelf={shelf} edge={edge} depth={depth} mode={mode} editor={editor} coat={coat} outfit={outfit}
+     speech={mode==="base"&&speaking?dialogue[turn%dialogue.length]:undefined} talk={talk} />
    {Object.entries(props).filter(([n])=>n!=="포포").map(([n,p])=><RoomItem props={props} shelf={shelf} edge={edge} name={n} position={p} key={n} editor={dress?undefined:editor}/>)}
   </div>
  </div>
  </div>
+}
+
+function Resident({home,props,shelf,edge,depth,mode,editor,coat,outfit,speech,talk}:{
+  home:Room["props"][string]; props:Room["props"]; shelf:number; edge:number; depth:number;
+  mode:SceneProps["mode"]; editor?:RoomEditor; coat?:string; outfit?:string; speech?:string; talk:()=>void;
+}) {
+  const {state}=useGameStore();
+  const {t,label,directions}=baseCopy(state.language);
+  const {position:roaming,action}=useRoam(home,props,shelf,edge,depth,mode!=="base"||speech!==undefined);
+  const position=mode==="base"?roaming:home;
+  const {x,direction}=position;
+  const {y}=displayItem("포포",position,props,shelf,edge);
+  const left=x>stage.width/2;
+  const worn=[coat,outfit].filter(Boolean).map(n=>label(n!));
+  return <>
+    <RoomItem props={props} shelf={shelf} edge={edge} name="포포" onTalk={mode==="base"?talk:undefined}
+      position={position} dress={mode==="dress"} active={mode==="dress" || editor?.selected==="포포"}
+      editor={editor} description={[...worn,directions[direction]].join(" · ")}>
+      <RoomPopo motion={mode==="base"?"home":"edit"} action={action} popoLabel={t("popo")}
+        outfit={outfit} coat={coat} direction={direction} color={state.color} outfitLabel={worn.join(" · ")}/>
+    </RoomItem>
+    {speech!==undefined&&<button type="button" className={styles.speech} data-left={left}
+      aria-label={t("talk")} onClick={talk}
+      style={{left:left?undefined:x+30,right:left?stage.width-x+30:undefined,top:y-100}}>
+      <span aria-live="polite" aria-atomic="true">{speech}</span>
+      <img src="/v8/confirmed/bubble-tail.webp" alt=""/>
+    </button>}
+  </>;
 }
