@@ -81,7 +81,11 @@ it("로고를 누르면 관계없는 문서 글꼴이 로딩 중이어도 언어
     expect(screen.queryByRole("status")).toBeNull();
     expect(choices.hasAttribute("inert")).toBe(false);
     expect(choices.hasAttribute("data-fonts-pending")).toBe(false);
-    expect(screen.getByRole("button", { name: "日本語" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "日本語" }));
+    act(() => vi.advanceTimersToNextFrame());
+    fireEvent.click(screen.getByText("日本語で始める"));
+    expect(screen.getByText("ゲストで始める")).toBeTruthy();
+    expect(screen.getByText("Googleで続ける")).toBeTruthy();
     await act(async () => { loaded(); await fonts.ready; });
     router.dispose();
   } finally {
@@ -105,6 +109,32 @@ it.each([
     expect(button.querySelector("img")?.src).toMatch(/^data:image\/svg\+xml/);
   }
   router.dispose();
+});
+
+it("언어 선택 때 계정 글꼴을 준비하고 마지막 선택으로만 다른 탭을 준비한다", async () => {
+  const router = await enter();
+  const load = vi.fn().mockResolvedValue([]);
+  const prepareTabs = vi.fn();
+  Object.defineProperty(document, "fonts", { configurable: true, value: { load, ready: Promise.resolve() } });
+  window.prepareTabFonts = prepareTabs;
+  try {
+    fireEvent.click(screen.getByAltText("SEOUL404"));
+    fireEvent.click(screen.getByText("日本語"));
+    await act(async () => { vi.advanceTimersToNextFrame(); });
+    expect(load).toHaveBeenCalledWith("500 16px Paperlogy", expect.stringContaining("Googleで続ける"));
+
+    fireEvent.click(screen.getByText("中文"));
+    await act(async () => { vi.advanceTimersToNextFrame(); });
+    expect(load).toHaveBeenCalledWith('500 16px "Noto Sans SC"', expect.stringContaining("使用 Apple 继续"));
+    expect(prepareTabs).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("使用中文"));
+    expect(screen.getByText("使用 Google 继续")).toBeTruthy();
+    expect(prepareTabs).toHaveBeenCalledExactlyOnceWith("zh-Hans");
+  } finally {
+    delete window.prepareTabFonts;
+    Reflect.deleteProperty(document, "fonts");
+    router.dispose();
+  }
 });
 
 it("다시 보기에서 영상 재생 실패 시 야경을 2.5초 보여 주고 돌아간다", async () => {
