@@ -30,7 +30,7 @@
   > button { z-index: 1; }
   > button {
     position: absolute;
-    top: 38px;
+    top: max(38px, var(--safe-top));
     left: 18px;
     padding: 10px;
   }

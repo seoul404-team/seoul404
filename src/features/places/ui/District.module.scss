@@ -15,7 +15,7 @@
   inset: 0 0 auto;
   display: flex;
   align-items: center;
-  padding: max(50px, var(--safe-top)) $space-side 10px;
+  padding: calc(var(--screen-top) + 10px) $space-side 10px;
   pointer-events: none;
   // 뒤로 버튼 너비만큼 오른쪽을 비워 제목을 가운데에 둔다.
   > span { flex: 1; margin-right: 44px; text-align: center; color: $ink; @include title(18px, 26px); }

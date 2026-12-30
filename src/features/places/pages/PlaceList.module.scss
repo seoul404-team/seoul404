@@ -8,7 +8,7 @@
   overflow: hidden;
   background: white;
   :global(.v-header) {
-    padding: 56px $space-side 0 18px;
+    padding: calc(var(--screen-top) + 16px) $space-side 0 18px;
     h1 { position: static; transform: none; margin-right: auto; font-weight: 600; }
     > div { color: $gray; font-weight: 400; }
   }

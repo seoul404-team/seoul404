@@ -5,7 +5,7 @@ $line: #d1d1d4;
 .pr-my {
   background: #fefefe;
   min-height: 100%;
-  padding: 68px 0 115px;
+  padding: calc(var(--screen-top) + 28px) 0 115px;
   header {
     display: flex;
     align-items: center;

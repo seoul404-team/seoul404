@@ -118,7 +118,9 @@ $default-pin-label: #58585d;
 }
 .sm-map {
   --sm-context-top: max(calc(22px + var(--map-header-offset) / 2), var(--safe-top));
-  --sm-search-top: max(calc(58px + var(--map-header-offset)), calc(var(--safe-top) + 32px));
+  --sm-search-top: max(calc(58px + var(--map-header-offset)), var(--safe-top));
+  // 폰에서는 검색창 위가 좁으므로 내 위치 안내를 필터 아래에 둔다.
+  @media (max-width: 32rem) { --sm-context-top: calc(var(--sm-search-top) + 48px + #{$space-row} + 44px); }
   @container (max-height: 32rem) {
     --sm-context-top: var(--safe-top);
     --sm-search-top: max(calc(32px + var(--safe-top)), calc(58px + var(--map-header-offset)));

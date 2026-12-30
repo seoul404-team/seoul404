@@ -41,7 +41,7 @@ function tiles(grid: HTMLElement) {
 const key = "seoul404:local-v9:1";
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion") }));
   vi.mocked(drawMapTile).mockClear();
   vi.resetModules();
   mockLocation();

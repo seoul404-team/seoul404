@@ -403,11 +403,11 @@ $line: #d1d1d4;
 }
 
 // 좁거나 짧은 화면에서는 다음 버튼까지 같은 흐름으로 읽고 스크롤할 수 있다.
-@container (max-width: 25rem) or (max-height: 54rem) {
+@container (max-width: 25rem) or (max-height: 58rem) {
   .pr-welcome {
     display: flex;
     flex-direction: column;
-    padding: max(110px, calc(var(--safe-top) + 60px)) 24px max(32px, var(--safe-bottom));
+    padding: calc(var(--screen-top) + 70px) 24px max(32px, var(--safe-bottom));
     gap: 24px;
     > header, > .v-btn, &.pr-lang .pr-choices { position: relative; inset: auto; }
     > header { padding-right: 0; }
