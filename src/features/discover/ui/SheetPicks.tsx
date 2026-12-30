@@ -9,7 +9,7 @@ import { courseCover, courses, courseStops, recommendations } from "../data/cour
 import { districtInks, districtTones, seoulInk, waterColor } from "../data/districtColors";
 import { featured } from "../data/seoul";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { Shape } from "./SaveGroups";
+import { mapIcon } from "./mapArt";
 import styles from "./SheetPicks.module.scss";
 
 // 다섯 동네 밖에서는 서울 전체를 뜻하는 한강색 뱃지를 보여 준다.
@@ -24,8 +24,8 @@ export function SaveButton({ place, className, save }: { place: Place; className
   const { saved, groupFor } = useTravel();
   const group = saved(place.id) ? groupFor(place.id) : undefined;
   return <button type="button" className={className} aria-label={tr(place.name) + " " + tr(group ? "저장 그룹 변경" : "저장")}
-    aria-haspopup="dialog" onClick={() => save(place.id)}>
-    {group ? <Shape shape={group.shape} /> : <SaveIcon saved={false} />}
+    aria-haspopup="dialog" data-saved={!!group} onClick={() => save(place.id)}>
+    <SaveIcon saved={!!group} art={group && mapIcon(group.shape)} />
   </button>;
 }
 

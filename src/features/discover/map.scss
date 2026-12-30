@@ -95,9 +95,6 @@ $default-pin-label: #58585d;
   }
 }
 .sm-recommendation, .sm-saved > div button {
-  strong:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
-}
-.sm-recommendation, .sm-saved > div button {
   display:flex; align-items:center; width:100%; min-height:80px;
   span { display:grid; min-width:0; flex:1; gap:8px; }
   span > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -109,7 +106,13 @@ $default-pin-label: #58585d;
   > :first-child > :first-child { flex:0 0 64px; height:64px; width:64px; border-radius:14px; }
   .tv-thumb.silhouette { padding:8.48px; }
   .sm-save { display:grid; place-items:center; width:44px; height:44px; margin-right:-12px; }
-  .sm-save img { width:20px; height:20px; }
+  .sm-save > i { width:20px; height:20px; }
+  // 라임처럼 밝은 색도 흰 목록에서 보이게 아이콘 대신 바탕을 칠한다.
+  .sm-save[data-saved="true"] {
+    position:relative; color:var(--popo-marked);
+    &::before { content:""; position:absolute; inset:6px; border-radius:50%; background:var(--popo-mark); }
+    > i { position:relative; width:16px; height:16px; }
+  }
 }
 .sm-map {
   --sm-context-top: max(calc(22px + var(--map-header-offset) / 2), var(--safe-top));
@@ -131,7 +134,7 @@ $default-pin-label: #58585d;
 .app-shell:has(.sm-map[data-reveal="true"]) .v-tabs { filter:brightness(.5); }
 .sm-search {
   position:absolute; inset:var(--sm-search-top) $space-side auto; height:48px; display:flex; align-items:center; gap:8px;
-  border-radius:12px; border:1.5px solid transparent; background:white; padding:0 13px; box-shadow:0 2px 10px #0000001a;
+  border-radius:12px; border:1.5px solid #d1d1d4; background:white; padding:0 13px; box-shadow:0 2px 10px #0000001a;
   > label { min-width:0; flex:1; height:100%; display:flex; align-items:center; gap:8px; }
   input { min-width:0; flex:1; height:100%; background:transparent; outline:none; }
   // 닫기 버튼이 따로 있으므로 브라우저가 그리는 지우기 버튼은 숨긴다.
@@ -158,7 +161,7 @@ $default-pin-label: #58585d;
   transition:opacity .25s, visibility .25s;
   .sm-map:has(> .sm-sheet[data-full]) > & { opacity:0; visibility:hidden; }
 }
-.sm-filters > * { background:white; box-shadow:0 1px 6px #00000017; }
+.sm-filters > * { background:white; border:1.5px solid #d1d1d4; &[aria-pressed="true"] { border-color:#1c1c1e; } }
 .sm-filters {
   position:absolute;
   inset:calc(var(--sm-search-top) + 48px + #{$space-row}) $space-side auto;
@@ -269,10 +272,6 @@ $default-pin-label: #58585d;
 }
 .sm-popo {
   position:absolute; inset:auto 0 calc(100% - var(--sheet-top)); height:0; pointer-events:none;
-}
-.sm-map:has(> .sm-toast[data-reveal="false"]) {
-  > .sm-popo { bottom:calc(100% - var(--sheet-top) + 64px); }
-  > .sm-locate { top:calc(var(--sheet-top) - 124px); }
 }
 .sm-saved {
   position:absolute; inset:var(--sheet-top) 0 0; background:white; padding:28px 24px 0;

@@ -26,7 +26,6 @@
     font-size: 16px;
     line-height: 22px;
     font-weight: 600;
-    &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
     &:is(:lang(ja), :lang(zh)) { font-weight: 500; }
   }
   small { display: block; margin-top: 3px; font-size: 13px; line-height: 18px; color: $gray; }

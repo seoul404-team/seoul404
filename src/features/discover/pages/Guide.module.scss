@@ -47,7 +47,7 @@
 .steps {
   overflow-wrap: anywhere;
   aside, details { font-size: 14px; line-height: var(--body-leading, 20px); }
-  aside { display: flex; align-items: start; gap: 12px; background: #f2f2f3; padding: 14px 16px; border-radius: 16px; margin-bottom: 8px; }
+  aside { display: flex; align-items: start; gap: 12px; background: color-mix(in srgb, var(--popo-soft) 60%, white); padding: 14px 16px; border-radius: 16px; margin-bottom: 8px; }
   aside img { flex: none; image-rendering: pixelated; }
   aside strong { display: block; font-weight: 700; margin-bottom: 4px; }
   summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
