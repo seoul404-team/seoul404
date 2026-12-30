@@ -38,6 +38,7 @@ const entries: Record<Page, string> = {
   passport: "/my/passport",
   saved: "/my/saved",
   profile: "/my/profile",
+  account: "/my/account",
   emergency: "/my/emergency",
   nationality: "/my/nationality",
   language: "/my/language",
@@ -48,9 +49,9 @@ const entries: Record<Page, string> = {
 };
 
 describe("V8 라우터", () => {
-  it("37개 경로를 각각 한 번만 등록한다", () => {
+  it("38개 경로를 각각 한 번만 등록한다", () => {
     const registered = routes[0].children!.map((r) => r.path).filter((p) => p && p !== "*");
-    expect(new Set(registered).size).toBe(37);
+    expect(new Set(registered).size).toBe(38);
     expect(registered.sort()).toEqual(Object.values(paths).sort());
   });
 

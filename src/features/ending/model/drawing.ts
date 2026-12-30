@@ -1,3 +1,4 @@
+import { popoColors } from "../../../shared/assets/popo";
 import type { Card, RecapData } from "./recap";
 import { countText, dots, shortDay } from "./recap";
 
@@ -7,6 +8,8 @@ const ink = "#1c1c1e";
 const image = (name: string) => `/v8/recap/${name}.webp`;
 
 const wordmark = "/v8/profile/wordmark.svg";
+// 여권 사진은 고른 포포 색을 따라간다. 검정은 원본 그림이다.
+const portrait = (color: number) => image(color > 0 && popoColors[color] ? "photo-" + color : "photo");
 
 // 받아 둔 그림. 움직이는 동안 매번 다시 기다리지 않도록 그리기 전에 모두 준비한다.
 const pictures = new Map<string, HTMLImageElement>();
@@ -130,7 +133,7 @@ function waves(pen: Pen, top: number, from: number, to: number) {
   }
 }
 
-function drawPassport(pen: Pen, { dates, stamps, blank, copy: { t } }: RecapData, now: number) {
+function drawPassport(pen: Pen, { color, dates, stamps, blank, copy: { t } }: RecapData, now: number) {
   const plain = (date: string) => date.slice(2).replaceAll("-", "");
   pen.beginPath();
   pen.roundRect(0, 0, 376, 576, 18);
@@ -151,7 +154,7 @@ function drawPassport(pen: Pen, { dates, stamps, blank, copy: { t } }: RecapData
   pen.restore();
   write(pen, t("passport"), 26, 32, { size: 13, weight: 700, color: "#1d2b5e" });
   logo(pen, 266, 24, 84, "#1d2b5e");
-  place(pen, image("photo"), 26, 52, 104, 134);
+  place(pen, portrait(color), 26, 52, 104, 134);
   for (const [name, value, x, y] of [
     [t("name"), t("popoName"), 144, 57], [t("nation"), t("planet"), 144, 99], [t("number"), "M404-0001", 252, 99],
     [t("entry"), dots(dates.start), 144, 141], [t("exit"), dates.end ? dots(dates.end) : "-", 252, 141],
@@ -281,7 +284,7 @@ export const artOf = (card: Card, data: RecapData): Art => ({
   tickets: { width: 430, height: 474, length: 1.6, draw: drawTickets, images: ["seoul", "home", "stretch"].map(image) },
   passport: {
     width: 376, height: 576, length: data.blank ? 0 : stampAt + data.stamps.length * 0.24, draw: drawPassport,
-    images: [wordmark, image("pattern"), image("photo"), ...marks.flatMap((_, i) =>
+    images: [wordmark, image("pattern"), portrait(data.color), ...marks.flatMap((_, i) =>
       data.stamps.includes(i + 1) ? [markImage(i, true), markImage(i, false)] : [markImage(i, false)])],
   },
   receipt: { width: 264, height: receiptHeight(data), length: 2.7, draw: drawReceipt, images: [wordmark, image("printer"), image("slot")] },

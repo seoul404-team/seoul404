@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { useGameStore } from "../progress";
 import { popoColors, popoTheme } from "../../shared/assets/popo";
@@ -12,7 +12,7 @@ it("새 여권은 스탬프와 저장한 곳이 없고 현재 목록에 있는 �
   const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
   const { result } = renderHook(useGameStore);
   render(<RouterProvider router={router} />);
-  expect(screen.getByText("0 / 5")).toBeTruthy();
+  expect(screen.getAllByRole("img", { name: "미획득" })).toHaveLength(5);
   expect(screen.getByText("0곳")).toBeTruthy();
   expect(screen.getByText("미설정")).toBeTruthy();
   expect(screen.queryByText("No. 404-0001")).toBeNull();
@@ -129,7 +129,7 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   const art = container.querySelectorAll(".pr-my img");
   expect(art).toHaveLength(6);
   const lines = [...container.querySelectorAll<HTMLElement>(".pr-options .line-icon:first-child")];
-  expect(lines.map((icon) => icon.dataset.icon)).toEqual(["bookmark", "flag", "globe", "volume", "map-pin", "star"]);
+  expect(lines.map((icon) => icon.dataset.icon)).toEqual(["bookmark", "star", "user", "flag", "globe", "volume", "map-pin"]);
   for (const icon of lines) {
     expect(icon.style.width).toBe("20px");
     expect(icon.style.maskImage).toMatch(/^url\("data:image\//);
@@ -265,10 +265,98 @@ it("여권 속 받은 스탬프를 누르면 뒤집혀 다 깬 날이 나오고,
   expect(namsan.dataset.flipped).toBe("true");
   const mangwon = screen.getByRole("button", { name: "망원동 · 획득 · 2026.12.08" });
   fireEvent.click(mangwon);
+  expect(namsan.dataset.flipped).toBe("true");
+  expect(mangwon.dataset.flipped).toBe("true");
+  fireEvent.click(namsan);
   expect(namsan.dataset.flipped).toBeUndefined();
   expect(mangwon.dataset.flipped).toBe("true");
   expect(mangwon.textContent).toBe("망원동2026.12.08");
   expect(screen.getByRole("status").textContent).toBe("");
   act(() => result.current.update({ best: {}, stampDays: undefined, trip: undefined }));
   router.dispose();
+});
+
+it("계정 관리에서 간편 로그인을 연결하고, 로그아웃하면 로그인 표시만 지운다", async () => {
+  const { result } = renderHook(useGameStore);
+  const previous = result.current.state;
+  act(() => result.current.update({ linked: "" }));
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  render(<RouterProvider router={router} />);
+  try {
+    fireEvent.click(screen.getByRole("link", { name: /계정 관리.*게스트/ }));
+    await screen.findByRole("heading", { name: "계정 관리" });
+    expect(screen.getByText("게스트")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "로그아웃" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "간편 로그인 연결" }));
+    fireEvent.click(screen.getByRole("button", { name: "카카오" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("카카오")).toBeTruthy();
+    const { best, nickname } = result.current.state;
+    fireEvent.click(screen.getByRole("button", { name: "로그아웃" }));
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(result.current.state.linked).toBe("Kakao");
+    fireEvent.click(screen.getByRole("button", { name: "로그아웃" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "로그아웃" }).at(-1)!);
+    expect(result.current.state).toMatchObject({ linked: "", best, nickname });
+  } finally {
+    router.dispose();
+    act(() => result.current.update({ linked: previous.linked }));
+  }
+});
+
+it("주사위로 뽑은 이름은 저장해야 바뀌고, 언어를 바꾸면 함께 번역된다", async () => {
+  const { result } = renderHook(useGameStore);
+  const previous = result.current.state;
+  act(() => result.current.update({ nickname: "포포", nicknameEdited: true, language: "English" }));
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
+  render(<RouterProvider router={router} />);
+  const random = vi.spyOn(Math, "random").mockReturnValue(0);
+  try {
+    fireEvent.click(await screen.findByRole("button", { name: "Roll a new name" }));
+    expect(screen.getByDisplayValue("Cheese-loving Cat")).toBeTruthy();
+    expect(result.current.state.nickname).toBe("포포");
+    fireEvent.click(screen.getByText("Save"));
+    expect(await screen.findByText("Cheese-loving Cat")).toBeTruthy();
+    expect(result.current.state).toMatchObject({ nickname: "치즈 먹는 고양이", nicknameEdited: false });
+    act(() => result.current.update({ language: "한국어" }));
+    expect(screen.getByText("치즈 먹는 고양이")).toBeTruthy();
+  } finally {
+    random.mockRestore();
+    router.dispose();
+    act(() => result.current.update(previous));
+  }
+});
+
+it("주사위를 굴린 뒤 직접 고치면 직접 쓴 이름으로 저장한다", async () => {
+  const { result } = renderHook(useGameStore);
+  const previous = result.current.state;
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my/profile"] });
+  render(<RouterProvider router={router} />);
+  try {
+    fireEvent.click(await screen.findByRole("button", { name: "이름 새로 뽑기" }));
+    fireEvent.change(screen.getByLabelText("이름"), { target: { value: "내 포포" } });
+    fireEvent.click(screen.getByText("저장"));
+    expect(result.current.state).toMatchObject({ nickname: "내 포포", nicknameEdited: true });
+  } finally {
+    router.dispose();
+    act(() => result.current.update(previous));
+  }
+});
+
+it("여권 보기를 누르면 도장을 찍지 않고 여권만 펼친다", async () => {
+  const { result } = renderHook(useGameStore);
+  act(() => result.current.update({ best: { "1-1": 1, "1-2": 1, "1-3": 1 } }));
+  const router = createMemoryRouter(myRoutes, { initialEntries: ["/my"] });
+  render(<RouterProvider router={router} />);
+  try {
+    fireEvent.click(screen.getByRole("button", { name: "여권 보기" }));
+    const passport = await screen.findByRole("dialog", { name: "포포 여권, 스탬프 1개" });
+    expect(passport.querySelector("[data-slam]")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: /남산 · 획득/ }));
+    expect(passport.querySelectorAll("[data-flipped]")).toHaveLength(1);
+  } finally {
+    router.dispose();
+    act(() => result.current.update({ best: {}, stampDays: undefined }));
+  }
 });

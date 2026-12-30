@@ -74,7 +74,7 @@ export function makeRecap(state: State, stamps: number[], now?: Date) {
     },
     photos: { title: t("photos"), text: "" },
   };
-  return { copy, dates, stamps, rows, total, traveler, cards, words };
+  return { copy, color: state.color, dates, stamps, rows, total, traveler, cards, words };
 }
 
 // blank면 여권의 스탬프 자리를 비워 둔다. 마이에서는 PassportSheet가 그 위에 뒤집을 수 있는 스탬프를 올린다.
