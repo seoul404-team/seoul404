@@ -37,6 +37,7 @@ const text = {
   intro: ["인트로 보기", "Watch intro", "オープニングを見る", "观看开场"],
   toEnding: ["엔딩까지 {0}개", "Games until the ending: {0}", "エンディングまであと {0} ゲーム", "距离结局还有 {0} 个游戏"],
   left: ["{0}개 남음", "{0} left", "あと{0}個", "还剩{0}个"],
+  backToRoom: ["꾸미기로 돌아가기", "Back to decorating", "模様替えに戻る", "返回装饰"],
   toDiscover: ["발견으로", "To Find", "Findへ", "前往 Find"],
   toBase: ["기지로", "To the base", "基地へ", "前往基地"],
   time: ["맵 시간: {0}", "Map time: {0}", "マップの時間：{0}", "地图时间：{0}"],

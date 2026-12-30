@@ -10,7 +10,15 @@ import { Dialog } from "../../../shared/ui/Dialog";
 import { Nationality } from "../pages/Nationality";
 
 export function EmergencyButton({ label, iconOnly = false }: { label: string; iconOnly?: boolean }) {
-  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const owner = iconOnly ? "list" : "detail";
+  const open = location.state?.emergencyOwner === owner;
+  function show() {
+    navigate(location.pathname + location.search + location.hash, {
+      state: { ...location.state, emergencyOwner: owner, guideOverlayKey: location.key },
+    });
+  }
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -19,21 +27,21 @@ export function EmergencyButton({ label, iconOnly = false }: { label: string; ic
   }, [open]);
   return <>
     <button ref={trigger} type="button" className={iconOnly ? undefined : "v-btn"}
-      aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      aria-label={label} aria-haspopup="dialog" onClick={show}>
       {!iconOnly && label}
     </button>
-    {open && <Emergency onClose={() => setOpen(false)} />}
+    {open && <Emergency onClose={() => navigate(-1)} />}
   </>;
 }
 
 export function Emergency({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
-  const { state: origin } = useLocation();
+  const location = useLocation();
+  const choosing = !!onClose && location.state?.choosingCountry === true;
   function closePanel() {
-    if (origin?.from === paths.my) navigate(-1);
+    if (location.state?.from === paths.my) navigate(-1);
     else navigate(paths.my, { replace: true });
   }
-  const [choosing, setChoosing] = useState(false);
   const { state } = useGameStore();
   const t = myCopy(state.language);
   const code = countryCode(state.country);
@@ -61,7 +69,9 @@ export function Emergency({ onClose }: { onClose?: () => void }) {
       <div className="pr-embassy">
         <h2>{domestic ? t.advice : t.myEmbassy}</h2>
         {onClose ? (
-          <button type="button" onClick={() => setChoosing(true)}>
+          <button type="button" onClick={() => navigate(location.pathname + location.search + location.hash, {
+            state: { ...location.state, choosingCountry: true },
+          })}>
             {nationality}
           </button>
         ) : (
@@ -83,7 +93,7 @@ export function Emergency({ onClose }: { onClose?: () => void }) {
       closeLabel={t.close}
       close={onClose ?? closePanel}
     >
-      {choosing ? <Nationality onClose={() => setChoosing(false)} /> : content}
+      {choosing ? <Nationality onClose={onClose} /> : content}
     </Dialog>
   );
 }

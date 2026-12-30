@@ -4,6 +4,7 @@ import { useGameStore } from "../../progress";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Missing } from "../../../shared/ui/Missing";
+import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { Header } from "../../../shared/ui/Header";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -32,6 +33,7 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   if (districtId && !areas.includes(districtId)) return <Missing />;
   const all = places.filter((p) => area === "all" || p.area === area);
   const list = filterPlaces(all, filter, saved);
+  const emptySaved = !list.length && filter === "저장한 곳";
   const seoul = area === "all" && !savedOnly;
   const heading = area === "all" ? "" : title(area);
   const mapState = { filter, ...(districtId && { mapArea: districtId, area: districtId }) };
@@ -62,18 +64,21 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
         )}
       </div>
       <div className={styles.content} data-restore-scroll="places" key={listKey}>
-        <PlaceGrid places={list} filter={filter} showArea={area === "all"} />
-        {!list.length && (
+        {list.length > 0 && <PlaceGrid places={list} filter={filter} showArea={area === "all"} />}
+        {emptySaved ? (
+          <EmptyPopo kind="saved" color={profile.color} title={savedOnly ? t.emptySaved : tr("아직 저장한 곳이 없어요")}
+            hint={tr("마음에 드는 장소에서 저장을 눌러 보세요.")} />
+        ) : !list.length && (
           <div className="tv-empty">
-            <p>{savedOnly ? t.emptySaved : tr(filter === "저장한 곳" ? "아직 저장한 곳이 없어요" : "이 조건에 맞는 곳이 없어요")}</p>
+            <p>{tr("이 조건에 맞는 곳이 없어요")}</p>
           </div>
         )}
       </div>
-      <footer className={styles.map}>
+      {!emptySaved && <footer className={styles.map}>
         <Link to={paths.discover} state={mapState}>
           <LineIcon name="map-pin" size={16} />{savedOnly ? t.map : tr("지도에서 보기")}
         </Link>
-      </footer>
+      </footer>}
     </article>
   );
 }

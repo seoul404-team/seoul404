@@ -75,7 +75,7 @@ it.each([false, true])("Esc는 추천 시트만 접고 먹거리 필터를 유�
 
 it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르면 보던 추천으로 돌아온다", async () => {
   const router = open();
-  fireEvent.click(screen.getByLabelText("장소 검색"));
+  fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "서울" } });
   fireEvent.click(screen.getByRole("button", { name: /서울 전체 보기/ }));
   await screen.findByLabelText(/서울 전체 · 열린 곳/);
   expect(screen.getByRole("button", { name: "이런 곳 어때요?" }).textContent).toBe("서울이런 곳 어때요?");

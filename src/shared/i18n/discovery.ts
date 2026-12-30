@@ -3,6 +3,9 @@ import { catalogLabel } from "./catalog";
 import { placeText, translateHours } from "./placeText";
 
 const copy: Record<string, [string, string, string]> = {
+  "다른 장소 이름이나 동네 이름으로 검색해 보세요.": ["Try another place or neighborhood name.", "別の場所やエリアの名前で検索してみてください。", "试试其他地点或街区名称。"],
+  "마음에 드는 장소에서 저장을 눌러 보세요.": ["Tap Save on a place you like.", "気になる場所で「保存」を押しましょう。", "在喜欢的地点点击收藏。"],
+  "다른 그룹에 저장한 장소도 확인해 보세요.": ["Check your other saved groups.", "ほかのグループも確認してみましょう。", "看看其他收藏分组。"],
   "에 찜했다냥!": [" · Saved!", "に保存しました", " · 已收藏"],
   "장소 정보 펼치기": ["Show place info", "情報を表示", "展开信息"],
   "전체": ["All", "すべて", "全部"],

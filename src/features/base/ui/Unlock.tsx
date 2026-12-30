@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { Art } from "../../collection";
@@ -9,6 +10,8 @@ import { baseCopy } from "../data/copy";
 import { artwork, decor, starTiers } from "../model/decor";
 
 export function Unlock({ total, delta }: { total: number; delta: number }) {
+  const { origin, onReturnLink } = useDiscoveryHistory();
+  const editing = origin?.path === paths.customize;
   const language = useLanguage();
   const { t, lang } = gameCopy(language);
   const [dismissed, setDismissed] = useState(false);
@@ -28,8 +31,8 @@ export function Unlock({ total, delta }: { total: number; delta: number }) {
       <p lang={lang}>
         {t("itemStars", total)}{tier < starTiers && " · " + t("itemNext", (tier + 1) * starsPerItem)}
       </p>
-      <Link className="v-btn" onClick={close} to={paths.customize} state={{ tab: 0, item: name }}>
-        {t("wear")}
+      <Link className="v-btn" onClick={editing ? onReturnLink : close} to={paths.customize} state={{ tab: 0, item: name }}>
+        {t(editing ? "backToRoom" : "wear")}
       </Link>
       <button className="v-btn soft" onClick={close}>
         {t("later")}

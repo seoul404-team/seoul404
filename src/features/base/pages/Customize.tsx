@@ -2,7 +2,8 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
+import { href, paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { chapters, games, starsPerItem } from "../../games";
 import { useAfterLocalSave, useGameStore } from "../../progress";
@@ -102,6 +103,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const nav = useNavigate();
   const afterSave = useAfterLocalSave();
   const { state: incoming } = useLocation();
+  const { next: discoveryOrigin } = useDiscoveryHistory();
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
   const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps, openAll), [state, openAll]);
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
@@ -111,21 +113,27 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     return {items:saved.filter(n=>itemGroup(n)>=0),room:reward ? arrange(saved,layout) : layout};
   }, [equipped, reward, layout]);
   type Draft = typeof initial;
-  const [edited, setDraft] = useState<Draft>();
+  type Pause = {
+    openAll:boolean; draft:Draft; past:Draft[]; future:Draft[]; tab:number; sub:string;
+    selected:string; sheet:SheetStep; only:boolean; top:number; left:number;
+  };
+  const [resume] = useState<Pause | undefined>(() => incoming?.pause?.openAll === openAll ? incoming.pause : undefined);
+  const [edited, setDraft] = useState<Draft | undefined>(resume?.draft);
   const draft = edited ?? initial;
-  const [past,setPast] = useState<Draft[]>([]);
-  const [future,setFuture] = useState<Draft[]>([]);
+  const [past,setPast] = useState<Draft[]>(resume?.past ?? []);
+  const [future,setFuture] = useState<Draft[]>(resume?.future ?? []);
   const [tab,setTab] = useState<number>(() => {
+    if (resume) return resume.tab;
     if (reward) return slot(reward);
     return incoming?.tab === 0 || tabs.includes(incoming?.tab) ? incoming.tab : 2;
   });
-  const [sub,setSub] = useState("");
+  const [sub,setSub] = useState(resume?.sub ?? "");
   const closet=tab===0||tab===10;
   const now=useSeoulClock();
-  const [selected,setSelected] = useState(reward ?? "");
+  const [selected,setSelected] = useState(resume?.selected ?? reward ?? "");
   const [info,setInfo] = useState("");
   const drawer=useRef<HTMLElement>(null);
-  const [sheet,setSheet]=useState<SheetStep>(1);
+  const [sheet,setSheet]=useState<SheetStep>(resume?.sheet ?? 1);
   const [dragHeight,setDragHeight]=useState<number|null>(null);
   const [viewport,setViewport]=useState({width:430,height:932,safe:0});
   useLayoutEffect(()=>{
@@ -150,7 +158,45 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const edge=Math.max(510,Math.floor((viewport.height-stops[0]-8)/scale));
   const fold=sheet===0;
   const [dragging,setDragging] = useState(false);
-  const [only,setOnly] = useState(false);
+  const [only,setOnly] = useState(resume?.only ?? false);
+  const list = useRef<HTMLDivElement>(null);
+  const chips = useRef<HTMLDivElement>(null);
+  const previousItem = useRef<{top:number;name:string} | null>(null);
+  const dismiss = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (info) {
+      dismiss.current?.focus({preventScroll:true});
+    } else if (previousItem.current && list.current) {
+      const {top,name} = previousItem.current;
+      list.current.scrollTop = top;
+      Array.from(list.current.querySelectorAll("button")).find(b=>b.value===name)?.focus({preventScroll:true});
+      previousItem.current = null;
+    }
+  }, [info]);
+  useLayoutEffect(() => {
+    if (!resume) return;
+    if (list.current) list.current.scrollTop = resume.top;
+    if (chips.current) chips.current.scrollLeft = resume.left;
+  }, [resume]);
+
+  const locked = info && !owned.has(info);
+  const prize = locked && games.find(g => g.item === info);
+  const chapter = locked ? chapterFor(info) : 0;
+  const area = chapter > 0 && chapter <= chapters.length ? chapter : undefined;
+  const rows = area ? games.filter(g => g.chapter === area) : games;
+  const starGoal = locked && !prize && !chapter && itemGroup(info) === 0 ? numberOf(info) * starsPerItem : 0;
+  const target = prize || (starGoal && games.find(g => store.canPlay(g.code) && !cleared(g.code, 3)));
+  const direct = target && store.canPlay(target.code) ? target.code : undefined;
+
+  async function visitGames() {
+    const pause: Pause = { openAll, draft, past, future, tab, sub, selected, sheet, only,
+      top:previousItem.current?.top ?? list.current?.scrollTop ?? 0, left:chips.current?.scrollLeft ?? 0 };
+    // 저장한 방은 그대로 두고 현재 꾸미기 방문 기록에만 임시 편집본을 둔다.
+    await nav(paths.customize, { replace:true, state:{ ...incoming, pause } });
+    await nav(direct ? href.tutorial(direct) : paths.gameList, {
+      state:{ discoveryOrigin, chapter:prize ? prize.chapter : area },
+    });
+  }
   const handle = useRef<{pointer:number;y:number;start:number;prior:SheetStep}|null>(null);
   const pan=useRef<{id:number;start:number;offset:number;drag:boolean}|null>(null);
   const moved=useRef(false);
@@ -211,7 +257,10 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     setDraft({items:next,room:nextRoom});
   }
   function choose(name:string) {
-    if(!owned.has(name)) return setInfo(name);
+    if(!owned.has(name)) {
+      previousItem.current = {name,top:list.current?.scrollTop ?? 0};
+      return setInfo(name);
+    }
     // 선택된 바닥을 다시 눌러도 은색 기본 바닥으로 바뀌지 않게 한다.
     if(slot(name)===4 && equippedIndex(items,4)===numberOf(name))return;
     if([6,9].includes(slot(name))&&items.includes(name))return;
@@ -268,7 +317,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     return allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
       .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
   },[tab,sub,only,owned]);
-  function go(g:number){setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
+  function go(g:number){previousItem.current=null;setInfo("");setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
   const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
   return (
     <div lang={copy.lang} className={"rm-custom "+styles.editor} data-closet={closet} data-folded={fold} data-dragging={dragging}>
@@ -284,12 +333,15 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
         </div>
 
       </div>
-      <section ref={drawer} className={styles.drawer} data-sliding={dragHeight!==null} style={{height:dragHeight??stops[sheet]}}>
-        <div className={styles.history} data-empty={!past.length&&!future.length}>
+      <section ref={drawer} className={styles.drawer} data-sliding={dragHeight!==null} style={{height:dragHeight??stops[sheet]}}
+        onKeyDown={e=>{if(locked && e.key==="Escape")setInfo("")}}>
+        {locked ? <button ref={dismiss} className={styles.itemBack} onClick={()=>{setInfo("");if(fold)setSheet(1)}}>
+          <LineIcon name="chevron-left" size={24}/>{t("itemList")}
+        </button> : <div className={styles.history} data-empty={!past.length&&!future.length}>
           {[true,false].map(undo=><button key={String(undo)} disabled={!(undo?past:future).length} aria-label={t(undo?"undo":"redo")} onClick={()=>history(undo)}>
             <span style={{display:"grid",transform:undo?"":"scaleX(-1)"}}><LineIcon name="undo" /></span>
           </button>)}
-        </div>
+        </div>}
         <button className={styles.handle} aria-label={t(collapsed?"expand":"collapse")} aria-expanded={!collapsed}
           onPointerDown={e=>{
             if(e.button!==0||handle.current)return;
@@ -313,8 +365,8 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
           }}
           onClick={e=>{if(e.detail===0)setSheet(fold?1:0)}}><i/></button>
         {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}><LineIcon name="rotate" size={16} />{t("rotate")}</button>}
-        {!closet&&room.props.포포&&<button className={styles.recenter} onClick={()=>{record(draft);const props={...room.props};delete props.포포;setDraft({items,room:{...room,props}});setSelected("")}}>{t("central")}</button>}
-        <div className={styles.chips} key={String(closet)}
+        {!closet&&!locked&&<button type="button" className={styles.recenter} onClick={previewDefaultRoom}>{t("defaultRoom")}</button>}
+        <div ref={chips} className={styles.chips} key={String(closet)}
           onPointerDown={e=>{
             moved.current=false;
             if(e.button!==0||e.isPrimary===false||e.currentTarget.scrollWidth<=e.currentTarget.clientWidth)return;
@@ -348,19 +400,36 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
           }}>{title(i)}</button>)}
         </div>
 
-        {(!collapsed||dragHeight!==null)&&<>
+        {(!collapsed||dragHeight!==null)&&(locked ?
+          <section className={styles.unlockDetail} aria-label={label(info)}>
+            <div className={styles.unlockItem}>
+              <span className={styles.thumb} aria-hidden="true">
+                <Thumb name={info} material={material} frame={frame} period={period} view={view}/>
+              </span>
+              <div>
+                <h2>{label(info)}
+                  {chapter > 0 && <small>{rows.filter(g => cleared(g.code)).length} / {rows.length}</small>}
+                  {starGoal > 0 && <small>★ {stars} / {starGoal}</small>}
+                </h2>
+                <p>{description(info)}</p>
+              </div>
+            </div>
+            <p>{t("draftHint")}</p>
+            <div className={styles.unlockActions}>
+              <button className="v-btn" onClick={visitGames}>{area ? t("areaGames",label(chapters[area-1])) : t("go")}</button>
+            </div>
+          </section> : <>
           {!!groups.length&&<div className={styles.subchips} key={tab} onWheel={e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))e.currentTarget.scrollLeft+=e.deltaY}} aria-label={title(tab)+" 분류"}>
             {["전체",...groups].map(g=><button key={g} aria-pressed={(sub||"전체")===g}
               onClick={e=>{setSub(g==="전체"?"":g);e.currentTarget.scrollIntoView?.({inline:"nearest",block:"nearest"})}}>{groupLabel(g,languageIndex)}</button>)}
           </div>}
           <div className={styles.meta}>
             <strong>{title(tab)} · {options.length}</strong>
-              {tab===2&&<button type="button" className={styles.defaultRoom} onClick={previewDefaultRoom}>{t("defaultRoom")}</button>}
             {tab===9&&<small>{live?t("seoulTime")+" "+clock(now).text+" · ":""}{label(decor[9][period+1])}</small>}
             {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
             {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}
           </div>
-          <div className={styles.options} data-pairs={[6,7,9,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
+          <div ref={list} className={styles.options} data-pairs={[6,7,9,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
             onClick={event => {
               const button = (event.target as Element).closest<HTMLButtonElement>("button[value]");
               if (button) choose(button.value);
@@ -370,9 +439,9 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
             {!options.length && <p>{copy.tips[tab]}</p>}
           </div>
 
-        </>}
+        </>)}
       </section>
-      {info && <Dialog label={label(info)} close={()=>setInfo("")}>
+      {info && !locked && <Dialog label={label(info)} close={()=>setInfo("")}>
         <h2>{label(info)}</h2><p>{description(info)}</p>
         <button className="v-btn" onClick={()=>setInfo("")}>{t("ok")}</button>
       </Dialog>}
