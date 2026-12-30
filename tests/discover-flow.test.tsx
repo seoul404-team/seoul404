@@ -123,6 +123,21 @@ it("한 번만 허용하면 기기 위치로 한 번 이동하고 추적하거�
   router.dispose();
 });
 
+it("검색창과 결과 목록 안에서는 검색을 유지하고 바깥을 누르면 지도에서 닫는다", async () => {
+  const router = await visit(paths.discover);
+  const input = screen.getByLabelText<HTMLInputElement>("장소 검색");
+  const result = search("망원시장").getByRole("button", { name: /^망원시장/ });
+  fireEvent.pointerDown(input);
+  fireEvent.pointerDown(result);
+  expect(screen.getByLabelText("검색 결과").contains(result)).toBe(true);
+  fireEvent.pointerDown(screen.getByLabelText("서울 발견 지도"));
+  expect(screen.queryByLabelText("검색 결과")).toBeNull();
+  expect(input.value).toBe("");
+  expect(screen.getByLabelText("지도 영역").hasAttribute("inert")).toBe(false);
+  expect(router.state.location.pathname).toBe(paths.discover);
+  router.dispose();
+});
+
 it("검색의 다섯 동네와 장소를 선택하면 같은 발견 지도에서 실제 위경도로 이동한다", async () => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
