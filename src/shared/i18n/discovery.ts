@@ -28,6 +28,8 @@ const copy: Record<string, [string, string, string]> = {
   "추적 중": ["Following", "追跡中", "跟随中"],
   "마지막 확인": ["Last known", "最終確認", "上次定位"],
   "화면 밖": ["Off screen", "画面外", "屏幕外"],
+  "동네별로 보기": ["Browse by area", "エリアから探す", "按街区浏览"],
+  "추천 검색어": ["Suggested searches", "おすすめの検索ワード", "推荐搜索"],
   "검색 결과": ["Search results", "検索結果", "搜索结果"],
   "서울 전체 보기": ["View all Seoul", "ソウル全域を見る", "查看首尔全境"],
   "목록으로 보기": ["View list", "リストで見る", "查看列表"],
