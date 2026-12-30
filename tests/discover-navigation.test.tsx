@@ -34,6 +34,7 @@ function open(pathname: string = paths.discover, state?: object) {
 it.each(["닫기 버튼", "아래로 끌기", "배경", "뒤로", "Escape"])("잠긴 장소 검색 → %s → 남산 → 원래 지도 순서로 복귀한다", async (method) => {
   const router = open(paths.discover, { filter: "산책" });
   fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
+  fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   fireEvent.click(within(screen.getByLabelText("검색 결과")).getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   const handle = await screen.findByRole("button", { name: /^숨은 명소 ·/ });
   expect(router.state.location.pathname).toBe(href.place("dasan"));
@@ -76,6 +77,7 @@ it.each([false, true])("Esc는 추천 시트만 접고 먹거리 필터를 유�
 it("추천을 열고 요약, 사진 상세, 뒤로, 손잡이 순으로 누르면 보던 추천으로 돌아온다", async () => {
   const router = open();
   fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "서울" } });
+  fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   fireEvent.click(screen.getByRole("button", { name: /서울 전체 보기/ }));
   await screen.findByLabelText(/서울 전체 · 열린 곳/);
   expect(screen.getByRole("button", { name: "이런 곳 어때요?" }).textContent).toBe("서울이런 곳 어때요?");

@@ -113,6 +113,7 @@ it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방
   await screen.findByLabelText("지도 영역");
   expect(map().queryByLabelText(/옛 성곽을 따라 걷는|다산성곽길/)).toBeNull();
   fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
+  fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   const results = within(await screen.findByLabelText("검색 결과"));
   fireEvent.click(results.getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   fireEvent.click(await screen.findByText("게임으로 열기"));

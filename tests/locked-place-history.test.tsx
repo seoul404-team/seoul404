@@ -45,6 +45,7 @@ it.each([paths.placeList, href.districtPlaces("namsan")])("%s에서 잠긴 카�
 it("가이드에서 추천 지역을 바꾸고 발견 탭을 누르면 직전 지도 기록으로 돌아간다", async () => {
   const router = visit(paths.discover);
   fireEvent.change(await screen.findByLabelText("장소 검색"), { target: { value: "남산" } });
+  fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   fireEvent.click(screen.getByRole("button", { name: "남산 동네 보기" }));
   fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
   const entry = router.state.location.key;
@@ -81,6 +82,7 @@ it("힌트 검색으로 남산에 진입한 뒤 두 번째 잠금 카드를 닫�
   const map = within(await screen.findByLabelText("지도 영역"));
   expect(map.queryByLabelText(/옛 성곽을 따라 걷는|다산성곽길/)).toBeNull();
   fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "옛 성곽을 따라 걷는" } });
+  fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   const results = within(await screen.findByLabelText("검색 결과"));
   fireEvent.click(results.getByRole("button", { name: /옛 성곽을 따라 걷는/ }));
   await closeCard();
