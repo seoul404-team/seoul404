@@ -598,7 +598,7 @@ it("도감에서 승차권을 열어도 게임 카드 수와 기존 저장 데�
 
 it("회로에서 잠긴 동네를 요청해도 게임을 노출하지 않고 안내한다", async () => {
   const router = await visit(paths.recovery);
-  expect(screen.getByText("0%")).toBeTruthy();
+  expect(document.querySelector(".rm-recovery > strong")?.textContent).toBe("0%");
   fireEvent.click(screen.getByLabelText("성수 게임 0 / 3"));
   expect((await screen.findByRole("status")).textContent).toContain("4-1 서울숲 따릉이 단계는 안개에 덮여");
   expect(screen.queryByText("4-1 서울숲 따릉이")).toBeNull();

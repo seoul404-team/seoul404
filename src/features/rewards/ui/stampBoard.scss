@@ -1,0 +1,27 @@
+.ga-board {
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  canvas { display: block; width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; }
+  b, em {
+    position: absolute;
+    inset-inline: 0;
+    text-align: center;
+    white-space: nowrap;
+    font: 700 6.8cqw/1.2 Galmuri11, monospace;
+    color: #adadb2;
+  }
+  b { top: 3%; &[data-full] { color: var(--popo-glow); } }
+  em { top: 45%; font-size: 5.1cqw; color: white; }
+  // 원본 글꼴에 없는 한자가 섞이지 않게 한다.
+  em:lang(ja), em:lang(zh) { font-family: var(--font-body); }
+  i {
+    position: absolute;
+    left: 25%;
+    top: 170%;
+    width: 50%;
+    height: 3.4cqw;
+    background: linear-gradient(var(--popo-glow) 0 0) 0 / calc(var(--done) * 100%) no-repeat #3a3a3e;
+    mask: repeating-linear-gradient(90deg, #000 0 8%, #0000 8% 10.22%);
+  }
+}
