@@ -14,12 +14,12 @@ vi.mock("../data/photos", () => ({
 }));
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   vi.unstubAllGlobals();
 });
 
 const covers: Record<string, string> = {
-  namsan: "tower", mangwon: "river", gangnam: "starfield", seongsu: "forest", euljiro: "euljiro-27",
+  namsan: "tower", mangwon: "market", gangnam: "starfield", seongsu: "forest", euljiro: "euljiro-27",
 };
 
 it.each(areas)("%s 동네는 실사 표지와 장소, 숨은 명소, 게임 버튼을 보여 준다", async (area) => {
@@ -58,12 +58,18 @@ it("열린 장소와 표지에는 사진을 받기 전에도 도트 그림이 �
   router.dispose();
 });
 
-it("사진을 받지 못한 장소에만 도트 썸네일을 보여 주고, 열린 장소에 분류를 적지 않는다", async () => {
-  vi.mocked(getPlacePhoto).mockImplementation(async id => id === "coex" ? undefined : new Blob(["webp"]));
+it("사진을 받지 못해도 표지와 열린 장소에 도트 그림을 대신 표시하지 않는다", async () => {
+  vi.stubGlobal("placeGallery", { staticPhotos: {} });
+  vi.mocked(getPlacePhoto).mockResolvedValue(undefined);
   const router = createMemoryRouter([{ path: "/", element: <District area="gangnam" /> }]);
   const { container } = render(<RouterProvider router={router} />);
-  await vi.waitFor(() => expect(container.querySelector('[data-place="coex"] [data-image-kind="pixel"]')).toBeTruthy());
-  expect(container.querySelectorAll('[data-image-kind="pixel"]')).toHaveLength(1);
+  await vi.waitFor(() => {
+    expect(getPlacePhoto).toHaveBeenCalledWith("coex");
+    expect(container.querySelector("header img")).toBeNull();
+    expect(container.querySelector('[data-place="coex"] img')).toBeNull();
+  });
+  expect(container.querySelector('[data-image-kind="pixel"]')).toBeNull();
+  expect(container.querySelector('[data-locked="true"] img')).toBeTruthy();
   expect(container.querySelector('[data-place][data-locked="false"] small')).toBeNull();
   router.dispose();
 });
