@@ -79,3 +79,17 @@ it("산책 중에는 네 발로 일어난 뒤 한 방향씩 돌고, 발을 딛�
   expect(turns).toBeGreaterThan(0);
   expect(landings).toBeGreaterThan(0);
 });
+
+it("작은 화면에서 하단 카드 위까지만 걷는다", () => {
+  const scale = 375 / 430;
+  const top = 410;
+  const depth = Math.floor((top - 8) / scale);
+  const steps = stroll(home, [], depth, () => .12);
+  const positions = new Set();
+  for (let i = 0; i < 200; i++) {
+    const { x, y } = steps.next().value!;
+    positions.add(x);
+    expect((y + 66) * scale < top).toBe(true);
+  }
+  expect(positions.size).toBeGreaterThan(1);
+});
