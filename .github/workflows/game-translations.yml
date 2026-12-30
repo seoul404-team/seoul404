@@ -15,4 +15,4 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm test -- src/features/games/engine/words.test.ts
+      - run: npm test -- src/features/games/engine/words.test.ts tests/game-language.test.tsx
