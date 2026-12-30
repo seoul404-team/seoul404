@@ -28,6 +28,10 @@
 }
 .sm-map .sm-card:not(.sm-locked-card, .sm-card-stack) {
   height:calc(100% - var(--sheet-top));
+  &:not([data-step="0"]) {
+    padding-top:32px;
+    > .sm-close { top:28px; }
+  }
   // 세로 끌기는 시트가, 가로 넘기기는 사진 목록이 받는다.
   .sm-card-content, .sm-gallery, .sm-gallery *, footer, footer * { touch-action:pan-x; }
   // 끌어올린 만큼 시트 아래가 비지 않게 채운다.
@@ -130,6 +134,11 @@
     overflow: hidden;
     padding-bottom: max(16px, var(--safe-bottom));
     &[data-step="0"] { padding-block: 0; }
+    &[data-step="1"] {
+      // 손잡이와 닫기는 고정하고 잠금 안내 전체를 남는 공간 가운데에 둔다.
+      padding-block: max(32px, var(--safe-bottom));
+      > .tv-lock-body { margin-block: auto; }
+    }
   }
 }
 .sm-map:has(> .sm-card[data-step="2"]) {
