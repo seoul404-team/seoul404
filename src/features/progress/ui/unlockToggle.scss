@@ -50,6 +50,9 @@
     p {
       margin-top: 10px;
     }
+    &:is(:lang(ja), :lang(zh)) p {
+      word-break: normal;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
