@@ -69,7 +69,9 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
     initialEntries: [{ pathname: paths.discover, state: { mapArea: "namsan" } }],
   });
   function findSeoulListLink() {
-    fireEvent.change(screen.getByLabelText("장소 검색"), { target: { value: "서울" } });
+    const input = screen.getByLabelText<HTMLInputElement>("장소 검색");
+    fireEvent.change(input, { target: { value: "서울" } });
+    fireEvent.submit(input.form!);
     fireEvent.click(screen.getByRole("button", { name: "서울 전체 보기" }));
     return screen.findByRole("link", { name: `서울 전체 · 열린 곳 117/${places.length}` });
   }
