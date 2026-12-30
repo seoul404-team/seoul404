@@ -1,6 +1,7 @@
+import { staticData } from "../../../shared/api/static";
 import snapshot from "../data/embassy.snapshot.json";
 
-const initial: Record<string, string> = snapshot;
+const initial: Record<string, string> = staticData?.phones ?? snapshot;
 const checked = new Map<string, { phone: string; at: number }>();
 
 export function embassyPhone(iso2: string): string {
@@ -8,6 +9,7 @@ export function embassyPhone(iso2: string): string {
 }
 
 export function hasFreshEmbassyPhone(iso2: string) {
+  if (staticData) return true;
   const entry = checked.get(iso2);
   return entry && Date.now() - entry.at < 5 * 60_000;
 }

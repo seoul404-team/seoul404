@@ -1,10 +1,12 @@
 export type PhotoPack = { area: string; url: string; sizes: Record<string, number> };
+export type StaticPhotos = Record<string, { hero: string; sheet: string; gallery: string[]; unlock?: [string, number] }>;
 export type GalleryTransfer = { data: ArrayBuffer; indexLength: number };
 type Catalog = { tags: Record<string, string | null>; packs: Record<string, PhotoPack> };
 
 declare global {
   interface Window {
     placeGallery?: {
+      staticPhotos?: StaticPhotos;
       ready: Map<string, Blob>;
       tags: Map<string, string>;
       versions: () => Promise<unknown>;
@@ -18,7 +20,7 @@ declare global {
 }
 
 // HTML에서 앱보다 먼저 실행된다. 첫 사진은 버전 목록과 독립적으로 요청한다.
-export function startGallery(areas: Record<string, string>) {
+export function startGallery(areas: Record<string, string>, staticPhotos?: StaticPhotos, storageKey?: string) {
   const navigation = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type;
   const reload = navigation === "reload";
   const map = /^\/discover\/(districts|places)\/([a-z0-9-]+)\/map\/?$/.exec(location.pathname);
@@ -38,20 +40,22 @@ export function startGallery(areas: Record<string, string>) {
   const isPublic = (key: string) => Object.hasOwn(areas, key);
 
   function request(key: string) {
-    if (!isPublic(key)) return;
+    const variant = (key === id && sheet) || small.test(location.pathname) ? "sheet" : "hero";
+    const file = staticPhotos?.[key]?.[variant] ?? key.match(/^\/media\/static\/([a-f0-9]{24}\.webp)$/)?.[1];
+    if (staticPhotos ? !file : !isPublic(key)) return;
     if (ready.has(key)) return Promise.resolve(ready.get(key));
     const pending = singles.get(key);
     if (pending) return pending;
-    const variant = (key === id && sheet) || small.test(location.pathname) ? "sheet" : "hero";
     const controller = new AbortController();
     let timeout = setTimeout(() => controller.abort(), 3000);
-    const single = fetch("/media/" + variant + "/" + key, {
+    const url = file ? "/media/static/" + file : "/media/" + variant + "/" + key;
+    const single = fetch(url, {
       priority: "high", signal: controller.signal,
     }).then(async (response) => {
       clearTimeout(timeout);
       timeout = setTimeout(() => controller.abort(), 8000);
       if ([401, 403, 404, 410].includes(response.status)) return null;
-      const tag = response.headers.get("X-Photo-Tag");
+      const tag = file ?? response.headers.get("X-Photo-Tag");
       if (!response.ok || !response.headers.get("content-type")?.startsWith("image/webp") || !tag) return;
       const blob = await response.blob();
       if (controller.signal.aborted || !blob.size || (tags.has(key) && tags.get(key) !== tag)) return;
@@ -72,6 +76,10 @@ export function startGallery(areas: Record<string, string>) {
   }
 
   function requestAlbum(key: string) {
+    if (staticPhotos) {
+      for (const file of staticPhotos[key]?.gallery.slice(0, 2) ?? []) void request("/media/static/" + file);
+      return;
+    }
     if (!isPublic(key)) return;
     const pending = albums.get(key);
     if (pending) return pending;
@@ -109,12 +117,26 @@ export function startGallery(areas: Record<string, string>) {
     }
   }
 
-  if (id) void request(id);
+  // 직접 진입한 숨은 명소는 저장된 별이 충분할 때만 앱과 병렬로 준비한다.
+  function canStart(key: string) {
+    if (isPublic(key)) return true;
+    const unlock = staticPhotos?.[key]?.unlock;
+    if (!unlock || !storageKey) return false;
+    try {
+      const state = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+      const stars = state?.best?.[unlock[0]];
+      return state?.onboarded === true && Number.isInteger(stars) && stars <= 3 && stars >= unlock[1];
+    } catch {
+      return false;
+    }
+  }
+
+  if (id && canStart(id)) void request(id);
   const albumId = street?.[1] ?? (map?.[1] === "places" ? map[2] : undefined) ?? (path.endsWith("/detail") ? id : undefined);
-  if (albumId && !save) {
+  if (albumId && !save && canStart(albumId)) {
     void request(albumId);
     void requestAlbum(albumId);
   }
-  const initial = id || albumId ? versions() : undefined;
-  window.placeGallery = { ready, tags, versions, initial, saveData: !!save, isPublic, request, requestAlbum };
+  const initial = !staticPhotos && (id || albumId) ? versions() : undefined;
+  window.placeGallery = { staticPhotos, ready, tags, versions, initial, saveData: !!save, isPublic, request, requestAlbum };
 }

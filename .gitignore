@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-before/
+dist-static/
+.static/
 .vite/
 .env*
 !.env.example

@@ -50,6 +50,8 @@ async function readCdnPaths(id: string) {
 }
 
 export function galleryPaths(id: string) {
+  const fixed = typeof window === "undefined" ? undefined : window.placeGallery?.staticPhotos;
+  if (fixed) return Promise.resolve(fixed[id]?.gallery.map(name => "/media/static/" + name) ?? []);
   const entry = cached.get(id);
   if (entry && entry.until > Date.now()) return Promise.resolve(entry.paths);
   const loading = pending.get(id);
@@ -59,6 +61,7 @@ export function galleryPaths(id: string) {
 }
 
 export function prepareUnlockedGalleryPaths(ids: string[]) {
+  if (typeof window !== "undefined" && window.placeGallery?.staticPhotos) return;
   const missing = ids.filter(id => !pending.has(id) && !priming.has(id) && (cached.get(id)?.until ?? 0) <= Date.now());
   if (!missing.length) return;
   const batch = (async () => {

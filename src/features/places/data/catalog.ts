@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { gameByCode, games, type Game, type GameCode } from "../../games";
 import { fetchDiscoveryRules, type DiscoveryRule } from "../api/discoveryRules";
 import snapshot from "./places.snapshot.json";
+import { staticData } from "../../../shared/api/static";
 import { graphql } from "../../../shared/api/graphql";
 
 export const areas = ["namsan", "mangwon", "gangnam", "seongsu", "euljiro"];
@@ -85,7 +86,8 @@ function toPlace(row: PlaceRow, rule?: DiscoveryRule): Place {
 }
 
 // 장소 원본 스냅샷으로 즉시 표시하고, 연결에 성공하면 DB 결과 전체로 교체합니다.
-export let places: Place[] = snapshot.map((row) => toPlace(row));
+const fixedRules = new Map(staticData?.rules.map(rule => [rule.id, rule]));
+export let places: Place[] = snapshot.map(row => toPlace(row, fixedRules.get(row.id)));
 const indexPlaces = (list: Place[]) => new Map(list.map(place => [place.id, place]));
 let placesById = indexPlaces(places);
 export const byId = (id: string) => placesById.get(id);
@@ -185,6 +187,7 @@ export async function fetchPlaceRows(): Promise<PlaceRow[]> {
 }
 let loading: Promise<void> | undefined;
 export function loadPlaces() {
+  if (staticData) return Promise.resolve();
   if (!loading)
     loading = Promise.all([fetchPlaceRows(), fetchDiscoveryRules().catch(() => undefined)])
       .then(([rows, rules]) => {

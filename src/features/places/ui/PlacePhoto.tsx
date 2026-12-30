@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { placePlaceholder, type Place } from "../data/catalog";
+import { byId, placePlaceholder, type Place } from "../data/catalog";
 import { cachedPhoto, evictPhoto, getPlacePhoto, subscribePhoto } from "../data/photos";
 import { PlaceImage } from "./PlaceImage";
 
@@ -37,6 +37,8 @@ function Photo({ placeId, pending, ...props }: PhotoProps) {
   }, [placeId]);
 
   if (!src && pending !== undefined) return pending;
+  const fallback = src === placePlaceholder && window.placeGallery?.staticPhotos && byId(placeId)?.thumb;
+  if (fallback) return <PlaceImage {...props} src={fallback} data-image-kind="pixel" />;
   return (
     <img
       {...props}
