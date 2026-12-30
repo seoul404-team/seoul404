@@ -64,6 +64,9 @@ const text = {
   toMap: ["탐사 맵으로", "To the exploration map", "探査マップへ", "前往探索地图"],
   didYouKnow: ["알고 있었냥?", "Did you know, meow?", "知ってたかニャ？", "你知道吗喵？"],
   cardTip: ["편의점에서 교통카드를 충전할 수 있어", "You can top up a transit card at convenience stores", "交通カードはコンビニでチャージできるよ", "在便利店可以给交通卡充值"],
+  // PC 키보드 안내
+  keys: ["키보드 안내", "Keyboard guide", "キーボード操作", "键盘说明"],
+  keysTitle: ["키보드로 해요", "Play with your keyboard", "キーボードで遊ぼう", "用键盘玩"],
   // 결과
   result: ["{0} 결과", "{0} result", "{0}の結果", "{0}结果"],
   record: ["이번 기록 {0}", "This run: {0}", "今回の記録 {0}", "本次成绩 {0}"],
@@ -148,7 +151,7 @@ const travelTips: Record<GameCode, Translated> = {
 };
 
 // 게임 엔진은 단위를 한국어로 보낸다. 저장 값은 그대로 두고 보여 줄 때만 바꾼다.
-const units: Record<string, Labels> = {
+export const units: Record<string, Labels> = {
   "점": ["점", " pts", "点", "分"],
   "권": ["권", " books", "冊", "本"],
   "칸": ["칸", " steps", "歩", "步"],

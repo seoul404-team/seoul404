@@ -107,6 +107,7 @@ Object.assign(IM, {
       );
       if (s > 0.9) {
         txt(c.t, cx * DOT, (b + h - 3 - lb / 2) * DOT + 4.6, n > 20 ? 12 : 13, c.ok ? "#3d6b2a" : "#5a4632", {
+          max: (w - 8) * DOT,
           sans: 1,
           w: 900,
         });
@@ -318,12 +319,12 @@ Object.assign(IM, {
         gbar(peek / k0, "time", 2 / k0);
         dbox(65, b, 85, 21, PAPER, EDGE);
         dt2(67, b + 18, 81, 2, SHADE);
-        txt("외워요! " + Math.ceil(peek), W / 2, (b + 10.5) * DOT + 5, 18, TEXT);
+        txt("외워요! " + Math.ceil(peek), W / 2, (b + 10.5) * DOT + 5, 18, TEXT, { max: 75 * DOT });
       } else if (last) {
         dbox(12, b, 191, 21, PAPER, EDGE);
         dt2(14, b + 18, 187, 2, SHADE);
-        const t = last.t + " [" + last.r + "] = " + last.en;
-        txt(t, W / 2, (b + 10.5) * DOT + 5, Math.min(17, 535 / t.length), TEXT, { sans: 1, w: 900 });
+        const t = last.t + " [" + last.r + "] = " + (CJK ? tr(last.t) : last.en);
+        txt(t, W / 2, (b + 10.5) * DOT + 5, CJK ? 16 : Math.min(17, 535 / t.length), TEXT, { max: 181 * DOT, sans: 1, w: 900 });
       }
     },
   });

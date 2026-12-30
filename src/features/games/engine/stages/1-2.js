@@ -643,7 +643,7 @@ Object.assign(IM, {
       });
       for (const [s, X, Y] of lab) {
         if (s.t >= WARN) continue;
-        if (s.t < RAW) txt("덜 익음", X, Y + 6, 15, "#5a3c1e", { sans: 1, w: 900, st: "#fae4b4" });
+        if (s.t < RAW) txt("덜 익음", X, Y + 6, 15, "#5a3c1e", { max: 48, sans: 1, w: 900, st: "#fae4b4" });
         else if (made < 4 && s.t >= OK && s.t < GOLD) txt("지금!", X, Y + 8, 24, "#fff", { st: INK });
       }
       for (const [s, X, Y, h] of lab)
@@ -654,7 +654,7 @@ Object.assign(IM, {
             Y - (h / 2) * DOT - 15,
             () => {
               rr(-23, -12, 46, 23, 11, "#d8343f", INK, 3);
-              txt("빨리!", 0, 5, 14, "#fff", { sans: 1, w: 900 });
+              txt("빨리!", 0, 5, 14, "#fff", { max: 38, sans: 1, w: 900 });
             },
             z,
             z,

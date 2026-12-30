@@ -1196,6 +1196,19 @@
       @media (max-height: 580px) {
         #cbub { padding: 18px 16px 14px 18px; }
       }
+      /* 일본어와 중국어 : 바깥 앱과 같은 글꼴, 띄어쓰기가 없어 글자 사이에서 줄을 나눈다 */
+      :root:is(:lang(ja), :lang(zh)) {
+        --body-font: GameLang, Pretendard, sans-serif;
+        --pf: GameLang, "Paperlogy", sans-serif;
+      }
+      :is(:lang(ja), :lang(zh)) * {
+        letter-spacing: normal;
+      }
+      :is(:lang(ja), :lang(zh)) #cbub,
+      :is(:lang(ja), :lang(zh)) #cbub > span {
+        font-family: GameLang, sans-serif;
+        word-break: normal;
+      }
     </style>
   </head>
   <body>
@@ -1245,7 +1258,7 @@
             <div id="chands"></div>
             <button id="cskip">SKIP</button>
             <div id="cbub">
-              <span>포포</span>
+              <span id="cname">포포</span>
               <small id="cnum"></small>
               <p id="ctitle" aria-live="polite"></p>
               <p id="csub" aria-live="polite"></p>
