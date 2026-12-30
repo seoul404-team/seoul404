@@ -2,10 +2,12 @@ import "../ending.scss";
 import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
+import { common, languageKey } from "../../../shared/i18n";
 import { useBack } from "../../../shared/navigation/useBack";
 import { Film } from "../../../shared/ui/Film";
 import { games } from "../../games";
 import { seeFilm, useGameStore } from "../../progress";
+import { endingCopy } from "../data/copy";
 import { endingSounds } from "../data/endingSounds";
 import { ClosingLogo } from "../ui/ClosingLogo";
 
@@ -24,33 +26,30 @@ function Farewell() {
   const finish = useCallback(() => setPlaying(false), []);
   const { state: from } = useLocation();
   const goBack = useBack(paths.base);
+  const { t, lang } = endingCopy(state.language);
   return (
-    <div className={playing ? "rm-farewell" : "rm-ending"} data-node-id="3188:14118">
+    <div lang={lang} className={playing ? "rm-farewell" : "rm-ending"} data-node-id="3188:14118">
       <img src={lastScene} alt="" />
       {playing ? (
         <>
-          <Film src="/v8/story/ending" still={lastScene} label="우주선에 돌아온 포포" onEnd={finish}
+          <Film src="/v8/story/ending" still={lastScene} label={t("film")} onEnd={finish}
             sounds={state.sound ? endingSounds : undefined} />
           <button className="v-skip" onClick={finish}>SKIP</button>
         </>
       ) : (
         <>
-          <button onClick={goBack} aria-label="뒤로">
+          <button onClick={goBack} aria-label={common[languageKey(state.language)].back}>
             <span className="v-back" />
           </button>
           <header>
             <ClosingLogo />
-            <h1>
-              포포의 여행은 끝났지만,
-              <br />
-              당신의 서울은 이제 시작이에요
-            </h1>
+            <h1>{t("farewell")}</h1>
           </header>
           <Link to={paths.recap} className="v-btn">
-            내 기록 돌아보기
+            {t("look")}
           </Link>
           <Link to={from?.fromMap ? paths.exploration : paths.base} className="v-btn">
-            {from?.fromMap ? "맵으로" : "기지로"}
+            {t(from?.fromMap ? "toMap" : "toBase")}
           </Link>
         </>
       )}

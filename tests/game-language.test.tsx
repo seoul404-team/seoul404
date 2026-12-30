@@ -65,6 +65,42 @@ for (const language of ["English", "日本語", "中文"])
     router.dispose();
   });
 
+it.each(["English", "日本語", "中文"])("%s: 동네 대사에 한국어가 남지 않는다", async (language) => {
+  const { Talk } = await import("../src/features/story");
+  const { stories } = await import("../src/features/story/data/stories");
+  stories.forEach((lines, i) => {
+    const done = vi.fn();
+    render(<Talk chapter={i + 1} color={0} language={language} sound={false} onDone={done} />);
+    for (let step = 1; step <= lines.length; step++) {
+      fireEvent.click(document.querySelector(".st-box")!);
+      expect(document.querySelector(".st-box")!.textContent).toContain(`${step} / ${lines.length}`);
+      expect(texts()).toEqual([]);
+      fireEvent.click(document.querySelector(".st-box")!);
+    }
+    expect(done).toHaveBeenCalledOnce();
+    cleanup();
+  });
+});
+
+it.each(["English", "日本語", "中文"])("%s: 컷씬 아래 안내와 자동 버튼에 한국어가 남지 않는다", async (language) => {
+  const { ComicStrip } = await import("../src/features/story");
+  const now = vi.spyOn(performance, "now");
+  for (const lastHint of ["map", "back", "ending"] as const) {
+    render(<ComicStrip chapter={5} language={language} sound={false} lastHint={lastHint} onDone={() => {}} />);
+    const hint = () => document.querySelector(".st-comic p")!.textContent!;
+    const first = hint();
+    for (let step = 1; step < 3; step++) {
+      now.mockReturnValue(1e6 * step);
+      fireEvent.click(document.querySelector(".st-page")!);
+    }
+    expect(hint()).not.toBe(first);
+    for (const text of [first, hint(), document.querySelector(".st-auto")!.textContent]) expect(text).not.toMatch(korean);
+    cleanup();
+    now.mockReset();
+  }
+  now.mockRestore();
+});
+
 it("한국어는 원래 문구를 그대로 쓰고, 모든 게임의 안내와 단위가 네 언어로 나온다", () => {
   const original = gameCopy("한국어");
   for (const game of games) {

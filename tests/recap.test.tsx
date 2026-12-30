@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { paths } from "../src/shared/navigation/paths";
@@ -74,4 +74,44 @@ it("히든 컬러는 받은 사람의 프로필에만 나온다", async () => {
   localStorage.setItem(key, JSON.stringify({ onboarded: true, gift: true, nickname: "서연", hiddenColor: true }));
   await open(paths.profile);
   expect(await screen.findByLabelText("민트")).toBeTruthy();
+});
+
+const korean = /[가-힣]/;
+// 화면에 보이는 글과 화면 읽기용 이름에서 한국어를 찾는다.
+const koreanTexts = () => [...document.querySelectorAll("#recap-root *")].flatMap(element => [
+  element.getAttribute("aria-label"), element.getAttribute("alt"),
+  ...[...element.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent),
+]).filter(text => text && korean.test(text));
+
+it.each(["English", "日本語", "中文"])("%s: 엔딩, 리캡 여섯 장과 히든 컬러에 한국어가 남지 않는다", async (language) => {
+  const { useGameStore } = await import("../src/features/progress");
+  const { games } = await import("../src/features/games");
+  const { Ending } = await import("../src/features/ending/pages/Ending");
+  const { Recap } = await import("../src/features/ending/pages/Recap");
+  const { renderHook } = await import("@testing-library/react");
+  const { result } = renderHook(useGameStore);
+  const plays = Object.fromEntries(games.map((game, i) => [game.code, i + 1]));
+  act(() => result.current.update({ language, plays, best: Object.fromEntries(games.map(({ code }) => [code, 1])), feats: { "3-3": 4 } }));
+  const show = (element: React.ReactNode) => {
+    const router = createMemoryRouter([{ path: "*", element: <div id="recap-root">{element}</div> }]);
+    render(<RouterProvider router={router} />);
+  };
+  show(<Ending />);
+  expect(koreanTexts()).toEqual([]);
+  fireEvent.click(screen.getByText("SKIP"));
+  expect(document.querySelector("h1")!.textContent).toBeTruthy();
+  expect(koreanTexts()).toEqual([]);
+  cleanup();
+  Object.assign(navigator, { share: vi.fn().mockResolvedValue(undefined), canShare: () => true });
+  show(<Recap />);
+  for (let card = 0; card < 6; card++) {
+    expect(koreanTexts()).toEqual([]);
+    if (card < 5) fireEvent.click(document.querySelector(".rc-next")!);
+  }
+  fireEvent.click(document.querySelector(".rc-foot > div .v-btn:last-child")!);
+  await waitFor(() => expect(document.querySelector(".rc-gift")).toBeTruthy());
+  for (let step = 0; step < 3; step++) {
+    expect(koreanTexts()).toEqual([]);
+    if (step < 2) fireEvent.click(document.querySelector(".rc-zone")!);
+  }
 });

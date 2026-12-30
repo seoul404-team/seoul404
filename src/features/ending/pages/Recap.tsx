@@ -13,22 +13,25 @@ import { HiddenColor } from "../ui/HiddenColor";
 import { useDotMotion } from "../ui/useDotMotion";
 
 function describe(card: Card, data: RecapData) {
+  const { t } = data.copy;
+  const unit = t("playUnit");
   switch (card) {
-    case "box": return "상자에서 나온 포포와 서울 물건들";
-    case "tickets": return "서울행 승차권과 고향행 승차권";
-    case "passport": return `포포 여권, 스탬프 ${data.stamps.length}개`;
-    case "receipt": return "영수증: " + receiptRows(data).map(({ name, plays }) => `${name} ${plays}판`).join(", ") + `, 모두 ${data.total}판`;
-    case "type": return `여행자 유형 카드: ${data.traveler?.name}`;
-    case "photos": return "서울에서 찍은 포포 사진 네 장";
+    case "box": return t("boxArt");
+    case "tickets": return t("ticketsArt");
+    case "passport": return t("passportArt", data.stamps.length);
+    case "receipt": return t("receiptArt", receiptRows(data).map(({ name, plays }) => `${name} ${plays}${unit}`).join(", "), data.total + unit);
+    case "type": return t("typeArt", data.traveler?.name ?? "");
+    case "photos": return t("photosArt");
   }
 }
 
 export function Recap() {
   const { state, stamps, update } = useGameStore();
-  const { trip, started, plays, best, feats } = state;
+  const { trip, started, plays, best, feats, language } = state;
   const stamped = stamps.join();
   // 기록이 바뀔 때만 다시 만들어 그림을 다시 그리지 않는다.
-  const data = useMemo(() => makeRecap(state, stamps), [trip, started, plays, best, feats, stamped]);
+  const data = useMemo(() => makeRecap(state, stamps), [trip, started, plays, best, feats, language, stamped]);
+  const { t, lang } = data.copy;
   const { state: from } = useLocation();
   const [step, setStep] = useState(() => from?.card === "photos" ? data.cards.length - 1 : 0);
   const [notice, setNotice] = useState("");
@@ -80,9 +83,9 @@ export function Recap() {
       link.download = image.name;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setNotice("이미지를 저장했어요");
+      setNotice(t("saved"));
     } catch {
-      setNotice("이미지를 만들지 못했어요. 다시 눌러 주세요");
+      setNotice(t("saveFailed"));
     } finally { busy.current = false; }
   }
 
@@ -95,31 +98,31 @@ export function Recap() {
       else {
         // 공유 창이 없는 PC에서는 링크를 복사해 준다.
         await navigator.clipboard.writeText(location.origin + "/");
-        setNotice("서울404 링크를 복사했어요");
+        setNotice(t("copied"));
       }
       if (!state.hiddenColor) {
         update({ hiddenColor: true });
         setGift(true);
       }
     } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError")) setNotice("공유하지 못했어요. 다시 눌러 주세요");
+      if (!(error instanceof Error && error.name === "AbortError")) setNotice(t("shareFailed"));
     } finally { busy.current = false; }
   }
 
   if (gift) return (
-    <HiddenColor sound={state.sound} close={() => setGift(false)} wear={() => {
+    <HiddenColor language={language} sound={state.sound} close={() => setGift(false)} wear={() => {
       update({ color: hiddenColor });
       navigate(paths.base);
     }} />
   );
 
   return (
-    <div className="rc-page" data-card={card} style={{ background: backdropStyle(backdrops[card]), color }}>
+    <div lang={lang} className="rc-page" data-card={card} style={{ background: backdropStyle(backdrops[card]), color }}>
       <header className="rc-top">
-        <div className="rc-bar" role="progressbar" aria-label="리캡" aria-valuemin={1} aria-valuemax={data.cards.length} aria-valuenow={index + 1}>
+        <div className="rc-bar" role="progressbar" aria-label={t("recap")} aria-valuemin={1} aria-valuemax={data.cards.length} aria-valuenow={index + 1}>
           {data.cards.map((name, i) => <i key={name} data-on={i <= index} />)}
         </div>
-        <button type="button" className="rc-close" aria-label="닫기" onClick={goBack}><LineIcon name="close" /></button>
+        <button type="button" className="rc-close" aria-label={t("close")} onClick={goBack}><LineIcon name="close" /></button>
       </header>
       <div className="rc-words" key={"words-" + card} aria-live="polite">
         <h1>{title.split("\n").map(line => <span key={line}>{line} </span>)}</h1>
@@ -132,23 +135,23 @@ export function Recap() {
           {card === "passport" && <div className="rc-cover" aria-hidden="true"><img src="/v8/recap/cover.webp" alt="" /><i /></div>}
         </div>
       </div>
-      {index > 0 && <button type="button" className="rc-zone rc-prev" aria-label="이전" onClick={() => move(-1)} />}
-      {card !== "photos" && <button type="button" className="rc-zone rc-next" aria-label="다음" onClick={() => move(1)} />}
+      {index > 0 && <button type="button" className="rc-zone rc-prev" aria-label={t("previous")} onClick={() => move(-1)} />}
+      {card !== "photos" && <button type="button" className="rc-zone rc-next" aria-label={t("next")} onClick={() => move(1)} />}
       <footer className="rc-foot">
-        {card === "box" && <p className="rc-hint">눌러서 하나씩 꺼내 보기</p>}
-        {card === "type" && <p className="rc-friend">잘 맞는 여행자 · {data.traveler?.friend}</p>}
+        {card === "box" && <p className="rc-hint">{t("boxHint")}</p>}
+        {card === "type" && <p className="rc-friend">{t("friend", data.traveler?.friend ?? "")}</p>}
         {card === "photos" ? (
           <>
             <p className="rc-reward"><i aria-hidden="true">{state.hiddenColor ? <LineIcon name="check" size={24} /> : "?"}</i>
-              {state.hiddenColor ? "포포 히든 컬러를 받았어요" : "공유하면 포포 히든 컬러를 줘요"}</p>
+              {t(state.hiddenColor ? "hiddenGot" : "hiddenOffer")}</p>
             <div>
-              <button type="button" className="v-btn rc-white" onClick={save}><LineIcon name="download" />저장</button>
-              <button type="button" className="v-btn" onClick={share}><LineIcon name="external" />공유</button>
+              <button type="button" className="v-btn rc-white" onClick={save}><LineIcon name="download" />{t("save")}</button>
+              <button type="button" className="v-btn" onClick={share}><LineIcon name="external" />{t("share")}</button>
             </div>
-            <button type="button" className="rc-later" onClick={() => navigate(paths.base)}>기지로 돌아가기</button>
+            <button type="button" className="rc-later" onClick={() => navigate(paths.base)}>{t("back")}</button>
           </>
         ) : card !== "box" && (
-          <button type="button" className="rc-save" onClick={save}><LineIcon name="download" />이 카드 저장</button>
+          <button type="button" className="rc-save" onClick={save}><LineIcon name="download" />{t("saveCard")}</button>
         )}
       </footer>
       <p className="rc-notice" role="status">{notice}</p>
