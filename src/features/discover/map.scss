@@ -135,7 +135,7 @@ $default-pin-label: #58585d;
 .sm-search {
   position:absolute; inset:var(--sm-search-top) $space-side auto; height:48px; display:flex; align-items:center; gap:8px;
   border-radius:12px; border:1.5px solid transparent; background:white; padding:0 13px; box-shadow:0 2px 10px #0000001a;
-  input { min-width:0; flex:1; font-size:14px; height:100%; background:transparent; outline:none; }
+  input { min-width:0; flex:1; height:100%; background:transparent; outline:none; }
   &:focus-within { border-color:#1c1c1e; }
   > .line-icon { color:#757575; }
   button { width:32px; height:32px; display:grid; place-items:center; }
