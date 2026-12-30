@@ -19,7 +19,8 @@ export function useRoam(home: Placement, props: Room["props"], shelf: number, ed
       }
       const p = current.current;
       const { y } = displayItem("포포", p, props, shelf, edge);
-      const steps = stroll({ ...p, y }, footprints(props, shelf, edge), depth);
+      // 화면이 짧아진 경우 이전 프레임이 새 산책 범위 밖에 남지 않게 한다.
+      const steps = stroll({ ...p, y: Math.min(y, depth - 78) }, footprints(props, shelf, edge), depth);
       const tick = () => {
         const step = steps.next();
         if (step.done) return;
