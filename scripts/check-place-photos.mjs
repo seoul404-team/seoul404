@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { verifyPhoto } from "../netlify/media/release.mjs";
 
 const requireOptimized = process.argv.includes("--optimized");
-const origin = "https://seoul404.netlify.app";
+const origin = "https://seoul404.arcademy.workers.dev";
 const places = JSON.parse(readFileSync(new URL("../src/features/places/data/places.snapshot.json", import.meta.url)));
 const client = createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: false },
