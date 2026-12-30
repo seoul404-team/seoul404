@@ -120,6 +120,32 @@ it("현재 게임 프레임이 보낸 종료 결과만 한 번 전달한다", as
   expect(exit).not.toHaveBeenCalled();
 });
 
+function ready(frame: HTMLIFrameElement) {
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { code: "2-2", type: "arcade:controls" }, origin: "null", source: frame.contentWindow,
+    }));
+  });
+}
+
+it("준비 전후 소리가 변경돼도 같은 게임에 최신 설정만 전달한다", async () => {
+  const props = { code: "2-2", onFinish: vi.fn(), onExit: vi.fn() };
+  const { rerender } = render(<GameEngine {...props} hold />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("2-2 미니게임");
+  const doc = frame.srcdoc;
+  const post = vi.spyOn(frame.contentWindow!, "postMessage");
+  rerender(<GameEngine {...props} hold sound={false} />);
+  ready(frame);
+  expect(post).toHaveBeenCalledWith({ type: "arcade:sound", code: "2-2", sound: false }, "*");
+  rerender(<GameEngine {...props} sound={false} />);
+  post.mockClear();
+  rerender(<GameEngine {...props} sound colorIndex={2} bestScore={500} />);
+  await vi.dynamicImportSettled();
+  expect(post).toHaveBeenCalledExactlyOnceWith({ type: "arcade:sound", code: "2-2", sound: true }, "*");
+  expect(screen.getByTitle("2-2 미니게임")).toBe(frame);
+  expect(frame.srcdoc === doc).toBe(true);
+});
+
 it("소개가 떠 있는 동안 게임은 배경만 그리며 기다리다가 시작 신호를 한 번 받는다", async () => {
   const props = { code: "2-2", onFinish: vi.fn(), onExit: vi.fn() };
   const { rerender } = render(<GameEngine {...props} hold />);
@@ -131,11 +157,7 @@ it("소개가 떠 있는 동안 게임은 배경만 그리며 기다리다가 �
   // 아직 준비 전이면 로딩을 보여주고, 준비된 뒤에 신호를 보낸다.
   expect(screen.getByRole("status")).toBeTruthy();
   expect(begins()).toBe(0);
-  act(() => {
-    window.dispatchEvent(new MessageEvent("message", {
-      data: { code: "2-2", type: "arcade:controls" }, origin: "null", source: frame.contentWindow,
-    }));
-  });
+  ready(frame);
   expect(screen.queryByRole("status")).toBeNull();
   expect(begins()).toBe(1);
   expect(screen.getByTitle("2-2 미니게임")).toBe(frame);
