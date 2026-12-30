@@ -13,13 +13,13 @@ const defaultGroups: SaveGroup[] = [
 
 export function useTravel({ refresh = true } = {}) {
   usePlaces({ refresh });
-  const { state, update, cleared } = useGameStore();
+  const { state, update, opened } = useGameStore();
   const back = useBack(paths.discover);
   const savedIds = useMemo(() => new Set(state.saved), [state.saved]);
   const saved = (id: string) => {
     if (!savedIds.has(id)) return false;
     const place = byId(id);
-    return !!place && isPlaceOpen(place, cleared);
+    return !!place && isPlaceOpen(place, opened);
   };
   const groups = [...defaultGroups, ...(state.saveGroups ?? [])];
   const groupById = (id?: string) => groups.find(g => g.id === id) ?? defaultGroups[0];
@@ -39,8 +39,8 @@ export function useTravel({ refresh = true } = {}) {
       };
     });
   }
-  const isOpen = (p: Place) => isPlaceOpen(p, cleared);
+  const isOpen = (p: Place) => isPlaceOpen(p, opened);
   const locked = (p: Place) => !isOpen(p);
-  const countOpen = (list: readonly Place[]) => countOpenPlaces(list, cleared);
+  const countOpen = (list: readonly Place[]) => countOpenPlaces(list, opened);
   return { groups, groupFor, saveIn, restoreSave, saved, locked, isOpen, countOpen, back };
 }

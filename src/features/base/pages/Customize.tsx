@@ -13,7 +13,7 @@ import { catalogGroup, floorGroups, furnitureGroups, groupLabel, wallGroups } fr
 import { propGroups } from "../data/cozyProps";
 import { wallpaperArt } from "../data/catalogArt";
 import { roomSetup } from "../model/starterRoom";
-import { equippedIndex, chapterFor, decor, isPlaceCard, itemGroup, numberOf, souvenirs, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
+import { availableDecor, equippedIndex, chapterFor, decor, isPlaceCard, itemGroup, numberOf, souvenirs, starTiers, tabs, slot, clock, periodOf } from "../model/decor";
 import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, displayItem, stage, sampleSize } from "../model/room";
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
@@ -97,7 +97,7 @@ export function Customize() {
 }
 
 function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
-  const { state, update, cleared, stars, stamps, openAll } = store;
+  const { state, update, cleared, stars, stamps, openAll, unlocked } = store;
   const copy = baseCopy(state.language);
   const { t, label } = copy;
   const nav = useNavigate();
@@ -105,7 +105,8 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const { state: incoming } = useLocation();
   const { next: discoveryOrigin } = useDiscoveryHistory();
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
-  const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps, openAll), [state, openAll]);
+  const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps, openAll, unlocked), [state, openAll]);
+  const earned = availableDecor([], stars, cleared, stamps).owned;
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   // 첫 편집 전까지는 뒤늦게 도착한 방문 기록도 기지와 같이 반영한다.
   const initial = useMemo(() => {
@@ -231,7 +232,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     setDraft(next);
   }
   function previewDefaultRoom() {
-    const starter = roomSetup({ equipped: [] }, stars, cleared, stamps, openAll);
+    const starter = roomSetup({ equipped: [] }, stars, cleared, stamps, openAll, unlocked);
     const worn = openAll ? [] : items.filter(name => slot(name) === 0 || slot(name) === 10);
     record(draft);
     setSelected("");
@@ -240,6 +241,8 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   }
   function description(name:string) {
     const game=souvenirs.get(name);
+    // 기록 없이 열린 아이템에는 받았다거나 별을 모았다고 적지 않는다.
+    if(unlocked && !earned.has(name)) return t("free");
     if(game) return t(owned.has(name)?"reward":"earn",game.code+" "+label(game.name));
     const chapter=chapterFor(name);
     if(chapter && !owned.has(name)) return chapter===6?t("finale"):t("kit",label(chapters[chapter-1]));
