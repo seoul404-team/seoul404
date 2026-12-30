@@ -49,7 +49,8 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  const index=(group:number)=>equippedIndex(items, group);
  const outfit=active(0),coat=active(10),dress=mode==="dress",ref=useRef<HTMLDivElement>(null);
  const measure=useRef<HTMLDivElement>(null);
- const [base,setBase]=useState({scale:1,edge:stage.height});
+ const walkLimit=useRef<HTMLSpanElement>(null);
+ const [base,setBase]=useState({scale:1,edge:stage.height,walkDepth:stage.height});
  // 첫 묶음만 임의로 고르고, 모든 대사를 한 번씩 보여 준 뒤 순환한다.
  const [turn,setTurn]=useState(()=>Math.floor(Math.random()*dialogue.length/motions.length)*motions.length);
  const [speaking,setSpeaking]=useState(true);
@@ -67,28 +68,38 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
  useLayoutEffect(()=>{
   const el=ref.current!;
   const guide=measure.current;
-  if(!guide)return;
+  const limit=walkLimit.current;
+  if(!guide||!limit)return;
   const update=()=>{
    const factor=el.clientWidth/stage.width||1;
    const edge=Math.max(510,Math.floor(guide.clientHeight/factor));
-   setBase(prev=>prev.scale===factor&&prev.edge===edge?prev:{scale:factor,edge});
+   // 하단 복구 카드 위까지만 걷는다. 가구를 표시하는 방 크기는 유지한다.
+   const walkDepth=limit.clientHeight?Math.floor(limit.clientHeight/factor):stage.height;
+   setBase(prev=>prev.scale===factor&&prev.edge===edge&&prev.walkDepth===walkDepth?prev:{scale:factor,edge,walkDepth});
   };
   update();
   if(typeof ResizeObserver==="undefined")return;
   const observer=new ResizeObserver(update);
-  observer.observe(el);observer.observe(guide);return ()=>observer.disconnect();
+  observer.observe(el);observer.observe(guide);observer.observe(limit);return ()=>observer.disconnect();
  },[]);
  const frame=index(11),shelf=index(7),mat=index(8),floor=index(4),wall=index(3),view=index(6);
  const depth=mode==="base"?Math.max(500,...Object.entries(props).map(([n,p])=>
    Math.ceil(displayItem(n,p,props,shelf,edge).y+dimensions(n)[1]/2)+12)):edge;
  const shown=(i:number)=>!shelf||shelf===i+1;
  const home={x:props.포포?.x??215,y:props.포포?.y??363,direction:popoDirection};
+ // 저장 위치가 낮아 기지 진입 때 방이 스크롤된 경우에는 그 위치까지 허용한다.
+ const homeDepth=displayItem("포포",home,props,shelf,edge).y+dimensions("포포")[1]/2+12;
+ const walkDepth=Math.min(depth,Math.max(homeDepth,base.walkDepth));
  return <div ref={ref} className={"rm-scene rm-"+mode+" "+styles.scene} data-period={period}
  data-reaction={mode==="base"&&speaking?motion:undefined}
  style={mode==="base"?{minHeight:Math.ceil(depth*scale)}:undefined}
  onClick={e=>{if(e.target===e.currentTarget&&!dress)editor?.select("")}}>
  <span className={styles.roomCount} role="status">{t("count",items.filter(i=>itemGroup(i)>=0).length)}</span>
- {mode==="base"&&<div className={styles.floorMeasure} ref={measure} aria-hidden="true"/>}
+ {mode==="base"&&<>
+   <div className={styles.floorMeasure} ref={measure} aria-hidden="true"/>
+   <span className={styles.floorMeasure} ref={walkLimit} aria-hidden="true"
+     style={{height:"calc(100cqh - var(--reserve, 0px))"}}/>
+ </>}
  <div className={styles.surface} style={{height:depth,transform:"translateX(-50%) scale("+scale+")"}}>
   <div className={styles.hull}>
    <div className={styles.ship} style={{backgroundImage:"url("+shipArt+")"}}/>
@@ -105,7 +116,7 @@ export function Scene({items,period,mode="base",draft,editor,layout}:SceneProps)
   </div>
   <div className="rm-stage" style={{top:0,width:stage.width,height:depth}}>
    <Resident key={mode==="base"?[home.x,home.y,home.direction].join("-"):mode} home={home} props={props}
-     shelf={shelf} edge={edge} depth={depth} mode={mode} editor={editor} coat={coat} outfit={outfit}
+     shelf={shelf} edge={edge} depth={walkDepth} mode={mode} editor={editor} coat={coat} outfit={outfit}
      speech={mode==="base"&&speaking?dialogue[turn%dialogue.length]:undefined} talk={talk} />
    {Object.entries(props).filter(([n])=>n!=="포포").map(([n,p])=><RoomItem props={props} shelf={shelf} edge={edge} name={n} position={p} key={n} editor={dress?undefined:editor}/>)}
   </div>
