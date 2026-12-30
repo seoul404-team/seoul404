@@ -54,6 +54,7 @@ $line: #d1d1d4;
     margin: $space-section 0 $space-row;
     small { color: $gray; font: 500 15px var(--font-body); }
   }
+  .tv-picks + h2 { margin-top: 32px; }
   .tv-help {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -92,7 +93,8 @@ $line: #d1d1d4;
   label {
     position: relative;
     display: block;
-    margin-bottom: 12px;
+    margin-bottom: $space-row;
+    &:has(+ .tv-guide-pick-label) { margin-bottom: $space-inner; }
     .line-icon {
       position: absolute;
       left: 11px;
@@ -226,7 +228,7 @@ $line: #d1d1d4;
   height: 26px;
   font-size: 12px;
   color: #636366;
-  margin-bottom: 8px;
+  margin-bottom: $space-row;
 
   strong {
     display: flex;

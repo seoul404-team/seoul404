@@ -31,6 +31,7 @@ npm run dev
 | `npm run prepare:static` | 변경 사진과 공개 데이터를 준비하고 연결을 검사 |
 | `npm run pack:static` | 검증한 자료를 `.static/current.json.gz`로 묶기 |
 | `npm run build:static` | `dist-static/`에 정적 배포본 생성 |
+| `npm run build:cloudflare` | 고정된 사진과 장소 자료를 검증·복원하고 Workers용 `dist-static/` 생성 |
 | `npm run test:supabase` | 실제 Supabase의 GraphQL, 장소 데이터, 게스트 사진·픽셀 아이콘 조회 검사 |
 
 ### 환경변수
@@ -54,7 +55,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 | 진행 관리 | React `useSyncExternalStore` · `localStorage` |
 | 서버 통신 | Supabase JS SDK · PostgreSQL · GraphQL · Storage |
 | 검증 | Vitest · Testing Library |
-| 배포 | GitHub `main` → Netlify 자동 빌드 및 배포 |
+| 배포 | GitHub `main` → Netlify · Cloudflare Workers |
 
 **현재 저장 범위** — 진행 기록과 설정은 이 브라우저에 저장됩니다. 브라우저 저장이 차단되면 현재 탭의 메모리만 사용합니다. 다른 기기와 동기화되지 않습니다. 프로필 배경으로 고른 사진도 360px로 줄여 이 브라우저에만 저장하며 서버로 보내지 않습니다.
 
@@ -99,7 +100,14 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 `npm run photos:manage -- upload ./photos.json`으로 검사하고, 샘플과 연결 정보를 확인한 뒤 같은 명령에 `--apply`를 붙여 저장합니다.
 
-Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_redirects`의 `/* /index.html 200` 규칙으로 세부 주소를 직접 열거나 새로고침할 수 있습니다.
+Netlify는 `npm run build:static`으로 생성한 `dist-static/`을 배포합니다. `public/_redirects`의 `/* /index.html 200` 규칙으로 세부 주소를 직접 열거나 새로고침할 수 있습니다.
+
+### Cloudflare Workers 배포
+
+- Workers Builds에서 운영 브랜치를 `main`, 빌드 명령을 `npm run build:cloudflare`, 배포 명령을 `npx wrangler deploy`로 설정합니다. 미리보기 빌드는 끕니다. Node.js 버전은 `.nvmrc`를 따릅니다.
+- 빌드 전용 Secret `STATIC_RELEASE_TOKEN`에는 정적 자료용 비공개 저장소 한 곳의 Contents 읽기 권한만 부여한 GitHub 토큰을 등록합니다. 로컬에서는 해당 버전의 `.static/current.json.gz`를 사용합니다.
+- 자료 교체 시 위에서 검증한 동일한 묶음을 비공개 Release에 새 파일로 올리고 [복원 스크립트](./scripts/cloudflare-release.mjs)의 파일 ID와 SHA-256을 함께 갱신합니다. 검증이 실패하면 배포를 중단합니다.
+- [Worker](./cloudflare/worker.ts)가 앱 경로를 루트 문서로 연결합니다. Cloudflare 빌드에서만 출력 폴더의 Netlify용 `_redirects`를 제외합니다. 다른 도메인에서 처음 열면 기존 주소의 진행 기록과 홈 화면 설치는 공유되지 않습니다.
 
 ## 3. 개발 구조
 
@@ -172,7 +180,7 @@ Netlify는 `npm run build`로 생성한 `dist/`를 배포합니다. `public/_red
 - 게스트 또는 SNS 버튼을 누르기 전에는 새로고침하면 로딩부터 다시 시작합니다. 버튼을 누른 뒤에는 선물과 안내 단계를 이어갑니다.
 - `/onboarding`을 직접 열거나 강력 새로고침하면 완료 여부와 관계없이 로딩부터 시작합니다. 이미 받은 승차권은 다시 지급하지 않습니다.
 - 새로고침하거나 온보딩을 다시 시작해도 고른 언어와 국적은 유지합니다.
-- 강력 새로고침은 문서 새로고침 중 브라우저가 보낸 `Cache-Control: no-cache`를 Vite와 Netlify가 `Server-Timing`으로 전달할 때 구분합니다. 신호가 없으면 일반 새로고침으로 처리합니다.
+- 강력 새로고침은 문서 새로고침 중 브라우저가 보낸 `Cache-Control: no-cache`를 Vite, Netlify, Cloudflare가 `Server-Timing`으로 전달할 때 구분합니다. 신호가 없으면 일반 새로고침으로 처리합니다.
 
 식별자는 경로에 넣고 필터, 모달, 탭 선택은 화면 상태로 관리합니다. 앱 화면 주소에 쿼리 스트링을 사용하지 않습니다.
 

@@ -40,8 +40,8 @@ function TabIndicator({ page }: { page: TabPage }) {
 export function Shell() {
   const loc = useLocation();
   const { next, onReturnLink } = useDiscoveryHistory();
-  const { state, cleared, completed } = useGameStore();
-  useUnlockedPhotos(cleared, completed > 0);
+  const { state, opened, completed } = useGameStore();
+  useUnlockedPhotos(opened, completed > 0);
   const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
   const guideArea = district ?? loc.state?.area;
   const copy = welcomeCopy(state.language);

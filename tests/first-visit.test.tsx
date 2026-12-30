@@ -332,7 +332,7 @@ it.each([
 });
 
 it.each([["카카오", "Kakao"], ["구글", "Google"], ["애플", "Apple"]])(
-  "%s 버튼은 선물 화면으로 이동하고 MY에 로그인 중으로 표시하며, 게스트로 시작하면 표시를 지운다",
+  "%s 버튼은 선물 화면으로 이동하고 MY 계정 관리에 표시하며, 게스트로 시작하면 표시를 지운다",
   async (provider, linked) => {
     localStorage.setItem(key, JSON.stringify({ welcomeStep: "guest" }));
     const router = await open();
@@ -344,7 +344,7 @@ it.each([["카카오", "Kakao"], ["구글", "Google"], ["애플", "Apple"]])(
     expect(screen.getByText("선물 받기")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(key)!).linked).toBe(linked);
     await act(() => router.navigate(paths.my));
-    expect(await screen.findByText(provider + "로 로그인 중")).toBeTruthy();
+    expect(await screen.findByRole("link", { name: new RegExp("계정 관리.*" + provider) })).toBeTruthy();
     await act(() => router.navigate(paths.onboarding, { state: { startAtSplash: true } }));
     fireEvent.click(await screen.findByLabelText("서울404 시작"));
     fireEvent.click(await screen.findByText("이 언어로 할래요"));

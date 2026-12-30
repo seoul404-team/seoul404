@@ -36,6 +36,7 @@ export const paths = {
   passport: "/my/passport",
   saved: "/my/saved",
   profile: "/my/profile",
+  account: "/my/account",
   emergency: "/my/emergency",
   nationality: "/my/nationality",
   language: "/my/language",

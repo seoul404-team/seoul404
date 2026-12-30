@@ -28,7 +28,8 @@ vi.mock("../src/features/discover/data/mapPoints", () => ({ fetchMapPoints: fetc
 let createSeoulRoutes: typeof import("../src/app/router").createSeoulRoutes;
 beforeEach(async () => {
   localStorage.clear();
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  // 터치 기기로 인식되면 숨은 명소가 처음부터 열린다.
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query !== "(pointer: coarse)" }));
   fetchPoints.mockClear();
   vi.mocked(drawMapTile).mockClear();
   vi.resetModules();

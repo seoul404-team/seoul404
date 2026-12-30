@@ -29,9 +29,9 @@ export function chapterFor(name:string){
  if(g===0&&i>=15)return i-14;
  return 0;
 }
-export function availableDecor(saved:string[],stars:number,cleared:(code:string)=>boolean,stamps:number[]=[]){
- const unlocked=(name:string)=>{const chapter=chapterFor(name);return chapter===6?stamps.length===5:!chapter||stamps.includes(chapter)};
- const owned=new Set([...decor[0].filter((n,i)=>i>starTiers?unlocked(n):stars>=i*starsPerItem),...decor.slice(2).flat().filter(unlocked)]);
+export function availableDecor(saved:string[],stars:number,cleared:(code:string)=>boolean,stamps:number[]=[],unlocked=false){
+ const kit=(name:string)=>{const chapter=chapterFor(name);return chapter===6?stamps.length===5:!chapter||stamps.includes(chapter)};
+ const owned=new Set(unlocked?decor.flat():[...decor[0].filter((n,i)=>i>starTiers?kit(n):stars>=i*starsPerItem),...decor.slice(2).flat().filter(kit)]);
  for (const [name, game] of souvenirs) if (cleared(game.code)) owned.add(name);
  const equipped=[...new Set(saved.filter(n=>owned.has(n)))];
  for(const n of [...equipped])if(saved.includes("flip:"+n))equipped.push("flip:"+n);

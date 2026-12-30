@@ -46,7 +46,7 @@ $default-pin-label: #58585d;
   width: 100%;
   text-align: left;
   z-index: 1;
-  padding: 44px 24px 12px;
+  padding: 40px 24px 16px;
   font-weight: 600;
   font-size: 20px;
   line-height: 24px;
@@ -57,7 +57,7 @@ $default-pin-label: #58585d;
   // 손잡이만 고정하고 제목은 목록과 함께 밀려 올라간다.
   > span {
     transform: translateY(calc(-1 * var(--sm-scroll, 0px)));
-    clip-path: inset(max(0px, calc(var(--sm-scroll, 0px) - 10px)) 0 0);
+    clip-path: inset(max(0px, calc(var(--sm-scroll, 0px) - 6px)) 0 0);
   }
   .sm-sheet[data-scrolled] & { height: 34px; }
   &::before {
@@ -79,9 +79,9 @@ $default-pin-label: #58585d;
   > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 .sm-area-count {
-  position:absolute; z-index:1; top:36px; right:16px; padding:8px; display:flex; align-items:center; gap:2px;
+  position:absolute; z-index:1; top:34px; right:16px; padding:8px; display:flex; align-items:center; gap:2px;
   color:#6e6e73; font-size:14px; line-height:var(--body-leading, 20px); font-weight:400; letter-spacing:-.02em;
-  transform:translateY(calc(-1 * var(--sm-scroll, 0px))); clip-path:inset(max(0px, calc(var(--sm-scroll, 0px) - 2px)) 0 0);
+  transform:translateY(calc(-1 * var(--sm-scroll, 0px))); clip-path:inset(var(--sm-scroll, 0px) 0 0);
 }
 .sm-content {
   position: absolute;

@@ -5,7 +5,8 @@ import { useNavigate } from "react-router";
 import { hiddenColor, popoColors, popoTheme } from "../../../shared/assets/popo";
 import { paths } from "../../../shared/navigation/paths";
 import { Header } from "../../../shared/ui/Header";
-import { displayNickname, useGameStore } from "../../progress";
+import { LineIcon } from "../../../shared/ui/LineIcon";
+import { displayNickname, guestName, useGameStore } from "../../progress";
 import { landing } from "../model/landing";
 import { Avatar } from "../ui/Avatar";
 import { BackgroundSheet } from "../ui/BackgroundSheet";
@@ -18,7 +19,17 @@ export function Profile() {
   const original = displayNickname(state);
   const [draft, rename] = useState<string>();
   const nickname = draft ?? original;
-  const changed = nickname.trim() !== original;
+  // 주사위로 뽑은 이름은 한국어 원문으로 저장해야 언어를 바꿔도 번역된다.
+  const [rolled, setRolled] = useState<string>();
+  const [rolls, setRolls] = useState(0);
+  const changed = !rolled && nickname.trim() !== original;
+  function roll() {
+    let next = guestName();
+    while (next === (rolled ?? state.nickname)) next = guestName();
+    setRolled(next);
+    rename(displayNickname({ nickname: next, nicknameEdited: false, language: state.language }));
+    setRolls(rolls + 1);
+  }
   const [draftColor, select] = useState<number>();
   const [draftBackground, setBackground] = useState<string>();
   const [draftStart, land] = useState<string>();
@@ -43,7 +54,7 @@ export function Profile() {
           update(latest => {
             const end = latest.trip?.end && latest.trip.end >= start ? latest.trip.end : "";
             return {
-              ...(changed ? { nickname: nickname.trim(), nicknameEdited: true } : {}),
+              ...(rolled ? { nickname: rolled, nicknameEdited: false } : changed ? { nickname: nickname.trim(), nicknameEdited: true } : {}),
               ...(draftColor === undefined ? {} : { color: draftColor }),
               ...(draftBackground === undefined ? {} : { background: draftBackground }),
               ...(draftStart === undefined ? {} : { trip: start || end ? { start, end } : undefined }),
@@ -60,10 +71,13 @@ export function Profile() {
             value={nickname}
             required
             maxLength={12}
-            onFocus={e => { if (!state.nicknameEdited && !changed) e.currentTarget.select(); }}
-            onChange={(e) => rename(e.target.value)}
+            onFocus={e => { if (rolled || (!state.nicknameEdited && !changed)) e.currentTarget.select(); }}
+            onChange={(e) => { setRolled(undefined); rename(e.target.value); }}
           />
           {(changed || nickname.length <= 12) && <span>{nickname.length} / 12</span>}
+          <button type="button" className="pr-roll" aria-label={t.roll} onClick={roll}>
+            <i key={rolls} data-rolled={rolls > 0 || undefined}><LineIcon name="dice" /></i>
+          </button>
         </div>
         <label htmlFor="pr-landing">{t.landingDate}</label>
         <button type="button" id="pr-landing" className="pr-name pr-date" aria-haspopup="dialog" onClick={() => showCalendar(true)}>

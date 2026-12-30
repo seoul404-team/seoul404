@@ -21,6 +21,7 @@ const bounds = {
   plus: frame,
   minus: frame,
   undo: frame,
+  dice: frame,
   external: frame,
   download: frame,
   "chevrons-left": frame,
@@ -28,7 +29,7 @@ const bounds = {
 } as const;
 
 // 크기는 24와 16이고, 마이 목록만 20이다. 줄이면 선이 얇아지므로 20과 16은 같은 굵기(1.5)로 따로 그린 "-20", "-16" 그림을 쓴다.
-type Medium = "bookmark" | "flag" | "globe" | "volume" | "map-pin" | "star";
+type Medium = "bookmark" | "flag" | "globe" | "volume" | "map-pin" | "star" | "user";
 type Small = "chevron-right" | "chevron-down" | "play" | "map-pin" | "locate-fixed" | "lock" | "close" | "rotate" | "external";
 type Props = { name: keyof typeof bounds; size?: 24 } | { name: Medium; size: 20 } | { name: Small; size: 16 };
 
