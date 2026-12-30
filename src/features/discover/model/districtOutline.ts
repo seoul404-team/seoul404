@@ -1,6 +1,6 @@
 import { districtPixels, pixelWidth, regions, regionsInTile, type District } from "./districtGeometry";
 import { mapCamera, pitch, rotateGround, unrotateGround } from "./mapCamera";
-import { atTileZoom, tileSize, visibleTiles, type MapSize, type View } from "./streetMap";
+import { atTileZoom, tileSize, visibleTiles, type MapPaintSize, type View } from "./streetMap";
 
 type Area = { region: number; runs: ReturnType<typeof districtPixels>["area"] }[];
 const cache = new Map<string, Area>();
@@ -19,7 +19,7 @@ function tileArea(id: string, x: number, y: number, zoom: number) {
 
 // 바닥 지도와 같은 픽셀 칸에 권역의 땅과 그 위로 솟은 건물을 함께 채우고, 합친 모양의 가장자리를 그린다.
 // 화면에 권역 경계가 없으면 undefined를 돌려준다.
-export function districtSilhouette(view: View, size: MapSize) {
+export function districtSilhouette(view: View, size: MapPaintSize) {
   const zoom = Math.round(view.zoom);
   const scale = 2 ** (view.zoom - zoom);
   const camera = mapCamera(view.zoom, size);
@@ -29,7 +29,7 @@ export function districtSilhouette(view: View, size: MapSize) {
   const height = width / Math.cos(pitch(zoom) * Math.PI / 180);
 
   const cx = size.width / 2, cy = size.height / 2;
-  const far = camera.planeY(-cy), near = camera.planeY(cy);
+  const far = camera.planeY(-cy), near = camera.planeY(cy + (size.extraBottom ?? 0));
   const reach = cx * (1 - camera.depth * far) / scale;
   const firstColumn = Math.floor((origin.x - reach) / width) - 3;
   const firstRow = Math.floor((origin.y + far / scale) / height) - 3;
@@ -37,7 +37,7 @@ export function districtSilhouette(view: View, size: MapSize) {
   const rows = Math.ceil((origin.y + near / scale) / height) + 3 - firstRow;
   const owners = new Uint8Array(columns * rows);
 
-  for (const { id, x, y } of visibleTiles(center, { width: size.width / scale, height: size.height / scale }, view.zoom)) {
+  for (const { id, x, y } of visibleTiles(center, size, view.zoom, scale)) {
     const tile = rotateGround(x * tileSize, y * tileSize);
     for (const { region, runs } of tileArea(id, x, y, zoom)) {
       for (const [left, top, length] of runs) {

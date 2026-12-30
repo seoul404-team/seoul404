@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { buildingTiles, drawCity, loadBuildings } from "../model/buildings";
 import { districtSilhouette } from "../model/districtOutline";
-import type { MapSize, View } from "../model/streetMap";
+import type { MapPaintSize, View } from "../model/streetMap";
 
 type Tile = Awaited<ReturnType<typeof loadBuildings>>;
 
-export function BuildingLayer({ view, size }: { view: View; size: MapSize }) {
+export function BuildingLayer({ view, size }: { view: View; size: MapPaintSize }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const cache = useRef(new Map<string, Tile>());
   const pending = useRef(new Map<string, AbortController>());
@@ -50,19 +50,20 @@ export function BuildingLayer({ view, size }: { view: View; size: MapSize }) {
     return tile ? [tile] : [];
   });
   const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const height = size.height + (size.extraBottom ?? 0);
   useLayoutEffect(() => {
     const ctx = ref.current?.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, size.width, size.height);
+    ctx.clearRect(0, 0, size.width, height);
     // 바닥 타일의 외곽선은 건물에 가려지므로 땅과 건물을 함께 두른 선을 맨 위에 그린다.
     const silhouette = districtSilhouette(view, size);
     drawCity(ctx, view, size, active, silhouette?.cover);
     silhouette?.draw(ctx);
-  }, [view, size, revision, keys, ratio]);
+  }, [view, size, revision, keys, ratio, height]);
 
   if (!active.length) return null;
   return <canvas aria-hidden="true" ref={ref} data-buildings={keys}
-    width={Math.ceil(size.width * ratio)} height={Math.ceil(size.height * ratio)}
+    width={Math.ceil(size.width * ratio)} height={Math.ceil(height * ratio)}
     style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />;
 }

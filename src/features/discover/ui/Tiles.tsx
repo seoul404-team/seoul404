@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { mapCamera } from "../model/mapCamera";
 import { drawMapTile, tileBleed } from "../model/mapDesign";
-import { atTileZoom, tileSize, visibleTiles, type MapSize, type View } from "../model/streetMap";
+import { atTileZoom, tileSize, visibleTiles, type MapPaintSize, type View } from "../model/streetMap";
 
 type TileProps = {
   id: string; x: number; y: number; zoom: number; left: number; top: number;
@@ -33,7 +33,7 @@ const Tile = memo(function Tile({ id, x, y, zoom, left, top, onReady, onError }:
     style={{ left: left - tileBleed, top: top - tileBleed, width: tileSize + 2 * tileBleed, height: tileSize + 2 * tileBleed }} />;
 });
 
-export function Tiles({ view, size, preview = false }: { view: View; size: MapSize; preview?: boolean }) {
+export function Tiles({ view, size, preview = false }: { view: View; size: MapPaintSize; preview?: boolean }) {
   const { tr } = useDiscoveryCopy();
   const [failed, setFailed] = useState(new Set<string>());
   const ready = useRef(new Set<string>());
@@ -43,7 +43,7 @@ export function Tiles({ view, size, preview = false }: { view: View; size: MapSi
   const [readyLevel, setReadyLevel] = useState<number>();
   const camera = mapCamera(view.zoom, size);
   const scale = 2 ** (view.zoom - zoom);
-  const tiles = visibleTiles(atTileZoom(view, zoom), { width: size.width / scale, height: size.height / scale }, view.zoom);
+  const tiles = visibleTiles(atTileZoom(view, zoom), size, view.zoom, scale);
   const hasError = tiles.some(({ id }) => failed.has(id));
   const pending = tiles.some(({ id }) => !loaded.has(id) && !failed.has(id));
   const layers = [{ level: zoom, scale, tiles }];

@@ -6,6 +6,8 @@ export type Pixel = { x: number; y: number };
 export type View = Pixel & { zoom: number };
 
 export type MapSize = { width: number; height: number };
+// 시트를 접어도 카메라 중심은 유지하고 아래쪽에 더 보이는 부분만 그린다.
+export type MapPaintSize = MapSize & { extraBottom?: number };
 // 브라우저에서 지도 영역을 측정하기 전 사용하는 V8 기준 크기.
 export const viewport: MapSize = { width: 430, height: 816 };
 export const tileSize = 256;
@@ -123,15 +125,18 @@ export function atTileZoom(view: View, zoom = Math.round(view.zoom)): View {
   return { zoom, x: view.x * scale, y: view.y * scale };
 }
 
-export function visibleTiles(view: View, size = viewport, cameraZoom = view.zoom) {
-  const left = view.x - size.width / 2;
-  const top = view.y - size.height / 2;
-  const camera = mapCamera(cameraZoom, size);
+export function visibleTiles(view: View, size: MapPaintSize = viewport, cameraZoom = view.zoom, scale = 1) {
+  const { width, height, extraBottom = 0 } = size;
+  const tileView = { width: width / scale, height: height / scale };
+  const left = view.x - tileView.width / 2;
+  const top = view.y - tileView.height / 2;
+  const camera = mapCamera(cameraZoom, tileView);
   // 기울어진 화면의 네 모서리를 지면에 역투영하고 각 타일 행에 닿는 구간만 요청한다.
-  const halfWidth = size.width / 2, halfHeight = size.height / 2;
+  const halfWidth = tileView.width / 2, halfHeight = tileView.height / 2;
+  const bottom = halfHeight + extraBottom / scale;
   const corners = [
     camera.ground({ x: -halfWidth, y: -halfHeight }), camera.ground({ x: halfWidth, y: -halfHeight }),
-    camera.ground({ x: halfWidth, y: halfHeight }), camera.ground({ x: -halfWidth, y: halfHeight }),
+    camera.ground({ x: halfWidth, y: bottom }), camera.ground({ x: -halfWidth, y: bottom }),
   ];
   const first = Math.floor((view.y + Math.min(...corners.map(p => p.y))) / tileSize);
   const last = Math.ceil((view.y + Math.max(...corners.map(p => p.y))) / tileSize);

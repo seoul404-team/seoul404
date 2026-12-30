@@ -43,6 +43,8 @@ type Props = {
 export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
   const { view, size, controls, panned } = map;
+  const extraBottom = Math.max(0, sheet - size.height);
+  const paintSize = extraBottom ? { ...size, extraBottom } : size;
   const { saved, locked } = useTravel();
   const { fix, following, trail, issue } = gps;
   const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
@@ -71,9 +73,9 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
       {...controls} onClick={event => {
         if (event.target === event.currentTarget && !panned.current) dismiss();
       }}>
-      <div className="sm-tiles">
-        <Tiles view={view} size={size} />
-        <BuildingLayer view={view} size={size} />
+      <div className="sm-tiles" style={{ bottom: -extraBottom }}>
+        <Tiles view={view} size={paintSize} />
+        <BuildingLayer view={view} size={paintSize} />
       </div>
       {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}

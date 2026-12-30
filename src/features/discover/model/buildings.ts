@@ -1,7 +1,7 @@
 import { districtTones, outsideTone, type MapTone } from "../data/districtColors";
 import { districtAt, districtZoom, type District } from "./districtGeometry";
 import { mapCamera, pitch, rotateGround } from "./mapCamera";
-import { atTileZoom, tileSize, visibleTiles, type MapSize, type View } from "./streetMap";
+import { atTileZoom, tileSize, visibleTiles, type MapPaintSize, type View } from "./streetMap";
 
 // OpenFreeMap / OpenMapTiles / © OpenStreetMap 기여자. z14 건물 외곽선을 단순화한 데이터.
 const sourceZoom = districtZoom;
@@ -18,12 +18,11 @@ const coverage = [
 // 이 배율부터 건물을 그린다.
 const buildingZoom = 14.6;
 
-export function buildingTiles(view: View, size: MapSize) {
+export function buildingTiles(view: View, size: MapPaintSize) {
   if (view.zoom <= buildingZoom) return [];
   const scale = 2 ** (view.zoom - sourceZoom);
   const source = atTileZoom(view, sourceZoom);
-  const screen = { width: size.width / scale, height: size.height / scale };
-  return visibleTiles(source, screen, view.zoom).flatMap(({ x, y }) => {
+  return visibleTiles(source, size, view.zoom, scale).flatMap(({ x, y }) => {
     return coverage.some(([a, b, c, d]) => x >= a && x <= b && y >= c && y <= d)
       ? [x + "-" + y] : [];
   });
@@ -102,12 +101,13 @@ export function buildingVisibility(zoom: number, width: number) {
 }
 
 // cover에는 또렷하게 보이는 건물의 바닥 좌표와 높이를 그리는 순서대로 넘긴다.
-export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSize, tiles: Building[][],
+export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapPaintSize, tiles: Building[][],
   cover?: (points: number[], lift: number, district: District | undefined) => void) {
   const camera = mapCamera(view.zoom, size);
   const scale = 2 ** (view.zoom - sourceZoom) / unitsPerTile;
   const cx = view.x / scale, cy = view.y / scale;
-  const limit = Math.hypot(size.width, size.height) / scale;
+  const bottom = size.height + (size.extraBottom ?? 0);
+  const limit = Math.hypot(size.width, bottom) / scale;
   const visible: { building: Building; depth: number; opacity: number }[] = [];
   for (const tile of tiles) {
     for (const building of tile) {
@@ -119,7 +119,7 @@ export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapSiz
       const position = camera.screen(dx * scale, dy * scale);
       const margin = Math.max(24, building.span * scale * 2);
       if (position.left < -margin || position.top < -margin ||
-          position.left > size.width + margin || position.top > size.height + margin) continue;
+          position.left > size.width + margin || position.top > bottom + margin) continue;
       visible.push({ building, opacity, depth: rotateGround(dx, dy).y });
     }
   }

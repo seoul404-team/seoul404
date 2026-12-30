@@ -87,6 +87,19 @@ it("공유한 서울 중심과 배율에서 화면에 닿는 타일 좌표만 �
   expect(validCoordinates({ lat: 37, lng: NaN })).toBe(false);
 });
 
+it("접힌 시트 위 34px에도 타일을 그리되 기존 지도의 좌표는 유지한다", () => {
+  const extraBottom = 34;
+  const tiles = visibleTiles(seoul, { ...viewport, extraBottom });
+  for (const tile of visibleTiles(seoul)) expect(tiles).toContainEqual(tile);
+  const camera = mapCamera(seoul.zoom, viewport);
+  for (const x of [0, viewport.width / 2, viewport.width - 1]) {
+    const point = camera.ground({ x: x - viewport.width / 2, y: viewport.height / 2 + extraBottom - 1 });
+    const left = point.x + viewport.width / 2, top = point.y + viewport.height / 2;
+    expect(tiles.some(tile => left >= tile.left && left < tile.left + 256 &&
+      top >= tile.top && top < tile.top + 256)).toBe(true);
+  }
+});
+
 it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표와 정확도 반경을 계산한다", () => {
   const tower = landmarks.get("tower")!;
   const pin = screenPoint(seoul, tower);
