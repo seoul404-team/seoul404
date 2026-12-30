@@ -136,6 +136,7 @@ it("준비 전후 소리가 변경돼도 같은 게임에 최신 설정만 전�
   const post = vi.spyOn(frame.contentWindow!, "postMessage");
   rerender(<GameEngine {...props} hold sound={false} />);
   ready(frame);
+  expect(document.activeElement === frame).toBe(false);
   expect(post).toHaveBeenCalledWith({ type: "arcade:sound", code: "2-2", sound: false }, "*");
   rerender(<GameEngine {...props} sound={false} />);
   post.mockClear();
@@ -144,6 +145,20 @@ it("준비 전후 소리가 변경돼도 같은 게임에 최신 설정만 전�
   expect(post).toHaveBeenCalledExactlyOnceWith({ type: "arcade:sound", code: "2-2", sound: true }, "*");
   expect(screen.getByTitle("2-2 미니게임")).toBe(frame);
   expect(frame.srcdoc === doc).toBe(true);
+});
+
+it("재도전은 시작 신호 없이 준비 직후 한 번만 키보드 포커스를 받는다", async () => {
+  const props = { code: "2-2", onFinish: vi.fn(), onExit: vi.fn() };
+  const { rerender } = render(<GameEngine {...props} />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("2-2 미니게임");
+  const post = vi.spyOn(frame.contentWindow!, "postMessage");
+  const focus = vi.spyOn(frame, "focus");
+  ready(frame);
+  expect(document.activeElement === frame).toBe(true);
+  rerender(<GameEngine {...props} sound={false} />);
+  ready(frame);
+  expect(focus).toHaveBeenCalledOnce();
+  expect(post).not.toHaveBeenCalledWith({ type: "arcade:begin" }, "*");
 });
 
 it("소개가 떠 있는 동안 게임은 배경만 그리며 기다리다가 시작 신호를 한 번 받는다", async () => {
@@ -160,6 +175,7 @@ it("소개가 떠 있는 동안 게임은 배경만 그리며 기다리다가 �
   ready(frame);
   expect(screen.queryByRole("status")).toBeNull();
   expect(begins()).toBe(1);
+  expect(document.activeElement === frame).toBe(true);
   expect(screen.getByTitle("2-2 미니게임")).toBe(frame);
 });
 

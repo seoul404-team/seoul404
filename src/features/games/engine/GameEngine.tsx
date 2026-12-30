@@ -157,9 +157,9 @@ function Stage({
 
   useEffect(() => {
     const el = frame.current;
-    if (!initial.hold || hold || !ready || !el) return;
-    el.contentWindow?.postMessage({ type: "arcade:begin" }, "*");
-    el.focus();
+    if (hold || !ready || !el) return;
+    if (initial.hold) el.contentWindow?.postMessage({ type: "arcade:begin" }, "*");
+    el.focus({ preventScroll: true });
   }, [initial.hold, hold, ready]);
 
   useEffect(() => {
