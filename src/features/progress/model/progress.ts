@@ -32,7 +32,11 @@ export const everythingOpen = (): Partial<State> => ({
   viewedChapters: chapters.slice(1).map((_, i) => i + 1),
 });
 
-export function progress(state: State) {
+// 휴대폰에는 "자유 모드" 버튼을 둘 자리가 없어 처음부터 모두 연다. 버튼과 달리 기록은 그대로 두고 여는 조건만 푼다.
+export const opensEverything = () => !!globalThis.matchMedia?.("(pointer: coarse)").matches;
+
+// cleared·stars·stamps는 실제 기록이고, opened·canPlay·openChapter는 지금 열려 있는지다.
+export function progress(state: State, unlocked = false) {
   const cleared = (code: string, minimum = 1) =>
     !!gameByCode(code) && (state.best[code] ?? 0) >= minimum;
   const stamps = chapters
@@ -41,9 +45,10 @@ export function progress(state: State) {
   const pendingChapter = stamps.find((chapter) => hasNewStory(state, chapter));
   const won = games.filter((game) => cleared(game.code));
   // 동네의 게임을 모두 깨면 다음 동네의 안개가 걷힌다. 예전에 뒤쪽 게임을 깬 기록이 있으면 그 동네까지 열어 둔다.
-  let openChapter = 1;
+  let openChapter = unlocked ? chapters.length : 1;
   while (openChapter < chapters.length && (stamps.includes(openChapter) || won.some((game) => game.chapter > openChapter)))
     openChapter++;
+  const opened = (code: string, minimum = 1) => unlocked ? !!gameByCode(code) : cleared(code, minimum);
   const canPlay = (code: string) => (gameByCode(code)?.chapter ?? Infinity) <= openChapter;
   const stars = won.reduce((n, game) => n + state.best[game.code], 0);
   const left = games.filter((game) => !cleared(game.code));
@@ -53,7 +58,7 @@ export function progress(state: State) {
     const from = games.findIndex((game) => game.code === code);
     return games.slice(from + 1).find((game) => !cleared(game.code) && canPlay(game.code))?.code ?? next;
   };
-  return { cleared, canPlay, openChapter, pendingChapter, stars, completed: won.length, stamps, next, nextAfter };
+  return { cleared, opened, unlocked, canPlay, openChapter, pendingChapter, stars, completed: won.length, stamps, next, nextAfter };
 }
 
 const hasNewStory = (state: State, chapter: number) =>

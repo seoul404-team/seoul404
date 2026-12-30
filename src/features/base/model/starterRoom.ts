@@ -27,11 +27,12 @@ export function roomSetup(
   cleared: (code: string) => boolean,
   stamps: number[],
   openAll = false,
+  unlocked = false,
 ) {
   const preset = openAll ? sunset : ship;
   const saved = state.room?.props && typeof state.room.props === "object" && !Array.isArray(state.room.props)
     ? state.room : undefined;
-  const { owned, equipped } = availableDecor(state.equipped, stars, cleared, stamps);
+  const { owned, equipped } = availableDecor(state.equipped, stars, cleared, stamps, unlocked);
   // 탐사선에 딸린 지구 창은 저장 후에도 보인다. 직접 다시 고르는 권한은 기존 보상 규칙을 따른다.
   if (!openAll && state.equipped.includes("지구") && !equipped.some(n => slot(n) === 6)) equipped.push("지구");
   const layout: Room = saved ?? { popoDirection: 1, props: { ...preset.props } };

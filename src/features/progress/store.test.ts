@@ -120,3 +120,26 @@ it("저장 이벤트보다 먼저 수정해도 두 탭의 설정과 게임 시�
     else Reflect.deleteProperty(navigator, "locks");
   }
 });
+
+it("휴대폰에서는 처음부터 모두 열되 별과 도장은 실제로 깬 만큼만 저장한다", async () => {
+  const key = "seoul404:local-v9:1";
+  localStorage.setItem(key, JSON.stringify({ nickname: "포포", onboarded: true }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
+  vi.resetModules();
+  const store = await import("./store");
+  const { games } = await import("../games");
+  const { result, unmount } = renderHook(store.useGameStore);
+  try {
+    expect(games.every(({ code }) => result.current.canPlay(code) && result.current.opened(code, 3))).toBe(true);
+    expect(result.current).toMatchObject({ openAll: false, unlocked: true, stars: 0, completed: 0, stamps: [], next: "1-1" });
+    expect(result.current.cleared("1-1")).toBe(false);
+    act(() => { store.finish(games[15], "phone", { stars: 2, score: 900, unit: "m" }); });
+    expect(result.current).toMatchObject({ stars: 2, completed: 1, stamps: [] });
+    expect(result.current.state.runs[0]).toMatchObject({ id: "phone", first: true });
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(key)!).best).toEqual({ [games[15].code]: 2 }));
+  } finally {
+    unmount();
+    vi.unstubAllGlobals();
+    localStorage.removeItem(key);
+  }
+});

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Game } from "../games";
-import { everythingOpen, progress, recordRun, viewChapter } from "./model/progress";
+import { everythingOpen, opensEverything, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Outcome, type State } from "./model/types";
 import { load, readChangedState, readRoom, save, storageKey, watchStoredState, writeRoom } from "./storage/local";
 import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
@@ -11,6 +11,7 @@ let current = applySettings(committed, journals);
 // "자유 모드"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
+const unlocked = opensEverything();
 const progressKeys: (keyof State)[] = ["best", "plays", "highs", "feats", "stampDays", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
@@ -182,7 +183,7 @@ export function setOpenAll(value: boolean) {
 }
 
 function makeSnapshot() {
-  return { state: shown, update, openAll: !!overlay, ...progress(shown) };
+  return { state: shown, update, openAll: !!overlay, ...progress(shown, unlocked) };
 }
 
 let snapshot: ReturnType<typeof makeSnapshot> | undefined;

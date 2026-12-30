@@ -12,12 +12,12 @@ import { BaseScene } from "../ui/Scene";
 import styles from "./Base.module.scss";
 
 export function Base() {
-  const { state, stars, cleared, stamps, openAll } = useGameStore();
+  const { state, stars, cleared, stamps, openAll, unlocked } = useGameStore();
   const { copy, percent, hint, action, name, resume, finished } = useRecovery();
   const { t } = copy;
   const actions = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
-  const { equipped, room } = roomSetup(state, stars, cleared, stamps, openAll);
+  const { equipped, room } = roomSetup(state, stars, cleared, stamps, openAll, unlocked);
   useLayoutEffect(() => {
     const node = actions.current!;
     const pane = scroll.current!;
@@ -55,7 +55,7 @@ export function Base() {
           <img src="/v8/confirmed/sofa.webp" alt="" /> {t("decorate")}
         </Link>
         <Link className={styles.stars} data-tour="stars" to={paths.customize} state={{ tab: 0 }}>
-          <Star size={16} alt="★" /> {stars} · {stars >= starTiers * starsPerItem ? t("all") : t("next", starsPerItem - (stars % starsPerItem))}
+          <Star size={16} alt="★" /> {stars} · {unlocked || stars >= starTiers * starsPerItem ? t("all") : t("next", starsPerItem - (stars % starsPerItem))}
         </Link>
         <div className={styles.actions} ref={actions}>
           <Link className={styles.recovery} data-tour="recovery" to={paths.recovery}>

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { periodOf } from "./decor";
+import { decor, periodOf } from "./decor";
 import { roomSetup } from "./starterRoom";
 
 it("탐사 모드는 항상 지구의 밤과 우주선으로 시작하며 보상 해금은 바꾸지 않는다", () => {
@@ -72,4 +72,12 @@ it("사용자가 저장한 빈 방이나 다른 테마는 열 때 덮어쓰지 �
     expect(next.room).toEqual(room);
     expect(next.owned.has("딸기 리본")).toBe(false);
   }
+});
+
+it("휴대폰에서는 별 없이도 모든 아이템을 쓰되 기본 방은 탐사선 그대로다", () => {
+  const locked = roomSetup({ equipped: [] }, 0, () => false, []);
+  const phone = roomSetup({ equipped: [] }, 0, () => false, [], false, true);
+  expect(decor.flat().every(name => phone.owned.has(name))).toBe(true);
+  expect(phone.equipped).toEqual(locked.equipped);
+  expect(phone.room).toEqual(locked.room);
 });
