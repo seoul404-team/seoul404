@@ -21,9 +21,9 @@ const covers: Record<string, string> = {
 };
 const hiddenOrder = ["ilmi", "jinsoa", "jamdubong", "dasan", "cliff", "lp"];
 
-export type DistrictCourse = { id: string; name: string; count: number; cover?: Place };
+export type DistrictCourse = { id: string; name: string; note: string; first: Place; cover?: Place };
 
-export function District({ area, course }: { area: string; course?: DistrictCourse }) {
+export function District({ area, courses = [] }: { area: string; courses?: DistrictCourse[] }) {
   const { tr, fill, lang, unlockText, back: backText } = useDiscoveryCopy();
   const { locked, countOpen, back } = useTravel();
   const { key } = useLocation();
@@ -50,15 +50,20 @@ export function District({ area, course }: { area: string; course?: DistrictCour
           </div>
         </header>
         <div className={styles.panel}>
-          {course && <Link className={styles.course} to={href.course(course.id)}>
-            {course.cover && <CardPhoto place={course.cover} className={styles.thumb} />}
-            <span><strong>{tr(course.name)}</strong><small>{fill("{}곳을 걸어서 돌아봐요", course.count)}</small></span>
-            <LineIcon name="chevron-right" size={16} />
-          </Link>}
+          {courses.length > 0 && <section>
+            <div className={styles.head}><h2>{fill("{} 코스", tr(title(area)))} {courses.length}</h2></div>
+            <div className={styles.courses}>
+              {courses.map(course => <Link key={course.id} className={styles.course} to={href.course(course.id)} state={{ area }}>
+                {course.cover ? <CardPhoto place={course.cover} className={styles.thumb} />
+                  : <span className={styles.silhouette}><Thumb place={course.first} locked /></span>}
+                <span><strong>{course.name}</strong><small>{course.note}</small></span>
+                <LineIcon name="chevron-right" size={16} />
+              </Link>)}
+            </div>
+          </section>}
           <section>
             <div className={styles.head}>
-              <h2>{tr("유명한 곳")} {famous.length}</h2>
-              <Link to={href.districtPlaces(area)}>{tr("전체 보기")}<LineIcon name="chevron-right" size={16} /></Link>
+              <h2><Link to={href.districtPlaces(area)}>{tr("유명한 곳")} {famous.length}<LineIcon name="chevron-right" size={16} /></Link></h2>
             </div>
             <HorizontalScroll className={styles.strip} data-restore-scroll="gallery">
               {famous.map(p => <PlaceTile key={p.id} place={p} />)}

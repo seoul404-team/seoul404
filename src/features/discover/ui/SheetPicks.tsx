@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
+import { LineIcon } from "../../../shared/ui/LineIcon";
 import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { areas, CardPhoto, places, previewIntent, SaveIcon, Thumb, title, unlock, useTravel, type Place } from "../../places";
@@ -68,7 +69,11 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
       })}
     </HorizontalScroll>
     {sections.map(([name, list]) => list.length > 0 && <section key={name} className={styles.section}>
-      <h3>{fill(name, where)}</h3>
+      <h3>
+        <Link to={area ? href.districtPlaces(area) : paths.placeList} state={{ picks: list.map(p => p.id), picksName: name }}>
+          {fill(name, where)}<LineIcon name="chevron-right" size={16} />
+        </Link>
+      </h3>
       <HorizontalScroll className={styles.strip} data-restore-scroll={name}>
         {list.map(p => <div key={p.id}>
           <button type="button" onClick={() => choose(p)} {...previewIntent(p)}><CardPhoto place={p} className={styles.photo} /><strong>{tr(p.name)}</strong></button>

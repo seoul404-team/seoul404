@@ -22,9 +22,12 @@ export function mapPinDensity(zoom: number) {
   return { spacing: 27, labels: 28 };
 }
 
-// 넓게 볼 때는 원화를 줄여 권역색을 가리지 않는다. 한 단계 확대하는 동안 원래 크기로 돌아온다.
-export function gameIconSize(zoom: number) {
-  return 28 + 12 * Math.min(1, Math.max(0, zoom - 12));
+// 숨은 명소만 눈에 띄지 않도록 넓게 볼 때는 일반 장소와 같은 크기로 그린다.
+export const pinSize = 21;
+// 서울 전체(11.7)에서는 같은 크기이고, 한 단계 확대한 화면(12.7)부터 숨은 명소만 23px다.
+// 40px 원화 중 4px은 흰 테두리라 눈에 보이는 안쪽 36px을 기준으로 맞춘다.
+export function secretPinSize(zoom: number) {
+  return (pinSize + 2 * Math.min(1, Math.max(0, (zoom - 12) * 2))) * 40 / 36;
 }
 
 function overlaps(a: Box, b: Box) {
@@ -49,8 +52,8 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
     const current = id === selected?.id;
     const focus = current && !place.game && !illustrated;
     const highlighted = filter !== "전체" && place.tags.includes(filter);
-    const size = current && (focus || illustrated) ? 48 : place.game ? (current ? 40 : gameIconSize(view.zoom)) : illustrated ? (view.zoom <= 15 ? 28 : 36) :
-      saved(id) ? 20 : highlighted ? 22 : 18;
+    const size = current && (focus || illustrated) ? 48 : current && place.game ? 40 :
+      illustrated ? (view.zoom <= 15 ? 28 : 36) : place.game ? secretPinSize(view.zoom) : pinSize;
     const icon = { left: left - size / 2, top: focus ? top - 68 : top - size / 2,
       width: size, height: focus ? 68 : size };
     if (icon.left < 1 || icon.left + size > screen.width - 1 || icon.top < 158 + headerOffset ||
@@ -64,11 +67,13 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
   for (const { place, left, top, icon, opened } of candidates.sort((a, b) => b.rank - a.rank)) {
     const group = pins.find(pin => {
       const dx = Math.abs(pin.left - left), dy = Math.abs(pin.top - top);
-      // 36px 그림의 반경 12px 모서리는 비어 있다. 대각선의 두 그림은
+      // 둥근 핀과 모서리가 둥근 그림은 대각선 방향이 비어 있다.
       // 실제 외곽 사이가 2px 이상이면 각각 누를 수 있게 남겨 둔다.
-      if (density.spacing < 34 && icon.width === pin.icon.width && (icon.width === 28 || icon.width === 36)) {
-        const corner = icon.width / 3;
-        return Math.hypot(Math.max(0, dx - corner), Math.max(0, dy - corner)) < 2 * corner + 2;
+      if (density.spacing < 34 && icon.width === pin.icon.width) {
+        const round = !illustrated && !place.game && !pin.places[0].game;
+        const corner = icon.width / (round ? 2 : 3);
+        const flat = icon.width - 2 * corner;
+        return Math.hypot(Math.max(0, dx - flat), Math.max(0, dy - flat)) < 2 * corner + 2;
       }
       // 전체 지도에서도 서로 다른 권역의 대표 핀은 실제 아이콘이 겹칠 때만 묶는다.
       if (landmarks.has(place.id) && landmarks.has(pin.places[0].id)) return overlaps(pin.icon, icon);

@@ -1,0 +1,25 @@
+@use "../../../shared/styles/tokens" as *;
+
+.pages {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 32px;
+  > * {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex: none;
+    width: 24px;
+    height: 44px;
+    font-size: 14px;
+    font-weight: 400;
+    color: $gray;
+  }
+  // 누르는 범위는 간격의 절반까지만 넓혀 옆 칸과 겹치지 않게 하고, 양 끝 화살표만 바깥쪽으로 더 넓힌다.
+  > a::before { content: ""; position: absolute; inset: 0 -2px; }
+  > a:first-child::before { left: -18px; }
+  > a:last-child::before { right: -18px; }
+  > [aria-current="page"] { color: $ink; font-weight: 700; }
+  > [data-disabled] { opacity: .3; }
+}

@@ -30,7 +30,7 @@ it.each(areas)("%s 동네는 실사 표지와 장소, 숨은 명소, 게임 버�
   const rows = places.filter(p => p.area === area);
   expect(screen.getByRole("heading", { name: title(area), level: 1 })).toBeTruthy();
   expect(screen.getByText(`열린 곳 ${rows.filter(p => !p.game).length} / ${rows.length}`)).toBeTruthy();
-  expect(screen.getByRole("link", { name: "전체 보기" }).getAttribute("href")).toBe(href.districtPlaces(area));
+  expect(screen.getByRole("link", { name: /^유명한 곳 \d+$/ }).getAttribute("href")).toBe(href.districtPlaces(area));
   expect(screen.getByRole("link", { name: title(area) + " 게임하러 가기" }).getAttribute("href")).toBe(paths.gameList);
   for (const place of rows) {
     const card = container.querySelector(`[data-place="${place.id}"]`)!;

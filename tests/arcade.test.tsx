@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, act, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, act, within, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { createSeoulRoutes } from "../src/app/router";
@@ -7,6 +7,17 @@ import { href, paths } from "../src/shared/navigation/paths";
 
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
+
+// 목록은 10곳씩 나뉘므로 찾는 장소가 나올 때까지 페이지를 넘긴다.
+async function findListed(text: string | RegExp) {
+  await screen.findByRole("navigation", { name: "페이지" });
+  while (!screen.queryByText(text)) {
+    const page = screen.getByRole("link", { current: "page", name: /페이지$/ }).textContent;
+    fireEvent.click(screen.getByRole("link", { name: Number(page) + 1 + "페이지" }));
+    await waitFor(() => expect(screen.getByRole("link", { current: "page", name: /페이지$/ }).textContent).not.toBe(page));
+  }
+  return screen.getByText(text);
+}
 
 it("동네 게임 목록에서 실패 후 재도전해 나가면 목록을 거치지 않고 출발한 동네로 복귀한다", async () => {
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.district("namsan")] });
@@ -41,7 +52,7 @@ it("첫 게임의 성공을 카드와 목록에 반영하고 같은 장소의 �
   });
   render(<RouterProvider router={router} />);
   expect(screen.getByText("열린 곳 23 / 29")).toBeTruthy();
-  fireEvent.click(await screen.findByText(/나무 사이로/));
+  fireEvent.click(await findListed(/나무 사이로/));
   fireEvent.click(await screen.findByText("게임으로 열기"));
   expect(await screen.findByRole("img", { name: /별 1개를 받으면/ })).toBeTruthy();
   expect(screen.getByRole("img", { name: /별 3개를 받으면/ })).toBeTruthy();

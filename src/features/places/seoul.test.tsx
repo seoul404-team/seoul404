@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../shared/navigation/paths";
@@ -9,6 +9,17 @@ afterEach(() => {
   localStorage.clear();
   vi.resetModules();
 });
+
+// 목록은 10곳씩 나뉘므로 찾는 장소가 나올 때까지 페이지를 넘긴다.
+async function findListed(text: string | RegExp) {
+  await screen.findByRole("navigation", { name: "페이지" });
+  while (!screen.queryByText(text)) {
+    const page = screen.getByRole("link", { current: "page", name: /페이지$/ }).textContent;
+    fireEvent.click(screen.getByRole("link", { name: Number(page) + 1 + "페이지" }));
+    await waitFor(() => expect(screen.getByRole("link", { current: "page", name: /페이지$/ }).textContent).not.toBe(page));
+  }
+  return screen.getByText(text);
+}
 
 it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지도에 돌아갈 때 유지된다", async () => {
   const { placesRoutes } = await import("./routes");
@@ -22,7 +33,6 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
   expect(screen.getByText("망원시장")).toBeTruthy();
   expect(screen.queryByText("광장시장")).toBeNull();
   expect(screen.getByText("N서울타워")).toBeTruthy();
-  expect(screen.getByText("훈훈호떡")).toBeTruthy();
   expect(screen.getByRole("link", { name: "카페/바" })).toBeTruthy();
   const container = screen.getByText("망원시장").closest("[data-restore-scroll]")!;
   const action = screen.getByRole("link", { name: "지도에서 보기" });
@@ -31,7 +41,7 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
   fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
   await screen.findByRole("link", { name: "먹거리", current: true });
   expect(screen.queryByText("N서울타워")).toBeNull();
-  expect(screen.getByText("훈훈호떡")).toBeTruthy();
+  expect(await findListed("훈훈호떡")).toBeTruthy();
   fireEvent.click(screen.getByText("지도에서 보기"));
   await screen.findByText("지도");
   expect(router.state.location).toMatchObject({ search: "", state: { filter: "먹거리" } });
@@ -72,9 +82,9 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
     const input = screen.getByLabelText<HTMLInputElement>("장소 검색");
     fireEvent.change(input, { target: { value: "서울" } });
     fireEvent.submit(input.form!);
-    fireEvent.click(screen.getByRole("button", { name: "서울 전체 보기" }));
+    fireEvent.click(screen.getByRole("button", { name: "지도로 서울 전체 보기" }));
     // 지도가 서울 전체로 다 움직인 뒤에 이름이 바뀐다.
-    return screen.findByRole("link", { name: `서울 전체 · 열린 곳 117/${places.length}` }, { timeout: 10000 });
+    return screen.findByRole("link", { name: `서울 전체 보기 · 열린 곳 117/${places.length}` }, { timeout: 10000 });
   }
 
   render(<RouterProvider router={router} />);

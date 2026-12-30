@@ -35,6 +35,7 @@
 .section {
   margin-top:$space-section;
   h3 { margin:0 0 14px; color:#1c1c1e; @include title(18px, 25px); }
+  h3 a { display:inline-flex; align-items:center; gap:4px; min-height:44px; margin-block:-10px; color:inherit; > * { color:#6e6e73; } }
 }
 .strip {
   @include strip(10px);

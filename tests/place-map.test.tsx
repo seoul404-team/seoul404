@@ -46,7 +46,7 @@ it("예전 서울 지도와 동네 지도 주소는 발견 지도의 같은 지�
   cleanup();
   for (const area of areas) {
     const router = open(`/discover/districts/${area}/map`);
-    expect(await screen.findByLabelText(new RegExp(title(area) + " · 열린 곳"))).toBeTruthy();
+    expect(await screen.findByText(title(area) + " 코스 보기")).toBeTruthy();
     expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { mapArea: area } });
     router.dispose();
     cleanup();
@@ -96,7 +96,7 @@ it.each(["tower", "market", "mangwon-09", "coex", "seongsu-07", "euljiro-27"])(
       expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { focus: id } });
       expect(map().getByRole("button", { name: place.name }).getAttribute("aria-pressed")).toBe("true");
       fireEvent.click(card.getByRole("button", { name: "닫기" }));
-      expect(await screen.findByLabelText(new RegExp(title(place.area) + " · 열린 곳"))).toBeTruthy();
+      expect(await screen.findByText(title(place.area) + " 코스 보기")).toBeTruthy();
       expect(router.state.location.pathname).toBe(paths.discover);
       router.dispose();
       cleanup();
@@ -124,7 +124,8 @@ it("목록에서 연 장소 카드는 닫으면 목록으로 돌아가고 다른
   fireEvent.click(await screen.findByText("망원시장"));
   await screen.findByLabelText("장소 요약");
   expect(router.state.location.state.returns).toBe(true);
-  const other = map().getAllByRole("button", { pressed: false }).find(pin => places.some(p => p.name === pin.getAttribute("aria-label")))!;
+  // 여러 곳을 묶은 핀은 요약 대신 목록을 여므로 한 곳만 가리키는 핀을 고른다.
+  const other = map().getAllByRole("button", { pressed: false }).find(pin => !pin.hasAttribute("aria-haspopup") && places.some(p => p.name === pin.getAttribute("aria-label")))!;
   fireEvent.click(other);
   await waitFor(() => expect(router.state.location.state.returns).toBeUndefined());
   fireEvent.click(within(screen.getByLabelText("장소 요약")).getByRole("button", { name: "닫기" }));

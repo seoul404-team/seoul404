@@ -96,7 +96,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
         const places = current && selectedGroup ? selectedGroup : cluster;
         const grouped = !reveal && places.length > 1;
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
-          label={label} illustrated={illustrated} compact={!place.game && icon.width === 28} scale={place.game && !current ? icon.width / 40 : undefined} selected={current} reveal={reveal && current} locked={locked(place)}
+          label={label} illustrated={illustrated} compact={!place.game && icon.width === 28} scale={!current && (place.game || !illustrated) ? icon.width / 40 : undefined} selected={current} reveal={reveal && current} locked={locked(place)}
           count={places.length}
           groupHint={grouped ? fill("{} 목록", places.map(name).join(", ")) : undefined}
           inactive={reveal && !current} choose={() => choose(place, grouped ? places.map(p => p.id) : undefined)} />;
