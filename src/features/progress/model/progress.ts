@@ -64,7 +64,10 @@ export function viewChapter(state: State, chapter: number): State {
   return { ...state, viewedChapters: [...(state.viewedChapters ?? []), chapter] };
 }
 
-export function recordRun(state: State, game: Game, id: string, { feats = 0, ...result }: Outcome): State {
+const localDay = (date: Date) =>
+  [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+
+export function recordRun(state: State, game: Game, id: string, { feats = 0, ...result }: Outcome, now = new Date()): State {
   if (!gameByCode(game.code) || state.runs.some((r) => r.id === id)) return state;
   if (
     !Number.isInteger(result.stars) ||
@@ -97,5 +100,6 @@ export function recordRun(state: State, game: Game, id: string, { feats = 0, ...
     chapterClear: first && stamps.includes(chapter),
     complete: first && completed === games.length,
   };
-  return { ...updated, runs: [run, ...state.runs.slice(0, 49)] };
+  const stampDays = run.chapterClear ? { stampDays: { ...state.stampDays, [chapter]: localDay(now) } } : {};
+  return { ...updated, ...stampDays, runs: [run, ...state.runs.slice(0, 49)] };
 }

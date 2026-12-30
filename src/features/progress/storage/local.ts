@@ -100,6 +100,12 @@ function restore(raw: Partial<State>): State {
   }
   if (Object.keys(feats).length) state.feats = feats;
   else delete state.feats;
+  const days = chapters.flatMap((_, i) => {
+    const day: unknown = raw.stampDays?.[i + 1];
+    return typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? [[i + 1, day]] : [];
+  });
+  if (days.length) state.stampDays = Object.fromEntries(days);
+  else delete state.stampDays;
   state.runs = Array.isArray(raw.runs)
     ? raw.runs
         .filter(
@@ -123,7 +129,7 @@ function restore(raw: Partial<State>): State {
 }
 
 function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<State> {
-  const { best, plays, highs, feats, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
+  const { best, plays, highs, feats, stampDays, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
   return profile;
 }
 

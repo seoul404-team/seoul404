@@ -38,6 +38,8 @@ export type State = {
   plays: Record<string, number>;
   highs: Record<string, number>;
   feats?: Record<string, number>;
+  // 동네의 게임을 처음 다 깬 날(YYYY-MM-DD). 날짜를 남기기 전에 받은 스탬프에는 없다.
+  stampDays?: Record<string, string>;
   saved: string[];
   nickname: string;
   nicknameEdited?: boolean;

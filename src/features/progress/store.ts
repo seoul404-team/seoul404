@@ -11,7 +11,7 @@ let current = applySettings(committed, journals);
 // "자유 모드"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
 let overlay: Partial<State> | undefined;
 let shown = current;
-const progressKeys: (keyof State)[] = ["best", "plays", "highs", "feats", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
+const progressKeys: (keyof State)[] = ["best", "plays", "highs", "feats", "stampDays", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
 
