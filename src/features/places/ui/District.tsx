@@ -43,7 +43,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
       <div className={styles.scroll} data-restore-scroll="district" key={area}
         onScroll={event => { if (event.target === event.currentTarget) setScrolled(event.currentTarget.scrollTop > 240); }}>
         <header className={styles.hero}>
-          <PlacePhoto placeId={covers[area]} alt="" photoOnly />
+          <PlacePhoto placeId={covers[area]} alt="" />
           <div>
             <h1>{tr(title(area))}</h1>
             <p>{tr("열린 곳")} {countOpen(district)} / {district.length}</p>
@@ -51,7 +51,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
         </header>
         <div className={styles.panel}>
           {course && <Link className={styles.course} to={href.course(course.id)}>
-            {course.cover && <CardPhoto place={course.cover} className={styles.thumb} photoOnly />}
+            {course.cover && <CardPhoto place={course.cover} className={styles.thumb} />}
             <span><strong>{tr(course.name)}</strong><small>{fill("{}곳을 걸어서 돌아봐요", course.count)}</small></span>
             <LineIcon name="chevron-right" size={16} />
           </Link>}
@@ -61,7 +61,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
               <Link to={href.districtPlaces(area)}>{tr("전체 보기")}<LineIcon name="chevron-right" size={16} /></Link>
             </div>
             <HorizontalScroll className={styles.strip} data-restore-scroll="gallery">
-              {famous.map(p => <PlaceTile key={p.id} place={p} photoOnly />)}
+              {famous.map(p => <PlaceTile key={p.id} place={p} />)}
             </HorizontalScroll>
           </section>
           <section className={styles.secret}>
@@ -71,7 +71,7 @@ export function District({ area, course }: { area: string; course?: DistrictCour
               const closed = locked(p);
               return <Link key={p.id} className={styles.row} to={href.place(p.id)} state={closed ? { districtKey: key } : undefined}
                 data-place={p.id} data-locked={closed} {...previewIntent(p, closed)}>
-                {closed ? <span className={styles.silhouette}><Thumb place={p} locked /></span> : <CardPhoto place={p} className={styles.thumb} photoOnly />}
+                {closed ? <span className={styles.silhouette}><Thumb place={p} locked /></span> : <CardPhoto place={p} className={styles.thumb} />}
                 <span>
                   <strong>{closed ? lang === "ko" && hiddenTitles[p.id] || tr(p.hint) : tr(p.name)}</strong>
                   {closed && <small>{unlockText(unlock(p), p.game, p.minStars)}</small>}

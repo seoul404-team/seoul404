@@ -455,6 +455,27 @@ it("서울 지도에서 이동과 확대, 내 위치 복귀, 필터와 목록 �
   router.dispose();
 });
 
+it("추천과 필터 목록은 실사가 도착하기 전에도 사진 자리에 도트를 표시하지 않는다", async () => {
+  const photos = await import("../src/features/places/data/photos");
+  const request = vi.spyOn(photos, "getPlacePhoto").mockReturnValue(new Promise(() => {}));
+  const router = await visit(paths.discover, { mapArea: "namsan" });
+  try {
+    const sheet = screen.getByLabelText("추천 장소");
+    fireEvent.click(within(sheet).getByText("이런 곳 어때요?"));
+    await within(sheet).findByText("남산 하루 코스");
+    expect(request).toHaveBeenCalled();
+    expect(sheet.querySelector("h3 + div [data-image-kind='pixel']")).toBeNull();
+    expect(sheet.querySelector("a[href*='/courses/'] > span:first-child [data-image-kind='pixel']")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: /^먹거리 / }));
+    await waitFor(() => expect(sheet.querySelector(".sm-recommendation")).toBeTruthy());
+    expect(sheet.querySelector(".sm-recommendation [data-image-kind='pixel']")).toBeNull();
+  } finally {
+    request.mockRestore();
+    router.dispose();
+  }
+});
+
 it("남산의 추천과 저장 모양은 실제 개방 기록과 일치하고 테마 코스도 남산에 남는다", async () => {
   localStorage.setItem(key, JSON.stringify({ onboarded:true, best:{ "1-1":1 }, saved:["hanok"], savedIn:{ hanok:"food" } }));
   const router = await visit(paths.discover, { mapArea: "namsan" });

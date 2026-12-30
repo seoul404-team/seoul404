@@ -57,7 +57,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
         const cover = courseCover(card.id, area, isOpen);
         return <Link key={card.id} to={href.course(card.id)} state={{ area }}>
           <span className={styles.cover}>
-            {cover ? <CardPhoto pixel place={cover} className={styles.photo} /> : <Thumb place={stops[0]} locked />}
+            {cover ? <CardPhoto place={cover} className={styles.photo} /> : <Thumb place={stops[0]} locked />}
             <DistrictBadge area={stops[0].area} />
             <b>{fill("{}곳", stops.length)}</b>
           </span>
@@ -71,7 +71,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
       <h3>{fill(name, where)}</h3>
       <HorizontalScroll className={styles.strip} data-restore-scroll={name}>
         {list.map(p => <div key={p.id}>
-          <button type="button" onClick={() => choose(p)} {...previewIntent(p)}><CardPhoto pixel place={p} className={styles.photo} /><strong>{tr(p.name)}</strong></button>
+          <button type="button" onClick={() => choose(p)} {...previewIntent(p)}><CardPhoto place={p} className={styles.photo} /><strong>{tr(p.name)}</strong></button>
           <SaveButton place={p} className={styles.save} save={save} />
         </div>)}
       </HorizontalScroll>
