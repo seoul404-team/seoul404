@@ -381,8 +381,6 @@
       .querySelectorAll(".ppic")
       .forEach((e) => (e.style.backgroundImage = "url(" + POPO.url + ")"));
   }
-  if (IM.coco.complete) popoPaint();
-  else IM.coco.addEventListener("load", popoPaint);
   /* 게임 안 포포(모든 게임): 눈과 얼굴은 그대로, 바깥 모양만 반 칸 도트로 다듬은 그림(POPO.hd, 60x52 한 칸). cocoAt 마지막에 1을 넣으면 화면 픽셀에 딱 맞춰 그림(도트 배경 게임용)
    키를 CAT2로 하면 다듬은 도트 한 칸 = 배경 도트 한 칸. */
   const CAT2 = (48 * W) / 215;
@@ -2478,6 +2476,8 @@
     try {
       // A viewport change during startup can replace the CSS FontFace objects in srcdoc.
       await Promise.all(assets);
+      // WebKit은 load 직후 디코딩 전의 포포를 투명하게 그릴 수 있다.
+      popoPaint();
       do {
         await Promise.all(Array.from(document.fonts, face => face.load()));
       } while (Array.from(document.fonts).some(face => face.status !== "loaded"));
