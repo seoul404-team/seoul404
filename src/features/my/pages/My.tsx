@@ -26,20 +26,30 @@ const myArt = import.meta.glob<string>([
 export function My({ emergency = false }: { emergency?: boolean }) {
   const { state, update, stamps } = useGameStore();
   const t = myCopy(state.language);
+  // 여권을 연 스탬프의 동네 번호. "여권 보기"로 열면 0이고 도장을 찍지 않는다.
   const [pressed, setPressed] = useState<number>();
   const { saved } = useTravel({ refresh: state.saved.length > 0 });
   const savedCount = new Set(state.saved.filter(saved)).size;
   const landed = landing(state.trip?.start);
   const provider = (["Kakao", "Google", "Apple"] as const).find(name => name === state.linked);
-  const signedIn = provider && t.signedIn[provider];
-  const rows = [
-    ["phone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"],
-    ["bookmark", t.saved, paths.saved, t.count(savedCount)],
-    ["flag", t.country, paths.nationality, countryName(state.country, t.lang) || t.none],
-    ["globe", t.language, paths.language, state.language],
-    ["volume", t.sound, "sound"],
-    ["map-pin", t.skip, "location"],
-    ["star", t.recap, paths.recap],
+  // 긴급 연락처만 제목 없이 카드로 두고, 나머지는 묶음 제목으로 나눈다.
+  const groups = [
+    [["phone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"]],
+    [
+      ["bookmark", t.saved, paths.saved, t.count(savedCount)],
+      ["star", t.recap, paths.recap],
+    ],
+    [
+      ["user", t.account, paths.account, provider
+        ? <><img src={myArt[`/public/v8/profile/${provider}.svg`]} alt="" />{t.providers[provider]}</>
+        : t.guest],
+      ["flag", t.country, paths.nationality, countryName(state.country, t.lang) || t.none],
+      ["globe", t.language, paths.language, state.language],
+    ],
+    [
+      ["volume", t.sound, "sound"],
+      ["map-pin", t.skip, "location"],
+    ],
   ] as const;
   return (
     <>
@@ -47,14 +57,11 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <header>
           <h1>{t.my}</h1>
         </header>
-        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={[displayNickname(state), signedIn, t.profile, t.color].filter(Boolean).join(" · ")}>
+        <Link className="pr-pass" style={popoTheme(state.color)} to={paths.profile} aria-label={[displayNickname(state), t.profile, t.color].join(" · ")}>
           <Avatar color={state.color} background={state.background}>
             <EditIcon />
           </Avatar>
           <div>
-            {provider && <small className="pr-login">
-              <img src={myArt[`/public/v8/profile/${provider}.svg`]} alt="" />{signedIn}
-            </small>}
             <small>{landed ? `${t.landed} ${landed.date}` : t.setLanding}</small>
             <strong>{displayNickname(state)}</strong>
           </div>
@@ -63,9 +70,10 @@ export function My({ emergency = false }: { emergency?: boolean }) {
         <section className="pr-stamps">
           <header>
             <h2>{t.stamps}</h2>
-            <b>
-              {stamps.length} / {chapters.length}
-            </b>
+            <button type="button" aria-haspopup="dialog" onClick={() => setPressed(0)}>
+              {t.openPassport}
+              <LineIcon name="chevron-right" size={16} />
+            </button>
           </header>
           <div>
             {chapters.map((name, i) => {
@@ -82,7 +90,8 @@ export function My({ emergency = false }: { emergency?: boolean }) {
             })}
           </div>
         </section>
-        <section className="pr-options">
+        {groups.map((rows, index) => <section className="pr-options" key={rows[0][0]}>
+          {index > 0 && <h2>{t.groups[index - 1]}</h2>}
           {rows.map(([icon, title, to, info]) => {
             const label = (
               <>
@@ -100,13 +109,13 @@ export function My({ emergency = false }: { emergency?: boolean }) {
                 className={to === paths.emergency ? "pr-emergency-link" : undefined}>
                 {label}
                 <span>{info}</span>
-                {to !== paths.emergency && <LineIcon name="chevron-right" size={16} />}
+                <LineIcon name="chevron-right" size={16} />
               </Link>
             );
           })}
-        </section>
+        </section>)}
       </div>
-      {pressed && <Suspense><PassportSheet chapter={pressed} close={() => setPressed(undefined)} /></Suspense>}
+      {pressed !== undefined && <Suspense><PassportSheet chapter={pressed} close={() => setPressed(undefined)} /></Suspense>}
       {emergency && <Emergency />}
     </>
   );
