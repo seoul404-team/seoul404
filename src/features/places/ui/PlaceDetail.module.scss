@@ -16,20 +16,10 @@
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
-// 화면 크기와 상관없이 첫 화면의 절반은 사진이다.
-.photo {
-  position: relative;
-  display: block;
-  width: 100%;
+// 화면 크기와 상관없이 첫 화면의 절반은 지도다.
+.map {
   height: 50cqh;
-  background: $paper;
-  > * {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  > * { width: 100%; height: 100%; }
 }
 .body {
   position: relative;
@@ -63,12 +53,23 @@
   }
 }
 .lead { margin-top: 4px; font-size: 16px; line-height: 24px; color: $gray; }
-// 다른 사진은 화면 양 끝까지 이어서 넘긴다.
+// 사진은 화면 양 끝까지 이어서 넘긴다.
 .photos {
+  display: flex;
+  gap: 8px;
   margin: 16px (-$space-side) 0;
-  &:not(:has(img, span)) { display: none; }
-  > * { margin: 0; padding-inline: $space-side; }
-  > * > * { width: 152px; }
+  padding-inline: $space-side;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &:not(:has(img, span)), > button:empty { display: none; }
+  > * {
+    flex: none;
+    width: 152px;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
 }
 .tip {
   display: flex;

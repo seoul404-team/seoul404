@@ -26,7 +26,7 @@ export function MapActions({ place }: { place: Place }) {
   const navigate = useNavigate();
   // 지도에서 연 장소라면 보던 구도로, 아니라면 이 장소를 중심으로 발견 지도를 연다.
   const resumeKey = typeof state?.fromMapKey === "string" ? state.fromMapKey : undefined;
-  const mapState = { ...mapFocus(place), filter: state?.filter, group: state?.group,
+  const mapState = { ...mapFocus(place), filter: state?.filter, group: state?.group, savedAreas: state?.savedAreas,
     ...(resumeKey && { mapArea: state?.mapArea, mapResumeKey: resumeKey }) };
   if (locked(place))
     return (

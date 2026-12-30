@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
+import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { PlaceMap } from "../../discover";
 import { guides } from "../../discover/data/guides";
 import { guideCopy } from "../../discover/data/guideCopy";
 import { useGameStore } from "../../progress";
@@ -15,9 +17,9 @@ import { PhotoViewer } from "./PhotoViewer";
 import { PlacePhoto } from "./PlacePhoto";
 import styles from "./PlaceDetail.module.scss";
 
-// 큰 사진 → 이름 → 다른 사진 → 정보 → 포포의 팁 순서로 읽는다.
+// 위치 지도 → 이름 → 사진 → 정보 → 포포의 팁 순서로 읽는다.
 export function PlaceDetail({ place, children }: { place: Place; children?: ReactNode }) {
-  const { tr, lang, hoursText, back: backText } = useDiscoveryCopy();
+  const { tr, fill, lang, hoursText, back: backText } = useDiscoveryCopy();
   const { directions, price, tip } = usePlaceProse(place);
   const { state } = useGameStore();
   const { back } = useTravel();
@@ -32,13 +34,16 @@ export function PlaceDetail({ place, children }: { place: Place; children?: Reac
   return (
     <article lang={lang} className={styles.page} data-place-detail>
       <div className={styles.scroll}>
-        <button type="button" className={styles.photo} aria-haspopup="dialog" aria-label={tr("사진 크게 보기")} onClick={() => setPhoto(0)}>
-          <PlacePhoto placeId={place.id} width={430} height={466} alt="" />
-        </button>
+        <div className={styles.map}><PlaceMap key={place.id} place={place} overlap={24} /></div>
         <div className={styles.body}>
           <h1>{tr(place.name)}</h1>
           {place.summary && <p className={styles.lead}>{tr(place.summary)}</p>}
-          <div className={styles.photos}><GalleryImages place={place} open={setPhoto} /></div>
+          <HorizontalScroll className={styles.photos} role="region" aria-label={tr("장소 사진")}>
+            <button type="button" aria-haspopup="dialog" aria-label={tr("사진 크게 보기")} onClick={() => setPhoto(0)}>
+              <PlacePhoto placeId={place.id} alt={fill("{} 사진", tr(place.name))} draggable={false} />
+            </button>
+            <GalleryImages place={place} inline open={setPhoto} />
+          </HorizontalScroll>
           <dl>
             {facts.map(([label, value]) => value ? (
               <div key={label}>

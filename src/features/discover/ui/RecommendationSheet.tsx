@@ -79,10 +79,12 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
         <span>{picks && <DistrictBadge area={area} />}<span>{heading}</span></span>
       </button>
       {course ? <button type="button" className="sm-area-count" onClick={course.close}>{tr("코스 닫기")}</button> :
-        all && <Link className="sm-area-count" to={area ? href.district(area) : paths.placeList} state={{ filter }}
-          aria-label={`${tr(area ? title(area) : "서울 전체")} · ${tr("열린 곳")} ${countOpen(items)}/${items.length}`}>
-          {fill("{}곳", `${countOpen(items)}/${items.length}`)}<LineIcon name="chevron-right" size={16} />
-        </Link>}
+        all && (area ? <Link className="sm-area-count" to={href.district(area)} state={{ filter }}>
+          {fill("{} 코스 보기", tr(title(area)))}<LineIcon name="chevron-right" size={16} />
+        </Link> : <Link className="sm-area-count" to={paths.placeList} state={{ filter }}
+          aria-label={`${fill("{} 전체 보기", tr("서울"))} · ${tr("열린 곳")} ${countOpen(items)}/${items.length}`}>
+          {fill("{} 전체 보기", tr("서울"))}<LineIcon name="chevron-right" size={16} />
+        </Link>)}
       {(expanded || showContent || dragging) && (
         <div key={contentKey} ref={list} className="sm-content" inert={!expanded} data-restore-scroll="recommendations"
           onScroll={() => {

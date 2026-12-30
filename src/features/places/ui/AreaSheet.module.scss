@@ -1,0 +1,43 @@
+@use "../../../shared/styles/tokens" as *;
+
+// 가이드의 추천 지역 선택 시트(.tv-area-options)와 같은 모양이다.
+.sheet {
+  h2 {
+    line-height: 25px;
+    font-weight: 600;
+    &:lang(ko) { font-family: var(--font-title); letter-spacing: var(--tracking-title); }
+  }
+  p { margin: 4px 0 0; }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    > span:not([aria-hidden]) { flex: 1; min-width: 0; }
+  }
+  // 눌리는 범위는 줄 전체다. 기본 체크 상자는 보이지 않게 두고 바탕과 체크 표시로 대신한다.
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  i { width: 24px; height: 24px; }
+  label:has(input:checked) {
+    color: var(--popo-ink);
+    background: color-mix(in srgb, var(--popo-accent) 10%, white);
+    font-weight: 700;
+  }
+  label:has(input:focus-visible) { outline: 2px solid $ink; outline-offset: -2px; }
+  :global(.v-btn) { margin-top: $space-side; }
+}
+.list { display: grid; gap: $space-card; margin-top: $space-inner; }

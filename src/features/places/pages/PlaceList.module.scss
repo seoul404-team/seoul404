@@ -12,7 +12,15 @@
     h1 { position: static; transform: none; margin-right: auto; font-weight: 600; }
     > div { color: $gray; font-weight: 400; }
   }
-  :global(.tv-filters) { margin: 16px 0 0; > * { border: 0; background: $paper; padding: 0 16px; } > [aria-current="true"] { background: $ink; } }
+  :global(.tv-filters) {
+    // 동네 버튼의 그림자가 잘리지 않게 위아래로 넓히고, 버튼 위치는 그대로 둔다.
+    margin: 8px 0 -12px;
+    padding-block: 8px 12px;
+    > * { border: 0; background: $paper; padding: 0 16px; }
+    > [aria-current="true"] { background: $ink; }
+    // 흰 배경에서는 지도 위 카테고리 버튼과 같은 흰색과 그림자를 쓴다.
+    > button:not([data-active="true"]) { background: white !important; box-shadow: 0 2px 10px #0000001a; }
+  }
 }
 .head { padding-bottom: 16px; }
 .content {

@@ -55,6 +55,8 @@ $line: #d1d1d4;
     small { color: $gray; font: 500 15px var(--font-body); }
   }
   .tv-picks + h2 { margin-top: 32px; }
+  // 페이지 제목의 위 여백이 시트 제목에는 붙지 않게 한다.
+  .rm-dialog h2 { margin-top: 0; }
   .tv-help {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -181,8 +183,8 @@ $line: #d1d1d4;
 
 .tv-area-options {
   display: grid;
-  gap: 6px;
-  margin-top: 18px;
+  gap: $space-card;
+  margin-top: $space-inner;
   button {
     display: flex;
     align-items: center;

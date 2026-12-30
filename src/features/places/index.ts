@@ -1,6 +1,8 @@
 export { areas, filters, placeArtSrc, places, usePlaces, type Place } from "./data/catalog";
 export { useTravel } from "./hooks/useTravel";
 export { title, byId, filterPlaces, mapFocus, findPlace, unlock, requiredStars, gameSecrets } from "./model/place";
+export { AreaButton } from "./ui/AreaButton";
+export { AreaSheet } from "./ui/AreaSheet";
 export { District } from "./ui/District";
 export { Thumb } from "./ui/Thumb";
 export { CardPhoto, PlaceGrid } from "./ui/PlaceTile";

@@ -28,10 +28,11 @@ const bounds = {
   "chevrons-right": frame,
 } as const;
 
-// 크기는 24와 16이고, 마이 목록만 20이다. 줄이면 선이 얇아지므로 20과 16은 같은 굵기(1.5)로 따로 그린 "-20", "-16" 그림을 쓴다.
+// 크기는 24와 16이고, 마이 목록만 20, 페이지 번호 양쪽 화살표만 12다. 줄이면 선이 얇아지므로 20, 16, 12는 같은 굵기(1.5)로 따로 그린 "-20", "-16", "-12" 그림을 쓴다.
 type Medium = "bookmark" | "flag" | "globe" | "volume" | "map-pin" | "star" | "user";
 type Small = "chevron-right" | "chevron-down" | "play" | "map-pin" | "locate-fixed" | "lock" | "close" | "rotate" | "external";
-type Props = { name: keyof typeof bounds; size?: 24 } | { name: Medium; size: 20 } | { name: Small; size: 16 };
+type Tiny = "chevron-left" | "chevron-right";
+type Props = { name: keyof typeof bounds; size?: 24 } | { name: Medium; size: 20 } | { name: Small; size: 16 } | { name: Tiny; size: 12 };
 
 export function LineIcon({ name, size = 24 }: Props) {
   const [width, height] = size !== 24 ? [size, size] : bounds[name as keyof typeof bounds];
