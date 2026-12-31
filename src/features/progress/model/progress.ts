@@ -32,8 +32,18 @@ export const everythingOpen = (): Partial<State> => ({
   viewedChapters: chapters.slice(1).map((_, i) => i + 1),
 });
 
-// 휴대폰에는 "자유 모드" 버튼을 둘 자리가 없어 처음부터 모두 연다. 버튼과 달리 기록은 그대로 두고 여는 조건만 푼다.
-export const opensEverything = () => !!globalThis.matchMedia?.("(pointer: coarse)").matches;
+// 설치 앱과 모바일 브라우저는 마우스를 연결해도 열린다. 실제 획득 기록은 바꾸지 않는다.
+export function opensEverything() {
+  const device = globalThis.navigator as (Navigator & {
+    standalone?: boolean;
+    userAgentData?: { mobile?: boolean };
+  }) | undefined;
+  return !!globalThis.matchMedia?.("(pointer: coarse)").matches ||
+    !!globalThis.matchMedia?.("(display-mode: standalone)").matches ||
+    device?.standalone === true || device?.userAgentData?.mobile === true ||
+    /Android|iPhone|iPod|iPad/i.test(device?.userAgent ?? "") ||
+    (device?.platform === "MacIntel" && device.maxTouchPoints > 1);
+}
 
 // cleared·stars·stamps는 실제 기록이고, opened·canPlay·openChapter는 지금 열려 있는지다.
 export function progress(state: State, unlocked = false) {
