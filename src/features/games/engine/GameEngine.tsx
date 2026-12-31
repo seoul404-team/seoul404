@@ -1,3 +1,4 @@
+import { LoadingTip } from "../ui/LoadingTip";
 import { KeyboardGuide, validControls, type Controls } from "./KeyboardGuide";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { reloadScreen } from "../../../shared/navigation/recovery";
@@ -216,13 +217,7 @@ function Stage({
       />}
       {/* 게임이 다 그려질 때까지 빈 틀을 가린다. 흰 로딩 화면은 오래 걸릴 때만 나온다. */}
       <div className="ga-wait" data-done={ready || undefined}>
-        {!ready && !hold && (
-          <div role="status" lang={lang} className="ga-loading" data-node-id="3188:14254">
-            <img src="/v8/confirmed/loading-popo.webp" alt="" />
-            <strong>{t("didYouKnow")}</strong>
-            <p>{t("cardTip")}</p>
-          </div>
-        )}
+        {!ready && !hold && <LoadingTip language={initial.language} />}
       </div>
       {controls && !hold && <KeyboardGuide {...controls} language={initial.language} />}
     </div>

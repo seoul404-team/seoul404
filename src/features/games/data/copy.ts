@@ -64,7 +64,6 @@ const text = {
   failed: ["게임을 불러오지 못했어요.", "Couldn’t load the game.", "ゲームを読み込めませんでした。", "无法加载游戏。"],
   toMap: ["탐사 맵으로", "To the exploration map", "探査マップへ", "前往探索地图"],
   didYouKnow: ["알고 있었냥?", "Did you know, meow?", "知ってたかニャ？", "你知道吗喵？"],
-  cardTip: ["편의점에서 교통카드를 충전할 수 있어", "You can top up a transit card at convenience stores", "交通カードはコンビニでチャージできるよ", "在便利店可以给交通卡充值"],
   // PC 키보드 안내
   keys: ["키보드 안내", "Keyboard guide", "キーボード操作", "键盘说明"],
   keysTitle: ["키보드로 해요", "Play with your keyboard", "キーボードで遊ぼう", "用键盘玩"],
