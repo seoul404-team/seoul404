@@ -1362,6 +1362,7 @@
     H = H0;
     /* 캔버스 실제 픽셀로 계산: 소수점 때문에 맨 아래 한 줄이 안 그려져 전 화면이 비치던 것 막기 */ VH =
       Math.max(H0, ((cv.height - lift + 1) * W) / cv.width);
+    G.layout?.();
     if (mode === "ready" && $("tut").hidden && $("coach").hidden && $("over").hidden) start();
     draw();
   }
@@ -1728,6 +1729,7 @@
     G._K = keyMap(g);
     const pad = $("pad");
     pad.className = LAY + (g.dot ? " dot" : "");
+    pad.dataset.stage = options.code;
     pad.replaceChildren(
       ...(g.swipe ? [] : g.pad || []).map((p, i) => {
         const b = document.createElement("button"),
@@ -1745,6 +1747,10 @@
         }
         if (p.a) b.setAttribute("aria-label", tr(p.a));
         if (LAY === "pick") b.dataset.k = /^[OX]$/.test(t) ? t : i + 1;
+        if (p.art) {
+          b.setAttribute("aria-label", tr(p.a || p.t));
+          b.replaceChildren($(p.art).content.cloneNode(true));
+        }
         b.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           e.stopPropagation();
