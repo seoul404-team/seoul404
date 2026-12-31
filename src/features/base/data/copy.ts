@@ -57,7 +57,6 @@ const text = {
   redo: ["다시 실행","Redo","やり直す","重做"],
   placedOnly: ["배치됨","Placed","配置中","已放置"],
   kind: ["종류","Type","種類","种类"],
-  owned: ["보유만","Owned","所持のみ","已拥有"],
   more: ["소품/창밖/진열장/소재/시간/의상/창틀","Decor/View/Shelves/Finish/Time/Clothes/Frame","雑貨/景色/棚/素材/時間/衣装/窓枠","摆件/窗景/展柜/材质/时间/服装/窗框"],
   details: ["소품을 드래그해 원하는 곳에 놓으세요/창밖 풍경을 골라 보세요/진열장 위치와 소재를 골라 보세요/진열장 소재/서울 시각/의상/창틀을 골라 보세요","Drag to place/Choose the view/Choose shelves/Finish/Seoul time/Clothes/Choose a frame","ドラッグして配置/窓の景色/棚を選択/素材/ソウル時間/衣装/窓枠","拖放物品/选择窗景/展柜位置和材质/材质/首尔时间/服装/窗框"],
   closet: ["포포 옷장","Wardrobe","ポポの服","波波衣橱"],
