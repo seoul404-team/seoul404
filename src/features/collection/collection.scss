@@ -68,8 +68,7 @@
   border-radius: 22px;
   background: $paper;
   padding: 4px;
-  margin-bottom: 24px;
-  &:has(button:first-child[aria-pressed="true"]) { margin-bottom: 16px; }
+  margin-bottom: 16px;
   // 흰 버튼 하나가 고른 탭으로 미끄러진다.
   &::before {
     content: "";

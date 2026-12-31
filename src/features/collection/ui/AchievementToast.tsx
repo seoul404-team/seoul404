@@ -3,7 +3,7 @@ import { playSound, wakeSound } from "../../../shared/audio/sound";
 import { useGameStore } from "../../progress";
 import { bookCopy } from "../data/copy";
 import { takeAwards } from "../model/notifications";
-import { AchievementSheet, Badge } from "./Achievements";
+import { Badge } from "./Achievements";
 import styles from "./Achievements.module.scss";
 
 export function AchievementToast({ runId }: { runId: string }) {
@@ -11,7 +11,6 @@ export function AchievementToast({ runId }: { runId: string }) {
   const { t } = bookCopy(state.language);
   const batch = useRef<ReturnType<typeof takeAwards>>(undefined);
   const [awards, setAwards] = useState<ReturnType<typeof takeAwards>>();
-  const [detail, setDetail] = useState(false);
   const chime = useEffectEvent(() => {
     if (!state.sound) return;
     const audio = wakeSound();
@@ -38,24 +37,23 @@ export function AchievementToast({ runId }: { runId: string }) {
   }, [runId]);
 
   useEffect(() => {
-    if (!awards || detail) return;
+    if (!awards) return;
     const timer = window.setTimeout(() => setAwards(undefined), 3000);
     return () => window.clearTimeout(timer);
-  }, [awards, detail]);
+  }, [awards]);
 
   const award = awards?.[0];
-  if (award && detail) return <AchievementSheet award={award} close={() => setAwards(undefined)} />;
   return (
     <div role="status" aria-live="polite">
       {awards && award && (
-        <button type="button" className={styles.toast} aria-haspopup="dialog" onClick={() => setDetail(true)}>
+        <div className={styles.toast}>
           <Badge award={award} />
           <span>
             <strong>{t("unlockedAward")}</strong>
             <b>{award.title}</b>
           </span>
           {awards.length > 1 && <small>{t("moreAwards", String(awards.length - 1))}</small>}
-        </button>
+        </div>
       )}
     </div>
   );

@@ -1,5 +1,4 @@
 import { bookCopy } from "../data/copy";
-import type { lines } from "../data/achievementLines";
 import { chapters, games, type GameCode } from "../../games";
 import type { State } from "../../progress";
 
@@ -7,7 +6,12 @@ export const categories = ["exploring", "starGoals", "gameGoals", "totals"] as c
 export type Category = typeof categories[number];
 
 export type Achievement = {
-  id: keyof typeof lines;
+  id:
+    | "first" | "ten" | "hotteok" | "ramen" | "drone" | "walk" | "tour"
+    | "namsan" | "mangwon" | "gangnam" | "seongsu" | "euljiro" | "seoul" | "landing"
+    | "regular" | "week" | "earthling" | "sky" | "crispy" | "chef" | "tower"
+    | "train" | "rider" | "honor" | "line" | "steps" | "wish" | "burn"
+    | "crack" | "alien" | "lives" | "constellation" | "citizen";
   value: number;
   target: number;
   goal: string;

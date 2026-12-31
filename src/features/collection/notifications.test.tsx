@@ -17,6 +17,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   setOpenAll(false);
 });
@@ -27,7 +28,7 @@ function result(id: string) {
   </Routes></MemoryRouter>);
 }
 
-it("동시 달성 토스트는 한 번만 뜨고 상세를 본 업적만 NEW가 사라진다", () => {
+it("동시 달성 토스트는 한 번만 뜨고 도감에 2초 이상 보인 업적만 NEW가 사라진다", () => {
   vi.useFakeTimers();
   const score = { stars: 3, score: 700, unit: "m" };
   expect(finish(games[0], "first", score, notifyAchievements)).toBe(true);
@@ -38,19 +39,42 @@ it("동시 달성 토스트는 한 번만 뜨고 상세를 본 업적만 NEW가 
   advance(1);
   expect(screen.getByText("외 1개")).toBeTruthy();
   fireEvent.click(screen.getByText("업적 달성!"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("업적 달성!").closest("button")).toBeNull();
   advance(3500);
-  expect(screen.getByRole("dialog", { name: "첫 별 세 개" })).toBeTruthy();
+  expect(screen.queryByText("업적 달성!")).toBeNull();
   page.unmount();
   const revisit = result("first");
   advance(1200);
   expect(screen.queryByText("업적 달성!")).toBeNull();
   revisit.unmount();
+  const visibility = new Map<Element, (ratio: number) => void>();
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(private callback: IntersectionObserverCallback) {}
+    observe(item: Element) {
+      visibility.set(item, ratio => this.callback([{ intersectionRatio: ratio } as IntersectionObserverEntry], this as unknown as IntersectionObserver));
+    }
+    disconnect() {}
+  });
   render(<MemoryRouter><Collection /></MemoryRouter>);
   fireEvent.click(screen.getByRole("button", { name: "업적 NEW" }));
+  const first = screen.getByLabelText("첫 별 세 개 달성 NEW");
+  expect(first.querySelector("button, a")).toBeNull();
+  fireEvent.click(first);
+  visibility.get(first)!(1);
+  advance(1000);
+  visibility.get(first)!(0);
+  advance(2000);
+  expect(screen.getByLabelText("첫 별 세 개 달성 NEW")).toBeTruthy();
+  visibility.get(first)!(1);
+  advance(2000);
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.getByLabelText("첫 별 세 개 달성")).toBeTruthy();
+  expect(screen.getByText("업적").hasAttribute("data-new")).toBe(true);
   const fresh = screen.getByLabelText("지구 적응기 달성 NEW");
   expect(within(fresh).getByText("지구 적응기")).toBeTruthy();
-  fireEvent.click(fresh);
+  visibility.get(fresh)!(0.5);
+  advance(2000);
   expect(screen.getByText("업적").hasAttribute("data-new")).toBe(false);
   expect(screen.getByLabelText("지구 적응기 달성")).toBeTruthy();
   act(() => { expect(finish(games[0], "replay", score, notifyAchievements)).toBe(true); });
