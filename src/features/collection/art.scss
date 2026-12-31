@@ -75,6 +75,8 @@
     width: min(58px, 55%);
     height: auto;
     filter: none;
+    // 장소 실루엣은 파일에 여백이 있어 물건보다 크게 그린다.
+    &.rm-place { width: min(70px, 67%); }
   }
   &[data-locked="true"] img.rm-shape {
     max-width: 50px;

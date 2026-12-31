@@ -36,7 +36,7 @@ export function Art({
   if (locked && dest?.lockedThumb) {
     return (
       <span className="rm-art" data-locked="true">
-        <img className="rm-shadow" src={dest.lockedThumb} alt="" />
+        <img className="rm-shadow rm-place" src={dest.lockedThumb} alt="" />
       </span>
     );
   }

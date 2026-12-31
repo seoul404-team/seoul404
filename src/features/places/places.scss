@@ -16,7 +16,8 @@ $line: #d1d1d4;
     background: $paper;
     filter: none;
     opacity: 1;
-    padding: 13.25%;
+    // 실루엣 파일에 여백이 있어 바깥 여백은 작게 둔다.
+    padding: 5.5%;
   }
 }
 .tv-course,
@@ -153,7 +154,7 @@ $line: #d1d1d4;
     width: 96px;
     height: 96px;
     border-radius: 20px;
-    padding: 12.72px;
+    padding: 5px;
     margin: 0 auto 20px;
   }
   h1 { line-height: 24px; }
