@@ -105,12 +105,14 @@ export function Result() {
     >
       {preview && <img className={styles.background} src={preview} alt="" />}
       <header className={styles.header}>
-        <Link {...exitProps}
-          aria-label={editing ? t("backToRoom") : discoveryOrigin ? t("backToDiscover") : t("toMap")}>
-          <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">
-            <path d="M16.5 4.5 8 13l8.5 8.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </svg>
-        </Link>
+        {win && (
+          <Link {...exitProps}
+            aria-label={editing ? t("backToRoom") : discoveryOrigin ? t("backToDiscover") : t("toMap")}>
+            <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true">
+              <path d="M16.5 4.5 8 13l8.5 8.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </svg>
+          </Link>
+        )}
         {!preview && <h1>{title(game)}</h1>}
       </header>
       {win && <Unlock total={run.total} delta={run.delta} />}
