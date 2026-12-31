@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { verifyPhoto } from "../netlify/media/release.mjs";
 import { addPhotoLimits } from "./place-photo-limits.mjs";
+import { selectStaticPhotos, sourceKey } from "./static-photo-selection.mjs";
+import { guest, tagOf } from "../netlify/media/publish.mjs";
 
 const requireOptimized = process.argv.includes("--optimized");
 const origin = "https://seoul404.arcademy.workers.dev";
@@ -40,17 +42,18 @@ async function inspect(items, check) {
 }
 
 const { data: rows, count } = await client.from("place_images")
-  .select("place_id,object_path", { count: "exact" }).throwOnError();
+  .select("place_id,object_path,sort_order", { count: "exact" }).throwOnError();
 if (rows.length !== count) throw Error("사진 등록 목록의 일부만 수신했습니다.");
 const paths = new Map(rows.filter(row => row.object_path === row.place_id + ".webp").map(row => [row.place_id, row.object_path]));
 const catalog = new Map(places.map(p => [p.id, p]));
-const tags = new Map();
-for (let offset = 0; ; offset += 100) {
-  const { data, error } = await storage.list("", { limit: 100, offset, sortBy: { column: "name", order: "asc" } });
-  if (error || !data) throw Error("게스트 Storage 목록 읽기 실패");
-  for (const file of data) tags.set(file.name, file.metadata?.eTag?.replace(/^"|"$/g, ""));
-  if (data.length < 100) break;
-}
+const listing = await guest("/storage/v1/object/list-v2/place-images", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ limit: 1000, with_delimiter: false }),
+});
+if (!listing.ok) throw Error("게스트 Storage 목록 읽기 실패");
+const { objects, hasNext } = await listing.json();
+const tags = new Map(objects.map(file => [file.name, tagOf(file.metadata.eTag)]));
+if (hasNext || tags.size !== count) throw Error("Storage와 등록 목록 불일치");
 for (const id of paths.keys()) if (!catalog.has(id)) failures.push(id + " — 앱 카탈로그에 없음");
 let decoded = 0;
 await inspect(catalog, async id => {
@@ -67,17 +70,25 @@ await inspect(catalog, async id => {
 const extraRows = rows.filter(row => row.object_path !== row.place_id + ".webp");
 await inspect(new Map(extraRows.map(row => [row.object_path, row.place_id])), async (path, id) => {
   if (!catalog.has(id) || !path.startsWith(id + "/")) throw Error("추가 사진 장소 연결 오류");
-  const { data, error } = await storage.download(path);
+  const tag = tags.get(path);
+  if (!tag) throw Error("Storage 버전 누락");
+  const { data, error } = await storage.download(path, { cacheNonce: tag });
   if (error || !data) throw Error("추가 사진 읽기 실패");
   await decode(Buffer.from(await data.arrayBuffer()), requireOptimized ? 640 : undefined);
   decoded++;
 });
 
 const manifest = JSON.parse(readFileSync(".static/manifest.json", "utf8"));
+const selection = selectStaticPhotos(rows);
 const files = new Map();
 for (const [id, place] of catalog) {
   const photo = manifest.photos[id];
-  if (!photo || photo.gallery.length !== extraRows.filter(row => row.place_id === id).length) {
+  const { cover, gallery } = selection.get(id);
+  const source = (path, promoted = false) => manifest.sources[sourceKey(path, tags.get(path), promoted)];
+  const [hero, sheet = hero] = source(cover.object_path, cover.sort_order > 0) ?? [];
+  if (!photo || !hero || photo.hero !== hero || photo.sheet !== sheet ||
+    photo.gallery.length !== gallery.length ||
+    gallery.some((row, index) => photo.gallery[index] !== source(row.object_path)?.[0])) {
     failures.push(id + " — 정적 사진 목록 불일치");
     continue;
   }
