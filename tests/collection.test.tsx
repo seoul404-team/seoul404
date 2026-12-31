@@ -20,6 +20,8 @@ it("게임은 장소와 물건을, 장소가 없는 막차 잡기는 물건만 �
   expect(collected(() => true)).toBe(cardCount);
   for (const g of games.filter((g) => g.place))
     expect(findPlace(g)?.name).toBe(g.place);
+  // 받은 카드는 그 게임으로 열리는 숨은 명소다. 5-3만 여는 곳이 없어 유명한 곳을 준다.
+  for (const g of games.filter((g) => g.place && g.code !== "5-3")) expect(findPlace(g)?.game).toBe(g.code);
   for (const g of games.filter((g) => !g.place)) expect(findPlace(g)).toBeUndefined();
 });
 
@@ -34,7 +36,7 @@ it("획득한 도감 카드만 이름이 보이고, 꾸미기에서 저장한 �
   );
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.collection] });
   render(<RouterProvider router={router} />);
-  expect(await screen.findByText("훈훈호떡")).toBeDefined();
+  expect(await screen.findByText("알맹상점 망원점")).toBeDefined();
   expect(screen.queryByText("드론")).toBeNull();
   expect(router.state.location.search).toBe("");
   fireEvent.click(screen.getByText("호떡 쿠션"));

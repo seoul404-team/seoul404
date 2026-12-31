@@ -12,12 +12,10 @@ export function CardArt({ card, locked = false, small = false }: { card: Card; l
       </span>
     );
   }
-  if (!locked && game.code === "2-1") {
+  if (!locked && !place && game.code === "2-1") {
     return (
       <span className="rm-art">
-        {place
-          ? <img className="rm-street" src="/v8/travel/street.webp" alt="" />
-          : <img className="rm-cushion" src="/v8/confirmed/achievement-hotteok.webp" alt="" />}
+        <img className="rm-cushion" src="/v8/confirmed/achievement-hotteok.webp" alt="" />
       </span>
     );
   }

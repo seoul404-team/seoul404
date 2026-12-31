@@ -12,23 +12,24 @@ export const mapFocus = (place: Place) => ({ mapArea: place.area, area: place.ar
 
 export const asset = (id: string) => "/v8/travel/" + id + ".webp";
 
-// 게임 보상 카드와 1:1 연결. 막차 잡기(3-3)는 장소 카드가 없다. 새로 배정된 숨은 명소는 같은 게임을 깨면 함께 열린다.
+// 게임 보상 카드와 1:1 연결. 카드는 그 게임을 깨면 열리는 숨은 명소다.
+// 막차 잡기(3-3)는 장소 카드가 없고, 야장 먹방(5-3)은 여는 숨은 명소가 없어 유명한 곳을 준다.
 const rewardIds: Record<Exclude<GameCode, "3-3">, string> = {
   "1-1": "jamdubong",
   "1-2": "dasan",
   "1-3": "jinsoa",
-  "2-1": "hotteok",
+  "2-1": "mangwon-24",
   "2-2": "riverside",
   "2-3": "night",
-  "3-1": "coex",
-  "3-2": "starfield",
-  "4-1": "forest",
-  "4-2": "yeonmu",
+  "3-1": "gangnam-24",
+  "3-2": "gangnam-25",
+  "4-1": "seongsu-26",
+  "4-2": "seongsu-31",
   "4-3": "popup",
-  "5-1": "stair",
+  "5-1": "cliff",
   "5-2": "euljiro-34",
   "5-3": "euljiro-03",
-  "5-4": "euljiro-02",
+  "5-4": "euljiro-28",
 };
 
 // 유명한 곳은 초기 개방, 숨은 명소는 명시된 게임 성공 후 개방한다.

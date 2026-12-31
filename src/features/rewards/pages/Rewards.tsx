@@ -32,10 +32,10 @@ export function Rewards() {
   const item = local(game.item);
   const place = findPlace(game);
   const placeName = place && tr(place.name);
-  // 카드에 그려진 유명한 곳은 이미 열려 있을 수 있다. 배너는 이 게임으로 열린 장소를 안내한다.
+  // 배너는 받은 장소 카드와 같은 곳을 안내한다. 그곳이 아직 잠겨 있으면 이 게임으로 열린 다른 곳을 안내한다.
   const rewards = gameSecrets(game.code);
   const earned = rewards.filter(p => requiredStars(p) <= run.stars);
-  const unlocked = earned.find(p => p.id === target?.secretPin && hasHiddenMapPoint(p.id)) ?? earned[0];
+  const unlocked = earned.find(p => p.id === target?.secretPin && hasHiddenMapPoint(p.id)) ?? earned.find(p => p.id === place?.id) ?? earned[0];
   const showOnMap = !!unlocked && hasHiddenMapPoint(unlocked.id);
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;

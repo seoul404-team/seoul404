@@ -114,12 +114,6 @@
     height: 104px;
     border-radius: 16px;
     img.rm-shadow { width: 62px; &.rm-place { width: 76px; } }
-    img.rm-street {
-      left: -158.08%;
-      top: -668.75%;
-      width: 257.49%;
-      height: 970.83%;
-    }
     img.rm-cushion { width: 82px; }
   }
   .rm-art + span {
@@ -145,12 +139,6 @@
     }
   }
   [data-locked="true"] + span b { color: #aeaeb2; }
-}
-.rm-art img.rm-street {
-  position: absolute;
-  object-fit: fill;
-  max-width: none;
-  max-height: none;
 }
 .rm-ticket {
   display: flex;
