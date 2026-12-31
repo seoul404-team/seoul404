@@ -560,3 +560,46 @@ it.each(["//example.org", "https://example.org", paths.onboarding, "/unknown"])(
     router.dispose();
   },
 );
+
+it.each([
+  ["한국어", "좋아, 가보자냥!", "(pointer: coarse)"],
+  ["English", "Meow yeah, let’s go!", "(display-mode: standalone)"],
+  ["日本語", "よし、行くにゃ！", "(pointer: coarse)"],
+  ["中文", "好呀，出发喵！", "(display-mode: standalone)"],
+])("%s 첫 안내를 마치면 자유 모드를 한 번만 알린다", async (language, start, query) => {
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === query, addEventListener() {}, removeEventListener() {} }));
+  try {
+    localStorage.setItem(key, JSON.stringify({ language, gift: true, welcomeStep: "my" }));
+    const router = await open();
+    fireEvent.click(await screen.findByText("4 / 4"));
+    const button = await screen.findByRole("button", { name: start });
+    expect(router.state.location.pathname).toBe(paths.discover);
+    fireEvent.click(button);
+    expect(screen.queryByText(start)).toBeNull();
+    router.dispose();
+    cleanup();
+    const again = await open();
+    await waitFor(() => expect(again.state.location.pathname).toBe(paths.discover));
+    expect(screen.queryByText(start)).toBeNull();
+    again.dispose();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each([true, false])("건너뛰기 후 최초 안내는 설치 앱에만 표시하고 일반 데스크톱에서는 생략한다 (설치 앱 %s)", async installed => {
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    matches: installed && q === "(display-mode: standalone)",
+    addEventListener() {}, removeEventListener() {},
+  }));
+  try {
+    localStorage.setItem(key, JSON.stringify({ gift: true, welcomeStep: "guides" }));
+    const router = await open();
+    fireEvent.click(await screen.findByText("SKIP"));
+    await screen.findByLabelText("서울 발견 지도");
+    expect(!!screen.queryByText("좋아, 가보자냥!")).toBe(installed);
+    router.dispose();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

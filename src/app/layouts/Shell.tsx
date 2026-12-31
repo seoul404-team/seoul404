@@ -3,8 +3,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { ChineseRest } from "../../shared/fonts/ChineseRest";
 import { usePageScroll } from "./usePageScroll";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { UnlockToggle, useGameStore } from "../../features/progress";
-import { tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
+import { opensEverything, UnlockToggle, useGameStore } from "../../features/progress";
+import { FreeWelcome, tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
 import { popoTheme } from "../../shared/assets/popo";
 import { paths, tabs } from "../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../shared/navigation/useDiscoveryHistory";
@@ -39,6 +39,7 @@ function TabIndicator({ page }: { page: TabPage }) {
 
 export function Shell() {
   const loc = useLocation();
+  const [showWelcome, setShowWelcome] = useState(false);
   const { next, onReturnLink } = useDiscoveryHistory();
   const { state, opened, completed } = useGameStore();
   useUnlockedPhotos(opened, completed > 0);
@@ -73,7 +74,10 @@ export function Shell() {
           ))}
         </nav>
       )}
-      {tourPage && <WelcomeTour page={tourPage} />}
+      {tourPage && <WelcomeTour page={tourPage} onComplete={() => setShowWelcome(opensEverything())} />}
+      {showWelcome && !tourPage && state.onboarded && (
+        <FreeWelcome copy={copy.freeWelcome} close={() => setShowWelcome(false)} />
+      )}
       {!ownScene && !tourPage && <UnlockToggle />}
     </div>
   );

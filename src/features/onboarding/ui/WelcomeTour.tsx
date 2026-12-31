@@ -7,14 +7,16 @@ import { destination, Entry } from "../pages/Entry";
 import { welcomeCopy } from "../model/copy";
 import { tourPages, type TourPage } from "../model/tour";
 
-export function WelcomeTour({ page }: { page: TourPage }) {
+type TourProps = { page: TourPage; onComplete: () => void };
+
+export function WelcomeTour({ page, onComplete }: TourProps) {
   const { state } = useGameStore();
   // 이 탭이나 다른 탭에서 이미 완료했다면 이전 방문 기록의 안내를 다시 열지 않는다.
   const repeat = useLocation().state?.repeatTour;
-  return state.onboarded && !repeat ? <Entry /> : <ActiveTour page={page} />;
+  return state.onboarded && !repeat ? <Entry /> : <ActiveTour page={page} onComplete={onComplete} />;
 }
 
-function ActiveTour({ page }: { page: TourPage }) {
+function ActiveTour({ page, onComplete }: TourProps) {
   const { state, update } = useGameStore();
   const { state: view } = useLocation();
   const navigate = useNavigate();
@@ -32,6 +34,7 @@ function ActiveTour({ page }: { page: TourPage }) {
       navigate(destination(view.welcomeReturn), { replace: true });
       return;
     }
+    onComplete();
     update({ onboarded: true, welcomeStep: undefined });
   }
   function advance() {
