@@ -129,7 +129,7 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
   router.dispose();
 });
 
-it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내를 구분한다", async () => {
+it("망원동 2-1에서 받은 장소 카드와 새로 열린 숨은 명소 안내가 같은 곳을 가리킨다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, finishComic } = await import("../src/features/progress");
   for (const game of games.filter((game) => game.chapter === 1)) {
@@ -140,7 +140,7 @@ it("망원동 2-1은 유명한 곳 카드와 새로 열린 숨은 명소 안내�
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("market-run")] });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
-  expect(await screen.findByRole("link", { name: "훈훈호떡 장소 카드 도감에서 보기" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: "알맹상점 망원점 장소 카드 도감에서 보기" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();
   fireEvent.click(screen.getByText("카드 2장을 받았어요"));
   fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!/ }));

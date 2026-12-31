@@ -117,13 +117,7 @@
     height: auto;
     aspect-ratio: 134 / 126;
     border-radius: 0;
-    > img:not(.rm-photo, .rm-cable, .rm-street) { width: 112px; height: 80px; }
-    img.rm-street {
-      width: 294.52%;
-      height: 597.44%;
-      left: -194.52%;
-      top: -358.97%;
-    }
+    > img:not(.rm-photo, .rm-cable) { width: 112px; height: 80px; }
   }
   strong {
     display: block;
