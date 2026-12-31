@@ -70,6 +70,10 @@ const text = {
   keysTitle: ["키보드로 해요", "Play with your keyboard", "キーボードで遊ぼう", "用键盘玩"],
   // 결과
   result: ["{0} 결과", "{0} result", "{0}の結果", "{0}结果"],
+  myScore: ["내 점수", "My score", "自分のスコア", "我的得分"],
+  share: ["공유하기", "Share", "シェア", "分享"],
+  copied: ["복사했어요", "Copied", "コピーしました", "已复制"],
+  manualCopy: ["아래 기록을 선택해 복사해 주세요.", "Select and copy your score below.", "下の記録を選んでコピーしてください。", "请选择并复制下方的成绩。"],
   record: ["이번 기록 {0}", "This run: {0}", "今回の記録 {0}", "本次成绩 {0}"],
   perfect: ["별을 다 모았어요!", "You got all 3 stars!", "星をすべて集めました！", "星星全部集齐了！"],
   needGo: ["{0} 더 가면 별 {1}개!", "{0} more for star {1}!", "あと{0}で星 {1} 個！", "还差{0}就能得到 {1} 颗星！"],
