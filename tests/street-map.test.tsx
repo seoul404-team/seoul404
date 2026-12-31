@@ -228,7 +228,10 @@ it.each([
   const router = visit(paths.discover, { area: "gangnam" });
   try {
     const map = await screen.findByLabelText("지도 영역");
-    const marker = (await within(map).findAllByRole("button", { name: "숨은 명소 · 잠김" })).reverse().find(pin => pin.getAttribute("aria-description"))!;
+    // 그리는 순서와 상관없이, 목록에 가려지지 않는 가장 위쪽 무리를 고른다.
+    const marker = (await within(map).findAllByRole("button", { name: "숨은 명소 · 잠김" }))
+      .filter(pin => pin.getAttribute("aria-description"))
+      .sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top))[0];
     const x = () => parseFloat(marker.style.left);
     const y = () => parseFloat(marker.style.top);
     const start = { x: x(), y: y() };

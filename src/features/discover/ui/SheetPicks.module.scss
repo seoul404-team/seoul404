@@ -29,7 +29,7 @@
 }
 .stops {
   display:flex; gap:6px; margin-top:12px;
-  :global(.tv-thumb) { flex:none; width:36px; height:36px; border-radius:10px; }
+  > * { flex:none; width:36px; height:36px; border-radius:10px; }
   :global(.tv-thumb.locked) { padding:2px; background:#f2f2f3; object-fit:contain; }
 }
 .section {

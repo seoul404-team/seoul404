@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { playSound, wakeSound, type Sound } from "../../../shared/audio/sound";
+import { playSound, wakeSound, type Sound } from "./sound";
 
 // 화면이 열린 뒤의 시간에 맞춰 효과음을 낸다. 소리가 늦게 허락되면 이미 지나간 소리는 건너뛴다.
 export function useSounds(sounds: Sound[] | undefined) {

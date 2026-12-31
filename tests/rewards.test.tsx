@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, waitFor, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { games } from "../src/features/games";
@@ -27,7 +27,7 @@ it.each([
   // 카드가 나오는 동안 한 번 누르면 바로 다 보인다.
   fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장을 받았어요/ }));
   fireEvent.click(await screen.findByText("숨은 명소가 열렸어요!"));
-  expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain(opened);
+  expect((await screen.findByLabelText("새로 열린 명소", {}, { timeout: 3000 })).textContent).toContain(opened);
   if (stars < 3) expect(screen.queryByText("일미집")).toBeNull();
   router.dispose();
 });
@@ -144,12 +144,37 @@ it("망원동 2-1에서 받은 장소 카드와 새로 열린 숨은 명소 안�
   expect(screen.getByRole("link", { name: "호떡 쿠션 물건 카드 도감에서 보기" })).toBeTruthy();
   fireEvent.click(screen.getByText("카드 2장을 받았어요"));
   fireEvent.click(screen.getByRole("link", { name: /숨은 명소가 열렸어요!/ }));
-  expect((await screen.findByLabelText("새로 열린 명소")).textContent).toContain("알맹상점 망원점");
+  expect((await screen.findByLabelText("새로 열린 명소", {}, { timeout: 3000 })).textContent).toContain("알맹상점 망원점");
   expect(router.state.location).toMatchObject({
     pathname: paths.discover,
     state: { focus: "mangwon-24", area: "mangwon", reveal: true },
   });
+  // 닫아도 멀리 돌아가지 않고 방금 열린 동네에 머문다.
+  fireEvent.click(screen.getByRole("button", { name: "지도로 돌아가기" }));
+  await waitFor(() => expect(router.state.location.state).toMatchObject({ area: "mangwon", reveal: false }));
+  expect((await screen.findByLabelText("추천 장소")).textContent).toContain("망원동");
   router.dispose();
+});
+
+it("받은 장소 카드가 지도로 들어가는 동안 누르면 바로 열린 명소를 보여 준다", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish } = await import("../src/features/progress");
+  finish(games[0], "scene", { stars: 1, score: 300, unit: "m" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("scene")] });
+  render(<RouterProvider router={router} />);
+  await act(() => router.navigate(paths.discover, { state: { focus: "jamdubong", area: "namsan", reveal: true } }));
+  const scene = await waitFor(() => {
+    const found = document.querySelector(".sm-unlock");
+    expect(found).toBeTruthy();
+    return found!;
+  });
+  expect(screen.queryByLabelText("새로 열린 명소")).toBeNull();
+  fireEvent.click(scene);
+  expect((await screen.findByLabelText("새로 열린 명소", {}, { timeout: 3000 })).textContent).toContain("잠두봉 포토아일랜드");
+  expect(document.querySelector(".sm-unlock")).toBeNull();
+  router.dispose();
+  vi.unstubAllGlobals();
 });
 
 it("가운데 동네가 비어 있어도 기판은 끝낸 동네를, 기지의 별은 끝낸 수만큼 켠다", async () => {

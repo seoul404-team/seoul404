@@ -1,3 +1,4 @@
+import type { Place } from "../../places";
 import type { SaveGroup } from "../../progress";
 
 // 선택 순간에 새 요청이 발생하지 않도록 작은 지도 UI만 앱과 함께 전달한다.
@@ -9,10 +10,11 @@ const art = import.meta.glob<string>([
 ], { eager: true, query: "?inline", import: "default" });
 
 export type CategoryIcon = "bowl" | "cup" | "camera" | "tree" | "book";
-type MapIcon = CategoryIcon | SaveGroup["shape"] | "bubble" | "jump" | "peek" | "share" | "ears" | "gem";
+type MapIcon = CategoryIcon | SaveGroup["shape"] | "jump" | "peek" | "share" | "ears" | "gem";
 
 // 지도 핀과 카테고리 칩이 같은 그림을 쓴다.
 export const categoryIcons: Record<string, CategoryIcon> = { "먹거리": "bowl", "카페/바": "cup", "볼거리": "camera", "산책": "tree" };
+export const placeIcon = (place: Place) => place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : categoryIcons[place.category] ?? "camera";
 // 카테고리를 고르면 지도 핀도 칩과 같은 색이 된다.
 export const chipColors: Record<string, string> = { "저장한 곳": "#ff9191", "숨은 명소": "#6cc5f2", "먹거리": "#f6c544", "카페/바": "#d39d6e", "볼거리": "#84a4f7", "산책": "#58cfb6" };
 

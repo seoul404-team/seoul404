@@ -4,7 +4,9 @@ import { href } from "../../../shared/navigation/paths";
 import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { GalleryImages, PlaceLockContent, PlacePhoto, SaveIcon, title, type usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
+import { GalleryImages, PlaceLockContent, PlacePhoto, PlaceVisual, SaveIcon, title, type usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
+import { useGameStore } from "../../progress";
+import { popoSheet } from "../../../shared/assets/popo";
 import { mapIcon } from "./mapArt";
 import "./mapCard.scss";
 
@@ -17,13 +19,14 @@ function openingLabel(place: Place, tr: (text: string) => string, hoursText: (te
     ? tr(starts[0] + "에 열어요") : hoursText(hours);
 }
 
-export function MapCard({ place, reveal, close, expand, distance, steps, inline }: {
-  place: Place; reveal: boolean; close: () => void; expand: () => void; distance?: string;
+export function MapCard({ place, reveal, leaving, close, expand, distance, steps, inline }: {
+  place: Place; reveal: boolean; leaving?: boolean; close: () => void; expand: () => void; distance?: string;
   inline?: boolean;
   steps?: ReturnType<typeof usePlaceSheet>;
 }) {
   const { tr, fill, hoursText } = useDiscoveryCopy();
   const { groupFor, saved, locked } = useTravel();
+  const { state: progress } = useGameStore();
   const hidden = locked(place);
   const { handleProps, sheetProps } = useSheetDrag(close, hidden ? undefined : expand, steps?.cycle);
   const collapsed = steps?.step === 0;
@@ -78,12 +81,15 @@ export function MapCard({ place, reveal, close, expand, distance, steps, inline 
 
   return <>
     {reveal && <button className="sm-shade" aria-label={tr("지도로 돌아가기")} onClick={close} />}
-    {reveal ? <article className="sm-found" aria-label={tr("새로 열린 명소")}>
-      <button className="sm-found-popo" onClick={expand}><img src={mapIcon("jump")} alt="" /><b>{tr("찾았다냥!")}</b></button>
-      {heading}
-      <p>{tr(title(place.area))}</p>
-      <p>{tr("새로 열린 곳이에요. 가는 법도 볼 수 있어요")}</p>
-      {actions}
+    {reveal ? <article className="sm-found" data-leaving={leaving || undefined} inert={leaving} aria-label={tr("새로 열린 명소")}>
+      <i className="sm-found-popo" aria-hidden="true" style={{ backgroundImage: `url("${popoSheet(progress.color)}")` }} />
+      <div>
+        <PlaceVisual place={place} alt="" draggable={false} />
+        <small>{tr("쉿, 여긴 아는 사람만 안다냥")}</small>
+        {heading}
+        <p>{tr(caption ?? title(place.area))}</p>
+        {actions}
+      </div>
     </article> : <article className={inline ? "sm-stack-card" : "sm-card"} data-step={steps?.step}
       {...(inline ? {} : sheetProps)} aria-label={inline ? label : tr("장소 요약")}>
       {!inline && <>

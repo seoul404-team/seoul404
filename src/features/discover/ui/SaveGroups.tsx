@@ -2,9 +2,10 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type SaveGroup, useGameStore } from "../../progress";
-import { byId, PlaceVisual, useTravel } from "../../places";
+import { byId, useTravel } from "../../places";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { GroupForm, Shape } from "./GroupForm";
+import { PlaceMark } from "./PlaceMark";
 import { walkingPopo } from "./mapArt";
 import "./mapCard.scss";
 
@@ -41,7 +42,7 @@ export function SaveGroups({ placeId, close, done }: {
         setAdding(false);
       }} /> : <div className="sm-groups">
         <header>
-          {place && <PlaceVisual place={place} alt="" />}
+          {place && <PlaceMark place={place} className="sm-mark" />}
           <div>
             <h2>{tr("어디에 저장할까냥?")}</h2>
             {place && <p>{tr(place.name)}</p>}

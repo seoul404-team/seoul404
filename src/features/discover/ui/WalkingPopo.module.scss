@@ -25,6 +25,8 @@
   i { display:block; }
 }
 @media (prefers-reduced-motion:no-preference) {
+  // 시트 뒤에서 올라온다. 내려간 만큼 아래를 잘라 시트 위로 비치지 않게 한다.
+  .track[data-rises] { animation:rise .34s .28s cubic-bezier(.2,.8,.3,1) backwards; }
   .popo { animation:path 40s linear -8s infinite; }
   .rest { animation:rest 40s steps(1) -8s infinite; }
   .poses { animation:pose 120s steps(1) -8s infinite; }
@@ -32,6 +34,10 @@
   .run { animation:run 40s steps(1) -8s infinite; img { animation:legs .36s steps(1) infinite; } }
   .popo i { animation:blink 5s steps(1) infinite; }
   .popo i::after { animation:look 5s steps(1) infinite; }
+}
+@keyframes rise {
+  from { translate:0 52px; clip-path:inset(-20px -80px 52px -20px); }
+  to { translate:none; clip-path:inset(-20px -80px 0 -20px); }
 }
 @keyframes path { 0%,45.4% { transform:none; } 67.5%,77.9% { transform:translateX(100%); } 100% { transform:none; } }
 @keyframes rest { 0% { visibility:visible; } 45.4% { visibility:hidden; } 67.5% { visibility:visible; } 77.9%,100% { visibility:hidden; } }

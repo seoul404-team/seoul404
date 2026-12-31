@@ -1,0 +1,56 @@
+.sm-unlock {
+  position:absolute; inset:0; overflow:hidden;
+  &[data-step="card"] { pointer-events:none; }
+  > canvas { position:absolute; left:0; top:0; max-width:none; image-rendering:pixelated; }
+  > .sm-secret {
+    width:76px; height:76px; border-radius:50%; border:4px solid white; background:white; translate:-50% -50%;
+    box-shadow:0 0 0 2px var(--pin-accent, var(--popo-glow)), 0 2px 4px #0002;
+    img { position:relative; border-radius:50%; }
+    // 지도 핀과 같은 물방울이다. 끝을 축으로 눌리도록 몸통은 돌리지 않고 끝만 따로 그린다.
+    &::before {
+      content:""; position:absolute; top:50%; right:50%; width:40px; height:40px; box-sizing:border-box;
+      background:white; border:solid var(--pin-accent, var(--popo-glow)); border-width:0 0 2px 2px; border-bottom-left-radius:8px;
+      transform-origin:100% 0; rotate:-45deg;
+    }
+    // 뾰족한 끝을 땅에 댄 채 살짝 눌렸다가 펴진다.
+    transform-origin:50% calc(50% + 51px); animation:sm-land .36s ease-out;
+  }
+  &[data-step="fly"] > .sm-secret, &:not([data-step="fly"]) > .sm-unlock-card { visibility:hidden; animation:none; }
+}
+// 카드 받는 화면의 어둠에서 어두운 지도로 이어진다.
+.sm-unlock-night { position:absolute; inset:0; background:#141226; opacity:0; animation:sm-night .3s backwards; }
+// 카드 받는 화면(.ga-pair)의 장소 카드와 같은 모양
+.sm-unlock-card {
+  position:absolute; left:50%; top:50%; translate:-50% -50%; width:164px;
+  // 카드 뒤에서 함께 접히며 색 선과 뾰족한 끝을 그린다.
+  > i {
+    position:absolute; inset:0; background:white;
+    > b { position:absolute; top:50%; right:50%; box-sizing:border-box; background:white; border:solid var(--pin-accent, var(--popo-glow)); transform-origin:100% 0; rotate:-45deg; }
+  }
+  &[data-pop="true"] { animation:sm-pop .2s steps(4); }
+}
+.sm-unlock-paper {
+  position:relative; isolation:isolate; padding:12px 12px 16px; text-align:center; color:#1c1c1e;
+  &::before, &::after {
+    content:""; position:absolute; z-index:-1;
+    --edge:12px; --end:calc(100% - var(--edge)); --step:calc(100% - 4px);
+    clip-path:polygon(
+      0 var(--edge), 4px var(--edge), 4px 4px, var(--edge) 4px, var(--edge) 0,
+      var(--end) 0, var(--end) 4px, var(--step) 4px, var(--step) var(--edge), 100% var(--edge),
+      100% var(--end), var(--step) var(--end), var(--step) var(--step), var(--end) var(--step), var(--end) 100%,
+      var(--edge) 100%, var(--edge) var(--step), 4px var(--step), 4px var(--end), 0 var(--end)
+    );
+  }
+  &::before { inset:-4px; background:#1c1c1e; }
+  &::after { inset:0; background:white; --edge:8px; }
+  > span { display:block; aspect-ratio:134 / 126; overflow:hidden; }
+  img { width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+  strong {
+    display:block; margin:10px 2px 0; font-size:16px; line-height:22px;
+    overflow:hidden; white-space:nowrap; text-overflow:ellipsis; opacity:0; animation:sm-name .16s .3s backwards;
+  }
+}
+@keyframes sm-land { 35% { transform:scale(1.07, .9); } 70% { transform:scale(.98, 1.03); } }
+@keyframes sm-night { from { opacity:1; } }
+@keyframes sm-name { from { opacity:1; } }
+@keyframes sm-pop { from { scale:.6; opacity:0; } 60% { scale:1.08; opacity:1; } }

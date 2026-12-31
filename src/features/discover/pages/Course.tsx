@@ -5,13 +5,14 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
-import { areas, byId, CardPhoto, PlaceVisual, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { areas, byId, CardPhoto, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
 import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
 import { useMapSize } from "../hooks/useMapSize";
 import { courseMapStops, courseMapView, coursePreview } from "../model/courseMap";
 import { project, tileSize } from "../model/streetMap";
 import { CourseMapOverlay } from "../ui/CourseMapOverlay";
+import { PlaceMark } from "../ui/PlaceMark";
 import { Tiles } from "../ui/Tiles";
 import "./course.scss";
 
@@ -39,12 +40,12 @@ function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: 
     </Link>
     <CourseMapOverlay view={view} size={size} stops={pins} separate route={route} renderPin={({ place, number, label, style, className }) =>
       <Link key={place.id} className={className} style={style} aria-label={route ? label : tr(place.name)} to={paths.discover}
-        state={{ ...mapState, focus: place.id }} {...previewIntent(place)}>{route ? <span>{number}</span> : <PlaceVisual place={place} className="theme-pixel" alt="" draggable={false} />}</Link>
+        state={{ ...mapState, focus: place.id }} {...previewIntent(place)}>{route ? <span>{number}</span> : <PlaceMark place={place} className="theme-pixel" />}</Link>
     } />
   </div>;
 }
 
-// 테마 코스는 지도 아래에 열린 곳을 먼저, 잠긴 곳을 나중에 보여 준다. 순서가 없으므로 번호 대신 지도 핀과 같은 도트를 쓴다.
+// 테마 코스는 지도 아래에 열린 곳을 먼저, 잠긴 곳을 나중에 보여 준다. 순서가 없으므로 번호 대신 지도 핀과 같은 그림을 쓴다.
 function ThemeCourse({ id, stops }: { id: "rain" | "hidden"; stops: Place[] }) {
   const { tr, fill, lang, unlockText, back } = useDiscoveryCopy();
   const { locked } = useTravel();
@@ -70,7 +71,7 @@ function ThemeCourse({ id, stops }: { id: "rain" | "hidden"; stops: Place[] }) {
                 <strong>{tr(shut ? place.hint : place.name)}</strong>
                 <small>{shut ? unlockText(unlock(place), place.game, place.minStars) : tr(place.summary ?? "")}</small>
               </div>
-              {shut ? <LineIcon name="lock" size={16} /> : <PlaceVisual place={place} className="theme-pixel" alt="" />}
+              {shut ? <LineIcon name="lock" size={16} /> : <PlaceMark place={place} className="theme-pixel" />}
             </Link>
           </li>;
         })}
