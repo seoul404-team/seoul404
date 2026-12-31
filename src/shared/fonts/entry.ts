@@ -8,8 +8,8 @@ declare global {
 
 // HTML의 첫 스크립트로 실행한다. 앱 코드를 기다리지 않고 글꼴을 함께 받아 첫 글자부터 우리 글꼴로 그린다.
 export function preloadFonts(files: Record<string, string>, picker: string[], locales: Record<string, string>,
-  storageKey: string, sectionOf: typeof fontSection, plan: typeof fontFiles) {
-  let pathname = location.pathname.replace(/\/+$/, "").toLowerCase();
+  storageKey: string, sectionOf: typeof fontSection, plan: typeof fontFiles, base = "/") {
+  let pathname = location.pathname.slice(base.length - 1).replace(/\/+$/, "").toLowerCase();
   let language = "ko";
   // 라우터(app/router)가 정하는 첫 화면과 저장된 언어를 따른다.
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;

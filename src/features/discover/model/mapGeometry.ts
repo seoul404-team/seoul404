@@ -70,7 +70,7 @@ function tileUrl(id: string) {
   const [zoom, x, y] = id.split("/").map(Number);
   const local = seoulTiles.some(([z, west, east, north, south]) =>
     zoom === z && x >= west && x <= east && y >= north && y <= south);
-  return local ? "/v8/discovery/ground/" + id.replaceAll("/", "-") + ".mvt"
+  return local ? import.meta.env.BASE_URL + "v8/discovery/ground/" + id.replaceAll("/", "-") + ".mvt"
     : "https://vector.openstreetmap.org/shortbread_v1/" + id + ".mvt";
 }
 

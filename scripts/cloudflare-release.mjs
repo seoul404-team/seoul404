@@ -23,9 +23,9 @@ async function archive() {
 
 const data = await archive();
 if (createHash("sha256").update(data).digest("hex") !== digest) {
-  throw Error("Cloudflare 배포 자료의 SHA-256이 일치하지 않습니다.");
+  throw Error("정적 배포 자료의 SHA-256이 일치하지 않습니다.");
 }
 await restoreRelease(data);
 await import("./build-static.mjs");
 // Workers의 SPA 처리와 Netlify의 전체 경로 rewrite가 겹치지 않도록 한다.
-await unlink("dist-static/_redirects");
+if (!process.argv.includes("--pages")) await unlink("dist-static/_redirects");

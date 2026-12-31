@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-before/
 dist-static/
+dist-pages/
 .static/
 .vite/
 .env*

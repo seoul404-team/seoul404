@@ -20,13 +20,14 @@ declare global {
 }
 
 // HTML에서 앱보다 먼저 실행된다. 첫 사진은 버전 목록과 독립적으로 요청한다.
-export function startGallery(areas: Record<string, string>, staticPhotos?: StaticPhotos, storageKey?: string) {
+export function startGallery(areas: Record<string, string>, staticPhotos?: StaticPhotos, storageKey?: string, base = "/") {
+  const pathname = location.pathname.slice(base.length - 1);
   const navigation = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type;
   const reload = navigation === "reload";
-  const map = /^\/discover\/(districts|places)\/([a-z0-9-]+)\/map\/?$/.exec(location.pathname);
-  const list = /^\/discover\/districts\/([a-z-]+)\/places\/?$/.exec(location.pathname);
-  const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(location.pathname);
-  const path = reload && !map && !list && !street ? "/" : location.pathname;
+  const map = /^\/discover\/(districts|places)\/([a-z0-9-]+)\/map\/?$/.exec(pathname);
+  const list = /^\/discover\/districts\/([a-z-]+)\/places\/?$/.exec(pathname);
+  const street = /^\/discover\/map(?:\/([a-z0-9-]+))?\/?$/.exec(pathname);
+  const path = reload && !map && !list && !street ? "/" : pathname;
   const id = /^\/places\/([a-z0-9-]+)(?:\/detail)?\/?$/.exec(path)?.[1];
   const sheet = !!id && !path.includes("/detail");
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -40,7 +41,7 @@ export function startGallery(areas: Record<string, string>, staticPhotos?: Stati
   const isPublic = (key: string) => Object.hasOwn(areas, key);
 
   function request(key: string) {
-    const variant = (key === id && sheet) || small.test(location.pathname) ? "sheet" : "hero";
+    const variant = (key === id && sheet) || small.test(pathname) ? "sheet" : "hero";
     const file = staticPhotos?.[key]?.[variant] ?? key.match(/^\/media\/static\/([a-f0-9]{24}\.webp)$/)?.[1];
     if (staticPhotos ? !file : !isPublic(key)) return;
     if (ready.has(key)) return Promise.resolve(ready.get(key));
@@ -48,7 +49,7 @@ export function startGallery(areas: Record<string, string>, staticPhotos?: Stati
     if (pending) return pending;
     const controller = new AbortController();
     let timeout = setTimeout(() => controller.abort(), 3000);
-    const url = file ? "/media/static/" + file : "/media/" + variant + "/" + key;
+    const url = file ? base + "media/static/" + file : "/media/" + variant + "/" + key;
     const single = fetch(url, {
       priority: "high", signal: controller.signal,
     }).then(async (response) => {
