@@ -69,15 +69,42 @@
   > .sm-photo-expand:empty { display:none; }
 }
 .sm-found {
-  inset:auto 16px min(104px, 13%); height:auto; min-height:196px; border-radius:20px; padding:18px 20px 20px;
-  .sm-found-popo {
-    position:absolute; left:88px; bottom:calc(100% + 10px); display:flex; align-items:center; gap:12px;
-    img { width:112px; }
-    b { font-size:14px; padding:6px 12px; background:white; color:#1c1c1e; border:3px solid; box-shadow:3px 3px; }
+  inset:auto 16px 104px; height:auto; padding:0; background:none; box-shadow:none;
+  > div {
+    position:relative; display:grid; grid-template-columns:72px minmax(0,1fr); column-gap:16px; align-content:start;
+    padding:16px; border-radius:24px; background:white; box-shadow:0 6px 24px #0003;
+    > img { grid-row:1 / 4; width:72px; height:72px; border-radius:14px; object-fit:cover; image-rendering:pixelated; }
   }
-  .sm-card-heading { justify-content:space-between; padding:0; button {font-size:18px;} }
-  p { margin-top:5px; }
-  footer > :first-child { flex:1; border-radius:16px; border:1px solid #d1d1d4; }
+  small { font-size:13px; line-height:18px; font-weight:600; color:#636366; }
+  .sm-card-heading { min-height:28px; padding:0; button { font-size:20px; word-break:keep-all; } }
+  p { font-size:13px; line-height:18px; }
+  footer { grid-column:1 / -1; padding-top:16px; > :first-child { width:auto; min-width:106px; padding-inline:12px; } }
+}
+// 카드 뒤에서 빼꼼한다.
+.sm-found-popo {
+  position:absolute; right:20px; bottom:calc(100% - 30px); width:120px; height:104px;
+  background:0 0 / 960px 104px no-repeat; image-rendering:pixelated; pointer-events:none;
+  @media (prefers-reduced-motion:no-preference) {
+    animation:sm-peek .3s .24s cubic-bezier(.2,.8,.3,1) backwards, sm-blink 2.8s 1.2s step-end infinite;
+    .sm-found[data-leaving] & { animation:sm-hide .2s ease-in forwards; }
+  }
+}
+.sm-found[data-leaving] { animation:sm-leave .32s .1s cubic-bezier(.5,0,.75,.4) forwards; }
+// 카드가 내려간 자리에서 추천 시트가 이어서 올라온다.
+.sm-map[data-rises] {
+  .sm-sheet { animation:sm-sheet-rise .4s cubic-bezier(.2,.8,.3,1) backwards; }
+  .sm-locate, .sm-list-link { animation:sm-fade .3s .16s ease-out backwards; }
+  // 크게 열렸던 핀이 줄어든 뒤에 이름이 나타난다.
+  .sm-pin[data-sizing] :is(.sm-secret, .sm-secret img) { transition-duration:.42s; }
+  .sm-pin > small { transition:opacity .24s .26s; @starting-style { opacity:0; } }
+}
+@container (max-width: 24rem) {
+  .sm-found {
+    > div { grid-template-columns:56px minmax(0,1fr); column-gap:12px; > img { width:56px; height:56px; } }
+    small { font-size:12px; }
+    .sm-card-heading { min-height:24px; button { font-size:17px; } }
+  }
+  .sm-found-popo { scale:.75; transform-origin:100% 100%; right:4px; bottom:calc(100% - 23px); }
 }
 .rm-sheet:has(.sm-groups,.sm-create) {
   background:rgb(0 0 0 / 55%);
@@ -95,7 +122,7 @@
 .sm-groups {
   header {
     display:flex; align-items:center; gap:12px;
-    > img { flex:none; width:52px; height:52px; border-radius:14px; object-fit:cover; image-rendering:pixelated; }
+    > .sm-mark { flex:none; width:52px; height:52px; border-radius:14px; object-fit:cover; image-rendering:pixelated; }
     > div { min-width:0; }
   }
   p { margin-top:4px; font-size:14px; line-height:20px; color:#636366; }
@@ -134,6 +161,12 @@
   [aria-pressed="true"], > button[type="submit"] { color:white; background:#1c1c1e; box-shadow:none; img { filter:invert(1); } }
   button:disabled {opacity:.4;}
 }
+@keyframes sm-hide { to { transform:translateY(90px); } }
+@keyframes sm-leave { 60% { opacity:1; } to { transform:translateY(calc(100% + 40px)); opacity:0; } }
+@keyframes sm-sheet-rise { from { translate:0 180px; } }
+@keyframes sm-fade { from { opacity:0; } }
+@keyframes sm-peek { from { transform:translateY(90px); } 75% { transform:translateY(-8px); } }
+@keyframes sm-blink { 0%, 94% { background-position-x:0; } 90% { background-position-x:-120px; } }
 @keyframes sm-appear { from { transform:translateY(64px); opacity:0; } }
 // V8 3-7: 실루엣 카드와 해제 버튼은 기존 장소 잠금 시트와 같은 규격을 쓴다.
 .sm-lock-shade { background: #1c1c1e80; z-index: 2; }

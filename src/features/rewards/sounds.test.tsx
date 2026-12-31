@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cardSounds, lastSounds, restoredSounds, skipCardSounds, skipSounds, stampSounds } from "./data/sounds";
 import { deal } from "./hooks/useCardDeal";
-import { useSounds } from "./hooks/useSounds";
+import { useSounds } from "../../shared/audio/useSounds";
 import { beats, finale } from "./model/stampBoard";
 
 const started: number[] = [];

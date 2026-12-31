@@ -19,14 +19,18 @@ import { inSeoul } from "../model/districtGeometry";
 import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import { useMapHistory } from "../hooks/useMapHistory";
 import { useStreetMap } from "../hooks/useStreetMap";
+import { usePopoReturn } from "../hooks/usePopoReturn";
+import { useUnlockScene } from "../hooks/useUnlockScene";
+import { leaveSounds, skipUnlockSounds, unlockSounds } from "../data/unlockSounds";
+import { useSounds } from "../../../shared/audio/useSounds";
 import { RecommendationSheet } from "./RecommendationSheet";
 import { MapCard } from "./MapCard";
 import { MapPlaceList } from "./MapPlaceList";
 import { DiscoveryMap, meters } from "./DiscoveryMap";
-import { UnlockEffect } from "./DiscoveryPins";
 import { LocationPrompt } from "./LocationPrompt";
 import { OutsideSeoul } from "./OutsideSeoul";
 import { allGroups, SavedSheet } from "./SavedSheet";
+import { UnlockScene } from "./UnlockScene";
 import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { WalkingPopo } from "./WalkingPopo";
 import { AreaMenu } from "./AreaMenu";
@@ -67,6 +71,9 @@ export function SeoulMap({ filter }: { filter: string }) {
   const active = selected;
   const point = active && points.get(active.id);
   const reveal = !!(active?.game && isOpen(active) && state?.reveal);
+  const scene = useUnlockScene(reveal);
+  const unlock = scene.step;
+  const unlocking = reveal && unlock !== "done";
   const savedOnly = filter === "저장한 곳";
   // 저장한 곳은 목록을 연 채 시작하고, 내리면 다른 카테고리처럼 필터와 핀은 두고 시트만 접는다.
   const savedOpen = savedOnly && !state?.savedFolded;
@@ -255,9 +262,12 @@ export function SeoulMap({ filter }: { filter: string }) {
   }
   function close(stay = false) {
     if (state?.returns && !stay) return navigate(-1);
-    if (!grouped) focusOn(previousView.current);
+    // 방금 열린 명소를 닫으면 멀리 돌아가지 않고 그 동네에 머문다.
+    if (reveal) previousView.current = map.view;
+    else if (!grouped) focusOn(previousView.current);
     if (expanded && active) return navigate(-1);
-    change({ returns:undefined, focus:undefined, pinGroup:undefined, pinSelection:false, reveal:false, area:district ?? areaAtCenter(previousView.current, points) });
+    change({ returns:undefined, focus:undefined, pinGroup:undefined, pinSelection:false, reveal:false,
+      area:reveal ? active!.area : district ?? areaAtCenter(previousView.current, points) });
   }
 
   function locate(position: Fix, follow: boolean) {
@@ -331,15 +341,18 @@ export function SeoulMap({ filter }: { filter: string }) {
     }
   }, [map.view, map.animating, area, following, issue]);
 
+  const { popo, leave } = usePopoReturn(() => close());
+  useSounds(!progress.sound ? undefined : popo ? leaveSounds :
+    reveal && scene.played ? scene.skipped ? skipUnlockSounds : unlockSounds : undefined);
   function dismissWithEscape() {
     if (searching) resetSearch();
-    else if (active) close();
+    else if (active) (reveal ? leave : close)();
     else if (savedOpen) change({ savedFolded: true });
     else if (expanded) change({ expanded: false, full: false });
   }
   return (
     <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly} data-searching={searching}
-      data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal}
+      data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal} data-unlock={unlocking ? unlock : undefined} data-rises={popo === "rise" || undefined}
       onKeyDown={!asking && (searching || active || savedOpen || expanded) ? closeOnEscape(dismissWithEscape) : undefined}>
       <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} savedGroup={savedOnly ? savedGroup : undefined} selected={active} selectedGroup={grouped ? nearby : undefined}
         coursePins={coursePins} layout={layout} sheet={sheet}
@@ -399,15 +412,15 @@ export function SeoulMap({ filter }: { filter: string }) {
         {!point && <div className="sm-no-point" role="status" data-reveal={reveal}>
           {reveal && <span className="sm-secret">
             <PlaceVisual place={active} alt="" draggable={false} />
-            <UnlockEffect place={active} />
           </span>}
           {tr("표시할 수 있는 위치 정보가 없어요")}
         </div>}
+        {unlocking && <UnlockScene place={active} from={state?.from} step={unlock} change={scene.setStep} skip={scene.skip} />}
         {grouped ?
           <MapPlaceList key={cardKey} places={nearby} steps={card}
             close={() => close()} expand={openDetail} distance={distance} /> :
-          <MapCard key={active.id} place={active} reveal={reveal} steps={stepped}
-            close={() => close()} expand={() => openDetail(active)} distance={distance(active)} />}
+          (!unlocking || unlock === "card") && <MapCard key={active.id} place={active} reveal={reveal} leaving={popo === "hide"} steps={stepped}
+            close={() => reveal ? leave() : close()} expand={() => openDetail(active)} distance={distance(active)} />}
       </> : savedOpen ?
         <SavedSheet list={results} areas={savedAreas} chooseAreas={() => setChoosingArea(true)} group={savedGroup} select={group => change({group})} close={() => change({ savedFolded: true })} choose={p => choose(p)} /> :
         <RecommendationSheet step={step} stops={[0, layout.open - layout.collapsed, layout.full - layout.collapsed]}
@@ -416,7 +429,7 @@ export function SeoulMap({ filter }: { filter: string }) {
           course={courseId && coursePins ? {
             name: walkingCourses[courseId].name, stops: coursePins.map(s => s.place), close: () => showDistrict(courseId),
           } : undefined}
-          choose={p => choose(p)} following={following} />}
+          choose={p => choose(p)} following={following} popoRises={popo === "rise"} />}
       {searching && !term && <div className="sm-results sm-keywords" role="region" aria-label={tr("추천 키워드")}>
         {keywords.map((word, i) => <button key={word} onClick={() => submitSearch(tr(word))}>
           <b aria-hidden="true">{i + 1}</b>{tr(word)}

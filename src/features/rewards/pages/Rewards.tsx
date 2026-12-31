@@ -1,6 +1,6 @@
 import "../rewards.scss";
-import { useState, type CSSProperties } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { useRef, useState, type CSSProperties } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -14,12 +14,14 @@ import { useGameStore } from "../../progress";
 import { popoColors, popoSheet } from "../../../shared/assets/popo";
 import { cardSounds, skipCardSounds } from "../data/sounds";
 import { deal, useCardDeal } from "../hooks/useCardDeal";
-import { useSounds } from "../hooks/useSounds";
+import { useSounds } from "../../../shared/audio/useSounds";
 
 export function Rewards() {
   usePlaces();
   const { tr } = useDiscoveryCopy();
   const { runId } = useParams();
+  const navigate = useNavigate();
+  const placeCard = useRef<HTMLAnchorElement>(null);
   const { state: target } = useLocation();
   const { state, nextAfter, cleared, stamps, completed, pendingChapter } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
@@ -79,7 +81,7 @@ export function Rewards() {
       <h1>{t("gotCards", place ? 2 : 1)}</h1>
       <div className="ga-pair">
         {place && (
-          <Link to={paths.collection} state={{ code: game.code, place: true }} aria-label={t("placeCard", placeName!)}>
+          <Link ref={placeCard} to={paths.collection} state={{ code: game.code, place: true }} aria-label={t("placeCard", placeName!)}>
             <CardArt card={{ game, place: true }} />
             <strong>{placeName}</strong>
             <i className="ga-shine" aria-hidden="true" />
@@ -97,6 +99,13 @@ export function Rewards() {
         className="ga-reward-info"
         to={destinationPlace ? paths.discover : paths.customize}
         state={showOnMap ? reveal : destinationPlace ? mapFocus(destinationPlace) : { tab: 1, item: game.item }}
+        onClick={showOnMap && unlocked.id === place?.id ? event => {
+          // 받은 카드가 있던 자리에서 지도로 이어서 들어간다.
+          const box = placeCard.current?.getBoundingClientRect();
+          if (!box?.width || event.metaKey || event.ctrlKey) return;
+          event.preventDefault();
+          navigate(paths.discover, { state: { ...reveal, from: [box.left, box.top, box.width] } });
+        } : undefined}
       >
         {unlocked ? t("secretFound") : place ? t("onMap") : t("putInRoom")}
         <LineIcon name="chevron-right" size={16} />

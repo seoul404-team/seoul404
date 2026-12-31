@@ -7,7 +7,7 @@ import { Missing } from "../../../shared/ui/Missing";
 import { chapters, gameCopy, games } from "../../games";
 import { useGameStore } from "../../progress";
 import { lastSounds, restoredSounds, skipSounds, stampSounds } from "../data/sounds";
-import { useSounds } from "../hooks/useSounds";
+import { useSounds } from "../../../shared/audio/useSounds";
 import { useStampTime } from "../hooks/useStampTime";
 import { parseChapterId } from "../model/chapterId";
 import { beats, finale } from "../model/stampBoard";
