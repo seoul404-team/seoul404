@@ -14,7 +14,8 @@ import { useCard } from "../hooks/useCard";
 import { cardCount, cards, collected, kind, region, title } from "../model/cards";
 import { Ticket } from "../ui/Ticket";
 import { CardArt } from "../ui/CardArt";
-import { achievements } from "../model/achievements";
+import { achievements, categories, type Category } from "../model/achievements";
+import { useUnreadAwards } from "../model/notifications";
 import { Achievements } from "../ui/Achievements";
 
 const filters = ["전체", ...chapters];
@@ -38,7 +39,7 @@ function Introduction({ close }: { close: () => void }) {
 }
 
 export function Collection() {
-  const { state, cleared, completed, stars } = useGameStore();
+  const { state, cleared, completed, stars, openAll } = useGameStore();
   const { t, local, lang, back: backLabel } = bookCopy(state.language);
   const { state: incoming } = useLocation();
   const navigate = useNavigate();
@@ -47,6 +48,7 @@ export function Collection() {
     card.game.code === incoming?.code && card.place === incoming?.place && cleared(card.game.code),
   );
   const [tab, setTab] = useState<"cards" | "achievements">("cards");
+  const [category, setCategory] = useState<Category | "all">("all");
   const savedFilter = filters.find((label) => label === incoming?.filter);
   const filter = reward ? region(reward.game) : savedFilter ?? "전체";
   const select = (label: string) => navigate(paths.collection, { replace: true, state: { filter: label } });
@@ -54,12 +56,13 @@ export function Collection() {
   const activeFilter = useRef<HTMLButtonElement>(null);
   const { open, modal } = useCard(reward?.place === false ? reward : undefined);
   const focusedCard = useRef<HTMLButtonElement>(null);
-  const awards = achievements({ best: state.best, cleared, stars }, state.language);
+  const awards = achievements({ best: state.best, highs: state.highs, plays: state.plays, feats: state.feats, cleared, stars, openAll }, state.language);
+  const unread = useUnreadAwards();
   const showCards = tab === "cards" && !(incoming?.welcomeTour && incoming.achievements);
   const count = showCards ? collected(cleared) : awards.filter((award) => award.earned).length;
   useEffect(() => {
     activeFilter.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [filter, showCards]);
+  }, [filter, showCards, category]);
   useEffect(() => {
     if (!reward) return;
     focusedCard.current?.scrollIntoView?.({ block: "nearest" });
@@ -77,7 +80,7 @@ export function Collection() {
       </h1>
       <div className="rm-collection-tabs" role="group" aria-label={t("tabs")}>
         <button type="button" aria-pressed={showCards} onClick={() => setTab("cards")}>{t("cards")}</button>
-        <button type="button" data-tour="achievements-tab" aria-pressed={!showCards} onClick={() => setTab("achievements")}>{t("awards")}</button>
+        <button type="button" data-tour="achievements-tab" data-new={unread.size > 0 || undefined} aria-label={unread.size ? t("awards") + " NEW" : undefined} aria-pressed={!showCards} onClick={() => setTab("achievements")}>{t("awards")}</button>
       </div>
       {showCards ? (
         <>
@@ -121,7 +124,29 @@ export function Collection() {
           })}
           {filter === "전체" && <Ticket />}
         </>
-      ) : <Achievements items={awards} />}
+      ) : (
+        <>
+          <HorizontalScroll as="nav" className="rm-chips" aria-label={t("awardFilters")}>
+            {(["all", ...categories] as const).map(key => (
+              <button key={key} ref={category === key ? activeFilter : undefined} aria-pressed={category === key} onClick={() => setCategory(key)}>
+                {key === "all" ? local("전체") : t(key)}
+              </button>
+            ))}
+          </HorizontalScroll>
+          {categories.filter(key => category === "all" || key === category).map(key => {
+            const group = awards.filter(award => award.category === key);
+            return (
+              <section key={key}>
+                <h2>
+                  {t(key)}
+                  <small>{t("awards")} {group.filter(award => award.earned).length} / {group.length}</small>
+                </h2>
+                <Achievements items={group} unread={unread} label={t(key)} />
+              </section>
+            );
+          })}
+        </>
+      )}
       {intro && <Introduction close={() => select("전체")} />}
       {modal}
     </div>

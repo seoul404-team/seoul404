@@ -519,3 +519,15 @@
     img { width: 52px; height: 52px; }
   }
 }
+
+.ga-book[data-new] span::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 25px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  background: #ff415e;
+  border-radius: 50%;
+}

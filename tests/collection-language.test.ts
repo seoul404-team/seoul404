@@ -9,7 +9,7 @@ it.each(["English", "日本語", "中文"])("keeps the same rewards and navigati
   expect([discover, guides, base, my]).toEqual(["Find", "Guide", "Base", "MY"]);
   const { local } = bookCopy(language);
   for (const card of cards) expect(local(title(card))).not.toMatch(/[가-힣]/);
-  const progress = { best: { "1-1": 3 }, stars: 3, cleared: (id: string) => id === "1-1", canPlay: () => true };
+  const progress = { highs: {}, plays: {}, best: { "1-1": 3 }, stars: 3, cleared: (id: string) => id === "1-1", canPlay: () => true };
   const translated = achievements(progress, language);
   expect(translated.map(a => a.earned)).toEqual(achievements(progress).map(a => a.earned));
   for (const a of translated) expect(a.title + a.detail).not.toMatch(/[가-힣]/);

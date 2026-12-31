@@ -4,6 +4,7 @@ import { Navigate, useLocation, useMatch, useNavigate, useParams } from "react-r
 import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Missing } from "../../../shared/ui/Missing";
+import { notifyAchievements } from "../../collection";
 import { gameSecrets } from "../../places";
 import { finish, seeGuide, useAfterLocalSave, useGameStore } from "../../progress";
 import { gameByCode } from "../data/games";
@@ -62,7 +63,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
         onExit={exit}
         onFinish={({ preview, ...score }) => {
           const id = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
-          if (!finish(game, id, score)) return;
+          if (!finish(game, id, score, notifyAchievements)) return;
           const secretPin = gameSecrets(code).find(p => p.id === location.state?.secretPin)?.id;
           afterSave(() => navigate(href.result(id), { replace: true, state: { preview, secretPin, discoveryOrigin } }));
         }}

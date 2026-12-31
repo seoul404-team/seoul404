@@ -210,3 +210,13 @@
     .rm-card-grid b, [data-tour="achievements"] b { font-weight: 500; }
   }
 }
+
+.rm-collection-tabs button[data-new]::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff415e;
+  margin-left: 3px;
+}

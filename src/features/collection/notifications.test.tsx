@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { href, paths } from "../../shared/navigation/paths";
+import { games } from "../games";
+import { Result } from "../games/pages/Result";
+import { finish, setOpenAll, useGameStore } from "../progress";
+import { notifyAchievements, takeAwards } from "./model/notifications";
+import { Collection } from "./pages/Collection";
+
+beforeEach(() => {
+  const store = renderHook(useGameStore);
+  act(() => store.result.current.update({ best: {}, plays: {}, highs: {}, feats: {}, runs: [] }));
+  store.unmount();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  setOpenAll(false);
+});
+const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+function result(id: string) {
+  return render(<MemoryRouter initialEntries={[href.result(id)]}><Routes>
+    <Route path={paths.result} element={<Result />} />
+  </Routes></MemoryRouter>);
+}
+
+it("동시 달성 토스트는 한 번만 뜨고 상세를 본 업적만 NEW가 사라진다", () => {
+  vi.useFakeTimers();
+  const score = { stars: 3, score: 700, unit: "m" };
+  expect(finish(games[0], "first", score, notifyAchievements)).toBe(true);
+  expect(finish(games[0], "first", score, notifyAchievements)).toBe(false);
+  const page = result("first");
+  advance(999);
+  expect(screen.queryByText("업적 달성!")).toBeNull();
+  advance(1);
+  expect(screen.getByText("외 1개")).toBeTruthy();
+  fireEvent.click(screen.getByText("업적 달성!"));
+  advance(3500);
+  expect(screen.getByRole("dialog", { name: "첫 별 세 개" })).toBeTruthy();
+  page.unmount();
+  const revisit = result("first");
+  advance(1200);
+  expect(screen.queryByText("업적 달성!")).toBeNull();
+  revisit.unmount();
+  render(<MemoryRouter><Collection /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "업적 NEW" }));
+  expect(screen.getByLabelText("첫 별 세 개 달성")).toBeTruthy();
+  const fresh = screen.getByLabelText("지구 적응기 달성 NEW");
+  expect(within(fresh).getByText("지구 적응기")).toBeTruthy();
+  fireEvent.click(fresh);
+  expect(screen.getByText("업적").hasAttribute("data-new")).toBe(false);
+  expect(screen.getByLabelText("지구 적응기 달성")).toBeTruthy();
+  act(() => { expect(finish(games[0], "replay", score, notifyAchievements)).toBe(true); });
+  expect(takeAwards("replay")).toBeUndefined();
+});
+
+it("자유 모드는 제외하고 실패한 판도 누적 업적을 알린 뒤 3초 후 사라진다", () => {
+  vi.useFakeTimers();
+  setOpenAll(true);
+  finish(games[0], "free", { stars: 3, score: 1500, unit: "m" }, notifyAchievements);
+  expect(takeAwards("free")).toBeUndefined();
+  setOpenAll(false);
+  const loss = { stars: 0, score: 10, unit: "m" };
+  for (let i = 0; i < 6; i++) finish(games[1], "try-" + i, loss);
+  finish(games[1], "loss", loss, notifyAchievements);
+  result("loss");
+  advance(1000);
+  expect(screen.getByText("서울살이 일주일")).toBeTruthy();
+  advance(3000);
+  expect(screen.queryByText("업적 달성!")).toBeNull();
+});
+
+it("아이템 해금 창이 닫힐 때까지 기다리고 과거 달성분은 다시 알리지 않는다", () => {
+  vi.useFakeTimers();
+  finish(games[0], "old", { stars: 1, score: 300, unit: "m" });
+  finish(games[1], "unlock", { stars: 3, score: 7000, unit: "점" }, notifyAchievements);
+  result("unlock");
+  advance(4000);
+  expect(screen.queryByText("업적 달성!")).toBeNull();
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  advance(250);
+  expect(screen.getByText("첫 별 세 개")).toBeTruthy();
+  expect(screen.getByText("외 1개")).toBeTruthy();
+});

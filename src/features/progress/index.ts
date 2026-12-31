@@ -4,4 +4,5 @@ export { finish, finishComic, seeFilm, seeGuide, seeStory, setOpenAll, useAfterL
 export { UnlockToggle } from "./ui/UnlockToggle";
 export { displayNickname, guestName } from "./model/guestName";
 
-export { opensEverything } from "./model/progress";
+export { storageKey } from "./storage/key";
+export { opensEverything, progress } from "./model/progress";

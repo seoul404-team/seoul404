@@ -8,6 +8,7 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
 import { Stars } from "../../../shared/ui/Stars";
 import { chapters, gameByCode, gameCopy, games, maxStars, type Game } from "../../games";
+import { useUnreadAwards } from "../../collection";
 import { seeGuide, seeStory, useGameStore } from "../../progress";
 import { ComicStrip, Talk } from "../../story";
 import { bubbleSpot, chapterAt, filmSpots, fogHeight, mapPosition } from "../data/mapPoints";
@@ -62,6 +63,7 @@ export function Explore() {
   const { key, state: request } = useLocation();
   const { origin, next: discoveryOrigin, onReturnLink } = useDiscoveryHistory();
   const navigate = useNavigate();
+  const unread = useUnreadAwards();
   const { state, stars, next, openChapter, canPlay, cleared, completed } = useGameStore();
   const { t, title, tip, area: areaName, lang } = gameCopy(state.language);
   const times = t("times").split("/");
@@ -345,7 +347,7 @@ export function Explore() {
         </article>
       )}
       {!panel && (
-        <Link className="ga-book" onClick={rememberView} to={paths.collection} aria-label={t("book")}>
+        <Link className="ga-book" onClick={rememberView} to={paths.collection} aria-label={t("book") + (unread.size ? " NEW" : "")} data-new={unread.size > 0 || undefined}>
           <span>
             {t("book")}
             <Star size={38} />
