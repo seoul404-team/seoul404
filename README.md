@@ -2,7 +2,7 @@
 
 서울에 불시착한 고양이 외계인 포포와 동네를 탐색하는 모바일 웹 게임입니다. 미니게임을 깨고 물건과 장소 카드를 모아 기지를 꾸미고, 여권에 동네별 도장을 찍습니다.
 
-[서비스 열기](https://seoul404.arcademy.workers.dev/) · [작업 목록](https://github.com/seoul404-team/seoul404/issues) · [개발 지침](./AGENTS.md)
+[메인 사이트 · Cloudflare](https://seoul404.arcademy.workers.dev/onboarding) · [예비 사이트 · GitHub Pages](https://seoul404-team.github.io/seoul404/onboarding) · [작업 목록](https://github.com/seoul404-team/seoul404/issues) · [개발 지침](./AGENTS.md)
 
 **게임은 5개 챕터 16개이고 별은 최대 48개입니다.** 게임 구성과 진행 규칙은 아래 4장이, 화면 디자인은 메인시안 V8이 기준입니다.
 
@@ -38,7 +38,7 @@ npm run dev
 
 ### 환경변수
 
-환경변수 없이 실행하면 저장소에 포함된 장소 데이터와 픽셀 에셋을 사용합니다. Supabase의 최신 장소와 실사 사진을 조회하려면 담당자에게 아래 두 값을 받아 프로젝트 루트의 `.env.local`에 넣습니다. Cloudflare 운영 빌드는 비공개 GitHub Release에 보관한 사진과 장소 자료를 사용합니다.
+환경변수 없이 실행하면 저장소에 포함된 장소 데이터와 픽셀 에셋을 사용합니다. Supabase의 최신 장소와 실사 사진을 조회하려면 담당자에게 아래 두 값을 받아 프로젝트 루트의 `.env.local`에 넣습니다. Cloudflare와 GitHub Pages는 빌드할 때 해당 커밋에 지정된 비공개 GitHub Release에서 사진과 장소 자료를 가져옵니다.
 
 ```dotenv
 VITE_SUPABASE_URL=
@@ -57,17 +57,24 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 | 진행 관리 | React `useSyncExternalStore` · `localStorage` |
 | 서버 통신 | Supabase JS SDK · PostgreSQL · GraphQL · Storage |
 | 검증 | Vitest · Testing Library |
-| 운영 배포 | GitHub `main` → Cloudflare Workers |
+| 운영 배포 | Cloudflare Workers 자동 배포 · GitHub Pages 수동 배포 |
 
 **현재 저장 범위** — 진행 기록과 설정은 이 브라우저에 저장됩니다. 브라우저 저장이 차단되면 현재 탭의 메모리만 사용합니다. 다른 기기와 동기화되지 않습니다. 프로필 배경으로 고른 사진도 360px로 줄여 이 브라우저에만 저장하며 서버로 보내지 않습니다.
 
 ### 운영 배포
 
-**시연과 공유에는 [seoul404.arcademy.workers.dev](https://seoul404.arcademy.workers.dev/)를 사용합니다.** 평소처럼 작업 브랜치에서 PR을 올리고 리뷰를 거쳐 `main`에 머지하면 Cloudflare가 자동으로 빌드합니다. 배포가 성공하면 같은 주소에 변경 사항이 반영됩니다. 팀원이 따로 배포 명령을 실행할 필요는 없습니다.
+**평소에는 Cloudflare 주소를 공유합니다.** 발표 전에는 GitHub Pages에 검증한 버전을 게시해 두면 이후 `main`에 변경 사항이 머지돼도 같은 버전으로 시연할 수 있습니다.
 
-- **배포 확인** — Cloudflare 대시보드의 `Workers & Pages → seoul404 → Deployments`에서 해당 커밋의 배포 상태를 확인합니다. 빌드가 실패하면 직전 배포본이 유지됩니다.
-- **머지 전 확인** — Cloudflare와 Netlify 모두 PR 미리보기를 생성하지 않습니다. `npm run dev`로 로컬에서 변경 사항을 확인합니다.
-- **기존 사이트** — [Netlify](https://seoul404.netlify.app/)는 마지막 배포본을 유지합니다. 자동 빌드를 중지해 이후 머지한 변경 사항은 반영되지 않습니다. 주소별로 진행 기록이 따로 저장되며, 홈 화면 바로가기는 새 주소에서 다시 추가해야 합니다.
+| 사이트 | 용도 | 갱신 시점 |
+| --- | --- | --- |
+| [Cloudflare Workers](https://seoul404.arcademy.workers.dev/onboarding) | 개발 확인 및 일반 공유 | `main`에 머지하면 자동으로 빌드하고 성공 시 반영 |
+| [GitHub Pages](https://seoul404-team.github.io/seoul404/onboarding) | 발표·시연용 예비 사이트 | [수동 배포](#github-pages-수동-배포)를 실행해 성공한 경우에만 반영 |
+| [Netlify](https://seoul404.netlify.app/) | 이전 배포본 보관 | 자동 빌드 중지 |
+
+이 문서의 메인·예비 사이트 링크는 모두 `/onboarding`으로 연결돼 재방문해도 첫 안내부터 볼 수 있습니다. 게임 진행 기록과 설정은 사이트별로 유지됩니다. 시연에 필요한 별과 카드가 있다면 예비 사이트에서도 미리 준비하세요. 홈 화면 바로가기도 사용할 주소에서 각각 추가합니다.
+
+- **머지 전** — PR 미리보기 배포가 없으므로 `npm run dev`로 로컬에서 확인합니다.
+- **머지 후** — Cloudflare 대시보드의 `Workers & Pages → seoul404 → Deployments`에서 해당 커밋을 확인합니다. 빌드가 실패하면 직전 배포본이 유지됩니다.
 
 ### 장소와 이미지
 
@@ -123,11 +130,11 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 ### GitHub Pages 수동 배포
 
-평소에는 Cloudflare 주소를 공유합니다. [예비 사이트](https://seoul404-team.github.io/seoul404/)는 발표 전 QA를 마친 시점에만 갱신합니다. 두 주소의 브라우저 저장 기록은 서로 분리됩니다.
+1. Cloudflare에서 검증한 커밋과 현재 `main`의 최신 커밋이 일치하는지 확인합니다. 추가 머지가 있었다면 새 버전을 먼저 검증합니다.
+2. [Actions → Deploy GitHub Pages](https://github.com/seoul404-team/seoul404/actions/workflows/pages.yml)에서 **Run workflow**를 누르고 `main`을 선택해 실행합니다.
+3. 실행 내역에서 커밋과 `build`·`deploy` 두 단계의 성공 여부를 확인합니다. [예비 사이트](https://seoul404-team.github.io/seoul404/onboarding)에서 첫 화면, 장소 사진, 상세 주소 새로고침, 게임 실행과 나가기를 확인합니다.
 
-1. Cloudflare에서 확인한 커밋이 현재 `main`의 최신 커밋인지 확인합니다.
-2. [Actions → Deploy GitHub Pages](https://github.com/seoul404-team/seoul404/actions/workflows/pages.yml)에서 **Run workflow**를 누르고 `main`을 선택해 실행합니다. 실행 내역에서 선택한 커밋을 확인합니다.
-3. 배포가 끝나면 예비 주소에서 첫 화면, 장소 사진, 게임 진입과 나가기, 상세 주소 새로고침을 확인합니다.
+**첫 배포 기록** — 2026년 12월 31일 [GitHub Pages 첫 수동 배포](https://github.com/seoul404-team/seoul404/actions/runs/52880769202)와 Cloudflare 자동 배포가 같은 커밋(`a2d788f`)으로 성공했습니다. Pages 빌드는 89.26 MB였으며 정적 사진 811개를 검증했습니다. 두 사이트에서 위 항목과 발견·기지 화면을 Chrome 모바일 모의 환경(375·390·430px)으로 확인했습니다. 게임은 1-1 끝없는 남산으로 점검했습니다.
 
 - [워크플로](./.github/workflows/pages.yml)는 수동 실행만 허용합니다. PR과 머지로는 실행되지 않습니다. 새 요청은 이전 빌드를 취소하고 이미 시작된 배포는 끝까지 진행합니다.
 - Pages의 Source는 GitHub Actions, 배포 환경은 `github-pages`의 `main` 브랜치입니다. Actions Secret `STATIC_RELEASE_TOKEN`은 Cloudflare와 별도로 관리하며 정적 자료 저장소의 Contents 읽기 권한만 필요합니다. 만료 전에 갱신합니다.
