@@ -64,6 +64,13 @@ function restore(raw: Partial<State>): State {
     const group = raw.savedIn?.[id];
     return typeof group === "string" ? [[id, group]] : [];
   }));
+  const also = state.saved.flatMap(id => {
+    const groups = strings(raw.savedAlso?.[id]);
+    return groups.length ? [[id, groups]] : [];
+  });
+  if (also.length) state.savedAlso = Object.fromEntries(also);
+  else delete state.savedAlso;
+  if (raw.removedGroups) state.removedGroups = strings(raw.removedGroups);
   state.equipped = strings(raw.equipped);
   if (raw.hiddenColor !== true) delete state.hiddenColor;
   if (!isPopoBackground(raw.background)) delete state.background;

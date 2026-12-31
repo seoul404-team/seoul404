@@ -33,13 +33,13 @@ it("서울 목록의 필터는 동네를 한 곳으로 제한하지 않고 지�
   expect(screen.getByText("망원시장")).toBeTruthy();
   expect(screen.queryByText("광장시장")).toBeNull();
   expect(screen.getByText("N서울타워")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "카페/바" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "카페·바" })).toBeTruthy();
   const container = screen.getByText("망원시장").closest("[data-restore-scroll]")!;
   const action = screen.getByRole("link", { name: "지도에서 보기" });
   expect(container.contains(action)).toBe(false);
   expect(container.getAttribute("data-restore-scroll")).toBe("places");
-  fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
-  await screen.findByRole("link", { name: "먹거리", current: true });
+  fireEvent.click(screen.getByRole("link", { name: "맛집" }));
+  await screen.findByRole("link", { name: "맛집", current: true });
   expect(screen.queryByText("N서울타워")).toBeNull();
   expect(await findListed("훈훈호떡")).toBeTruthy();
   fireEvent.click(screen.getByText("지도에서 보기"));
@@ -95,7 +95,8 @@ it("지도, 목록, 요약, 상세 및 저장은 초기 개방 수를 바꾸지 
   fireEvent.click(screen.getByText("망원시장"));
   const card = within(await screen.findByLabelText("장소 요약"));
   fireEvent.click(card.getByRole("button", { name: "저장" }));
-  fireEvent.click(await screen.findByRole("button", { name: /가고 싶은 곳/ }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: /가고 싶은 곳/ }));
+  fireEvent.click(within(screen.getByRole("dialog", { name: "어디에 저장할까냥?" })).getByRole("button", { name: "저장" }));
   fireEvent.click(card.getByRole("button", { name: "망원시장" }));
   await screen.findByText("포포의 팁");
   await act(() => router.navigate(href.place("market")));

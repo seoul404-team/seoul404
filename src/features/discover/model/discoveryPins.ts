@@ -1,33 +1,39 @@
 import { places, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import type { MapPoints } from "../data/mapPoints";
-import { screenProjection, seoul, viewport, type MapSize, type View } from "./streetMap";
+import { screenProjection, viewport, type MapSize, type View } from "./streetMap";
 
 type Box = { left: number; top: number; width: number; height: number };
 type Pin = {
-  left: number; top: number; places: Place[]; icon: Box; label?: Box;
+  left: number; top: number; icon: Box; label?: Box;
+  // 자기 자신과, 그림이 겹쳐 따로 누르기 어려운 장소.
+  places: Place[];
+  // 옆 핀의 자리를 침범하지 않는 누르는 영역의 지름.
+  tap: number;
 };
 type Options = {
   eligible: Set<string>; selected?: Place; saved: (id: string) => boolean;
-  bottom: number; illustrated: boolean; filter: string; reserved: Box[]; locked?: (place: Place) => boolean;
+  bottom: number; filter: string; reserved: Box[]; locked?: (place: Place) => boolean;
   size?: MapSize; headerOffset?: number; translate?: (name: string) => string;
 };
 export const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
 
-export function mapPinDensity(zoom: number) {
-  if (zoom <= 12) return { spacing: 52, labels: 6 };
-  if (zoom < 14) return { spacing: 38, labels: 9 };
-  if (zoom < 15) return { spacing: 34, labels: 13 };
-  if (zoom < 17) return { spacing: 24, labels: 19 };
-  return { spacing: 27, labels: 28 };
+function labelLimit(zoom: number) {
+  // 서울 전체에서는 동네 색과 그림만 남긴다.
+  return zoom < 12.5 ? 0 : zoom < 14 ? 9 : zoom < 17 ? 19 : 28;
 }
 
-// 숨은 명소만 눈에 띄지 않도록 넓게 볼 때는 일반 장소와 같은 크기로 그린다.
 export const pinSize = 21;
-// 서울 전체(11.7)에서는 같은 크기이고, 한 단계 확대한 화면(12.7)부터 숨은 명소만 23px다.
+const overviewPinSize = 15;
+// 서울 전체(11.7)에서는 동네 색이 보이게 작게 그리고, 일반 핀이 나타나는 12.5까지 원래 크기로 키운다.
+const pinGrowth = (zoom: number) => Math.min(1, Math.max(0, (zoom - 12) * 2));
+export function placePinSize(zoom: number) {
+  return overviewPinSize + (pinSize - overviewPinSize) * pinGrowth(zoom);
+}
+// 숨은 명소는 확대하면 일반 핀보다 2px 크다.
 // 40px 원화 중 4px은 흰 테두리라 눈에 보이는 안쪽 36px을 기준으로 맞춘다.
 export function secretPinSize(zoom: number) {
-  return (pinSize + 2 * Math.min(1, Math.max(0, (zoom - 12) * 2))) * 40 / 36;
+  return (placePinSize(zoom) + 2 * pinGrowth(zoom)) * 40 / 36;
 }
 
 function overlaps(a: Box, b: Box) {
@@ -35,85 +41,77 @@ function overlaps(a: Box, b: Box) {
     a.top < b.top + b.height + 3 && b.top < a.top + a.height + 3;
 }
 
-// 글자 수 때문에 다른 좌표의 핀을 묶지 않는다. 아이콘 위치를 먼저 확정하고
-// 이름은 아래, 위, 양옆 순으로 빈 자리를 찾는다.
+// 회색 일반 핀이 앞선 핀과 벌어져야 하는 거리. 서울 전체에서는 동네 색이 보이게 숨기고,
+// 확대할수록 촘촘하게 보여 주다가 가장 가까운 배율에서는 모두 보여 준다.
+export function plainPinGap(zoom: number) {
+  if (zoom < 12.5) return Infinity;
+  return zoom < 15.5 ? 64 - (zoom - 12.5) * 44 / 3 : Math.max(0, 20 - (zoom - 15.5) * 40 / 3);
+}
+
+// 저장한 곳, 숨은 명소, 고른 카테고리와 동네의 대표 장소는 겹치더라도 제자리에 그리고 나머지는 자리가 있을 때 나타난다.
+// 앞에 놓을 핀부터 돌려주며, 이름은 아래, 위, 양옆 순으로 빈 자리를 찾는다.
 export function discoveryPins(view: View, points: MapPoints, options: Options) {
-  const { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size: screen = viewport, headerOffset = 0, translate } = options;
-  const pins: Pin[] = [];
-  const density = mapPinDensity(view.zoom);
+  const { eligible, selected, saved, bottom, filter, reserved, locked, size: screen = viewport, headerOffset = 0, translate } = options;
   const toScreen = screenProjection(view, screen);
+  const gap = plainPinGap(view.zoom);
   const candidates = places.flatMap(place => {
     const { id } = place;
     if (!eligible.has(id)) return [];
     const point = points.get(id);
     if (!point || (place.visitOnHold && !place.game)) return [];
     const { left, top } = toScreen(point);
-    if (left < 16 || left > screen.width - 16 || top < 177 + headerOffset || top > bottom) return [];
+    // 지도를 옮길 때 가장자리의 핀이 깜빡이지 않도록 화면 바로 밖의 핀까지 함께 비교한다.
+    if (left < -screen.width || left > screen.width * 2 || top < -screen.height || top > screen.height * 2) return [];
     const current = id === selected?.id;
-    const focus = current && !place.game && !illustrated;
+    const kept = saved(id) && !locked?.(place);
     const highlighted = filter !== "전체" && place.tags.includes(filter);
-    const size = current && (focus || illustrated) ? 48 : current && place.game ? 40 :
-      illustrated ? (view.zoom <= 15 ? 28 : 36) : place.game ? secretPinSize(view.zoom) : pinSize;
+    const opened = !!place.game && !locked?.(place);
+    // 저장한 곳, 게임으로 연 명소의 원화, 대표 핀, 잠긴 명소, 고른 카테고리 순으로 앞에 놓는다.
+    const rank = current ? 10 : kept ? 9 : opened ? 8.5 : landmarks.has(id) ? 8 : place.game ? 6 : highlighted ? 5 : 0;
+    return [{ left, top, place, current, rank, always: rank > (gap < Infinity || place.game || highlighted ? 0 : 8.5), base: place.game ? secretPinSize(view.zoom) : placePinSize(view.zoom) }];
+  });
+  candidates.sort((a, b) => b.rank - a.rank);
+  const shown: typeof candidates = [];
+  for (const pin of candidates) {
+    if (pin.always || (gap < Infinity && !shown.some(front => Math.hypot(front.left - pin.left, front.top - pin.top) < gap))) shown.push(pin);
+  }
+  const pins = shown.flatMap((pin): Pin[] => {
+    const { left, top, place, current, base } = pin;
+    if (left < 16 || left > screen.width - 16 || top < 177 + headerOffset || top > bottom) return [];
+    const focus = current && !place.game;
+    const size = focus ? 48 : current ? 40 : base;
     const icon = { left: left - size / 2, top: focus ? top - 68 : top - size / 2,
       width: size, height: focus ? 68 : size };
     if (icon.left < 1 || icon.left + size > screen.width - 1 || icon.top < 158 + headerOffset ||
         reserved.some(box => overlaps(icon, box))) return [];
-    // 게임으로 연 명소의 원화를 대표 핀보다 먼저 보여 주고 잠긴 명소는 확대나 목록에서 찾는다.
-    const opened = !!place.game && !locked?.(place);
-    const rank = current ? 9 : opened ? 8.5 : landmarks.has(id) ? 8 : place.game ? 6 :
-      highlighted ? 5 : saved(id) ? 3 : 0;
-    return [{ left, top, icon, place, rank, opened }];
+    const distance = (other: typeof pin) => Math.hypot(other.left - left, other.top - top);
+    // 자리가 없어 숨은 장소도 겹친 핀의 목록에서는 찾을 수 있다.
+    const together = candidates.filter(other => other !== pin && distance(other) < (base + other.base) / 2);
+    const nearest = Math.min(44, ...shown.filter(other => other !== pin).map(distance));
+    return [{ left, top, icon, places: [place, ...together.map(other => other.place)], tap: Math.max(base, nearest) }];
   });
-  for (const { place, left, top, icon, opened } of candidates.sort((a, b) => b.rank - a.rank)) {
-    const group = pins.find(pin => {
-      const dx = Math.abs(pin.left - left), dy = Math.abs(pin.top - top);
-      // 둥근 핀과 모서리가 둥근 그림은 대각선 방향이 비어 있다.
-      // 실제 외곽 사이가 2px 이상이면 각각 누를 수 있게 남겨 둔다.
-      if (density.spacing < 34 && icon.width === pin.icon.width) {
-        const round = !illustrated && !place.game && !pin.places[0].game;
-        const corner = icon.width / (round ? 2 : 3);
-        const flat = icon.width - 2 * corner;
-        return Math.hypot(Math.max(0, dx - flat), Math.max(0, dy - flat)) < 2 * corner + 2;
-      }
-      // 전체 지도에서도 서로 다른 권역의 대표 핀은 실제 아이콘이 겹칠 때만 묶는다.
-      if (landmarks.has(place.id) && landmarks.has(pin.places[0].id)) return overlaps(pin.icon, icon);
-      // 작게 그려도 44px 터치 영역이 크게 겹치지 않는 간격까지만 따로 남긴다.
-      if (opened) return dx < 42 && dy < 42;
-      return overlaps(pin.icon, icon) || (dx < density.spacing && dy < density.spacing);
-    });
-    if (group) group.places.push(place);
-    else pins.push({ left, top, icon, places: [place] });
-  }
 
   const occupied = [...reserved, ...pins.map(pin => pin.icon)];
-  if (view.zoom <= seoul.zoom) {
-    // 묶음 숫자는 44px 버튼의 오른쪽 아래에 있어 작은 아이콘보다 더 넓은 공간을 차지한다.
-    for (const pin of pins) {
-      if (pin.places.length < 2) continue;
-      const width = pin.places.length >= 10 ? 22 : 18;
-      occupied.push({ left: pin.left + 22 - width, top: pin.top + 3, width, height: 18 });
-    }
-  }
-  let labels = density.labels;
-  for (const pin of pins) {
+  let labels = labelLimit(view.zoom);
+  for (const [i, pin] of pins.entries()) {
     const { left, top, icon, places: [place] } = pin;
     const current = place.id === selected?.id;
-    if (!current && (!labels || (illustrated && selected))) continue;
-    const caption = illustrated && current;
+    // 앞의 핀에 가려진 핀은 이름이 누구 것인지 알 수 없어 적지 않는다.
+    if (!current && (!labels || pins.slice(0, i).some(front => Math.hypot(front.left - left, front.top - top) < pinSize * .75))) continue;
     const original = locked?.(place) ? hiddenPinLabel : place.name;
     const name = translate?.(original) ?? original;
     // 번역한 이름의 로마자는 한글보다 좁고 글자 수는 더 많다.
     const latin = name !== original;
     const length = Array.from(name).reduce((n, letter) =>
       n + (letter === " " ? .4 : /[0-9]/.test(letter) ? .65 : latin && /[a-zé’.-]/.test(letter) ? .63 : latin && /[A-Z&]/.test(letter) ? .8 : 1), 0);
-    const width = Math.min(caption ? 192 : latin ? 168 : 136, Math.ceil(length * (caption ? 14 : 12)) + (caption ? 30 : 6));
-    const height = caption ? 32 : 17;
+    const width = Math.min(latin ? 168 : 136, Math.ceil(length * 12) + 6);
+    const height = 17;
     const clamp = (x: number) => Math.max(6, Math.min(x, screen.width - width - 6));
     const x = clamp(left - width / 2);
-    const gap = caption ? 6 : 3;
+    const gap = 3;
     const below = icon.top + icon.height + gap;
     const above = icon.top - height - gap;
-    pin.label = [
+    const spots = [
       { left: x, top: below },
       { left: icon.left + icon.width + gap, top: top - height / 2 },
       { left: x, top: above },
@@ -122,9 +120,13 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
         { left: clamp(left - width + 10), top: y },
         { left: clamp(left - 10), top: y },
       ]),
-    ].map(p => ({ ...p, width, height })).find(box =>
+    ].map(p => ({ ...p, width, height }));
+    const find = (blocked: Box[]) => spots.find(box =>
       box.left >= 5 && box.left + width <= screen.width - 5 && box.top >= 160 + headerOffset &&
-      box.top + height <= bottom + 20 && !occupied.some(other => other !== icon && overlaps(box, other)));
+      box.top + height <= bottom + 20 && !blocked.some(other => other !== icon && overlaps(box, other)));
+    // 둘레가 막힌 무리는 맨 앞 핀의 이름만 뒤에 깔린 핀 위에 적는다.
+    const behind = new Set(pins.filter(other => pin.places.includes(other.places[0])).map(other => other.icon));
+    pin.label = find(occupied) ?? (pin.places.length > 1 ? find(occupied.filter(box => !behind.has(box))) : undefined);
     if (pin.label) {
       occupied.push(pin.label);
       labels--;

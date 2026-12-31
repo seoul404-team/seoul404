@@ -1,27 +1,23 @@
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useLayoutEffect, useRef, useState } from "react";
-import { groupShapes, type SaveGroup, useGameStore } from "../../progress";
-import { useTravel } from "../../places";
+import { type SaveGroup, useGameStore } from "../../progress";
+import { byId, PlaceVisual, useTravel } from "../../places";
 import { Dialog } from "../../../shared/ui/Dialog";
-import { mapIcon, walkingPopo } from "./mapArt";
+import { GroupForm, Shape } from "./GroupForm";
+import { walkingPopo } from "./mapArt";
+import "./mapCard.scss";
 
-const labels = { paw: "발자국", heart: "하트", fish: "생선", cat: "고양이", yarn: "털실" };
-
-export function Shape({ shape }: Pick<SaveGroup, "shape">) {
-  return <img className="sm-shape" src={mapIcon(shape)} alt="" />;
-}
-
+// 여러 그룹을 고른 뒤 저장을 눌러야 반영된다. 모두 해제하고 누르면 저장이 취소된다.
 export function SaveGroups({ placeId, close, done }: {
-  placeId: string; close: () => void; done: (group?: SaveGroup) => void;
+  placeId: string; close: () => void; done: (groups: SaveGroup[]) => void;
 }) {
   const { tr } = useDiscoveryCopy();
   const { state } = useGameStore();
-  const { groups, groupFor, saved, saveIn } = useTravel();
+  const { groups, groupsFor, saved, saveIn, keepGroup } = useTravel();
+  const kept = saved(placeId);
+  const [picked, setPicked] = useState(() => kept ? groupsFor(placeId).map(g => g.id) : []);
   const [adding, setAdding] = useState(false);
-  const [name, setName] = useState("");
-  const [memo, setMemo] = useState("");
-  const [shape, setShape] = useState<SaveGroup["shape"]>("paw");
   const list = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const listTop = useRef<number | undefined>(undefined);
@@ -30,12 +26,8 @@ export function SaveGroups({ placeId, close, done }: {
     if (list.current) list.current.scrollTop = listTop.current;
     addButton.current?.focus({ preventScroll: true });
   }, [adding]);
-  const duplicate = groups.some(g => g.name === name.trim());
-  const current = saved(placeId) && groupFor(placeId);
-  function choose(group?: SaveGroup) {
-    saveIn(placeId, group);
-    done(group);
-  }
+  const place = byId(placeId);
+  const chosen = groups.filter(g => picked.includes(g.id));
   function dismiss() {
     if (adding) setAdding(false);
     else close();
@@ -43,50 +35,40 @@ export function SaveGroups({ placeId, close, done }: {
   return (
     <Dialog label={tr(adding ? "새 그룹" : "어디에 저장할까냥?")} closeLabel={tr("닫기")} close={dismiss}>
       <img className="sm-group-popo" src={walkingPopo} alt="" />
-      {!adding ? <div className="sm-groups">
-        <h2>{tr("어디에 저장할까냥?")}</h2>
+      {adding ? <GroupForm back={dismiss} done={group => {
+        keepGroup(group);
+        setPicked([...picked, group.id]);
+        setAdding(false);
+      }} /> : <div className="sm-groups">
+        <header>
+          {place && <PlaceVisual place={place} alt="" />}
+          <div>
+            <h2>{tr("어디에 저장할까냥?")}</h2>
+            {place && <p>{tr(place.name)}</p>}
+          </div>
+        </header>
         <div className="sm-group-list" ref={list}>
-          {groups.map(g => (
-            <button key={g.id} aria-pressed={!!current && current.id === g.id} onClick={() => choose(g)}>
-              <Shape shape={g.shape} />
-              <span><strong>{tr(g.name)}</strong>{" "}<small>{state.saved.filter(id => saved(id) && groupFor(id).id === g.id).length}{tr("곳")}</small></span>
-              <b aria-hidden="true"><LineIcon name={current && current.id === g.id ? "check" : "plus"} /></b>
-            </button>
-          ))}
+          <button ref={addButton} type="button" onClick={() => {
+            listTop.current = list.current?.scrollTop;
+            setAdding(true);
+          }}>
+            <span className="sm-group-add" aria-hidden="true"><LineIcon name="plus" /></span>{tr("새 그룹 추가")}
+          </button>
+          {groups.map(g => {
+            const checked = picked.includes(g.id);
+            return <label key={g.id}>
+              <input type="checkbox" checked={checked} onChange={() => setPicked(checked ? picked.filter(id => id !== g.id) : [...picked, g.id])} />
+              <i className="sm-group-icon"><Shape shape={g.shape} look={checked ? undefined : "outline"} /></i>
+              <span><strong>{tr(g.name)}</strong>{" "}<small>{state.saved.filter(id => saved(id) && groupsFor(id).some(own => own.id === g.id)).length}{tr("곳")}</small></span>
+              <b aria-hidden="true"><LineIcon name="check" /></b>
+            </label>;
+          })}
         </div>
-        <button ref={addButton} onClick={() => {
-          listTop.current = list.current?.scrollTop;
-          setAdding(true);
-        }}>{tr("새 그룹 추가")}</button>
-        {current && <button onClick={() => choose()}>{tr("저장 취소")}</button>}
-      </div> : <form className="sm-create" onSubmit={e => {
-        e.preventDefault();
-        if (name.trim() && !duplicate) choose({ id: crypto.randomUUID(), name: name.trim(), shape, memo: memo.trim() });
-      }}>
-        <h2>{tr("새 그룹")}</h2>
-        <button type="button" className="sm-close" aria-label={tr("그룹 목록으로")} onClick={dismiss}>
-          <LineIcon name="close" />
-        </button>
-        <Shape shape={shape} />
-        <label>
-          <input autoFocus aria-label={tr("그룹 이름")} placeholder={tr("그룹 이름")} value={name} maxLength={20} required onChange={e => setName(e.target.value)} />
-          {name && <button type="button" aria-label={tr("이름 지우기")} onClick={() => setName("")}><LineIcon name="close" size={16} /></button>}
-          {name.length}/20
-        </label>
-        {duplicate && <small role="alert">{tr("같은 이름의 그룹이 있어요")}</small>}
-        <label>
-          <input aria-label={tr("메모")} placeholder={tr("메모를 남겨보라냥")} value={memo} maxLength={50} onChange={e => setMemo(e.target.value)} />
-          {memo.length}/50
-        </label>
-        <div role="group" aria-label={tr("찜 모양")}>
-          {groupShapes.map(s => (
-            <button type="button" key={s} aria-label={tr(labels[s])} aria-pressed={s === shape} onClick={() => setShape(s)}>
-              <Shape shape={s} />
-            </button>
-          ))}
-        </div>
-        <button type="submit" disabled={!name.trim() || duplicate}>{tr("완료")}</button>
-      </form>}
+        <button type="button" className="v-btn" disabled={!kept && !chosen.length} onClick={() => {
+          saveIn(placeId, chosen.map(g => g.id));
+          done(chosen);
+        }}>{tr(kept && !chosen.length ? "저장 취소" : "저장")}</button>
+      </div>}
     </Dialog>
   );
 }

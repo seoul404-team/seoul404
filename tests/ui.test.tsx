@@ -40,7 +40,7 @@ it("탭마다 본문과 현재 메뉴가 하나이며 이전 여권 링크는 MY
 
 it("장소 상세에서 뒤로 가면 목록의 필터가 복원되고 주소에는 ID만 표시된다", async () => {
   const router = visit(paths.placeList);
-  fireEvent.click(screen.getByText("먹거리"));
+  fireEvent.click(screen.getByText("맛집"));
   fireEvent.click(await screen.findByText("101번지 남산돈까스"));
   fireEvent.click(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "101번지 남산돈까스" }));
   await screen.findByText("포포의 팁");

@@ -18,7 +18,7 @@ export type Run = Score & {
   record: boolean;
 };
 
-export const groupShapes = ["paw", "heart", "fish", "cat", "yarn"] as const;
+export const groupShapes = ["paw", "star", "heart", "fish", "cat", "yarn"] as const;
 export type SaveGroup = { id: string; name: string; memo: string; shape: typeof groupShapes[number] };
 
 export type Film = "intro" | "ending";
@@ -26,6 +26,10 @@ export type Film = "intro" | "ending";
 export type State = {
   saveGroups?: SaveGroup[];
   savedIn?: Record<string, string>;
+  // 한 장소를 여러 그룹에 저장했을 때 savedIn의 그룹을 뺀 나머지.
+  savedAlso?: Record<string, string[]>;
+  // 지운 기본 그룹. 이름이나 모양을 고친 기본 그룹은 saveGroups에 같은 id로 둔다.
+  removedGroups?: string[];
   trip?: { start: string; end: string };
   viewedChapters?: number[];
   // 맵에서 본 동네별 대사와 컷씬. 진행에는 영향을 주지 않고 말풍선 색과 자동 재생에만 쓴다.

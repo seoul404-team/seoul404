@@ -27,7 +27,7 @@ type Props = {
   area?: string;
   coursePins?: CourseMapStop[];
   filter: string;
-  illustrated: boolean;
+  savedGroup?: string;
   eligible: Set<string>;
   selected?: Place;
   selectedGroup?: Place[];
@@ -40,12 +40,12 @@ type Props = {
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illustrated, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, area, coursePins, filter, savedGroup, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
   const { view, size, controls, panned } = map;
   const extraBottom = Math.max(0, sheet - size.height);
   const paintSize = extraBottom ? { ...size, extraBottom } : size;
-  const { saved, locked } = useTravel();
+  const { saved, locked, groupsFor } = useTravel();
   const { fix, following, trail, issue } = gps;
   const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
   const bottom = Math.min(size.height - 12, sheet - (selected ? 24 : 54));
@@ -62,7 +62,13 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
-  const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, illustrated, filter, reserved, locked, size, headerOffset, translate: tr });
+  const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, filter, reserved, locked, size, headerOffset, translate: tr });
+  // 그룹 하나를 보는 중이면 여러 그룹에 저장한 곳도 그 그룹의 모양으로 그린다.
+  function groupOf(p: Place) {
+    if (locked(p) || !saved(p.id)) return;
+    const own = groupsFor(p.id);
+    return own.find(g => g.id === savedGroup) ?? own[0];
+  }
   const name = (p: Place) => tr(locked(p) ? hiddenPinLabel : p.name);
 
   return <>
@@ -87,15 +93,16 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
           style.left >= 10 && style.left <= size.width - 10 && <button key={place.id} type="button"
           className={className} style={style} aria-label={label} aria-pressed={selected?.id === place.id}
           onClick={() => choose(place)}><span>{number}</span></button>} />}
-      {pins.map(({ places: cluster, left, top, label, icon }) => {
+      {/* 나중에 그린 핀이 위에 놓인다. */}
+      {[...pins].reverse().map(({ places: cluster, left, top, label, icon, tap }) => {
         const place = cluster[0];
         const current = selected?.id === place.id;
-        // 선택 표시가 커지면서 인접한 핀을 더 포함해도 숫자는 열린 카드 수에 맞춘다.
+        // 확대하거나 옮겨 겹침이 달라져도 고른 핀은 열린 목록에 맞춘다.
         const places = current && selectedGroup ? selectedGroup : cluster;
         const grouped = !reveal && places.length > 1;
         return <DiscoveryPin key={place.id} place={place} left={left} top={top} filter={filter}
-          label={label} illustrated={illustrated} compact={!place.game && icon.width === 28} scale={!current && (place.game || !illustrated) ? icon.width / 40 : undefined} selected={current} reveal={reveal && current} locked={locked(place)}
-          count={places.length}
+          label={label} scale={current ? undefined : icon.width / 40} selected={current} reveal={reveal && current} locked={locked(place)}
+          tap={tap} group={groupOf(place)}
           groupHint={grouped ? fill("{} 목록", places.map(name).join(", ")) : undefined}
           inactive={reveal && !current} choose={() => choose(place, grouped ? places.map(p => p.id) : undefined)} />;
       })}
