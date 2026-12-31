@@ -64,6 +64,42 @@ Object.assign(IM, {
       box2: [222, 26, 52],
     },
     vob = (k, a, b, fl) => sheetAt(VL, VB[k], a, b, fl);
+  // 직원과 다른 행인의 그리기 순서에 관계없이 대사가 읽히도록 마지막에 표시한다.
+  function staffSpeech() {
+    const message = "줄 확인할게요~";
+    const staff = ppl.filter(p => p.kd === "staff" && (p.up || p.demo));
+    if (!staff.length) return;
+    setF(14);
+    const w = Math.min(W - 16, Math.ceil(x.measureText(tr(message)).width) + 26);
+    const placed = [];
+    for (const p of staff.sort((a, b) => a.y - b.y)) {
+      const cx = clamp(Math.round(p.x), w / 2 + 8, W - w / 2 - 8);
+      let bottom = Math.round(p.y - 98);
+      // 새치기 경고가 겹치면 그 위에 놓는다.
+      for (const q of ppl) {
+        if (q.turn && !q.hid && Math.abs(q.x - cx) < w / 2 + 44)
+          bottom = Math.min(bottom, Math.round(q.y - (q.kd === "rev" ? 136 : 126)));
+      }
+      for (const prev of placed)
+        if (Math.abs(prev.cx - cx) < w + 4) bottom = Math.min(bottom, prev.bottom - 46);
+      if (bottom < 124) continue;
+      placed.push({ cx, bottom });
+      const tip = clamp(Math.round(p.x), cx - w / 2 + 12, cx + w / 2 - 12);
+      const left = Math.round(cx - w / 2);
+      // 도트 모서리와 말풍선 꼬리. 인물 터치 영역은 그대로 둔다.
+      const shape = (inset, color) => {
+        x.fillStyle = color;
+        x.fillRect(left + inset, bottom - 26, w - 2 * inset, 20);
+        x.fillRect(left + 3 + inset, bottom - 29, w - 6 - 2 * inset, 26);
+        x.fillRect(left + 6, bottom - 32 + inset, w - 12, 32 - 2 * inset);
+        for (let j = 0; j < 3; j++)
+          x.fillRect(tip - 9 + 3 * j + inset, bottom + 3 * j - inset, 18 - 6 * j - 2 * inset, 3);
+      };
+      shape(0, EDGE);
+      shape(2, PAPER);
+      txt(message, cx, bottom - 11, 14, "#155735", { max: w - 18 });
+    }
+  }
   games.push({
     instructions: {
       g: "팝업스토어 줄에 끼어드는 새치기를 막아요",
@@ -99,11 +135,11 @@ Object.assign(IM, {
           s: "그냥 지나가는 사람도 누르면 하트가 줄어요",
           enter() {
             ppl = [
-              { x: W * 0.42, y: WY(), vx: 0, c: "b", cut: false, kd: "staff", turn: 0, tx: 0 },
+              { x: W * 0.42, y: WY(), vx: 0, c: "b", cut: false, kd: "staff", demo: true, turn: 0, tx: 0 },
               { x: W * 0.68, y: WY(), vx: 0, c: "c", cut: false, kd: "", turn: 0, tx: 0 },
             ];
           },
-          holes: () => [{ x: W * 0.42 - 44, y: WY() - 92, w: W * 0.26 + 88, h: 106 }],
+          holes: () => [{ x: W * 0.42 - 78, y: WY() - 136, w: W * 0.26 + 124, h: 150 }],
         },
         coGoal("하트를 지키며 점수를 모으면 별을 받아요", "새치기를 놓쳐도 하트가 줄어요. 변장한 사람은 두 번 눌러요"),
       ],
@@ -310,7 +346,6 @@ Object.assign(IM, {
             p.y + 3,
             p.kd === "back" && !p.gone ? !p.f : p.f,
           );
-        if (p.up) txt("줄 확인할게요~", p.x, p.y - 90, 13, "#2f8a4a", { st: "#fff", sans: 1, w: 900 });
         if (p.turn && !p.hid) {
           const h = p.kd === "bag" ? 64 : p.kd === "rev" ? 100 : 90;
           txt(VK[p.kd].n, p.x, p.y - h, 17, "#d8343f", { st: "#fff" });
@@ -320,6 +355,7 @@ Object.assign(IM, {
       if (IM.ppPost.naturalWidth)
         for (let q = 0; q < 5; q++)
           sheetAt(IM.ppPost, [0, 4, 10], (q * 60 + 20 - (cam % 60)) * DOT, b0 + 300 * DOT);
+      staffSpeech();
       gbar(prog, "door");
     },
     top() {
