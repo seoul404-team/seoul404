@@ -206,7 +206,6 @@
         height: 100%;
         display: block;
       }
-      #game.hold #gback,
       #game.hold #pz,
       #game.hold #pad {
         visibility: hidden !important;
@@ -218,8 +217,7 @@
         width: calc(100% + 2px);
         height: calc(100% + 2px + var(--top));
       }
-      #pz,
-      #gback {
+      #pz {
         position: absolute;
         top: 0;
         right: calc(var(--u) * 14);
@@ -231,19 +229,11 @@
         place-items: center;
         z-index: 2;
       }
-      #gback {
-        right: auto;
-        left: calc(var(--u) * 14);
-      }
       /* 밝은 배경에서도 보이게 제목 글자처럼 옅은 그림자 */
-      #gback svg,
       #pz i {
         width: calc(var(--u) * 21);
         height: calc(var(--u) * 21);
         filter: drop-shadow(0 1px 2px #0c0820a6);
-      }
-      /* 뒤로 가기는 탐사 맵의 v-back.on-art와 같은 화살표와 자리, 일시정지도 같은 굵기와 크기의 흰 선 */
-      #pz i {
         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M9 6v12M15 6v12'/%3E%3C/svg%3E") center / contain no-repeat;
       }
       /* 난이도 선택과 일시정지 */
@@ -1217,11 +1207,6 @@
         <div id="game" hidden>
           <div id="stage">
             <canvas id="c" aria-label="게임 화면"></canvas>
-            <button id="gback" aria-label="탐사 맵으로">
-              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 18 9 12l6-6" stroke="#fff" stroke-width="2.5" />
-              </svg>
-            </button>
             <button id="pz" aria-label="일시정지"><i></i></button>
           </div>
           <div id="pad"></div>

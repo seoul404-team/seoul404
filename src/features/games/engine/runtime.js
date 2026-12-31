@@ -1469,10 +1469,6 @@
     if (mode === "play") pause();
   });
   $("pz").addEventListener("pointerdown", (e) => e.stopPropagation());
-  $("gback").addEventListener("pointerdown", (e) => e.stopPropagation());
-  $("gback").addEventListener("click", () => {
-    if (mode !== "menu") menu();
-  });
   $("skip").addEventListener("click", tutDone);
   $("tnext").addEventListener("click", tutNext);
   const LR = [

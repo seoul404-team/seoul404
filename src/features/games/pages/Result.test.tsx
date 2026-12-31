@@ -45,6 +45,7 @@ it("재도전은 이번 기록을 표시하고 카드 중복 없이 다음 게�
   const preview = "data:image/webp;base64,AAAA";
   const router = await showResult("rerun", preview);
   expect(document.querySelector(`img[src="${preview}"]`)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "탐사 맵으로" }).getAttribute("href")).toBe(paths.exploration);
   expect(screen.getByText("680m")).toBeTruthy();
   expect(screen.getByText("별을 다 모았어요!")).toBeTruthy();
   expect(screen.queryByText("카드 받기")).toBeNull();
@@ -84,7 +85,7 @@ it("실패 시 필요한 기록을 표시하고 같은 게임을 다시 시작�
   expect(screen.getByLabelText("이번 기록 1m")).toBeTruthy();
   expect(screen.getByText("299m 더 가면 별 1개!")).toBeTruthy();
   expect(screen.queryByText("카드 받기")).toBeNull();
-  expect(screen.getByRole("link", { name: "탐사 맵으로" }).getAttribute("href")).toBe(paths.exploration);
+  expect(screen.queryByRole("link", { name: "탐사 맵으로" })).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "다시 하기" }));
   await screen.findByTitle("1-1 미니게임");
   expect(router.state.location.pathname).toBe(href.play("1-1"));

@@ -34,7 +34,8 @@
   display: grid;
   grid-template-columns: 48px 1fr 48px;
   align-items: center;
-  h1 { font-size: 18px; }
+  min-height: 48px;
+  h1 { grid-column: 2; font-size: 18px; }
   a { display: grid; height: 48px; place-items: center; }
 }
 // 날씨와 포포 / 제목과 별과 안내 / 여행 정보, 세 덩어리로 묶는다. 덩어리 안은 좁게, 사이는 56px로 띄운다.
