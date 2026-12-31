@@ -121,7 +121,7 @@ Object.assign(IM, {
   games.push({
     instructions: {
       g: "따릉이를 타고 서울숲을 달려요",
-      m: "화살표로 줄을 바꾸고 벨을 눌러요",
+      m: "위아래로 밀어 이동하고 ‘따릉!’을 눌러요",
       pc: "↑ ↓ 로 줄을 바꾸고 Space로 벨을 울려요",
       w: "동전 3개를 모으면 피버! 대여소에 들르면 하트가 차요",
     },
@@ -134,33 +134,30 @@ Object.assign(IM, {
     slot() {
       pix("coin");
     },
-    hint: "가고 싶은 줄을 콕! 벨을 울리면 비켜줘요",
+    hint: "위아래로 밀어 줄을 바꿔요. 벨을 울리면 비켜줘요",
     how: "동전 3개 = 피버! 대여소 반납은 보너스",
     pad: [
-      { t: "↑", a: "위", art: "bike-arrow" },
-      { t: "따릉", a: "벨 울리기", art: "bike-bell" },
-      { t: "↓", a: "아래", art: "bike-arrow" },
+      { t: "↑", a: "위" },
+      { t: "따릉!", a: "벨 울리기" },
+      { t: "↓", a: "아래" },
     ],
     keys: { ArrowUp: 0, w: 0, " ": 1, ArrowRight: 1, Enter: 1, ArrowDown: 2, s: 2 },
     coach: {
       steps: [
         {
-          t: "↑ ↓를 누르면 줄을 바꿔요",
-          pt: "가고 싶은 줄을 누르면 옮겨 가요",
-          s: "직접 눌러 봐요. 가고 싶은 줄을 눌러도 돼요",
-          pc: "밝은 곳이나 ↑ ↓ 키를 눌러 봐요",
-          holes: () => [
-            { x: 6, y: RY() + 14 * DOT, w: W - 12, h: 40 * DOT, k: 0, quiet: !isPC() },
-            { x: 6, y: RY() + 105 * DOT, w: W - 12, h: 40 * DOT, k: 2, quiet: !isPC() },
-            ...(isPC() ? [] : [{ pad: 0, k: 0 }, { pad: 2, k: 2 }, { x: 40, y: ly(1) - 62, w: 90, h: 74 }]),
-          ],
+          t: "위아래로 밀면 줄을 바꿔요",
+          pt: "↑ ↓ 키로 줄을 바꿔요",
+          s: "화면을 위나 아래로 밀어 봐요",
+          pc: "↑ 또는 ↓ 키를 눌러 봐요",
+          gestures: [0, 2],
+          holes: () => [{ x: 10, y: RY() + 12 * DOT, w: W - 20, h: 138 * DOT, k: 0 }],
           act: (k) => games[0].press(k),
         },
         {
           t: "앞에 사람이 있으면 벨을 울려요",
-          s: "오른쪽 벨을 누르면 비켜줘요",
+          s: "아래 ‘따릉!’을 누르면 비켜줘요",
           pc: "Space를 누르면 비켜줘요. 직접 눌러 봐요",
-          off: "벨을 눌러 봐요",
+          off: "아래 ‘따릉!’을 눌러 봐요",
           enter() {
             ob = [{ k: "man", l: ln, x: 210, c: 0, w: 0, yy: ly(ln) }];
           },
@@ -205,13 +202,10 @@ Object.assign(IM, {
       ex = 0;
       this.md = 0;
     },
-    down(a, b) {
-      if (b < TOP + 40) return;
-      const n = b < RY() + 57 * DOT ? 0 : b < RY() + 103 * DOT ? 1 : 2;
-      if (n !== ln) {
-        ln = n;
-        beep(300, 420, 0.07);
-      }
+    swipe(dx, dy) {
+      // 한 번 쓸 때 한 줄만 이동한다. 탭과 수평 드래그는 무시한다.
+      if (Math.abs(dy) < 20 || Math.abs(dy) <= Math.abs(dx)) return null;
+      return dy < 0 ? 0 : 2;
     },
     press(k) {
       if (k === 1) {
@@ -408,7 +402,7 @@ Object.assign(IM, {
           this.bellStep = q;
           $("pad").style.setProperty("--bell-fill", (100 * q) / 44 + "%");
           $("pad").classList.toggle("charging", bell > 0);
-          $("pad").children[1].setAttribute("aria-disabled", String(bell > 0));
+          padButton(1).setAttribute("aria-disabled", String(bell > 0));
         }
       } else {
         const a = Math.round((W - 89) / DOT),
