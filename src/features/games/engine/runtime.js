@@ -1194,6 +1194,7 @@
     // 소개 화면에서 이미 시작하기를 눌렀으면 조작 설명 카드를 또 띄우지 않는다.
     else begin(!!options.hold);
   }
+  const padButton = (index) => $("pad").querySelector(`button[data-input="${index}"]`);
   function hit(i) {
     if (armed && mode === "play") {
       armed = false;
@@ -1201,7 +1202,7 @@
     }
     if (mode !== "play" || !G.pad?.[i]) return;
     key[i] = true;
-    $("pad").querySelectorAll("button")[i]?.classList.add("on");
+    padButton(i)?.classList.add("on");
     G.press?.(i);
   }
   const CH = [
@@ -1501,7 +1502,7 @@
     const M = G?._K || {};
     if (e.key in M) {
       key[M[e.key]] = false;
-      $("pad").children[M[e.key]]?.classList.remove("on");
+      padButton(M[e.key])?.classList.remove("on");
     }
   });
   addEventListener("blur", release);
@@ -1766,16 +1767,18 @@
   }
   let LAY = "none";
   function buildPad(g) {
-    // 스와이프 게임은 단축키 매핑만 유지하고 화면 공간은 모두 게임에 쓴다.
+    // 스와이프 게임은 방향키만 숨긴다. 나머지 버튼과 키보드는 원래 입력 번호를 쓴다.
     LAY = g.swipe ? "none" : layOf(g);
     G._K = keyMap(g);
     const pad = $("pad");
     pad.className = LAY + (g.dot ? " dot" : "");
     pad.dataset.stage = options.code;
     pad.replaceChildren(
-      ...(g.swipe ? [] : g.pad || []).map((p, i) => {
+      ...(g.pad || []).flatMap((p, i) => {
+        if (g.swipe && ARROWS.includes(gl(p.t))) return [];
         const b = document.createElement("button"),
           t = gl(p.t);
+        b.dataset.input = i;
         b.textContent = p.no ? "" : tr(p.t);
         b.style.setProperty("--c", p.c || YEL);
         b.className =
@@ -1789,10 +1792,6 @@
         }
         if (p.a) b.setAttribute("aria-label", tr(p.a));
         if (LAY === "pick") b.dataset.k = /^[OX]$/.test(t) ? t : i + 1;
-        if (p.art) {
-          b.setAttribute("aria-label", tr(p.a || p.t));
-          b.replaceChildren($(p.art).content.cloneNode(true));
-        }
         b.addEventListener("click", (e) => {
           if (e.detail === 0) {
             hit(i);
@@ -2158,6 +2157,7 @@
     $("csub").textContent = tr(miss || (coReview && (s.act || s.drag) ? "" : (isPC() && s.pc) || s.s || ""));
     $("csub").hidden = !$("csub").textContent;
     $("cbub").classList.toggle("miss", !!miss);
+    $("chands").classList.toggle("vertical", !!(G.swipe && s.gestures?.includes(0) && s.gestures.includes(2)));
     $("chands").classList.toggle("sideways", !!(G.swipe && s.gestures?.includes(3)));
     $("cnext").hidden = coTry();
     $("cnext").textContent = tr(last ? (coReview ? "계속하기" : G.levels ? "난이도 고르기" : "시작하기") : "다음");
@@ -2175,7 +2175,7 @@
       .map((h) => {
         if (h.pad == null)
           return { x: r.left - box.left + h.x * k, y: r.top - box.top + h.y * k, w: h.w * k, h: h.h * k, k: h.k, quiet: h.quiet, at: h.at && [h.at[0] * k, h.at[1] * k] };
-        const b = $("pad").children[h.pad].getBoundingClientRect();
+        const b = padButton(h.pad).getBoundingClientRect();
         return { x: b.left - box.left - 5, y: b.top - box.top - 5, w: b.width + 10, h: b.height + 10, k: h.k, quiet: h.quiet, low: 1 };
       });
   }
