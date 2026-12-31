@@ -68,7 +68,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   });
   // 새로고침 시 지도 메모리는 비워져도 수동 이동으로 기록한 권역은 이력에 남는다.
   const initialDistrict = !active && !fix && !issue
-    ? (areas.includes(state?.area) ? state.area : "gangnam")
+    ? (areas.includes(state?.area) ? state.area : "namsan")
     : undefined;
   const mapArea = state?.mapArea ?? initialDistrict;
   const district = !browsing && areas.includes(mapArea) ? mapArea : undefined;
@@ -246,14 +246,14 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (follow) gps.start(position);
     else gps.once(position);
   }
-  // 서울 밖에서는 기기 위치를 버리고 처음 들어왔을 때와 같은 강남 지도를 보여 준다.
+  // 서울 밖에서는 기기 위치를 버리고 처음 들어왔을 때와 같은 남산 지도를 보여 준다.
   function leaveSeoul() {
     setAllowFollow(false);
     gps.reset();
     setBrowsing(false);
-    previousView.current = districtView("gangnam", points, false, size);
+    previousView.current = districtView("namsan", points, false, size);
     setView(previousView.current);
-    change({ ...clearPanel, area:"gangnam", mapArea:undefined, filter:"전체" });
+    change({ ...clearPanel, area:"namsan", mapArea:undefined, filter:"전체" });
     setOutside(true);
   }
   function selectFilter(next: string) {

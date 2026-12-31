@@ -3,23 +3,19 @@
 .pages {
   display: flex;
   justify-content: center;
-  gap: 4px;
   margin-top: 32px;
   > * {
     display: grid;
     place-items: center;
-    position: relative;
-    flex: none;
-    width: 24px;
+    // 칸이 많아 한 줄에 다 못 들어가면 함께 조금씩 줄어든다.
+    flex: 0 1 44px;
+    min-width: 0;
     height: 44px;
     font-size: 14px;
     font-weight: 400;
     color: $gray;
   }
-  // 누르는 범위는 간격의 절반까지만 넓혀 옆 칸과 겹치지 않게 하고, 양 끝 화살표만 바깥쪽으로 더 넓힌다.
-  > a::before { content: ""; position: absolute; inset: 0 -2px; }
-  > a:first-child::before { left: -18px; }
-  > a:last-child::before { right: -18px; }
-  > [aria-current="page"] { color: $ink; font-weight: 700; }
+  > :not(a, [data-disabled]) { flex-basis: 20px; }
+  > [aria-current="page"] { border-radius: 14px; background: $paper; color: $ink; font-weight: 700; }
   > [data-disabled] { opacity: .3; }
 }

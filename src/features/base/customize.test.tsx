@@ -35,7 +35,17 @@ it("장소 필터에서 해금 조건을 확인하고 획득한 액자를 물건
   const router = await openEditor();
   click("기념품");
   expect(screen.getByText("기념품 · 31")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "장소" })).toBeNull();
+  click("종류: 전체");
+  fireEvent.pointerDown(button("기념품"));
+  expect(screen.queryByRole("button", { name: "장소" })).toBeNull();
+  click("종류: 전체");
+  fireEvent.keyDown(button("장소"), { key: "Escape" });
+  expect(screen.queryByRole("button", { name: "장소" })).toBeNull();
+  click("종류: 전체");
   click("장소");
+  expect(button("종류: 장소").getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("button", { name: "물건" })).toBeNull();
   expect(screen.getByText("기념품 · 15")).toBeTruthy();
   click("서울함공원");
   expect(screen.getByText(/2-3 한강 드론쇼/)).toBeTruthy();
@@ -54,6 +64,8 @@ it("장소 필터에서 해금 조건을 확인하고 획득한 액자를 물건
   expect(button("빼기")).toBeTruthy();
   expect(button("정보")).toBeTruthy();
   fireEvent.keyDown(frame, { key: "ArrowRight" });
+  // 방에 놓은 아이템을 누르면 그 아이템의 목록 전체로 돌아간다.
+  click("종류: 전체");
   click("물건");
   click("돈까스 접시");
   click("저장");

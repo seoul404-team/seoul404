@@ -21,14 +21,16 @@ function openCourse(id: keyof typeof courses) {
   ).container;
 }
 
-it("비 오는 날 추천은 실내 다섯 곳을 지도 번호와 같은 순서로 안내한다", () => {
+it("비 오는 날 추천은 실내 다섯 곳을 번호 없이 지도와 같은 도트로 안내한다", () => {
   const course = openCourse("rain");
   const stops = courseStops("rain");
   expect(screen.getByText("코엑스").closest("a")?.getAttribute("href")).toBe(href.place("coex"));
   expect([...course.querySelectorAll("li strong")].map(el => el.textContent)).toEqual(stops.map(p => p.name));
-  expect([...course.querySelectorAll(".theme-number")].map(el => el.textContent)).toEqual(["1", "2", "3", "4", "5"]);
+  const art = (root: Element) => [...root.querySelectorAll<HTMLElement>(".theme-pixel")].map(el => el.dataset.art);
+  expect(art(course.querySelector("ul")!)).toEqual(stops.map(p => p.thumb));
   const map = screen.getByRole("group", { name: "코스 장소 위치" });
-  expect(within(map).getAllByRole("link").map(pin => pin.getAttribute("aria-label"))).toEqual(stops.map((p, i) => `${i + 1}. ${p.name}`));
+  expect(within(map).getAllByRole("link").map(pin => pin.getAttribute("aria-label"))).toEqual(stops.map(p => p.name));
+  expect(art(map)).toEqual(stops.map(p => p.thumb));
   expect(map.querySelector("line")).toBeNull();
   expect(screen.getByText("강남 실내 5곳이에요")).toBeTruthy();
   expect(screen.getByText("강남 둘러보기").getAttribute("href")).toBe(href.district("gangnam"));

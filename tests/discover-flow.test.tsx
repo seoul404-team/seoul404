@@ -112,7 +112,7 @@ it.each([
   ["namsan", "tower"],
 ])("%s에서 지도를 이동한 뒤 새로고침해도 마지막 권역을 연다", async (area, id) => {
   const router = await visit(paths.discover);
-  if (area !== "gangnam") {
+  if (area !== "namsan") {
     search(title(area));
     fireEvent.click(screen.getByRole("button", { name: title(area) + " 동네 보기" }));
   }
@@ -253,7 +253,7 @@ it("동네 버튼은 시트를 열고, 고른 동네로 옮겨도 카테고리�
   fireEvent.click(button("동네"));
   expect(sheet().getAllByRole("radio").map(row => row.closest("label")!.querySelector("span:not([aria-hidden])")!.textContent))
     .toEqual(["서울 전체", ...areas.map(title)]);
-  expect(sheet().getByRole<HTMLInputElement>("radio", { name: /^강남/ }).checked).toBe(true);
+  expect(sheet().getByRole<HTMLInputElement>("radio", { name: /^남산/ }).checked).toBe(true);
   fireEvent.click(sheet().getByRole("radio", { name: /^성수/ }));
   await waitFor(() => expect(router.state.location.state).toMatchObject({ mapArea: "seongsu", filter: "먹거리" }));
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -485,10 +485,10 @@ it("발견 지도에서 타일이 실패하면 지명 이미지 없이 같은 �
   router.dispose();
 });
 
-it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("서울 밖에서 %s하면 안내를 띄우고 강남 지도를 보여 준다", async choice => {
+it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("서울 밖에서 %s하면 안내를 띄우고 남산 지도를 보여 준다", async choice => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
-  const gangnam = visibleTiles(districtView("gangnam", publicPoints)).map(tile => tile.id);
+  const namsan = visibleTiles(districtView("namsan", publicPoints)).map(tile => tile.id);
   fireEvent.click(search("성수").getByRole("button", { name: "성수 동네 보기" }));
   await waitFor(() => expect(router.state.location.state.area).toBe("seongsu"));
   vi.mocked(navigator.geolocation.getCurrentPosition).mockImplementationOnce(success =>
@@ -496,15 +496,15 @@ it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("서울 밖에�
   fireEvent.click(screen.getByLabelText("내 위치"));
   fireEvent.click(await screen.findByText(choice));
   expect((await screen.findByText("서울 외 지역입니다")).closest("[role=status]")).toBeTruthy();
-  expect(tiles(grid)).toEqual(gangnam);
-  expect(screen.getByText("강남 코스 보기")).toBeTruthy();
+  expect(tiles(grid)).toEqual(namsan);
+  expect(screen.getByText("남산 코스 보기")).toBeTruthy();
   expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
   expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
   expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/35\.1796|129\.0756/);
   router.dispose();
 });
 
-it("따라가는 중에 서울을 벗어나면 추적을 멈추고 강남으로 돌아온다", async () => {
+it("따라가는 중에 서울을 벗어나면 추적을 멈추고 남산으로 돌아온다", async () => {
   const router = await visit(paths.discover);
   fireEvent.click(screen.getByLabelText("내 위치"));
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
@@ -514,17 +514,17 @@ it("따라가는 중에 서울을 벗어나면 추적을 멈추고 강남으로 
   expect(await screen.findByText("서울 외 지역입니다")).toBeTruthy();
   expect(navigator.geolocation.clearWatch).toHaveBeenCalledWith(42);
   expect(screen.queryByText("같이 걷자냥!")).toBeNull();
-  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(districtView("gangnam", publicPoints)).map(t => t.id));
+  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(districtView("namsan", publicPoints)).map(t => t.id));
   router.dispose();
 });
 
 it("서울 지도에서 이동과 확대, 내 위치 복귀, 필터와 목록 전환을 지원한다", async () => {
   const router = await visit(paths.discover);
   const grid = screen.getByLabelText("지도 영역");
-  const initial = districtView("gangnam", publicPoints);
+  const initial = districtView("namsan", publicPoints);
   expect(tiles(grid)).toEqual(visibleTiles(initial).map(tile => tile.id));
-  expect(within(grid).getByLabelText("코엑스")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "강남 코스 보기" })).toBeTruthy();
+  expect(within(grid).getByLabelText("N서울타워")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "남산 코스 보기" })).toBeTruthy();
   fireEvent.doubleClick(grid);
   fireEvent.keyDown(grid, { key: "ArrowRight" });
   expect(Number(tiles(grid)[0].split("/")[0])).toBe(initial.zoom + 1);
@@ -1111,7 +1111,7 @@ it("강남에서 위치 확인을 거절하면 남산타워를 표시하고 계�
   vi.mocked(navigator.geolocation.getCurrentPosition).mockImplementationOnce((_, fail) => {
     fail?.({ code: 1 } as GeolocationPositionError);
   });
-  const router = await visit(paths.discover);
+  const router = await visit(paths.discover, { mapArea: "gangnam", area: "gangnam" });
   const grid = screen.getByLabelText("지도 영역");
   expect(screen.getByRole("link", { name: "강남 코스 보기" })).toBeTruthy();
   expect(within(grid).queryByLabelText("서울숲")).toBeNull();

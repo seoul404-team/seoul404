@@ -1,6 +1,6 @@
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -129,6 +129,37 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     return incoming?.tab === 0 || tabs.includes(incoming?.tab) ? incoming.tab : 2;
   });
   const [sub,setSub] = useState(resume?.sub ?? "");
+  // 종류 목록은 버튼 아래로 내려오고, 고르거나 바깥을 누르면 닫힌다. 아래가 좁으면 방 위로 연다.
+  const [picking,setPicking] = useState<CSSProperties | null>(null);
+  const kind = useRef<HTMLButtonElement>(null);
+  const kinds = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!picking) return;
+    const outside = (e: PointerEvent) => {
+      if (![kind, kinds].some(ref => ref.current?.contains(e.target as Node))) setPicking(null);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setPicking(null);
+      kind.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [picking]);
+  function pickKind() {
+    if (picking) return setPicking(null);
+    const pane = drawer.current!, { offsetTop, offsetLeft, offsetWidth, offsetHeight } = kind.current!;
+    const height = pane.parentElement!.clientHeight;
+    const top = pane.offsetTop + offsetTop;
+    const below = height - top - offsetHeight - 18;
+    // 버튼과 같은 너비로 오른쪽 끝을 맞춘다. 이름이 길면 왼쪽으로만 넓어진다.
+    const place = { right: pane.clientWidth - offsetLeft - offsetWidth, minWidth: offsetWidth };
+    setPicking(below >= 220 ? { ...place, top: top + offsetHeight + 6, maxHeight: below } : { ...place, bottom: height - top + 6, maxHeight: top - 80 });
+  }
   const closet=tab===0||tab===10;
   const now=useSeoulClock();
   const [selected,setSelected] = useState(resume?.selected ?? reward ?? "");
@@ -324,7 +355,8 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     return allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
       .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
   },[tab,sub,only,owned]);
-  function go(g:number){previousItem.current=null;setInfo("");setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
+  const groupName=(g:string)=>tab===1 ? label(g) : groupLabel(g,languageIndex);
+  function go(g:number){setPicking(null);previousItem.current=null;setInfo("");setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
   const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
   return (
     <div lang={copy.lang} className={"rm-custom "+styles.editor} data-closet={closet} data-folded={fold} data-dragging={dragging}>
@@ -426,14 +458,13 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
               <button className="v-btn" onClick={visitGames}>{area ? t("areaGames",label(chapters[area-1])) : t("go")}</button>
             </div>
           </section> : <>
-          {!!groups.length&&<div className={styles.subchips} key={tab} onWheel={e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))e.currentTarget.scrollLeft+=e.deltaY}} aria-label={title(tab)+" 분류"}>
-            {["전체",...groups].map(g=><button key={g} aria-pressed={(sub||"전체")===g}
-              onClick={e=>{setSub(g==="전체"?"":g);e.currentTarget.scrollIntoView?.({inline:"nearest",block:"nearest"})}}>{tab===1 ? label(g) : groupLabel(g,languageIndex)}</button>)}
-          </div>}
           <div className={styles.meta}>
             <strong>{title(tab)} · {options.length}</strong>
             {tab===9&&<small>{live?t("seoulTime")+" "+clock(now).text+" · ":""}{label(decor[9][period+1])}</small>}
             {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
+            {!!groups.length&&<button ref={kind} className={styles.kind} data-picked={!!sub} aria-expanded={!!picking} aria-controls="item-kinds" onClick={pickKind}>
+              <span>{t("kind")}: {groupName(sub||"전체")}</span><LineIcon name="chevron-down" size={16}/>
+            </button>}
             {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}
           </div>
           <div ref={list} className={styles.options} data-pairs={[6,7,9,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
@@ -448,6 +479,10 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
 
         </>)}
       </section>
+      {picking&&!locked&&!!groups.length&&<div ref={kinds} id="item-kinds" role="group" className={styles.kinds} style={picking} aria-label={title(tab)+" "+t("kind")}>
+        {["전체",...groups].map(g=><button key={g} aria-pressed={(sub||"전체")===g}
+          onClick={()=>{setSub(g==="전체"?"":g);setPicking(null);kind.current?.focus()}}>{groupName(g)}</button>)}
+      </div>}
       {info && !locked && <Dialog label={label(info)} close={()=>setInfo("")}>
         <h2>{label(info)}</h2><p>{description(info)}</p>
         <button className="v-btn" onClick={()=>setInfo("")}>{t("ok")}</button>
