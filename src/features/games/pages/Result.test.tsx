@@ -10,7 +10,10 @@ beforeEach(() => {
   localStorage.clear();
   vi.resetModules();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 async function showResult(id: string, preview?: string) {
   const { createSeoulRoutes } = await import("../../../app/router");
@@ -100,5 +103,52 @@ it.each([0, 1])("기록이 다음 목표 이상이면 별 %i개 결과에도 남
   expect(screen.getByRole("img", { name: `별 ${stars}개` })).toBeTruthy();
   expect(screen.getByText("최고 510m")).toBeTruthy();
   expect(screen.queryByText(/더 가면/)).toBeNull();
+  router.dispose();
+});
+
+it("기존 점수 표시와 공유 내용에 이번 판 기록만 사용한다", async () => {
+  const { finish } = await import("../../progress");
+  finish(games[0], "high", { stars: 3, score: 800, unit: "m" });
+  finish(games[0], "share", { stars: 1, score: 320, unit: "m" });
+  const router = await showResult("share");
+  const share = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { share });
+  expect(screen.queryByText("내 점수")).toBeNull();
+  expect(screen.getByLabelText("이번 기록 320m").textContent).toBe("320m");
+  fireEvent.click(screen.getByRole("button", { name: "공유하기" }));
+  expect(share).toHaveBeenCalledWith({ text: "SEOUL404 · 1-1 끝없는 남산\n내 점수 320m · 별 1개" });
+  router.dispose();
+});
+
+it("실패 시 공유를 취소하면 복사하지 않고, 공유가 지원되지 않을 때는 복사한다", async () => {
+  const { finish } = await import("../../progress");
+  finish(games[0], "cancel", { stars: 0, score: 0, unit: "m" });
+  const router = await showResult("cancel");
+  const share = vi.fn().mockRejectedValue(new DOMException("Cancel", "AbortError"));
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { share, clipboard: { writeText } });
+  const button = screen.getByRole("button", { name: "공유하기" }) as HTMLButtonElement;
+  fireEvent.click(button);
+  await waitFor(() => expect(button.disabled).toBe(false));
+  expect(writeText).not.toHaveBeenCalled();
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  fireEvent.click(button);
+  await screen.findByText("복사했어요");
+  expect(writeText).toHaveBeenCalledWith("SEOUL404 · 1-1 끝없는 남산\n내 점수 0m · 별 0개");
+  router.dispose();
+});
+
+it("클리어 화면에 글자로 표시된 나가기를 누르면 탐사 맵으로 돌아간다", async () => {
+  const { finish } = await import("../../progress");
+  finish(games[0], "won", { stars: 1, score: 320, unit: "m" });
+  const router = await showResult("won");
+  const quit = await screen.findByRole("link", { name: "나가기" });
+  const actions = quit.closest("footer")!;
+  expect(actions.children[0].getAttribute("href")).toBe(href.cards("won"));
+  expect(actions.children[1]).toBe(quit);
+  expect(actions.children[2].textContent).toBe("다시 플레이");
+  fireEvent.click(quit);
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
+  expect(router.state.location.state.code).toBe("1-1");
   router.dispose();
 });
