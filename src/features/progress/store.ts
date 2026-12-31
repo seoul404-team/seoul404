@@ -153,8 +153,18 @@ function changeProgress(change: Change) {
   return true;
 }
 
-export function finish(game: Game, id: string, result: Outcome) {
-  return changeProgress(state => recordRun(state, game, id, result));
+export function finish(game: Game, id: string, result: Outcome, onRecorded?: (before: State, after: State) => void) {
+  if (overlay || !onRecorded) return changeProgress(state => recordRun(state, game, id, result));
+  // 다른 탭의 저장을 반영해 다시 계산되면 마지막 판정만 한 번 전달한다.
+  let notify: (() => void) | undefined;
+  const changed = changeStored(state => {
+    const next = recordRun(state, game, id, result);
+    notify = next === state ? undefined : () => onRecorded(state, next);
+    return next;
+  });
+  if (changed && scheduled) void scheduled.then(saved => { if (saved) notify?.(); });
+  else if (changed) notify?.();
+  return changed;
 }
 
 export function finishComic(chapter: number) {

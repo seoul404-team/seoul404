@@ -4,6 +4,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
+import { AchievementToast } from "../../collection";
 import { Unlock } from "../../base";
 import { NearbyChoices, gameSecrets, requiredStars, useDiscoveryCopy, usePlaces } from "../../places";
 import { useGameStore, useLanguage } from "../../progress";
@@ -60,7 +61,7 @@ export function Result() {
   const { runId } = useParams();
   const location = useLocation();
   const { origin: discoveryOrigin, onReturnLink } = useDiscoveryHistory();
-  const { state, nextAfter, cleared, completed, pendingChapter } = useGameStore();
+  const { state, nextAfter, cleared, completed, pendingChapter, openAll } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
   if (!run || !game || (run.stars > 0 && !cleared(game.code))) return <Missing />;
@@ -116,6 +117,7 @@ export function Result() {
         {!preview && <h1>{title(game)}</h1>}
       </header>
       {win && <Unlock total={run.total} delta={run.delta} />}
+      {!openAll && <AchievementToast key={run.id} runId={run.id} />}
       {run.stars === 3 && <Confetti />}
       {win
         ? <img className={styles.rainbow} src={graphic("result-rainbow")} alt="" />
