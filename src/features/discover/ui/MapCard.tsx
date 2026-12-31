@@ -49,7 +49,7 @@ export function MapCard({ place, reveal, close, expand, distance, steps, inline 
     </article>
   </>;
   async function share() {
-    const url = new URL(href.placeDetail(place.id), window.location.origin).href;
+    const url = new URL(import.meta.env.BASE_URL + href.placeDetail(place.id).slice(1), window.location.origin).href;
     try {
       if (navigator.share) return await navigator.share({ title: place.name, url });
       await navigator.clipboard.writeText(url);

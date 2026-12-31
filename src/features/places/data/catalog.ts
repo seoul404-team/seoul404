@@ -38,11 +38,11 @@ type PlaceRow = (typeof snapshot)[number];
 const pins = import.meta.glob<string>("/public/v8/pixels/*.webp", {
   eager: true, query: "?inline", import: "default",
 });
-export const placeArtSrc = (path: string) => pins["/public" + path] ?? path;
+export const placeArtSrc = (path: string) => pins["/public/" + path.slice(import.meta.env.BASE_URL.length)] ?? path;
 export const placePlaceholder = "/v8/profile/Pin.svg";
 const art = (file: string) => {
   const path = `/v8/pixels/${file}.webp`;
-  return Object.hasOwn(pins, "/public" + path) ? path : undefined;
+  return Object.hasOwn(pins, "/public/" + path.slice(import.meta.env.BASE_URL.length)) ? path : undefined;
 };
 
 // 첫 화면과 오프라인에서 사용하는 3916:30044–30364의 보조 분류.

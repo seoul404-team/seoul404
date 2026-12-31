@@ -1,5 +1,6 @@
 import { verifyPhoto } from "../netlify/media/release.mjs";
 import { appendFile, readFile, writeFile, mkdir } from "node:fs/promises";
+import { pagesArt, pagesBase, preparePages } from "./pages.mjs";
 import { build } from "vite";
 import { storageKey } from "../src/features/progress/storage/key.ts";
 import { startGallery } from "../src/features/places/data/firstPhoto.ts";
@@ -14,18 +15,21 @@ for (const { id, unlock_game_code: code } of places) {
 }
 const areas = Object.fromEntries(places.filter(p => !p.unlock_game_code).map(p => [p.id, p.area_id]));
 const files = new Set(Object.values(photos).flatMap(p => [p.hero, p.sheet, ...p.gallery]));
-const output = "dist-static";
+const pages = process.argv.includes("--pages");
+const base = pages ? pagesBase : "/";
+const output = pages ? "dist-pages" : "dist-static";
 
 await build({
+  base,
   mode: "static",
   build: { outDir: output },
   define: { __STATIC_DATA__: JSON.stringify({ rules, points, phones }) },
-  plugins: [{
+  plugins: [pages && pagesArt, {
     name: "static-photo-start",
     transformIndexHtml: {
       order: "pre",
       handler() {
-        const args = JSON.stringify([areas, photos, storageKey]).replaceAll("<", "\\u003c");
+        const args = JSON.stringify([areas, photos, storageKey, base]).replaceAll("<", "\\u003c");
         return [{ tag: "script", children: `(${startGallery})(...${args})`, injectTo: "head" }];
       },
     },
@@ -42,3 +46,4 @@ for (const name of files) {
   await writeFile(target + "/" + name, bytes);
 }
 console.log("정적 사진", files.size, "개 검증 완료");
+if (pages) await preparePages(output);

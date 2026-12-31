@@ -32,6 +32,7 @@ npm run dev
 | `npm run pack:static` | 검증한 자료를 `.static/current.json.gz`로 묶기 |
 | `npm run build:static` | `dist-static/`에 정적 배포본 생성 |
 | `npm run build:cloudflare` | 고정된 사진과 장소 자료를 검증·복원하고 Workers용 `dist-static/` 생성 |
+| `npm run build:pages` | 같은 정적 자료로 GitHub Pages용 `dist-pages/` 생성 및 용량 검사 |
 | `npm run preview:static` | `dist-static/`의 정적 빌드 결과를 로컬에서 확인 |
 | `npm run test:supabase` | 실제 Supabase의 GraphQL, 장소 데이터, 게스트 사진·픽셀 아이콘 조회 검사 |
 
@@ -119,6 +120,19 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 - Workers Builds의 운영 브랜치는 `main`, 빌드 명령은 `npm run build:cloudflare`, 배포 명령은 `npx wrangler deploy`입니다. Node.js 버전은 [`.nvmrc`](./.nvmrc)를 따릅니다.
 - 빌드 전용 Secret `STATIC_RELEASE_TOKEN`에는 정적 자료용 비공개 저장소 한 곳에만 Contents 읽기 권한을 부여한 GitHub 토큰을 사용합니다. 로컬에서 토큰 없이 빌드할 때는 같은 버전의 `.static/current.json.gz`가 필요합니다. 파일 누락, SHA-256 불일치, 장소 목록 불일치 시 빌드가 중단됩니다.
 - [Wrangler 설정](./wrangler.jsonc)에 따라 `dist-static/`의 정적 파일을 배포합니다. [Worker](./cloudflare/worker.ts)가 앱 경로를 루트 문서로 연결하므로 Cloudflare 빌드에서는 Netlify용 `_redirects`를 제외합니다.
+
+### GitHub Pages 수동 배포
+
+평소에는 Cloudflare 주소를 공유합니다. [예비 사이트](https://seoul404-team.github.io/seoul404/)는 발표 전 QA를 마친 시점에만 갱신합니다. 두 주소의 브라우저 저장 기록은 서로 분리됩니다.
+
+1. Cloudflare에서 확인한 커밋이 현재 `main`의 최신 커밋인지 확인합니다.
+2. [Actions → Deploy GitHub Pages](https://github.com/seoul404-team/seoul404/actions/workflows/pages.yml)에서 **Run workflow**를 누르고 `main`을 선택해 실행합니다. 실행 내역에서 선택한 커밋을 확인합니다.
+3. 배포가 끝나면 예비 주소에서 첫 화면, 장소 사진, 게임 진입과 나가기, 상세 주소 새로고침을 확인합니다.
+
+- [워크플로](./.github/workflows/pages.yml)는 수동 실행만 허용합니다. PR과 머지로는 실행되지 않습니다. 새 요청은 이전 빌드를 취소하고 이미 시작된 배포는 끝까지 진행합니다.
+- Pages의 Source는 GitHub Actions, 배포 환경은 `github-pages`의 `main` 브랜치입니다. Actions Secret `STATIC_RELEASE_TOKEN`은 Cloudflare와 별도로 관리하며 정적 자료 저장소의 Contents 읽기 권한만 필요합니다. 만료 전에 갱신합니다.
+- 빌드 요약에서 파일의 총용량을 확인합니다. 700 MB 이상이면 경고하고 900 MB 이상이면 업로드 전에 중단합니다. [GitHub Pages 제한](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) 중 월 100 GB 대역폭은 방문자 전송량 기준입니다. 이 검사는 트래픽을 차단하지 않습니다.
+- Pages는 `/seoul404/`에 배포합니다. 세부 주소를 직접 열면 HTTP 404 응답의 `404.html`에서 앱이 원래 경로를 처리합니다. Cloudflare의 강력 새로고침 구분용 응답 헤더는 제공되지 않습니다.
 
 ## 3. 개발 구조
 

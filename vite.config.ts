@@ -19,6 +19,7 @@ const markHardReload: Connect.NextHandleFunction = (request, response, next) => 
 };
 
 export default defineConfig(({ mode }) => {
+  let fontBase = "/";
   const env = loadEnv(mode, ".", ["VITE_", "NETLIFY"]);
   const areas = Object.fromEntries(snapshot.filter(p => p.unlock_game_code === null).map(p => [p.id, p.area_id]));
   return {
@@ -45,11 +46,12 @@ export default defineConfig(({ mode }) => {
       react(),
       {
         name: "preload-fonts",
+        configResolved(config) { fontBase = config.base; },
         transformIndexHtml(html, { bundle }) {
           const files: Record<string, string> = {};
           for (const asset of Object.values(bundle ?? {})) {
             if (asset.type === "asset" && asset.fileName.startsWith("assets/fonts/")) {
-              files[asset.names[0].replace(/\.woff2$/, "")] = "/" + asset.fileName;
+              files[asset.names[0].replace(/\.woff2$/, "")] = fontBase + asset.fileName;
             }
           }
           const used = new Set(["ko", "ja", "zh"].flatMap(lang =>
@@ -58,7 +60,7 @@ export default defineConfig(({ mode }) => {
           const args = [Object.fromEntries([...used].map(name => [name, files[name]])), pickerPaths, locales, storageKey]
             .map(value => JSON.stringify(value)).join(",");
           return html.replace("<!-- font-entry -->", () =>
-            bundle ? `<script>(${preloadFonts})(${args},${fontSection},${fontFiles})</script>` : "");
+            bundle ? `<script>(${preloadFonts})(${args},${fontSection},${fontFiles},${JSON.stringify(fontBase)})</script>` : "");
         },
       },
       {
