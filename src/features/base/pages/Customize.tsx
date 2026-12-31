@@ -118,7 +118,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   type Draft = typeof initial;
   type Pause = {
     openAll:boolean; draft:Draft; past:Draft[]; future:Draft[]; tab:number; sub:string;
-    selected:string; sheet:SheetStep; only:boolean; top:number; left:number;
+    selected:string; sheet:SheetStep; top:number; left:number;
   };
   const [resume] = useState<Pause | undefined>(() => incoming?.pause?.openAll === openAll ? incoming.pause : undefined);
   const [edited, setDraft] = useState<Draft | undefined>(resume?.draft);
@@ -192,7 +192,6 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const edge=Math.max(510,Math.floor((viewport.height-stops[0]-8)/scale));
   const fold=sheet===0;
   const [dragging,setDragging] = useState(false);
-  const [only,setOnly] = useState(resume?.only ?? false);
   const list = useRef<HTMLDivElement>(null);
   const chips = useRef<HTMLDivElement>(null);
   const previousItem = useRef<{top:number;name:string} | null>(null);
@@ -223,7 +222,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const direct = target && store.canPlay(target.code) ? target.code : undefined;
 
   async function visitGames() {
-    const pause: Pause = { openAll, draft, past, future, tab, sub, selected, sheet, only,
+    const pause: Pause = { openAll, draft, past, future, tab, sub, selected, sheet,
       top:previousItem.current?.top ?? list.current?.scrollTop ?? 0, left:chips.current?.scrollLeft ?? 0 };
     // 저장한 방은 그대로 두고 현재 꾸미기 방문 기록에만 임시 편집본을 둔다.
     await nav(paths.customize, { replace:true, state:{ ...incoming, pause } });
@@ -351,14 +350,13 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const options=useMemo(()=>{
     const allOptions=tab===10?["한복",...decor[10]]:tab===0?decor[0].filter(n=>n!=="한복"):tab===7?[...decor[7],...decor[8]]:decor[tab];
     if (tab === 1) {
-      return allOptions.filter(name => (!only || owned.has(name)) &&
-        (!sub || sub === (isPlaceCard(name) ? "장소" : "물건")));
+      return allOptions.filter(name => !sub || sub === (isPlaceCard(name) ? "장소" : "물건"));
     }
-    return allOptions.filter(n=>(!only||owned.has(n))&&(!sub||catalogGroup(tab,numberOf(n))===sub))
+    return allOptions.filter(n=>!sub||catalogGroup(tab,numberOf(n))===sub)
       .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
-  },[tab,sub,only,owned]);
+  },[tab,sub]);
   const groupName=(g:string)=>tab===1 ? label(g) : groupLabel(g,languageIndex);
-  function go(g:number){setPicking(null);previousItem.current=null;setInfo("");setTab(g);setSub("");setSelected("");if(fold)setSheet(1);setOnly(false)}
+  function go(g:number){setPicking(null);previousItem.current=null;setInfo("");setTab(g);setSub("");setSelected("");if(fold)setSheet(1)}
   const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
   return (
     <div lang={copy.lang} className={"rm-custom "+styles.editor} data-closet={closet} data-folded={fold} data-dragging={dragging}>
@@ -407,7 +405,6 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
           }}
           onClick={e=>{if(e.detail===0)setSheet(fold?1:0)}}><i/></button>
         {closet&&<button className={styles.recenter} onClick={()=>editor.turn("포포")}><LineIcon name="rotate" size={16} />{t("rotate")}</button>}
-        {!closet&&!locked&&<button type="button" className={styles.recenter} onClick={previewDefaultRoom}>{t("defaultRoom")}</button>}
         <div ref={chips} className={styles.chips} key={String(closet)}
           onPointerDown={e=>{
             moved.current=false;
@@ -462,15 +459,17 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
             </div>
           </section> : <>
           <div className={styles.meta}>
-            <strong>{title(tab)} · {options.length}</strong>
+            <strong>{title(tab)} {options.length}</strong>
             {tab===9&&<small>{live?t("seoulTime")+" "+clock(now).text+" · ":""}{label(decor[9][period+1])}</small>}
             {closet&&items.some(n=>slot(n)===tab)&&<button onClick={()=>change(items.filter(n=>slot(n)!==tab))}>{t("bare")}</button>}
             {!!groups.length&&<button ref={kind} className={styles.kind} data-picked={!!sub} aria-expanded={!!picking} aria-controls="item-kinds" onClick={pickKind}>
-              <span>{t("kind")}: {groupName(sub||"전체")}</span><LineIcon name="chevron-down" size={16}/>
+              <span>{groupName(sub||"전체")}</span><LineIcon name="chevron-down" size={16}/>
             </button>}
-            {tab!==9&&<button aria-pressed={only} onClick={()=>setOnly(!only)}><i/>{t("owned")}</button>}
+            {!closet&&<button type="button" className={styles.resetRoom} onClick={previewDefaultRoom}>
+              <LineIcon name="rotate" size={16}/>{t("defaultRoom")}
+            </button>}
           </div>
-          <div ref={list} className={styles.options} data-pairs={[6,7,9,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub+"-"+only}
+          <div ref={list} className={styles.options} data-pairs={[6,7,9,11].includes(tab)&&options.length>4} data-time={tab===9} key={tab+"-"+sub}
             onClick={event => {
               const button = (event.target as Element).closest<HTMLButtonElement>("button[value]");
               if (button) choose(button.value);
