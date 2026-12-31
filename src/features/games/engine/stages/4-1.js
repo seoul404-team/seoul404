@@ -10,7 +10,8 @@ Object.assign(IM, {
 {
   let ln, y, ob, nx, d, ex, life, bell, ring, stn; // d 달린 거리(배경이 이걸 보고 움직임), ex 보너스 거리(점수에만)
   /* 배경은 피그마 '서울숲 따릉이 낮'을 층별로 나눈 것(그림 1도트 = DOT). 도로는 한 줄이 44도트가 되게 넓혔고, RY는 보도가 시작되는 높이 */
-  const RY = () => Math.round(300 + (VH - 632) * 0.58),
+  let roadTop = 300;
+  const RY = () => roadTop,
     ly = (k) => RY() + (35 + 46 * k) * DOT;
   const lay = (im, v, b) => {
     if (im.naturalWidth)
@@ -120,7 +121,7 @@ Object.assign(IM, {
   games.push({
     instructions: {
       g: "따릉이를 타고 서울숲을 달려요",
-      m: "가고 싶은 줄을 콕! 따릉 버튼으로 벨을 울려요",
+      m: "화살표로 줄을 바꾸고 벨을 눌러요",
       pc: "↑ ↓ 로 줄을 바꾸고 Space로 벨을 울려요",
       w: "동전 3개를 모으면 피버! 대여소에 들르면 하트가 차요",
     },
@@ -136,9 +137,9 @@ Object.assign(IM, {
     hint: "가고 싶은 줄을 콕! 벨을 울리면 비켜줘요",
     how: "동전 3개 = 피버! 대여소 반납은 보너스",
     pad: [
-      { t: "↑", a: "위" },
-      { t: "따릉", c: "#8fe3ff" },
-      { t: "↓", a: "아래" },
+      { t: "↑", a: "위", art: "bike-arrow" },
+      { t: "따릉", a: "벨 울리기", art: "bike-bell" },
+      { t: "↓", a: "아래", art: "bike-arrow" },
     ],
     keys: { ArrowUp: 0, w: 0, " ": 1, ArrowRight: 1, Enter: 1, ArrowDown: 2, s: 2 },
     coach: {
@@ -157,7 +158,7 @@ Object.assign(IM, {
         },
         {
           t: "앞에 사람이 있으면 벨을 울려요",
-          s: "따릉 버튼을 누르면 비켜줘요",
+          s: "오른쪽 벨을 누르면 비켜줘요",
           pc: "Space를 누르면 비켜줘요. 직접 눌러 봐요",
           off: "벨을 눌러 봐요",
           enter() {
@@ -177,6 +178,17 @@ Object.assign(IM, {
         for (const o of ob) if (o.mv) o.yy += (ly(o.to) - o.yy) * Math.min(1, dt * 7);
       },
     },
+    // 짧은 화면에서도 하단 차선과 충전바 사이에 간격을 남긴다.
+    layout() {
+      const natural = Math.round(300 + (VH - 632) * 0.58);
+      const limit = isPC() ? Infinity : ($("pad").getBoundingClientRect().top - area().top) / unit;
+      const next = Math.min(natural, Math.floor(limit - 151 * DOT));
+      const dy = next - roadTop;
+      roadTop = next;
+      if (!dy || y == null) return;
+      y += dy;
+      for (const o of ob) if (o.yy != null) o.yy += dy;
+    },
     init() {
       wk = [];
       wn = 2;
@@ -187,6 +199,7 @@ Object.assign(IM, {
       d = 0;
       life = 3;
       bell = 0;
+      this.bellStep = -1;
       ring = 0;
       stn = 260;
       ex = 0;
@@ -389,10 +402,17 @@ Object.assign(IM, {
         if (im.naturalWidth)
           snap((s) => x.drawImage(bigOf(im, s), Math.round(a * s), Math.round((gy + 105 * DOT) * s)));
       }
-      {
+      const q = Math.floor(44 * clamp(1 - bell / 2.6, 0, 1));
+      if (!isPC()) {
+        if (q !== this.bellStep) {
+          this.bellStep = q;
+          $("pad").style.setProperty("--bell-fill", (100 * q) / 44 + "%");
+          $("pad").classList.toggle("charging", bell > 0);
+          $("pad").children[1].setAttribute("aria-disabled", String(bell > 0));
+        }
+      } else {
         const a = Math.round((W - 89) / DOT),
-          b = Math.round((VH - 104) / DOT),
-          q = Math.round(44 * clamp(1 - bell / 2.6, 0, 1));
+          b = Math.round((VH - 104) / DOT);
         dbox(a, b, 48, 8, "#2a2444", "#14152f", 3);
         if (q > 1) {
           dfill(a + 2, b + 2, q, 4, "#8fe3ff", Math.min(1, q >> 1));
