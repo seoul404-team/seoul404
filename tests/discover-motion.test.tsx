@@ -48,7 +48,7 @@ it("추천 시트를 접는 도중에는 목록을 조작할 수 없고 다시 �
   const panel = await screen.findByLabelText("추천 장소");
   const handle = screen.getByRole("button", { name: "이런 곳 어때요?" });
   fireEvent.click(handle);
-  await screen.findByText("빌딩 숲에 숨은 서울");
+  await screen.findByText("남산 하루 코스");
   let finish!: () => void;
   const finished = new Promise<void>((resolve) => { finish = resolve; });
   Object.defineProperty(panel, "getAnimations", { value: () => [{ finished }] });
@@ -80,7 +80,7 @@ it("끝까지 올려 목록을 내린 뒤 클릭으로 줄여도 뱃지와 제�
   await waitFor(() => expect(state()).toMatchObject({ expanded: false, full: false }));
   expect(panel.style.getPropertyValue("--sm-scroll")).toBe("0px");
   expect(panel.hasAttribute("data-scrolled")).toBe(false);
-  expect(handle.textContent).toBe("강남이런 곳 어때요?");
+  expect(handle.textContent).toBe("남산이런 곳 어때요?");
   router.dispose();
 });
 

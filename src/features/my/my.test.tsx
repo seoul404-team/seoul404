@@ -129,7 +129,7 @@ it("긴급 연락처 직행 시 MY 원화를 외부 요청 없이 표시하고 �
   const art = container.querySelectorAll(".pr-my img");
   expect(art).toHaveLength(6);
   const lines = [...container.querySelectorAll<HTMLElement>(".pr-options .line-icon:first-child")];
-  expect(lines.map((icon) => icon.dataset.icon)).toEqual(["bookmark", "star", "user", "flag", "globe", "volume", "map-pin"]);
+  expect(lines.map((icon) => icon.dataset.icon)).toEqual(["paw", "star", "user", "flag", "globe", "volume", "map-pin"]);
   for (const icon of lines) {
     expect(icon.style.width).toBe("20px");
     expect(icon.style.maskImage).toMatch(/^url\("data:image\//);

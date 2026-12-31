@@ -5,7 +5,7 @@ import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Header } from "../../../shared/ui/Header";
 import { Missing } from "../../../shared/ui/Missing";
-import { areas, byId, CardPhoto, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
+import { areas, byId, CardPhoto, PlaceVisual, previewIntent, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { caption, courses, courseStops, isWalkingCourse, walkingCourses, type WalkingCourse } from "../data/courses";
 import { publicPoints, useDiscoveryPoints } from "../data/discoveryPoints";
 import { useMapSize } from "../hooks/useMapSize";
@@ -28,6 +28,7 @@ function walkingDirections(place: Place) {
 function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: string; area: string; course?: string } }) {
   const { tr, fill } = useDiscoveryCopy();
   const points = useDiscoveryPoints();
+  const route = !!mapState.course;
   const { ref, size } = useMapSize(coursePreview);
   const pins = courseMapStops(stops, points);
   const view = courseMapView(pins, size, 22, size.height - 22);
@@ -36,14 +37,14 @@ function WalkingMap({ stops, mapState }: { stops: Place[]; mapState: { mapArea: 
     <Link className="walking-map-tiles" aria-label={fill("{} 코스 지도 열기", tr(title(mapState.area)))} to={paths.discover} state={mapState}>
       <Tiles view={view} size={size} preview />
     </Link>
-    <CourseMapOverlay view={view} size={size} stops={pins} separate route={!!mapState.course} renderPin={({ place, number, label, style, className }) =>
-      <Link key={place.id} className={className} style={style} aria-label={label} to={paths.discover}
-        state={{ ...mapState, focus: place.id }} {...previewIntent(place)}><span>{number}</span></Link>
+    <CourseMapOverlay view={view} size={size} stops={pins} separate route={route} renderPin={({ place, number, label, style, className }) =>
+      <Link key={place.id} className={className} style={style} aria-label={route ? label : tr(place.name)} to={paths.discover}
+        state={{ ...mapState, focus: place.id }} {...previewIntent(place)}>{route ? <span>{number}</span> : <PlaceVisual place={place} className="theme-pixel" alt="" draggable={false} />}</Link>
     } />
   </div>;
 }
 
-// 테마 코스는 지도 아래에 열린 곳을 먼저, 잠긴 곳을 나중에 보여 준다. 번호는 지도 핀과 같다.
+// 테마 코스는 지도 아래에 열린 곳을 먼저, 잠긴 곳을 나중에 보여 준다. 순서가 없으므로 번호 대신 지도 핀과 같은 도트를 쓴다.
 function ThemeCourse({ id, stops }: { id: "rain" | "hidden"; stops: Place[] }) {
   const { tr, fill, lang, unlockText, back } = useDiscoveryCopy();
   const { locked } = useTravel();
@@ -69,7 +70,7 @@ function ThemeCourse({ id, stops }: { id: "rain" | "hidden"; stops: Place[] }) {
                 <strong>{tr(shut ? place.hint : place.name)}</strong>
                 <small>{shut ? unlockText(unlock(place), place.game, place.minStars) : tr(place.summary ?? "")}</small>
               </div>
-              {shut ? <LineIcon name="lock" size={16} /> : <span className="theme-number">{index + 1}</span>}
+              {shut ? <LineIcon name="lock" size={16} /> : <PlaceVisual place={place} className="theme-pixel" alt="" />}
             </Link>
           </li>;
         })}

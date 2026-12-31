@@ -36,7 +36,7 @@ export function My({ emergency = false }: { emergency?: boolean }) {
   const groups = [
     [["phone", t.emergency, paths.emergency, "112 · 119 · 1330 · 1345"]],
     [
-      ["bookmark", t.saved, paths.saved, t.count(savedCount)],
+      ["paw", t.saved, paths.saved, t.count(savedCount)],
       ["star", t.recap, paths.recap],
     ],
     [

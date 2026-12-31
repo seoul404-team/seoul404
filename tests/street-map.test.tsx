@@ -225,7 +225,7 @@ it.each([
   { closeEarly: true },
 ])("목록과 중앙 이동이 동시에 시작된다 (이동 중 닫기: $closeEarly)", async ({ closeEarly }) => {
   const draw = mockMapFrames();
-  const router = visit(paths.discover);
+  const router = visit(paths.discover, { area: "gangnam" });
   try {
     const map = await screen.findByLabelText("지도 영역");
     const marker = (await within(map).findAllByRole("button", { name: "숨은 명소 · 잠김" }))[0];
