@@ -75,7 +75,7 @@
   small { color: $gray; }
 }
 .head {
-  margin-bottom: 14px;
+  margin-bottom: $space-title;
   h2 { color: $ink; @include title(20px, 28px); }
   a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-block: -8px; color: inherit; vertical-align: top; }
   :global(.line-icon) { color: $gray; }

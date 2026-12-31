@@ -6,6 +6,9 @@
   gap: 4px !important;
   padding: 0 12px !important;
   background: white !important;
-  box-shadow: inset 0 0 0 1.5px var(--popo-accent);
+  color: var(--area-ink, #6e6e73);
+  box-shadow: inset 0 0 0 1.5px var(--area-line, #d1d1d4);
   font-weight: 600 !important;
+  // 여러 동네를 고르면 한 권역의 색을 쓸 수 없어 검은 글자로 둔다.
+  &[data-picked="true"] { color: var(--area-ink, #1c1c1e); }
 }

@@ -38,6 +38,11 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
   if (!game) return <Missing />;
   const code = game.code;
   if (!canPlay(code)) return <Navigate replace to={paths.exploration} state={{ code, discoveryOrigin }} />;
+  const exit = () => {
+    if (returnToDiscovery()) return;
+    if (location.state?.from === paths.exploration) navigate(-1);
+    else navigate(paths.exploration, { state: { code }, replace: true });
+  };
   // 소개 글은 실제 게임 화면 위에 뜬다. 주소가 바뀌어도 프레임의 부모를 유지한다.
   return (
     <div className="ga-stage">
@@ -54,11 +59,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
         bestScore={state.highs[code] ?? 0}
         hold={waiting}
         onFail={() => { setStarted(code); setIntroGone(code); }}
-        onExit={() => {
-          if (returnToDiscovery()) return;
-          if (location.state?.from === paths.exploration) navigate(-1);
-          else navigate(paths.exploration, { state: { code }, replace: true });
-        }}
+        onExit={exit}
         onFinish={({ preview, ...score }) => {
           const id = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
           if (!finish(game, id, score)) return;
@@ -68,7 +69,7 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
       />
       {tutorial && introGone !== code && (
         <div className="ga-cover" inert={!waiting} data-leaving={!waiting || undefined}>
-          <GameIntro game={game} start={() => setStarted(code)} />
+          <GameIntro game={game} start={() => setStarted(code)} exit={exit} />
         </div>
       )}
     </div>

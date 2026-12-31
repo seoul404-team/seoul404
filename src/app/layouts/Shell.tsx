@@ -43,8 +43,6 @@ export function Shell() {
   const { next, onReturnLink } = useDiscoveryHistory();
   const { state, opened, completed } = useGameStore();
   useUnlockedPhotos(opened, completed > 0);
-  const district = loc.pathname.match(/^\/discover\/districts\/([^/]+)/)?.[1];
-  const guideArea = district ?? loc.state?.area;
   const copy = welcomeCopy(state.language);
   const pathname = loc.pathname.replace(/\/+$/, "").toLowerCase();
   const ownScene = pathname === paths.onboarding || pathname === paths.intro;
@@ -63,7 +61,7 @@ export function Shell() {
           <TabIndicator page={activeTab} />
           {tabs.map(({ page }) => (
             <NavLink lang={copy.lang === "ko" ? "ko" : "en"} end={page !== "my" && !(page === "discover" && activeTab === "discover")} key={page} to={paths[page]}
-              state={page === "guides" ? { area: guideArea, discoveryOrigin: next } : undefined}
+              state={page === "guides" ? { discoveryOrigin: next } : undefined}
               onClick={page === "discover" && activeTab === "guides" ? onReturnLink : undefined}>
               <span className="v-tab-icon" aria-hidden="true">
                 <img src={tabIcons[`/public/v8/confirmed/tab-${page}.svg`]} alt="" />

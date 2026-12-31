@@ -1,5 +1,6 @@
 import { districtBoundaries } from "../data/districtBoundaries";
-import { districtOutlines, districtTones } from "../data/districtColors";
+import { districtOutlines } from "../../../shared/assets/districts";
+import { districtTones } from "../data/districtColors";
 import { seoulBoundary } from "../data/seoulBoundary";
 import { pitch, rotateGround } from "./mapCamera";
 import { project, tileSize, type Coordinates } from "./streetMap";

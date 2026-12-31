@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { districtOutlines } from "../data/districtColors";
+import { districtOutlines } from "../../../shared/assets/districts";
 import { publicPoints } from "../data/publicPoints";
 import { regions } from "./districtGeometry";
 import { districtSilhouette } from "./districtOutline";

@@ -254,22 +254,33 @@ it.each(["강남 가볼 만한 곳", "강남 추천 맛집", "강남 추천 카�
   router.dispose();
 });
 
-it("동네 버튼은 시트를 열고, 고른 동네로 옮겨도 카테고리를 유지한다", async () => {
+it("동네 버튼은 바로 아래에 목록을 열고, 고른 동네로 옮겨도 카테고리를 유지한다", async () => {
   const router = await visit(paths.discover);
   const button = (name: string) => within(screen.getByLabelText("장소 필터")).getByRole("button", { name });
-  const sheet = () => within(screen.getByRole("dialog", { name: "동네 선택" }));
+  const menu = () => within(screen.getByRole("group", { name: "동네 선택" }));
   fireEvent.click(await screen.findByRole("button", { name: "먹거리" }));
   await waitFor(() => expect(button("먹거리").getAttribute("aria-pressed")).toBe("true"));
   fireEvent.click(button("동네"));
-  expect(sheet().getAllByRole("radio").map(row => row.closest("label")!.querySelector("span:not([aria-hidden])")!.textContent))
-    .toEqual(["서울 전체", ...areas.map(title)]);
-  expect(sheet().getByRole<HTMLInputElement>("radio", { name: /^남산/ }).checked).toBe(true);
-  fireEvent.click(sheet().getByRole("radio", { name: /^성수/ }));
+  expect(menu().getAllByRole("button").map(row => row.textContent)).toEqual(["서울 전체", ...areas.map(title)]);
+  expect(menu().queryByRole("button", { pressed: true })).toBeNull();
+  for (const leave of [
+    () => fireEvent.pointerDown(document.body),
+    () => fireEvent.keyDown(document.body, { key: "Escape" }),
+    () => fireEvent.click(button("동네")),
+  ]) {
+    leave();
+    expect(screen.queryByRole("group", { name: "동네 선택" })).toBeNull();
+    fireEvent.click(button("동네"));
+  }
+  fireEvent.click(menu().getByRole("button", { name: "성수" }));
   await waitFor(() => expect(router.state.location.state).toMatchObject({ mapArea: "seongsu", filter: "먹거리" }));
-  expect(screen.queryByRole("dialog")).toBeNull();
-  fireEvent.click(button("동네"));
-  fireEvent.click(sheet().getByRole("radio", { name: /^서울 전체/ }));
+  expect(screen.queryByRole("group", { name: "동네 선택" })).toBeNull();
+  expect(button("성수").style.getPropertyValue("--area-ink")).not.toBe("");
+  fireEvent.click(button("성수"));
+  expect(menu().getByRole("button", { pressed: true }).textContent).toBe("성수");
+  fireEvent.click(menu().getByRole("button", { name: "서울 전체" }));
   await waitFor(() => expect(router.state.location.state).toMatchObject({ mapArea: "seoul", filter: "먹거리" }));
+  expect(button("동네").style.getPropertyValue("--area-ink")).toBe("");
   router.dispose();
 });
 

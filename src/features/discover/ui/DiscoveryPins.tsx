@@ -3,9 +3,8 @@ import type { CSSProperties } from "react";
 import { photoIntent, PlaceVisual, useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
 import { Shape } from "./SaveGroups";
-import { mapIcon, type CategoryIcon } from "./mapArt";
+import { categoryIcons, mapIcon } from "./mapArt";
 
-const icons: Record<string,CategoryIcon> = { "먹거리":"bowl", "카페/바":"cup", "볼거리":"scope", "산책":"yarn" };
 
 // 3916:28310–28331. 잠두봉 중심을 기준으로 해 두 번째 명소도 자기 위치에서 열린다.
 const fragments = [
@@ -38,10 +37,10 @@ export function DiscoveryPin({ place, filter, top, left, label, illustrated, com
   const { tr } = useDiscoveryCopy();
   const { saved, groupFor } = useTravel();
   const group = !locked && saved(place.id) ? groupFor(place.id) : undefined;
-  const activeCategory = Object.hasOwn(icons, filter) && place.tags.includes(filter);
+  const activeCategory = Object.hasOwn(categoryIcons, filter) && place.tags.includes(filter);
   const category = activeCategory && !group ? filter : place.category;
   const name = tr(locked ? hiddenPinLabel : place.name);
-  const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : icons[place.category] ?? "scope";
+  const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : categoryIcons[place.category] ?? "scope";
   const squarePin = !!place.game || illustrated;
   return (
     <button className="sm-pin" inert={inactive} style={{ left, top, "--pin-scale": scale } as CSSProperties} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}

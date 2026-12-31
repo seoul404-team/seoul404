@@ -7,6 +7,7 @@ export { District } from "./ui/District";
 export { Thumb } from "./ui/Thumb";
 export { CardPhoto, PlaceGrid } from "./ui/PlaceTile";
 export { NearbyChoices } from "./ui/NearbyChoices";
+export { Pagination } from "./ui/Pagination";
 export { PlacePhoto, PlaceVisual } from "./ui/PlacePhoto";
 export { useUnlockedPhotos } from "./hooks/useUnlockedPhotos";
 export { canPrefetch, photoIntent, previewIntent } from "./data/photoIntent";

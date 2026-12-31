@@ -1,21 +1,26 @@
 import { gameSecrets, requiredStars, Thumb, useDiscoveryCopy, useTravel } from "../../places";
 import type { Game } from "../data/games";
 import { Star } from "../../../shared/ui/Star";
-import { useLanguage } from "../../progress";
+import { useGameStore } from "../../progress";
+import { MoodPopo } from "../../../shared/ui/MoodPopo";
 import { gameCopy } from "../data/copy";
 import "./gameIntro.scss";
 
 // 6-4 게임 시작 · 4046:139451
-export function GameIntro({ game, start }: { game: Game; start: () => void }) {
+export function GameIntro({ game, start, exit }: { game: Game; start: () => void; exit: () => void }) {
   const { locked } = useTravel();
-  const { t, title, tip, lang } = gameCopy(useLanguage());
+  const { language, color } = useGameStore().state;
+  const { t, title, tip, lang, back } = gameCopy(language);
   const { tr } = useDiscoveryCopy();
   const secrets = gameSecrets(game.code);
   return (
     <section className="ga-intro" lang={lang} data-node-id="4046:139451" data-chapter={game.chapter} data-stage={game.code}>
-      <img src="/v8/discovery/ready.svg" alt="" />
+      <button type="button" className="ga-intro-back" aria-label={back} onClick={exit}>
+        <span className="v-back" aria-hidden="true" />
+      </button>
+      <MoodPopo className="ga-intro-popo" mood="calm" color={color} />
       <h1>{title(game)}</h1>
-      <p>{game.code === "1-1" ? t("runFar") : tip(game)}</p>
+      <p>{tip(game)}</p>
       {secrets.length > 0 && (
         <>
         <h2 id="ga-intro-secrets">{t("secrets")}</h2>
@@ -36,7 +41,7 @@ export function GameIntro({ game, start }: { game: Game; start: () => void }) {
         </ul>
         </>
       )}
-      <button type="button" onClick={start}>{t("start")}</button>
+      <button type="button" className="ga-intro-start" onClick={start}>{t("start")}</button>
     </section>
   );
 }

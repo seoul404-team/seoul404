@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
+import { districtInks } from "../../../shared/assets/districts";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -7,7 +8,7 @@ import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHist
 import { areas, CardPhoto, places, previewIntent, SaveIcon, Thumb, title, unlock, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
 import { courseCover, courses, courseStops, recommendations } from "../data/courses";
-import { districtInks, districtTones, seoulInk, waterColor } from "../data/districtColors";
+import { districtTones, seoulInk, waterColor } from "../data/districtColors";
 import { featured } from "../data/seoul";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { mapIcon } from "./mapArt";

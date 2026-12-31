@@ -7,7 +7,7 @@
   .rm-chips {
     button {
       font-weight: 500;
-      border-color: #d1d1d4;
+      border-color: $ink;
       &:not([aria-pressed="true"]) {
         background: white;
         border-color: #e5e5e7;
@@ -19,7 +19,7 @@
   padding-block: calc(var(--screen-top) + 22px) 115px;
   .rm-chips {
     gap: $space-button;
-    margin: 14px 0 18px;
+    margin: 14px 0 $space-side;
     button {
       padding: 0 13px;
     }
@@ -98,7 +98,7 @@
   }
 }
 .rm-card-grid {
-  margin: $space-row 0 $space-section;
+  margin: $space-title 0 $space-section;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: $space-row $space-card;

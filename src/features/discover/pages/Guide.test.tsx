@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
-import { popoColors } from "../../../shared/assets/popo";
-import { useGameStore } from "../../progress";
 import { Guide } from "./Guide";
 import { GuideList } from "./GuideList";
 import { guides } from "../data/guides";
@@ -45,7 +43,7 @@ afterEach(() => {
 });
 
 function prepareCardScroll() {
-  const picks = screen.getByRole("navigation", { name: "동네 추천 가이드" });
+  const picks = screen.getByRole("navigation", { name: "추천 가이드" });
   Object.defineProperties(picks, { clientWidth: { value: 390 }, scrollWidth: { value: 883 } });
   vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame", "cancelAnimationFrame"] });
   return picks;
@@ -60,7 +58,7 @@ it("상세 배경에 가이드 목록의 가로·세로 스크롤과 필터를 �
 
   fireEvent.click(screen.getByRole("button", { name: "쇼핑·결제" }));
   screen.getByRole("main").scrollTop = 110;
-  screen.getByRole("navigation", { name: "동네 추천 가이드" }).scrollLeft = 90;
+  screen.getByRole("navigation", { name: "추천 가이드" }).scrollLeft = 90;
   fireEvent.click(screen.getByRole("link", { name: /계산하기/ }));
 
   const detail = await screen.findByRole("dialog", { name: "시장에서 현금 내기" });
@@ -71,6 +69,25 @@ it("상세 배경에 가이드 목록의 가로·세로 스크롤과 필터를 �
   expect(detail.querySelectorAll('img[src*="/guide-cash-"]')).toHaveLength(4);
   fireEvent.click(within(detail).getByRole("button", { name: "뒤로" }));
   await screen.findByRole("button", { name: "쇼핑·결제", pressed: true });
+  router.dispose();
+});
+
+it("가이드 목록을 일곱 개씩 나누고 상세에서 돌아와도 페이지를 유지한다", async () => {
+  const router = visit(paths.guides);
+  const rows = () => document.querySelectorAll(".tv-guides:not([aria-hidden]) .tv-guide-item");
+  expect(rows()).toHaveLength(7);
+  const first = rows()[0].getAttribute("href");
+  fireEvent.click(screen.getByRole("link", { name: "2페이지" }));
+  await screen.findByRole("link", { name: "2페이지", current: "page" });
+  expect(rows()).toHaveLength(7);
+  expect(rows()[0].getAttribute("href")).not.toBe(first);
+  fireEvent.click(rows()[0]);
+  const detail = await screen.findByRole("dialog");
+  fireEvent.click(within(detail).getByRole("button", { name: "뒤로" }));
+  await screen.findByRole("link", { name: "2페이지", current: "page" });
+  fireEvent.click(screen.getByRole("button", { name: "긴급" }));
+  await screen.findByRole("button", { name: "긴급", pressed: true });
+  expect(screen.queryByRole("link", { name: "2페이지", current: "page" })).toBeNull();
   router.dispose();
 });
 
@@ -110,40 +127,35 @@ it("가이드 카드의 연속 휠 입력을 프레임마다 나눠 이동하고
   router.dispose();
 });
 
-it("추천 가이드는 포포 기본색과 진한 동색을 함께 사용한다", () => {
-  const router = createMemoryRouter([{ path: paths.guides, element: <GuideList /> }], { initialEntries: [paths.guides] });
-  const { result } = renderHook(useGameStore);
-  const original = result.current.state.color;
-  render(<RouterProvider router={router} />);
-  const label = screen.getByText("남산 추천 가이드");
-  expect(label.querySelector(".tv-guide-pin")).toBeTruthy();
-  try {
-    popoColors.forEach(({ chip, ink }, color) => {
-      act(() => result.current.update({ color }));
-      expect(label.style.getPropertyValue("--popo-ink")).toBe(ink);
-      expect(label.style.getPropertyValue("--popo-accent")).toBe(chip);
-    });
-  } finally {
-    act(() => result.current.update({ color: original }));
-    router.dispose();
+it("고른 분류에 맞춰 목록 제목이 바뀐다", async () => {
+  const router = visit(paths.guides);
+  expect(screen.getByRole("heading", { name: "추천 가이드" })).toBeTruthy();
+  for (const type of ["교통", "식당", "쇼핑·결제", "생활", "긴급", "전체"]) {
+    fireEvent.click(screen.getByRole("button", { name: type }));
+    const count = type === "전체" ? guides.length : guides.filter(guide => guide.type === type).length;
+    expect(await screen.findByRole("heading", { name: `${type} 가이드 ${count}` })).toBeTruthy();
+    for (const language of ["English", "日本語", "中文"] as const) {
+      expect(guideCopy(language).tr(type + " 가이드")).not.toMatch(/[가-힣]/);
+    }
   }
+  router.dispose();
 });
 
-function visit(pathname: string, area?: string) {
+function visit(pathname: string) {
   const router = createMemoryRouter([
     { path: paths.guides, element: <GuideList /> },
     { path: paths.guide, element: <Guide /> },
-  ], { initialEntries: [{ pathname, state: { area } }] });
+  ], { initialEntries: [pathname] });
   render(<RouterProvider router={router} />);
   return router;
 }
 
-it("남산의 시장, 역, 식당 추천은 각 단계 다음에 관련 가이드 두 개를 보여준다", async () => {
+it("시장, 역, 식당 추천은 각 단계 다음에 관련 가이드 두 개를 보여준다", async () => {
   const router = visit(paths.guides);
-  const cards = () => within(screen.getByRole("navigation", { name: "동네 추천 가이드" }));
+  const cards = () => within(screen.getByRole("navigation", { name: "추천 가이드" }));
   const cases = [
-    ["cash", "시장에서 현금 내기", "해방촌 신흥시장", 4],
-    ["subway", "지하철 타기", "명동역", 3],
+    ["cash", "시장에서 현금 내기", "가격 확인과 거스름돈 받기", 4],
+    ["subway", "지하철 타기", "노선 방향과 개찰구 이용", 3],
     ["kiosk", "키오스크로 주문하기", "메뉴 선택부터 결제까지", 5],
   ] as const;
   expect(cards().getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(cases.map(([id]) => href.guide(id)));
@@ -163,25 +175,25 @@ it("남산의 시장, 역, 식당 추천은 각 단계 다음에 관련 가이�
   router.dispose();
 });
 
-it("망원동에서 검색한 교통카드 안내를 닫아도 검색어와 동네별 추천을 유지한다", async () => {
-  const router = visit(paths.guides, "mangwon");
+it("검색한 교통카드 안내를 닫아도 검색어와 추천을 유지한다", async () => {
+  const router = visit(paths.guides);
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "일회용" } });
   fireEvent.click(await screen.findByRole("link", { name: /교통카드 사기/ }));
   const dialog = await screen.findByRole("dialog", { name: "일회용 교통카드 사기" });
   fireEvent.keyDown(dialog, { key: "Escape" });
   await screen.findByDisplayValue("일회용");
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
-  expect(screen.getByRole("link", { name: /망원역/ }).getAttribute("href")).toBe(href.guide("subway"));
+  expect(within(screen.getByRole("navigation", { name: "추천 가이드" })).getByRole("link", { name: /지하철 타기/ }).getAttribute("href")).toBe(href.guide("subway"));
   router.dispose();
 });
 
-it("지하철 가이드를 직접 연 뒤 닫으면 남산 기준 목록을 표시한다", async () => {
+it("지하철 가이드를 직접 연 뒤 닫으면 목록을 표시한다", async () => {
   const router = visit(href.guide("subway"));
   const dialog = await screen.findByRole("dialog", { name: "지하철 타기" });
   fireEvent.click(within(dialog).getByRole("button", { name: "뒤로" }));
   await screen.findByRole("heading", { name: "여행 가이드" });
   expect(router.state.location.pathname).toBe(paths.guides);
-  expect(screen.getByRole("link", { name: /명동역/ }).getAttribute("href")).toBe(href.guide("subway"));
+  expect(within(screen.getByRole("navigation", { name: "추천 가이드" })).getByRole("link", { name: /지하철 타기/ }).getAttribute("href")).toBe(href.guide("subway"));
   router.dispose();
 });
 
@@ -197,7 +209,7 @@ it("버스 안내는 정류장부터 하차 태그까지 여섯 삽화를 보여
 });
 
 it.each(["가로바", "바깥 영역", "Esc"])("긴급 연락처를 %s로 닫아도 가이드 목록과 검색 상태가 유지된다", async method => {
-  const router = visit(paths.guides, "mangwon");
+  const router = visit(paths.guides);
   fireEvent.click(screen.getByRole("button", { name: "긴급" }));
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "병원" } });
   const list = screen.getByRole("article");
