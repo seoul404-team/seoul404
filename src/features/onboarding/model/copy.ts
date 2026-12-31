@@ -20,6 +20,7 @@ type Copy = {
   receive: string;
   guide: string;
   popo: string;
+  freeWelcome: { title: string; body: string; start: string };
   tour: TourCopy;
   tabs: { discover: string; guides: string; base: string; collection: string; my: string };
 };
@@ -42,6 +43,11 @@ const copy: Record<(typeof languages)[number], Copy> = {
     receive: "선물 받기",
     guide: "포포의 첫 안내",
     popo: "포포",
+    freeWelcome: {
+      title: "짜잔, 서울이 활짝 열렸어!",
+      body: "모바일에서는 자유 모드로 시작해.\n장소, 게임, 꾸미기를 마음껏 즐겨 봐!",
+      start: "좋아, 가보자냥!",
+    },
     tour: {
       discover: "지도에서 가고 싶은 곳과 추천 코스를 찾아봐!",
       guides: "교통카드 사는 법부터 음식 주문까지 알려줄게!",
@@ -67,6 +73,11 @@ const copy: Record<(typeof languages)[number], Copy> = {
     receive: "Claim gift",
     guide: "Popo’s tour",
     popo: "Popo",
+    freeWelcome: {
+      title: "Ta-da! Seoul is yours!",
+      body: "On mobile, you start in Free Mode.\nExplore places, play games and decorate from the start!",
+      start: "Meow yeah, let’s go!",
+    },
     tour: {
       discover: "Find places on the map and explore suggested routes.",
       guides: "Get step-by-step help with transit cards, ordering food and more.",
@@ -92,6 +103,11 @@ const copy: Record<(typeof languages)[number], Copy> = {
     receive: "受け取る",
     guide: "ポポのガイド",
     popo: "ポポ",
+    freeWelcome: {
+      title: "じゃーん！ソウルを大開放！",
+      body: "スマホではフリーモードでスタート。\nスポットもゲームも着せ替えも自由に楽しんでね！",
+      start: "よし、行くにゃ！",
+    },
     tour: {
       discover: "地図で行きたい場所やおすすめコースを探そう！",
       guides: "交通カードの買い方やお店での注文方法を順番に紹介するよ！",
@@ -117,6 +133,11 @@ const copy: Record<(typeof languages)[number], Copy> = {
     receive: "领取礼物",
     guide: "波波的向导",
     popo: "波波",
+    freeWelcome: {
+      title: "当当！首尔全解锁啦！",
+      body: "手机上默认开启自由模式。\n尽情探索景点、玩游戏、自由装扮吧！",
+      start: "好呀，出发喵！",
+    },
     tour: {
       discover: "在地图上找找想去的地方，看看推荐路线吧！",
       guides: "从购买交通卡到餐厅点餐，我一步步教你！",

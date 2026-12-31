@@ -22,3 +22,48 @@
     padding-right: 40px;
   }
 }
+
+.pr-free-welcome {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(304px, calc(var(--app-width) - 32px));
+  max-height: calc(100dvh - var(--screen-top) - var(--nav-bottom));
+  padding: 15px 20px 20px;
+  border: 0;
+  border-radius: 26px;
+  background: white;
+  color: #1d1d20;
+  text-align: center;
+  text-wrap: balance;
+
+  &::backdrop { background: rgb(21 21 26 / 40%); }
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: min(139px, 24dvh);
+    color: #e9b444;
+    &::before, &::after { content: "✦"; font-size: 20px; }
+    &::before { transform: translateY(-16px); }
+    &::after { transform: translateY(16px); font-size: 14px; }
+    img { image-rendering: pixelated; }
+  }
+  h2 { font: 700 22px/30px var(--font-title); letter-spacing: var(--tracking-title); }
+  p {
+    margin: 10px 0 28px;
+    white-space: pre-line;
+    color: #62626a;
+    font: var(--text-body);
+    letter-spacing: var(--tracking-body);
+  }
+  .v-btn {
+    min-height: 52px;
+    border-radius: 28px;
+    background: #1d1d20;
+    color: white;
+    font: 600 16px/22px var(--font-body);
+    letter-spacing: var(--tracking-body);
+  }
+}
