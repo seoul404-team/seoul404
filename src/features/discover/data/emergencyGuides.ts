@@ -1,7 +1,7 @@
 import type { Article } from "./guideSources";
 
 export const emergencyGuides: Article[] = [
-  { id: "ambulance", images: [1], sources: ["emergency","firstAid"],
+  { id: "ambulance", images: [1, 2, 3], sources: ["emergency","firstAid"],
     title: ["구급차 부르기","Call an ambulance","救急車を呼ぶ","呼叫救护车"],
     steps: [
       ["응급환자가 있으면 즉시 119에 전화해 구급차를 요청해요.","For a medical emergency, call 119 immediately for an ambulance.","救急時はすぐ119に電話し、救急車を要請します。","出现医疗急症请立即拨119叫救护车。"],
@@ -10,7 +10,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["한국어가 어렵다면 사용할 언어를 말하고 통역을 요청해요.","If needed, name your language and request an interpreter.","必要なら言語名を伝え、通訳を依頼します。","如有需要，说出所用语言并请求口译。"],
   },
-  { id: "police", images: [1], sources: ["emergency"],
+  { id: "police", images: [1, 2, 3], sources: ["emergency"],
     title: ["범죄·위협 신고하기","Report a crime or threat","犯罪や脅迫を通報する","遇到犯罪或威胁"],
     steps: [
       ["안전한 곳에서 즉시 경찰 112에 신고해요.","Call police on 112 immediately from a safe place.","安全な場所からすぐ警察の112に通報します。","在安全处立即拨112报警。"],
@@ -19,7 +19,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["기록을 남기려고 위험한 곳에 돌아가지 마세요.","Do not return to danger to collect evidence.","証拠を集めるため危険な場所に戻らないでください。","不要为了取证返回危险地点。"],
   },
-  { id: "fire", images: [2], sources: ["fire","emergency"],
+  { id: "fire", images: [1, 2, 3], sources: ["fire","emergency"],
     title: ["불이 났을 때","Report a fire","火災のとき","发生火灾"],
     steps: [
       ["주변에 불이 났다고 알리고 안전한 대피로를 찾아요.","Alert others to the fire and look for a safe escape route.","周囲に火事を知らせ、安全な避難経路を探します。","提醒周围人发生火灾，寻找安全疏散路线。"],
@@ -37,7 +37,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["처방약은 처방전이 필요해요. 응급 상황이면 약국을 찾지 말고 119에 전화하세요.","Prescription drugs require a prescription. In an emergency call 119 immediately.","処方薬には処方箋が必要です。救急時はすぐ119へ。","处方药需要处方。紧急情况请立即拨119。"],
   },
-  { id: "emergency", images: [2], sources: ["hospitals","med","health"],
+  { id: "emergency", images: [1, 2, 3], sources: ["hospitals","med","health"],
     title: ["아플 때 병원 찾기","Find medical care","病院を探す","生病时找医院"],
     steps: [
       ["응급 상황이면 바로 119에 전화해요.","For an emergency call 119 now.","救急時はすぐ119に電話します。","紧急情况立即拨119。"],
@@ -55,7 +55,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["방문 신고 접수증의 관리번호를 저장하면 나중에 처리 상태를 조회할 수 있어요.","Keep the reference number from an in-person report to check its status.","窓口で受け取った管理番号で後から状況を確認できます。","保留现场受理单上的管理编号，方便查询进度。"],
   },
-  { id: "station-lost", images: [2], sources: ["metroLost","police"],
+  { id: "station-lost", images: [1, 2, 3], sources: ["metroLost","police"],
     title: ["지하철에 짐을 두고 내렸을 때","Lost property on the subway","地下鉄に忘れた荷物","东西落在地铁上"],
     steps: [
       ["내린 역과 시각, 호선과 열차 방향을 바로 적어요.","Note the station, time, line and train direction immediately.","降りた駅、時刻、路線、方面をすぐ控えます。","立即记下下车站、时间、线路和方向。"],
@@ -64,7 +64,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["노선마다 담당 센터가 달라요. 경찰민원24에서도 습득물을 확인해요.","Centers differ by line. Also check Police Civil Service 24.","路線ごとに窓口が異なります。警察民願24でも検索しましょう。","各线路负责中心不同，也可在警察民愿24查询。"],
   },
-  { id: "taxi-lost", images: [1], sources: ["taxiLost","taxi"],
+  { id: "taxi-lost", images: [1, 2, 3], sources: ["taxiLost","taxi"],
     title: ["택시에 짐을 두고 내렸을 때","Lost property in a taxi","タクシーの忘れ物","东西落在出租车上"],
     steps: [
       ["호출 앱의 탑승 내역이나 영수증에서 차량 정보를 찾아요.","Find vehicle details in your ride history or receipt.","配車履歴や領収書で車両情報を探します。","从叫车记录或小票查车辆信息。"],
@@ -73,7 +73,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["차량 정보가 없으면 서울 다산콜센터 02-120에 문의해요.","Without vehicle details, call Seoul’s Dasan Center at 02-120.","車両情報がなければソウルの茶山コールセンター02-120に相談します。","没有车辆信息时可咨询首尔茶山热线02-120。"],
   },
-  { id: "passport", images: [3], sources: ["emergency","embassies","police","passportJapan"],
+  { id: "passport", images: [1, 2, 3], sources: ["emergency","embassies","police","passportJapan"],
     title: ["여권을 잃어버렸을 때","Lost passport","パスポートをなくしたとき","护照遗失"],
     steps: [
       ["본국 대사관·영사관에 연락해 출국일과 분실 상황을 알려요.","Contact your embassy or consulate with your departure date and details of the loss.","自国の大使館・領事館に出国日と紛失状況を伝えます。","联系本国使领馆，说明离境日期和遗失情况。"],
@@ -82,7 +82,7 @@ export const emergencyGuides: Article[] = [
     ],
     tip: ["국적마다 절차가 달라요. 항공사에 새 서류로 탑승할 수 있는지도 확인하세요.","Rules vary by nationality. Confirm acceptance of new documents with your airline.","国籍で手続きが異なります。新しい書類で搭乗できるか航空会社にも確認しましょう。","各国手续不同，也请向航空公司确认新证件能否登机。"],
   },
-  { id: "lost-phone", images: [2], sources: ["apple","android","police"],
+  { id: "lost-phone", images: [1, 2, 3], sources: ["apple","android","police"],
     title: ["휴대폰을 잃어버렸을 때","Lost phone","スマホをなくしたとき","手机遗失"],
     steps: [
       ["다른 기기에서 애플 나의 찾기 또는 구글 내 기기 찾기를 열어요.","On another device open Apple Find My or Google Find Hub.","別の端末でAppleの「探す」かGoogleのFind Hubを開きます。","用其他设备打开苹果“查找”或 Google 查找中心。"],

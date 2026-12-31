@@ -29,6 +29,7 @@ $line: #d1d1d4;
 }
 
 .tv-guides {
+  position: relative;
   background: #fefefe;
   padding-block: calc(var(--screen-top) + 12px) 120px;
   letter-spacing: -0.02em;
@@ -60,24 +61,26 @@ $line: #d1d1d4;
   .tv-help {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-inline: -6px;
+    gap: $space-card;
+    // 좁은 화면에서는 긴 영어 이름이 칸에 꽉 차지 않게 칸을 넓힌다.
+    @media (max-width: 340px) { gap: $space-button; }
     a {
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 6px;
+      padding: $space-row 2px;
+      border-radius: 16px;
+      background: $paper;
       text-align: center;
       font-size: 13px;
       line-height: 18px;
       font-weight: 500;
-      gap: 6px;
     }
     span {
       display: grid;
       place-items: center;
-      background: $paper;
-      width: 50px;
-      height: 50px;
-      border-radius: 16px;
+      height: 28px;
     }
   }
   input {
@@ -86,17 +89,31 @@ $line: #d1d1d4;
     background: white;
     box-shadow: inset 0 0 0 1.5px $line;
     border-radius: 12px;
-    padding: 0 12px 0 46px;
+    padding: 0 46px;
+    // 지우기 버튼이 따로 있으므로 브라우저가 그리는 버튼은 숨긴다.
+    &::-webkit-search-cancel-button { display: none; }
     &::placeholder {
       color: #aeaeb2;
       opacity: 1;
     }
   }
-  label {
+  .tv-guide-search {
     position: relative;
-    display: block;
     margin-bottom: $space-row;
     + h2:has(+ .tv-picks) { margin-top: $space-side; }
+    input:focus { outline: none; box-shadow: inset 0 0 0 1.5px $ink; }
+    > button {
+      position: absolute;
+      right: 14px;
+      top: 8px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+    }
+  }
+  label {
+    display: block;
     .line-icon {
       position: absolute;
       left: 11px;
@@ -125,6 +142,29 @@ $line: #d1d1d4;
     }
   }
 }
+// 발견 검색창처럼 검색을 시작하면 뒤를 흐리고 하단 탭을 감춘다. 글과 사진이 많은 화면이라 흰 막은 더 짙게 깐다.
+.tv-guide-veil {
+  position: absolute; inset: 0; z-index: 1; background: #ffffffeb; backdrop-filter: blur(6px);
+  @media (prefers-reduced-motion: no-preference) { animation: tv-veil .25s ease-out; }
+}
+@keyframes tv-veil { from { opacity: 0; } }
+.tv-guides[data-searching] .tv-guide-search { z-index: 2; }
+.app-shell:has(.tv-guides[data-searching]) .v-tabs { visibility: hidden; }
+.tv-guides .tv-guide-suggestions {
+  position: absolute; inset: calc(48px + #{$space-card}) 0 auto;
+  h2 { margin: $space-inner 0 0; color: #636366; font-size: 13px; font-weight: 500; }
+  > :is(a, button) {
+    display: flex; align-items: center; gap: $space-row; width: 100%; padding: 16px 0; border-bottom: 1px solid #1c1c1e14;
+    text-align: left; font-weight: 600;
+    &:last-child { border-bottom: 0; }
+    :is(svg, b) { flex: none; min-width: 12px; }
+    @media (prefers-reduced-motion: no-preference) {
+      animation: tv-suggestion .3s ease-out backwards;
+      @for $i from 2 through 5 { &:nth-child(#{$i}) { animation-delay: ($i - 1) * 60ms; } }
+    }
+  }
+}
+@keyframes tv-suggestion { from { opacity: 0; transform: translateY(12px); } }
 .tv-guide-all { scroll-margin-top: max(var(--safe-top), 24px); }
 .tv-guide-item {
   display: flex;

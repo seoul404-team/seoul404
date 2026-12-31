@@ -256,3 +256,84 @@ it("긴급 가이드 상세의 Esc는 연락처만 닫고 읽던 상세 화면�
   expect(router.state.location.pathname).toBe(href.guide("ambulance"));
   router.dispose();
 });
+
+it("물품보관함은 네 장면을 모두 보여 주고 지금 보는 한 장만 움직인다", () => {
+  const router = createMemoryRouter([{ path: paths.guide, element: <Guide /> }], { initialEntries: [href.guide("locker")] });
+  render(<RouterProvider router={router} />);
+  const list = document.querySelector<HTMLElement>('[data-restore-scroll="guide-steps"]')!;
+  const scenes = [...list.querySelectorAll<HTMLElement>("[data-scene]")];
+  const moving = () => scenes.filter(scene => scene.dataset.moving).map(scene => scene.dataset.scene);
+  expect(scenes.map(scene => scene.dataset.scene)).toEqual(["1", "2", "3", "4"]);
+  expect(moving()).toEqual(["1"]);
+  const rect = (top: number, height: number) => ({ top, height }) as DOMRect;
+  list.getBoundingClientRect = () => rect(100, 500);
+  scenes.forEach((scene, i) => { scene.getBoundingClientRect = () => rect(100 + i * 280 - list.scrollTop, 200); });
+  for (const [top, step] of [[0, "1"], [200, "2"], [480, "3"], [900, "4"]] as const) {
+    list.scrollTop = top;
+    fireEvent.scroll(list);
+    expect(moving()).toEqual([step]);
+  }
+  router.dispose();
+});
+
+it("가이드 검색창은 입력 중에 옛 글자로 되돌아가지 않고, 분류와 함께 유지되며 새로 들어오면 비워진다", async () => {
+  const router = createMemoryRouter([{ path: paths.guides, element: <GuideList /> }], { initialEntries: [paths.guides] });
+  render(<RouterProvider router={router} />);
+  const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "가이드 검색" });
+  const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+  const written: string[] = [];
+  Object.defineProperty(input, "value", {
+    configurable: true, get: () => own.get!.call(input), set: (value: string) => { written.push(value); own.set!.call(input, value); },
+  });
+  for (const value of ["ㅈ", "지", "지하", "지하철"]) {
+    await act(async () => {
+      own.set!.call(input, value);
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+    });
+    expect(input.value).toBe(value);
+  }
+  expect(written).toEqual([]);
+  expect(router.state.location.state).toMatchObject({ query: "지하철" });
+  fireEvent.click(screen.getByRole("button", { name: "생활" }));
+  await screen.findByRole("button", { name: "생활", pressed: true });
+  expect(input.value).toBe("지하철");
+  await act(() => router.navigate(paths.guides));
+  expect(input.value).toBe("");
+  router.dispose();
+});
+
+it("가이드 검색어 지우기 버튼은 글자가 있을 때만 보이고, 누르면 비운 뒤 검색창에 머문다", async () => {
+  const router = visit(paths.guides);
+  const input = screen.getByRole<HTMLInputElement>("searchbox");
+  expect(screen.queryByRole("button", { name: "검색어 지우기" })).toBeNull();
+  fireEvent.change(input, { target: { value: "환불" } });
+  fireEvent.click(await screen.findByRole("button", { name: "검색어 지우기" }));
+  expect(input.value).toBe("");
+  expect(document.activeElement).toBe(input);
+  await screen.findByRole("heading", { name: "추천 가이드" });
+  router.dispose();
+});
+
+it("가이드 검색창을 누르면 추천 키워드가, 가이드를 본 뒤에는 최근 본 가이드가 세 개까지 뜬다", async () => {
+  localStorage.clear();
+  const router = visit(paths.guides);
+  fireEvent.focus(screen.getByRole("searchbox"));
+  const keywords = screen.getByRole("region", { name: "추천 키워드" });
+  expect(within(keywords).getAllByRole("button")).toHaveLength(5);
+  fireEvent.click(within(keywords).getByRole("button", { name: "약국" }));
+  expect(await screen.findByRole("heading", { name: /검색 결과/ })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "추천 키워드" })).toBeNull();
+
+  for (const id of ["store", "bus", "pharmacy", "store", "restroom"]) await act(() => router.navigate(href.guide(id)));
+  await act(() => router.navigate(paths.guides));
+  fireEvent.focus(screen.getByRole("searchbox"));
+  const recent = screen.getByRole("region", { name: "최근 본 가이드" });
+  expect(within(recent).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(["restroom", "store", "pharmacy"].map(id => href.guide(id)));
+  fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+  expect(screen.queryByRole("region", { name: "최근 본 가이드" })).toBeNull();
+  fireEvent.click(screen.getByRole("searchbox"));
+  fireEvent.click(screen.getByRole("button", { name: "검색 닫기" }));
+  expect(screen.queryByRole("region", { name: "최근 본 가이드" })).toBeNull();
+  localStorage.clear();
+  router.dispose();
+});

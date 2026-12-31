@@ -3,13 +3,15 @@ import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { guideCopy } from "../data/guideCopy";
 import { useGameStore } from "../../progress";
 import { EmergencyButton } from "../../my";
-import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { Pagination } from "../../places";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { guides } from "../data/guides";
+import { recentGuides } from "../data/recentGuides";
+import { closeOnEscape } from "../../../shared/ui/Dialog";
 
 const pageSize = 7;
 const shortcuts = [["restroom", "화장실"], ["topup", "교통카드 충전"], ["lost", "분실물"], ["pharmacy", "약국"]];
@@ -27,6 +29,8 @@ const picks = [
   ["kiosk", "키오스크로 주문하기", "guide-kiosk-1"],
 ];
 
+const keywords = ["화장실", "환불", "교통카드", "약국", "와이파이"];
+
 const searchText = (value: string) => value.replaceAll("\u2009", "").toLowerCase();
 
 export function GuideList({ background = false }: { background?: boolean }) {
@@ -35,9 +39,22 @@ export function GuideList({ background = false }: { background?: boolean }) {
   const { state } = useLocation();
   const navigate = useNavigate();
   const article = useRef<HTMLElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const listState = state?.guideList ?? state;
   const type = listState?.type ?? "전체";
   const query: string = listState?.query ?? "";
+  // 방문 기록은 한 박자 늦게 돌아온다. 입력창이 그 값을 따르면 한글 조합이 끊겨 글자가 겹친다.
+  const [text, setText] = useState(query);
+  useEffect(() => {
+    if (!state?.typed) setText(query);
+  }, [state, query]);
+  const [searching, setSearching] = useState(false);
+  const suggesting = searching && !text.trim();
+  const recent = suggesting ? recentGuides() : [];
+  const closeSearch = () => {
+    setSearching(false);
+    input.current?.blur();
+  };
   const list = guides.filter(
     (g) =>
       (type === "전체" || type === g.type) &&
@@ -75,25 +92,53 @@ export function GuideList({ background = false }: { background?: boolean }) {
       },
     } });
   }
-  const search = (patch: { query?: string; type?: string }) => {
-    navigate(paths.guides, { replace: true, state: { type, query, discoveryOrigin: state?.discoveryOrigin, ...patch } });
+  const search = (patch: { query?: string; type?: string; typed?: boolean }) => {
+    navigate(paths.guides, { replace: true, state: { type, query: text, discoveryOrigin: state?.discoveryOrigin, ...patch } });
   };
   return (
-    <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>
+    <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}
+      data-searching={suggesting || undefined} onKeyDown={suggesting ? closeOnEscape(closeSearch) : undefined}>
       <header className="tv-guide-header">
         <h1>{tr("여행 가이드")}</h1>
         <EmergencyButton label={tr("긴급 연락처")} iconOnly />
       </header>
-      <label>
-        <LineIcon name="search" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => search({ query: e.target.value })}
-          placeholder={tr("무엇이 필요하세요?  예) 환불, 화장실")}
-          aria-label={tr("가이드 검색")}
-        />
-      </label>
+      <div className="tv-guide-search">
+        <label>
+          <LineIcon name="search" />
+          <input
+            ref={input}
+            type="search"
+            value={text}
+            onFocus={() => setSearching(true)}
+            onClick={() => setSearching(true)}
+            onChange={(e) => {
+              setSearching(true);
+              setText(e.target.value);
+              search({ query: e.target.value, typed: true });
+            }}
+            placeholder={tr("무엇이 필요하세요?  예) 환불, 화장실")}
+            aria-label={tr("가이드 검색")}
+          />
+        </label>
+        {text && <button type="button" aria-label={tr("검색어 지우기")} onClick={() => {
+          setText("");
+          search({ query: "" });
+          input.current?.focus();
+        }}><LineIcon name="close" /></button>}
+        {suggesting && <button type="button" aria-label={tr("검색 닫기")} onClick={closeSearch}><LineIcon name="close" /></button>}
+        {suggesting && <div className="tv-guide-suggestions" role="region" aria-label={tr(recent.length ? "최근 본 가이드" : "추천 키워드")}>
+          {recent.length > 0 && <h2>{tr("최근 본 가이드")}</h2>}
+          {recent.map(g => <Link key={g.id} to={href.guide(g.id)} state={{ guideList }} onClick={event => openGuide(event, g.id)}>
+            <GuideIcon id={g.id === "subway" ? "metro" : g.id} type={g.type} />{tr(g.label)}
+          </Link>)}
+          {!recent.length && keywords.map((word, i) => <button key={word} type="button" onClick={() => {
+            setText(tr(word));
+            search({ query: tr(word) });
+            closeSearch();
+          }}><b aria-hidden="true">{i + 1}</b>{tr(word)}</button>)}
+        </div>}
+      </div>
+      {suggesting && <div className="tv-guide-veil" onClick={closeSearch} />}
       {!query.trim() && <>
       <h2>{tr("추천 가이드")}</h2>
       <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks"

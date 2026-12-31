@@ -5,8 +5,8 @@ export const transitGuides: Article[] = [
     title: ["버스 타기","Ride a Seoul bus","バスに乗る","乘坐首尔公交"],
     steps: [
       ["지도에서 타는 곳이 인도 옆 가로변인지, 도로 한가운데 중앙 정류장인지 봐요. 중앙 정류장엔 횡단보도로 가요.","Check the map for a curbside stop or a platform in the middle of the road. Use the crosswalk to reach a center platform.","地図で歩道沿いか道路中央の停留所かを確認。中央へは横断歩道で渡ります。","看地图确认站台在路边还是道路中央。去中央站台请走人行横道。"],
-      ["예를 들어 12-345는 다섯 자리 정류장 번호, 701은 버스 번호예요. 이름이 같은 정류장도 있으니 지도 앱과 표지판의 정류장 번호와 방향을 맞춰 봐요.","Match the five-digit stop ID and direction with your map. For example, 12-345 identifies where to wait and 701 is your bus route.","地図と標識で停留所番号と方向を確認。例えば12-345は乗る場所を示す5桁の番号で、701はバスの路線番号です。","核对地图和站牌上的五位站点编号及方向。例如，12-345是上车地点编号，701才是公交线路号。"],
-      ["전광판에서 701 옆에 ‘3분’이 뜨면 약 3분 뒤에 와요. ‘곧 도착’에 701이 뜨면 탈 준비를 해요. 전광판이 없으면 지도 앱을 확인해요.","If the board shows 3 min beside 701, it should arrive in about three minutes. Get ready when 701 appears under Arriving soon. No display? Check your map app.","電光掲示板で701の横に3分とあれば到着まで約3分。「まもなく到着」に701が出たら乗る準備を。掲示板がなければ地図アプリで確認します。","电子屏上701旁显示3分钟，表示约3分钟后到站。701出现在“即将到站”栏时准备上车。没有电子屏就看地图应用。"],
+      ["예를 들어 22-137은 다섯 자리 정류장 번호, 405는 버스 번호예요. 이름이 같은 정류장도 있으니 지도 앱과 표지판의 정류장 번호와 방향을 맞춰 봐요.","Match the five-digit stop ID and direction with your map. For example, 22-137 identifies where to wait and 405 is your bus route.","地図と標識で停留所番号と方向を確認。例えば22-137は乗る場所を示す5桁の番号で、405はバスの路線番号です。","核对地图和站牌上的五位站点编号及方向。例如，22-137是上车地点编号，405才是公交线路号。"],
+      ["전광판에서 405 옆에 ‘1분’이 뜨면 약 1분 뒤에 와요. ‘곧 도착’에 405가 뜨면 탈 준비를 해요. 전광판이 없으면 지도 앱을 확인해요.","If the board shows 1 min beside 405, it should arrive in about a minute. Get ready when 405 appears under Arriving soon. No display? Check your map app.","電光掲示板で405の横に1分とあれば到着まで約1分。「まもなく到着」に405が出たら乗る準備を。掲示板がなければ地図アプリで確認します。","电子屏上405旁显示1分钟，表示约1分钟后到站。405出现在“即将到站”栏时准备上车。没有电子屏就看地图应用。"],
       ["버스 앞면의 번호를 확인한 뒤 앞문으로 타요. 기사님 옆 단말기에 교통카드를 찍어요.","Check the number on the bus, board at the front and tap your transit card beside the driver.","車両正面の番号を確認し、前から乗って運転席横で交通カードをタッチします。","核对车头线路号，从前门上车，在司机旁刷交通卡。"],
       ["안내 방송이나 차내 화면에 내릴 곳이 다음 정류장으로 나오면 하차벨을 눌러요.","Press STOP when the announcement or onboard display says your stop is next.","車内放送や表示で次が降りる停留所と分かったら降車ボタンを押します。","听到广播或看到车内屏幕提示下一站是目的地时，按下车铃。"],
       ["버스가 멈추면 뒷문 단말기에 승차할 때와 같은 카드를 꼭 다시 찍어요. 인식음을 확인하고 내려요.","Once stopped, tap the same card again at the rear door. Listen for the confirmation sound before stepping off.","停車したら後ろのドアで乗車時と同じカードを必ずタッチ。読取音を確認して降ります。","车停稳后，在后门用上车时的同一张卡再刷一次，确认提示音后下车。"],
@@ -23,7 +23,7 @@ export const transitGuides: Article[] = [
     ],
     tip: ["카드 구입비와 충전액은 별도예요. 처음 샀다면 잔액부터 확인해요.","The card price and travel credit are separate. Check the balance on a new card.","カード代とチャージ額は別です。購入時に残高を確認しましょう。","买卡费和充值额分开计算，新卡先查余额。"],
   },
-  { id: "transfer", images: [3], sources: ["transfer","city"],
+  { id: "transfer", images: [1, 2, 3, 4], sources: ["transfer","city"],
     title: ["버스·지하철 환승 할인받기","Get the transfer discount","バス・地下鉄の乗り継ぎ割引","享受公交地铁换乘优惠"],
     steps: [
       ["한 사람당 카드 한 장을 써요. 첫 구간에서 내릴 때 하차 태그를 해요.","Use one card per person. Tap out of the first ride to start the transfer window.","1人1枚のカードを使い、最初の降車時にカードをタッチします。","每人一卡，第一程下车时刷卡，记录下车时间。"],
@@ -33,7 +33,7 @@ export const transitGuides: Article[] = [
     ],
     tip: ["같은 번호의 버스를 다시 타면 환승 할인이 적용되지 않아요.","Reboarding the same bus route does not qualify.","同じ番号のバスへの乗り継ぎは割引対象外です。","再次乘坐同一路公交车不享受换乘优惠。"],
   },
-  { id: "taxi", images: [2], sources: ["taxi"],
+  { id: "taxi", images: [1, 2, 3, 4], sources: ["taxi"],
     title: ["택시 타기","Take a taxi","タクシーに乗る","乘出租车"],
     steps: [
       ["목적지의 한글 도로명 주소와 지도 핀을 저장해요.","Save the Korean street address and map pin.","目的地の韓国語の住所と地図のピンを保存します。","保存目的地韩文地址和地图定位。"],
@@ -43,7 +43,7 @@ export const transitGuides: Article[] = [
     ],
     tip: ["영수증의 차량 정보는 두고 내린 짐을 찾을 때 유용해요.","Vehicle details on the receipt help trace lost bags.","忘れ物の照会には領収書の車両情報が役立ちます。","小票上的车辆信息有助于找回遗失物品。"],
   },
-  { id: "airport", images: [3], sources: ["air"],
+  { id: "airport", images: [1, 2, 3, 4], sources: ["air"],
     title: ["인천공항에서 버스 타기","Bus from Incheon Airport","仁川空港からバスに乗る","从仁川机场乘大巴"],
     steps: [
       ["도착한 터미널과 숙소에서 가까운 정류장을 확인해요.","Check your arrival terminal and the stop nearest your hotel.","到着ターミナルと宿の最寄り停留所を確認します。","确认抵达航站楼和离酒店最近的车站。"],
@@ -53,7 +53,7 @@ export const transitGuides: Article[] = [
     ],
     tip: ["제2터미널 버스 매표소는 교통센터 지하 1층에 있어요.","At Terminal 2 the bus ticket office is on B1 of the Transportation Center.","第2ターミナルのバス窓口は交通センター地下1階です。","第2航站楼大巴售票处在交通中心地下一层。"],
   },
-  { id: "arex", images: [2, 3], sources: ["arex"],
+  { id: "arex", images: [1, 2, 3, 4], sources: ["arex"],
     title: ["공항철도 직통·일반 고르기","Choose an AREX train","空港鉄道の直通と一般を選ぶ","选择机场铁路直达或普通列车"],
     steps: [
       ["서울역까지 가는지 중간역에서 내리는지 먼저 확인해요.","Check whether you need Seoul Station or an intermediate stop.","ソウル駅まで行くか途中で降りるか確認します。","先确认去首尔站还是在中途站下车。"],
@@ -63,7 +63,7 @@ export const transitGuides: Article[] = [
     ],
     tip: ["공항으로 돌아갈 땐 항공권의 터미널 번호까지 확인해요.","On the way back, match the terminal to your flight ticket.","帰りは航空券のターミナル番号も確認しましょう。","返程时还要核对机票上的航站楼编号。"],
   },
-  { id: "change", images: [2], sources: ["rail"],
+  { id: "change", images: [1, 2, 3, 4], sources: ["rail"],
     title: ["지하철 안에서 갈아타기","Change subway lines","地下鉄を乗り換える","地铁站内换乘"],
     steps: [
       ["환승역에서 내리기 전에 다음 노선 번호와 다음 역을 적어둬요.","Note the connecting line and the stop after the interchange.","乗換駅の手前で次の路線番号と乗換後の次の駅を控えます。","到换乘站前记下要换的线路和换乘后的下一站。"],
@@ -73,7 +73,7 @@ export const transitGuides: Article[] = [
     ],
     tip: ["길이 헷갈리면 출구 개찰구를 통과하기 전에 역무원에게 물어봐요.","If unsure, ask staff before passing through an exit gate.","迷ったら出口の改札を出る前に駅員に聞きましょう。","不确定时先问站务员，再决定是否出闸。"],
   },
-  { id: "last-train", images: [4], sources: ["subwayApp","city"],
+  { id: "last-train", images: [1, 2, 3, 4], sources: ["subwayApp","city"],
     title: ["지하철 막차 확인하기","Catch the last subway","地下鉄の終電を調べる","查询地铁末班车"],
     steps: [
       ["지하철 앱에서 오늘 날짜와 출발역, 도착역을 선택해요.","Enter today’s date, origin and destination in the subway app.","地下鉄アプリで今日の日付、出発駅と到着駅を選びます。","在地铁应用选择今天的日期、起点和终点。"],
