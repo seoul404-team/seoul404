@@ -1080,6 +1080,8 @@
     endT = setTimeout(endSkip, OUT * 1000, 1);
   }
   const release = () => {
+    cancelSwipe();
+    G?.resetInput?.();
     key.fill(false);
     for (const b of $("pad").children) b.classList.remove("on");
   };
@@ -1193,7 +1195,7 @@
   function hit(i) {
     if (armed && mode === "play") {
       armed = false;
-      return;
+      if (!G.swipe) return;
     }
     if (mode !== "play" || !G.pad?.[i]) return;
     key[i] = true;
@@ -1400,6 +1402,7 @@
   ])
     cv.addEventListener(ev, (e) => {
       if (mode === "over" && ev === "pointerdown") endSkip();
+      if (G?.swipe) return; // 빈 여백까지 포함한 게임 화면에서 한 번만 처리한다.
       if (mode !== "play") return;
       if (armed) {
         if (ev === "pointerdown") armed = false;
@@ -1695,14 +1698,38 @@
     R.push(["Esc", "일시정지"]);
     return R;
   }
+  // 한 손가락의 시작점과 끝점으로 방향을 정한다. 안내와 본 게임의 판정 기준이 같다.
+  let activeSwipe;
+  function cancelSwipe() {
+    if (!activeSwipe) return;
+    activeSwipe.abort();
+    activeSwipe = null;
+  }
+  function trackSwipe(e, complete) {
+    if (activeSwipe || !e.isPrimary || e.button !== 0) return;
+    const node = e.currentTarget;
+    try { node.setPointerCapture(e.pointerId); } catch { return; }
+    activeSwipe = new AbortController();
+    function finish(end) {
+      if (end.pointerId !== e.pointerId) return;
+      cancelSwipe();
+      if (end.type !== "pointerup") return;
+      const k = G.swipe(end.clientX - e.clientX, end.clientY - e.clientY);
+      if (k != null) complete(k);
+    }
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+      node.addEventListener(type, finish, { signal: activeSwipe.signal });
+    window.addEventListener("blur", cancelSwipe, { signal: activeSwipe.signal });
+  }
   let LAY = "none";
   function buildPad(g) {
-    LAY = layOf(g);
+    // 스와이프 게임은 단축키 매핑만 유지하고 화면 공간은 모두 게임에 쓴다.
+    LAY = g.swipe ? "none" : layOf(g);
     G._K = keyMap(g);
     const pad = $("pad");
     pad.className = LAY + (g.dot ? " dot" : "");
     pad.replaceChildren(
-      ...(g.pad || []).map((p, i) => {
+      ...(g.swipe ? [] : g.pad || []).map((p, i) => {
         const b = document.createElement("button"),
           t = gl(p.t);
         b.textContent = p.no ? "" : tr(p.t);
@@ -1744,6 +1771,15 @@
   /* 화면 아래 빈 곳 누르기 (좌우형·버튼 하나형) */
   let zoneHeld = false;
   $("game").addEventListener("pointerdown", (e) => {
+    if (G?.swipe && mode === "play") {
+      if (e.target !== cv && e.target !== $("stage") && e.target !== $("game")) return;
+      e.preventDefault();
+      return trackSwipe(e, (k) => {
+        if (mode !== "play") return;
+        armed = false;
+        G.press(k);
+      });
+    }
     if (e.target !== $("game") && e.target !== $("pad")) return;
     if (mode !== "play" || !G) return;
     e.preventDefault();
@@ -2062,6 +2098,7 @@
     coachShow();
   }
   function coachShow(miss) {
+    cancelSwipe();
     if (!miss && !coReview) coStep().enter?.();
     const s = coStep(),
       last = coI === G.coach.steps.length - 1;
@@ -2073,6 +2110,7 @@
     $("csub").textContent = tr(miss || (coReview && (s.act || s.drag) ? "" : (isPC() && s.pc) || s.s || ""));
     $("csub").hidden = !$("csub").textContent;
     $("cbub").classList.toggle("miss", !!miss);
+    $("chands").classList.toggle("sideways", !!(G.swipe && s.gestures?.includes(3)));
     $("cnext").hidden = coTry();
     $("cnext").textContent = tr(last ? (coReview ? "계속하기" : G.levels ? "난이도 고르기" : "시작하기") : "다음");
     $("cskip").hidden = last;
@@ -2143,6 +2181,7 @@
     } else coachDone();
   }
   function coachDone() {
+    cancelSwipe();
     $("coach").hidden = true;
     if (coReview) {
       mode = "pause";
@@ -2194,7 +2233,7 @@
       if (!(e.key in M) || onSkip) return;
       e.preventDefault();
       const k = M[e.key];
-      coachAct(coachHoles().some((h) => h.k === k) ? k : null);
+      coachAct((coStep().gestures?.includes(k) ?? coachHoles().some((h) => h.k === k)) ? k : null);
     } else if (!onSkip && [" ", "Enter", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       coachNext();
@@ -2205,6 +2244,13 @@
     e.preventDefault();
     if (performance.now() - coAt < 200) return;
     if (!coTry()) return coachNext();
+    if (G.swipe && coStep().gestures) {
+      if (coWait > 0) return;
+      return trackSwipe(e, (k) => {
+        if (coStep().gestures.includes(k)) coachAct(k);
+        else coachShow(coStep().s);
+      });
+    }
     if (coStep().drag) {
       try {
         $("coach").setPointerCapture(e.pointerId);
