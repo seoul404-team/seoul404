@@ -18,6 +18,7 @@ import { dimensions, arrange, equip, nextDirection, moveInRoom, snap, sprites, d
 import { sheetStops, snapSheet, type SheetStep } from "../model/sheet";
 import { RoomSprite, type RoomEditor } from "../ui/RoomItem";
 import { RoomPopo } from "../ui/RoomPopo";
+import { RoomShare } from "../ui/RoomShare";
 import { Scene, useSeoulClock } from "../ui/Scene";
 import styles from "../ui/Studio.module.scss";
 
@@ -99,6 +100,7 @@ export function Customize() {
 function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const { state, update, cleared, stars, stamps, openAll, unlocked } = store;
   const copy = baseCopy(state.language);
+  const hero = useRef<HTMLDivElement>(null);
   const { t, label } = copy;
   const nav = useNavigate();
   const afterSave = useAfterLocalSave();
@@ -360,8 +362,9 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
   return (
     <div lang={copy.lang} className={"rm-custom "+styles.editor} data-closet={closet} data-folded={fold} data-dragging={dragging}>
-      <div className="rm-hero">
+      <div className="rm-hero" ref={hero}>
         <Scene period={period} items={items} draft={room} mode={closet?"dress":"furnish"} editor={editor} layout={{edge,scale}}/>
+        {!closet && !dragging && !locked && <RoomShare lang={copy.lang} surface={()=>hero.current?.querySelector<HTMLElement>("."+styles.surface)} />}
         <div className="rm-tools">
           <Link to={paths.base} replace aria-label={t("cancel")}><span>{t("cancel")}</span></Link>
           <div className={styles.modes}>
