@@ -3,6 +3,7 @@ Object.assign(IM, {
   nmEve: img("@media/nmEve.webp@"),
   nmMaple: img("@media/nmMaple.webp@"),
   nmNight: img("@media/nmNight.webp@"),
+  nmSky: img("@media/nmSky.webp@"),
   nmOrbit: img("@media/nmOrbit.webp@"),
   nmObj: img("@media/nmObj.webp@"),
 });
@@ -72,32 +73,35 @@ Object.assign(IM, {
       const h = -s.genY,
         easy = h < 2000,
         d = easy ? 0 : Math.min(1, (h - 2000) / 20000);
-      const gap = easy ? rnd(60, 76) : rnd(64 + 34 * d, 80 + 44 * d);
+      // 타워까지는 기존 경로를 유지한다. 지구 궤도까지 빠르게, 이후에는 완만하게 조인다.
+      const m = h / PX;
+      const pressure = 0.72 * clamp((m - GOAL) / (ORBIT - GOAL), 0, 1)
+        + 0.28 * clamp((m - ORBIT) / (4 * SPAN), 0, 1);
+      // 기본 점프의 상승폭은 약 189. 최대 간격 148에서도 다음 발판에 닿는다.
+      const gap = easy ? rnd(60, 76) : rnd(64 + 34 * d, 80 + 44 * d) + 24 * pressure;
       s.genY -= gap;
       const y = s.genY,
-        w = PW,
+        w = PW - Math.round(32 * pressure),
         px = rnd(4, W - w - 4);
-      const mv = !easy && h > 2600 && Math.random() < 0.06 + 0.3 * d;
-      // 타워부터 얼음 행성까지 이동 발판의 최저·최고 속도를 함께 높인다.
-      const climb = clamp((altitude(y) - GOAL) / (ZONES.at(-1)[0] - GOAL), 0, 1);
+      const mv = !easy && h > 2600 && Math.random() < 0.06 + 0.3 * d + 0.36 * pressure;
       const p = {
         x: px,
         y,
         w,
         k: mv || aboveTower(y) ? "cloud" : "roof",
-        vx: mv ? (rnd(45, 75 + 55 * d) + 90 * climb) * (Math.random() < 0.5 ? -1 : 1) : 0,
+        vx: mv ? rnd(45 + 165 * pressure, 75 + 55 * d + 160 * pressure) * (Math.random() < 0.5 ? -1 : 1) : 0,
         shake: 0,
         c: Math.floor(Math.random() * 4),
       };
       if (!mv && !easy && Math.random() < 0.09) p.drum = true;
       s.P.push(p);
       if (!p.drum && Math.random() < 0.2) s.F.push({ x: rnd(24, W - 24), y: y - rnd(45, 75) });
-      if (h > 3000 && Math.random() < 0.12 + 0.2 * d) {
+      if (h > 3000 && Math.random() < 0.12 + 0.2 * d - 0.18 * pressure) {
         const cx = px > W / 2 ? rnd(4, W / 2 - w - 8) : rnd(W / 2 + 8, W - w - 4);
         s.P.push({
-          x: Math.max(4, Math.min(W - PW - 4, cx)),
+          x: Math.max(4, Math.min(W - w - 4, cx)),
           y: y + gap * 0.45,
-          w: PW,
+          w,
           k: "fragile",
           vx: 0,
           c: 0,
@@ -127,31 +131,32 @@ Object.assign(IM, {
       });
   }
   // 높이는 게임 기록(m). 고도별 배경과 착지할 물체를 같은 경계에서 교체한다.
-  const ORBIT = 850;
-  const ZONES = [
-    [0, "남산 자락", 0],
-    [220, "노을 전망대", 1],
-    [GOAL, "서울 상공", 2],
-    [660, "성층권", 3],
-    [ORBIT, "지구 궤도", 4],
-    [1060, "은하수", 5],
-    [1270, "우주정거장", 6],
-    [1490, "달 기지", 7],
-    [1730, "화성 협곡", 8],
-    [2010, "토성의 고리", 9],
-    [2320, "얼음 행성", 10],
+  const SPAN = 400;
+  const ORBIT = GOAL + 2 * SPAN;
+  // 두 번째 값은 nmOrbit 원화의 칸 번호다. 지구 궤도 다음부터 여섯 장을 순환한다.
+  const SKY_ZONES = [
+    ["서울 상공", 2],
+    ["성층권", 3],
+    ["지구 궤도", 4],
+    ["우주정거장", 6],
+    ["달 기지", 7],
+    ["화성 협곡", 8],
+    ["토성의 고리", 9],
+    ["은하수", 5],
+    ["얼음 행성", 10],
   ];
-  // 첫 항해 뒤에는 지구로 되돌아가지 않고 외우주 구간을 순환한다.
-  const DEEP = [5, 6, 7, 8, 9, 10];
   function zoneAt(m) {
-    const leg = Math.floor((m - 2650) / 300);
-    if (leg >= 0) {
-      const scene = DEEP[leg % DEEP.length];
-      return { start: 2650 + 300 * leg, end: 2950 + 300 * leg, name: ZONES[scene][1], scene, lap: 2 + Math.floor(leg / DEEP.length) };
-    }
-    const i = ZONES.findLastIndex(([height]) => m >= height);
-    const [start, name, scene] = ZONES[Math.max(0, i)];
-    return { start, name, scene, end: ZONES[i + 1]?.[0] ?? 2650 };
+    if (m < 220) return { start: 0, end: 220, name: "남산 자락", scene: 0 };
+    if (m < GOAL) return { start: 220, end: GOAL, name: "노을 전망대", scene: 1 };
+    const leg = Math.floor((m - GOAL) / SPAN);
+    const start = GOAL + leg * SPAN;
+    const repeat = SKY_ZONES.length - 3;
+    const index = leg < 3 ? leg : 3 + ((leg - 3) % repeat);
+    const [name, scene] = SKY_ZONES[index];
+    const lap = leg < SKY_ZONES.length ? 0 : 1 + Math.floor((leg - 3) / repeat);
+    // 첫 정거장 아래는 지구 궤도, 두 번째부터는 얼음 행성이다.
+    const link = index === 3 && lap ? SKY_ZONES.length - 1 : index - 1;
+    return { start, end: start + SPAN, name, scene, lap, link };
   }
   const altitude = (y) => -y / PX;
   const rideName = () => Math.max(s.top, -s.y) >= GOALPX ? "로켓" : "케이블카";
@@ -358,32 +363,85 @@ Object.assign(IM, {
   /* 그리기 */
   // nmOrbit의 첫 칸은 출발점 표지판, 다음 아홉 칸은 상공부터의 배경이다.
   const PANEL = 500;
-  function sprite(u, v, w, h, cx, cy) {
+  function sprite(u, v, w, h, cx, cy, scaleX = 1, image = IM.nmOrbit) {
     snap((z) => {
       const k = DOT * z;
-      x.drawImage(IM.nmOrbit, u, 5 * PANEL + v, w, h,
-        Math.round(cx * z - w * k / 2), Math.round(cy * z - h * k / 2),
-        Math.round(w * k), Math.round(h * k));
+      const width = Math.round(w * k * scaleX);
+      const row = image === IM.nmOrbit ? 5 * PANEL + v : v;
+      x.drawImage(image, u, row, w, h, Math.round(cx * z - width / 2),
+        Math.round(cy * z - h * k / 2), width, Math.round(h * k));
     });
   }
-  function mountain(m, top) {
-    // 같은 구도의 원본 세 장을 한 좌표에 맞추고, 위에서부터 시간대가 바뀌게 한다.
-    const layer = (image, sky, until) => {
-      if (until <= -up) return;
-      x.save();
-      x.beginPath();
-      x.rect(0, -up - 1, W, until + up + 1);
-      x.clip();
-      x.fillStyle = sky;
-      x.fillRect(0, -up - 1, W, VH + up + 1);
-      snap((z) => x.drawImage(bigOf(image, z), 0, Math.round(top * z)));
-      x.restore();
-    };
-    const edge = (start) => -up + (VH + up) * clamp((m - start) / 88, 0, 1);
-    if (m < 233) layer(IM.nmDay, "#529aeb", VH);
-    if (m < 416) layer(IM.nmEve, "#98abf6", edge(145));
-    layer(IM.nmNight, "#21213b", edge(328));
+  // 하늘 205도트가 원화 위로 이어지고, 정상에서는 송신탑 끝이 포포에 닿는다.
+  const SKY = 205, MOUNTAIN = SKY + 466, LINK = 320;
+  const dawn = (H - 330) / DOT - 115 - SKY;
+  const fromGround = (330 - 84) / PX;
+  const summitSpeed = 0.8;
+  let hill;
+  function makeHill() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 215;
+    canvas.height = MOUNTAIN;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingEnabled = false;
+    const colors = [IM.nmDay, IM.nmEve, IM.nmNight].map(image => {
+      if (image === IM.nmNight) {
+        g.drawImage(IM.nmSky, 0, 0, 215, SKY, 0, 0, 215, SKY);
+      } else {
+        g.drawImage(image, 0, 0, 215, 1, 0, 0, 215, SKY);
+      }
+      g.drawImage(image, 0, SKY);
+      return g.getImageData(0, 0, 215, MOUNTAIN);
+    });
+    return { canvas, g, pixels: g.createImageData(215, MOUNTAIN), colors };
+  }
 
+  // 세 원화는 구도가 같다. 구름·탑·숲의 좌표를 고정하고 위쪽부터
+  // 고도에 맞춰 같은 위치의 픽셀 색만 낮 → 노을 → 밤으로 바꾼다.
+  function hillside(m) {
+    hill ??= makeHill();
+    const light = clamp(Math.round(m) / GOAL, 0, 1);
+    if (hill.light !== light) {
+      const { pixels, colors, g } = hill;
+      for (let y = 0; y < MOUNTAIN; y++) {
+        // 정상까지의 비율로 색을 바꿔 구간이 길어져도 밤이 너무 일찍 오지 않게 한다.
+        const phase = light - (y - SKY) / (MOUNTAIN - SKY) * 0.22;
+        const night = phase >= 0.54;
+        const t = clamp((phase - (night ? 0.54 : 0.22)) / 0.24, 0, 1);
+        const a = colors[night ? 1 : 0].data, b = colors[night ? 2 : 1].data;
+        const start = y * 215 * 4, end = start + 215 * 4;
+        if (t === 0 || t === 1) {
+          pixels.data.set((t ? b : a).subarray(start, end), start);
+        } else {
+          for (let i = start; i < end; i++) pixels.data[i] = a[i] + (b[i] - a[i]) * t;
+        }
+      }
+      g.putImageData(pixels, 0, 0);
+      hill.light = light;
+    }
+    return hill.canvas;
+  }
+  // 확대 높이를 고정해야 한 픽셀씩 스크롤할 때 별과 윤곽선이 흔들리지 않는다.
+  function scaledHeight(height) {
+    const k = cv.width / 215;
+    return Math.round(height * k) / k;
+  }
+  function strip(image, u, v, height, y) {
+    if (y * DOT >= VH || (y + height) * DOT < -up - DOT) return;
+    snap(z => {
+      const k = DOT * z;
+      x.drawImage(image, u, v, 215, height, 0, Math.round(y * k + 1e-7), cv.width, Math.round(height * k));
+    });
+  }
+
+  function mountain(y, m) {
+    if (y * DOT >= VH) return;
+    const landscape = hillside(m);
+    strip(landscape, 0, 0, MOUNTAIN, y);
+    // 세로로 긴 기기에서는 지면까지 숲 아래쪽을 연장한다.
+    for (let tail = y + scaledHeight(MOUNTAIN); tail * DOT < VH; tail += scaledHeight(64)) {
+      strip(landscape, 0, MOUNTAIN - 64, 64, tail);
+    }
     // 표지판과 수풀까지만 읽는다. 지면은 drawGround가 충돌 위치에 따로 그린다.
     if (-s.cam - 82 * DOT < VH) {
       snap((z) => {
@@ -399,48 +457,55 @@ Object.assign(IM, {
   }
   function scenery() {
     const m = (-s.cam - (H - 330)) / PX;
-    const height = PANEL * DOT;
-    const summit = H - 330 - 115 * DOT;
-    const panel = (id, y) => {
+    const height = scaledHeight(PANEL);
+    const span = height + scaledHeight(LINK);
+    const panel = ({ scene: id, link }, y) => {
       const tile = id - 1;
-      snap((z) => {
-        const a = Math.round(y * z);
-        const b = Math.round((y + height) * z);
-        x.drawImage(IM.nmOrbit, (tile % 2) * 215, Math.floor(tile / 2) * PANEL,
-          215, PANEL, 0, a, cv.width, b - a);
-      });
-      if (id === 2) sprite(268, 22, 69, 39, (s.t * 24 + 220) % (W + 120) - 60, y + 135 * DOT);
-      if (id === 3) sprite(341, 17, 29, 47, 68 + Math.sin(s.t) * 6, y + 170 * DOT);
-      if (id === 4 || id === 6) sprite(375, 20, 52, 36, W - 75 + Math.sin(s.t * 0.45) * 22, y + 115 * DOT);
+      strip(IM.nmOrbit, (tile % 2) * 215, Math.floor(tile / 2) * PANEL, PANEL, y);
+      const bottom = y + height;
+      if (id === 2) mountain(bottom, GOAL);
+      else strip(IM.nmSky, 0, SKY + link * LINK, LINK, bottom);
+      if (id === 2) sprite(268, 22, 69, 39, (s.t * 24 + 220) % (W + 120) - 60, (y + 135) * DOT);
+      if (id === 3) sprite(341, 17, 29, 47, 68 + Math.sin(s.t) * 6, (y + 170) * DOT);
+      if (id === 4 || id === 6) sprite(375, 20, 52, 36, W - 75 + Math.sin(s.t * 0.45) * 22, (y + 115) * DOT);
     };
 
-    // 정상에서 송신탑 끝과 포포의 높이를 맞추고 그 위로 상공을 잇는다.
     if (m < GOAL) {
-      const foot = Math.min(VH, H + 68) - 466 * DOT;
-      const from = (330 - 84) / PX;
-      const top = foot + (summit - foot) * clamp((m - from) / (GOAL - from), 0, 1);
-      mountain(m, Math.max(top, Math.min(-s.cam, VH) - 466 * DOT));
-      const sky = summit - (GOAL - m) * 6;
-      if (sky > -up) panel(2, sky - height);
+      const distance = Math.max(0, m - fromGround);
+      const foot = Math.min(0, VH / DOT - 466) - SKY;
+      // 마지막 70m에서 풍경 전체가 서울 상공의 시작 속도에 도달한다.
+      const ramp = 70;
+      const speed = (dawn - foot - summitSpeed * ramp / 2) / (GOAL - fromGround - ramp / 2);
+      const near = Math.max(0, m - GOAL + ramp);
+      const top = foot + speed * distance + (summitSpeed - speed) * near ** 2 / (2 * ramp);
+      mountain(top, m);
+      strip(IM.nmOrbit, 215, 0, PANEL, top - height);
       return;
     }
+
     const zone = zoneAt(m);
     const progress = (m - zone.start) / (zone.end - zone.start);
-    const entry = -250 * DOT;
-    const start = zone.start === GOAL ? summit - height : entry;
-    const top = start + (entry + height - start) * progress;
-    // 인접한 구간이 같은 픽셀 경계를 공유하도록 카메라 위치로만 스크롤한다.
-    let current = zone;
-    for (let y = top + height; y < VH; y += height) {
-      if (current.start === GOAL) {
-        mountain(m, y);
-        break;
-      }
-      current = zoneAt(current.start - 1);
-      panel(current.scene, y);
+    // 각 구간의 중간에서 주제 그림 중앙이 포포 높이에 오도록 배치한다.
+    const entry = (H - 330) / DOT - (height + span) / 2;
+    let top = entry + span * progress;
+    if (zone.scene === 2) {
+      // 정상 통과 직후의 급가속을 막고 성층권의 스크롤 속도까지 부드럽게 잇는다.
+      const start = dawn - height;
+      const travel = entry + span - start;
+      const initial = summitSpeed * SPAN;
+      const t = progress;
+      top = start + travel * t + t * (1 - t) * ((1 - t) * (initial - travel) + t * (travel - span));
     }
-    panel(zone.scene, top);
-    if (top > -up) panel(zoneAt(zone.end).scene, top - height);
+    panel(zone, top);
+    if (top * DOT > -up) {
+      const next = zoneAt(zone.end);
+      panel(next, top - span);
+    }
+    let current = zone;
+    for (let y = top + span; current.scene !== 2 && y * DOT < VH; y += span) {
+      current = zoneAt(current.start - 1);
+      panel(current, y);
+    }
   }
   // 윗돌과 석축을 한 번에 그려 두면 카메라가 움직여도 줄눈과 바닥 사이가 벌어지지 않는다.
   let wall;
@@ -478,18 +543,22 @@ Object.assign(IM, {
     });
   }
   function platform(p, a) {
+    const scale = p.w / PW;
     if (p.k === "fragile") {
       const y = p.y + (p.gone || 0) * 160;
       x.globalAlpha = p.gone === undefined ? 1 : Math.max(0, 1 - p.gone * 2);
       if (!aboveTower(p.y)) nob(p.gone === undefined ? "dalg0" : "dalg1", a, y + 13 * DOT);
-      else sprite(118, 0, 56, 15, a, y + 7 * DOT);
+      else sprite(118, 0, 56, 15, a, y + 7 * DOT, scale);
       x.globalAlpha = 1;
     } else if (inSpace(p.y)) {
       const scene = zoneAt(altitude(p.y)).scene;
       const index = p.vx ? 1 : scene >= 7 ? scene - 4 : 0;
-      sprite(index * 59, 0, 56, 15, a, p.y + 7 * DOT);
+      sprite(index * 59, 0, 56, 15, a, p.y + 7 * DOT, scale);
     } else if (p.k === "roof") nob("roof" + p.c, a, p.y + 14 * DOT);
-    else nob(p.vx ? "cloud1" : "cloud0", a, p.y + 15 * DOT);
+    else {
+      const [u, w, h] = p.vx ? NB.cloud1 : NB.cloud0;
+      sprite(u, 0, w, h, a, p.y + (15 - h / 2) * DOT, scale, IM.nmObj);
+    }
     if (p.drum) {
       if (aboveTower(p.y)) sprite(0, 22, 34, 15, a, p.y - 6 * DOT);
       else nob("drum", a, p.y + DOT);
