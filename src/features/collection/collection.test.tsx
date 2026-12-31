@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import { findPlace } from "../places";
 import { cardCount, cards } from "./model/cards";
 import { Collection } from "./pages/Collection";
-import { href, paths } from "../../shared/navigation/paths";
+import { paths } from "../../shared/navigation/paths";
 import { finish, setOpenAll } from "../progress";
 
 afterEach(cleanup);
@@ -38,7 +38,8 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   expect(screen.getByText("0 / 33")).toBeTruthy();
   const awards = screen.getAllByRole("listitem");
   expect(awards).toHaveLength(33);
-  expect(screen.getByText("서울 완벽").closest("button")?.querySelectorAll('img[src$="star-empty.webp"]')).toHaveLength(1);
+  expect(awards.every(item => !item.querySelector("button"))).toBe(true);
+  expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="star-empty.webp"]')).toHaveLength(1);
   for (const award of awards) {
     expect(award.querySelector("b")?.textContent).toBeTruthy();
     expect(award.querySelector("small")?.textContent).toBeTruthy();
@@ -46,7 +47,7 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   expect(screen.getByText("한강 라면·드론쇼 모두 클리어")).toBeTruthy();
   expect(screen.getByText("0 / 2")).toBeTruthy();
   expect(screen.getByText("오늘도 숯불구이")).toBeTruthy();
-  expect(screen.getByText("한강 라면집 사장님").closest("button")?.querySelectorAll("img")).toHaveLength(3);
+  expect(screen.getByText("한강 라면집 사장님").closest("li")?.querySelectorAll("img")).toHaveLength(3);
   for (const [name, size] of [["탐사", 5], ["별 수집", 10], ["게임 도전", 9], ["누적 기록", 9]] as const) {
     fireEvent.click(screen.getByRole("button", { name }));
     expect(screen.getByText("업적 0 / " + size)).toBeTruthy();
@@ -66,34 +67,6 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   expect(screen.getAllByText("???")).toHaveLength(8);
 });
 
-it("업적 상세에서 진행도와 게임 잠금 상태에 맞는 경로를 보여 주고 닫으면 필터를 유지한다", () => {
-  render(<MemoryRouter initialEntries={[{ pathname: paths.collection, state: { filter: "전체" } }]}>
-    <Collection />
-  </MemoryRouter>);
-  fireEvent.click(screen.getByText("업적"));
-  fireEvent.click(screen.getByRole("button", { name: "게임 도전" }));
-  fireEvent.click(screen.getByText("겉바속촉"));
-  const sheet = screen.getByRole("dialog", { name: "겉바속촉" });
-  expect(sheet.querySelector("[data-popo-mood]")?.getAttribute("data-popo-mood")).toBe("wink");
-  const bar = within(sheet).getByRole("progressbar") as HTMLProgressElement;
-  expect([bar.value, bar.max]).toEqual([0, 3]);
-  expect(within(sheet).getByRole("link", { name: "도전하기" }).getAttribute("href")).toBe(href.tutorial("1-2"));
-  fireEvent.keyDown(sheet, { key: "Escape" });
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByRole("button", { name: "게임 도전" }).getAttribute("aria-pressed")).toBe("true");
-  fireEvent.click(screen.getByText("라면 고수"));
-  expect(screen.getByRole("link", { name: "잠금 해제 방법 보기" }).getAttribute("href")).toBe(paths.exploration);
-  fireEvent.click(screen.getByRole("button", { name: "닫기" }));
-  fireEvent.click(screen.getByRole("button", { name: "탐사" }));
-  fireEvent.click(screen.getByText("한강 산책"));
-  const river = screen.getByRole("dialog", { name: "한강 산책" });
-  expect(river.querySelector("[data-popo-mood]")?.getAttribute("data-popo-mood")).toBe("happy");
-  const walk = within(river);
-  expect(walk.getByText("2-2 한강 라면")).toBeTruthy();
-  expect(walk.getByText("2-3 한강 드론쇼")).toBeTruthy();
-  expect(walk.getByRole("link", { name: "탐사 맵으로 가기" }).getAttribute("href")).toBe(paths.exploration);
-});
-
 it("자유 모드에서 업적과 진행도를 모두 채워 보여 주고 끄면 실제 기록으로 복귀한다", () => {
   render(<MemoryRouter initialEntries={[{ pathname: paths.collection, state: { filter: "전체" } }]}>
     <Collection />
@@ -106,28 +79,13 @@ it("자유 모드에서 업적과 진행도를 모두 채워 보여 주고 끄�
     expect(screen.getByText("1080 / 1080")).toBeTruthy();
     expect(screen.getAllByText("업적 9 / 9")).toHaveLength(2);
     expect(screen.getByText("업적 10 / 10")).toBeTruthy();
-    expect(screen.getByText("을지로 완벽").closest("button")?.querySelectorAll("img")).toHaveLength(1);
-    expect(screen.getByText("서울 완벽").closest("button")?.querySelector("svg")).toBeTruthy();
+    expect(screen.getByText("을지로 완벽").closest("li")?.querySelectorAll("img")).toHaveLength(1);
+    expect(screen.getByText("서울 완벽").closest("li")?.querySelector("svg")).toBeTruthy();
     fireEvent.click(screen.getByText("서울 완벽"));
-    const seoul = screen.getByRole("dialog", { name: "서울 완벽" });
-    expect(seoul.querySelectorAll('img[src$="star-gold.webp"]')).toHaveLength(1);
-    fireEvent.click(within(seoul).getByRole("button", { name: "닫기" }));
-    fireEvent.click(screen.getByText("을지로 완벽"));
-    const area = within(screen.getByRole("dialog", { name: "을지로 완벽" }));
-    expect(area.getByText("12 / 12")).toBeTruthy();
-    expect(area.getAllByText(/^5-[1-4] /)).toHaveLength(4);
-    expect(area.queryByText(/^4-1 /)).toBeNull();
-    fireEvent.click(area.getByRole("button", { name: "닫기" }));
-    expect(screen.getByText("라면 고수").closest("button")?.querySelectorAll("img")).toHaveLength(1);
-    fireEvent.click(screen.getByText("한강 라면집 사장님"));
-    const ramen = screen.getByRole("dialog", { name: "한강 라면집 사장님" });
-    expect(ramen.querySelector("[data-popo-mood]")?.getAttribute("data-popo-mood")).toBe("wink");
-    expect(ramen.querySelectorAll("img")).toHaveLength(3);
-    const chef = within(ramen);
-    expect(chef.getByText("이제 물 조절은 눈 감고도 하겠어!")).toBeTruthy();
-    expect((chef.getByRole("progressbar") as HTMLProgressElement).position).toBe(1);
-    expect(chef.getByRole("link", { name: "다시 플레이" }).getAttribute("href")).toBe(href.tutorial("2-2"));
-    fireEvent.click(chef.getByRole("button", { name: "닫기" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="star-gold.webp"]')).toHaveLength(1);
+    expect(screen.getByText("라면 고수").closest("li")?.querySelectorAll("img")).toHaveLength(1);
+    expect(screen.getByText("한강 라면집 사장님").closest("li")?.querySelectorAll("img")).toHaveLength(3);
   } finally {
     act(() => setOpenAll(false));
   }

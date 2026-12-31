@@ -48,7 +48,7 @@ export function notifyAchievements(before: State, after: State) {
   write(ids);
 }
 
-// 토스트는 현재 탭의 결과 진입에서만 소비한다. NEW는 상세를 열 때까지 남긴다.
+// 토스트는 현재 탭의 결과 진입에서만 소비한다. NEW는 도감에서 해당 업적이 보일 때까지 남긴다.
 export function takeAwards(runId: string) {
   if (pending?.runId !== runId) return;
   const { awards } = pending;

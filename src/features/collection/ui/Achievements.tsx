@@ -1,13 +1,7 @@
+import { useEffect, useRef } from "react";
 import { NewBadge } from "../../../shared/ui/NewBadge";
 import { markAwardRead } from "../model/notifications";
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { href, paths } from "../../../shared/navigation/paths";
-import { Dialog } from "../../../shared/ui/Dialog";
-import { MoodPopo } from "../../../shared/ui/MoodPopo";
-import { games, gameByCode } from "../../games";
-import { useGameStore, useLanguage } from "../../progress";
-import { lines } from "../data/achievementLines";
+import { useLanguage } from "../../progress";
 import { bookCopy } from "../data/copy";
 import type { Achievement } from "../model/achievements";
 import { Art } from "./Art";
@@ -42,85 +36,47 @@ export function Badge({ award }: { award: Achievement }) {
   );
 }
 
-export function AchievementSheet({ award, close }: { award: Achievement; close: () => void }) {
-  const { state, canPlay, openAll } = useGameStore();
-  const { t, local, index } = bookCopy(state.language);
-  const { title, earned, id, value, target, code } = award;
+function AwardItem({ award, fresh }: { award: Achievement; fresh: boolean }) {
+  const { t } = bookCopy(useLanguage());
+  const item = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    if (earned && !openAll) markAwardRead(id);
-  }, [earned, openAll, id]);
-  const line = lines[id][earned ? "earned" : "pending"];
-  const game = code && gameByCode(code);
-  const playable = game && canPlay(game.code);
-  const attempts = id === "week" || id === "lives";
-  const related = games.filter(g => {
-    if (id === "walk") return g.code === "2-2" || g.code === "2-3";
-    if (award.chapter !== undefined) return g.chapter === award.chapter;
-    if (id === "constellation") return state.best[g.code] === 3;
-    if (id === "citizen") return state.best[g.code] >= 2;
-    return attempts ? state.plays[g.code] > 0 : state.best[g.code] > 0;
-  });
+    if (!fresh || !item.current) return;
+    let timer: number | undefined;
+    let visible = typeof IntersectionObserver === "undefined";
+    function update() {
+      window.clearTimeout(timer);
+      if (visible && !document.hidden) timer = window.setTimeout(() => markAwardRead(award.id), 2000);
+    }
+    const observer = visible ? undefined : new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.5;
+      update();
+    }, { threshold: 0.5 });
+    observer?.observe(item.current);
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [award.id, fresh]);
+
   return (
-    <Dialog label={title} close={close} closeLabel={t("close")}>
-      <div className={styles.sheet} data-earned={earned}>
-        <Badge award={award} />
-        <span className={styles.status}>{t(earned ? "achieved" : "pending")}</span>
-        <h2>{title}</h2>
-        <div className={styles.quote}>
-          <MoodPopo mood={line.mood} color={state.color} />
-          <span>{line.text[index]}</span>
-        </div>
-        <div className={styles.goal}>
-          <span>{award.goal}</span>
-          <strong>{value} / {target}</strong>
-        </div>
-        <progress aria-label={award.goal} value={value} max={target} />
-        {game ? (
-          <div className={styles.game}>
-            <span>{t("related")}</span>
-            <b>{game.code} {local(game.name)}</b>
-          </div>
-        ) : related.length > 0 && !(attempts && openAll) && (
-          <details className={styles.related} open={id === "walk" || award.chapter !== undefined}>
-            <summary>{t("related")} ({related.length})</summary>
-            {related.map(g => (
-              <div className={styles.game} key={g.code}>
-                <span>{g.code} {local(g.name)}</span>
-                <b>{attempts ? state.plays[g.code] : t("stars", String(state.best[g.code] ?? 0))}</b>
-              </div>
-            ))}
-          </details>
-        )}
-        <Link className="v-btn" to={playable ? href.tutorial(game.code) : paths.exploration}
-          state={game && !playable ? { code: game.code } : undefined}>
-          {t(!game ? "toMap" : !playable ? "how" : earned ? "replay" : "tryGame")}
-        </Link>
-      </div>
-    </Dialog>
+    <li ref={item} data-earned={award.earned}
+      aria-label={award.title + " " + t(award.earned ? "achieved" : "pending") + (fresh ? " NEW" : "")}>
+      <Badge award={award} />
+      {fresh && <NewBadge className={styles.fresh} />}
+      <b>{award.title}</b>
+      <small>{award.detail}</small>
+      {award.progress && <small>{award.progress}</small>}
+    </li>
   );
 }
 
 export function Achievements({ items, label, unread }: { label: string; items: Achievement[]; unread: ReadonlySet<string> }) {
-  const { t } = bookCopy(useLanguage());
-  const [selected, setSelected] = useState<Achievement["id"]>();
-  const active = items.find(item => item.id === selected);
   return (
-    <>
-      <ul className={styles.grid} data-tour="achievements" aria-label={label}>
-        {items.map(award => (
-          <li key={award.id} data-earned={award.earned}>
-            <button type="button" aria-haspopup="dialog" onClick={() => setSelected(award.id)}
-              aria-label={award.title + " " + t(award.earned ? "achieved" : "pending") + (unread.has(award.id) ? " NEW" : "")}>
-              <Badge award={award} />
-              {unread.has(award.id) && <NewBadge className={styles.fresh} />}
-              <b>{award.title}</b>
-              <small>{award.detail}</small>
-              {award.progress && <small>{award.progress}</small>}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {active && <AchievementSheet award={active} close={() => setSelected(undefined)} />}
-    </>
+    <ul className={styles.grid} data-tour="achievements" aria-label={label}>
+      {items.map(award => <AwardItem key={award.id} award={award} fresh={unread.has(award.id)} />)}
+    </ul>
   );
 }
