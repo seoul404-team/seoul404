@@ -3,6 +3,7 @@ Object.assign(IM, {
   nmEve: img("@media/nmEve.webp@"),
   nmMaple: img("@media/nmMaple.webp@"),
   nmNight: img("@media/nmNight.webp@"),
+  nmSky: img("@media/nmSky.webp@"),
   nmOrbit: img("@media/nmOrbit.webp@"),
   nmObj: img("@media/nmObj.webp@"),
 });
@@ -364,24 +365,75 @@ Object.assign(IM, {
         Math.round(w * k), Math.round(h * k));
     });
   }
-  function mountain(m, top) {
-    // 같은 구도의 원본 세 장을 한 좌표에 맞추고, 위에서부터 시간대가 바뀌게 한다.
-    const layer = (image, sky, until) => {
-      if (until <= -up) return;
-      x.save();
-      x.beginPath();
-      x.rect(0, -up - 1, W, until + up + 1);
-      x.clip();
-      x.fillStyle = sky;
-      x.fillRect(0, -up - 1, W, VH + up + 1);
-      snap((z) => x.drawImage(bigOf(image, z), 0, Math.round(top * z)));
-      x.restore();
-    };
-    const edge = (start) => -up + (VH + up) * clamp((m - start) / 88, 0, 1);
-    if (m < 233) layer(IM.nmDay, "#529aeb", VH);
-    if (m < 416) layer(IM.nmEve, "#98abf6", edge(145));
-    layer(IM.nmNight, "#21213b", edge(328));
+  // nmSky 왼쪽은 새벽부터 낮까지 이어진 하늘과 남산 실루엣 마스크,
+  // 오른쪽은 상단 장면의 아랫면부터 다음 별밭까지 이어지는 연결 그림이다.
+  const SKY = 1160, LINK = 224, HILL = 354;
+  const antenna = (H - 330) / DOT - 115;
+  const dawn = -24, morning = -840;
+  const fromGround = (330 - 84) / PX;
+  const skySpeed = (dawn - morning) / (GOAL - fromGround);
+  let hill;
+  function makeHill() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 215;
+    canvas.height = HILL;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    g.drawImage(IM.nmSky, 0, SKY, 215, HILL, 0, 0, 215, HILL);
+    const pixels = g.getImageData(0, 0, 215, HILL);
+    const colors = [IM.nmDay, IM.nmEve, IM.nmNight].map(image => {
+      g.drawImage(image, 0, HILL - 466);
+      return g.getImageData(0, 0, 215, HILL).data;
+    });
+    return { canvas, g, pixels, colors };
+  }
 
+  // 하늘은 한 장으로 스크롤한다. 원화에서 분리한 탑과 숲은 뒤쪽
+  // 하늘의 위치에 맞춰 조명 색만 바꾸고 실루엣과 불투명도는 고정한다.
+  function hillside(offset) {
+    hill ??= makeHill();
+    const light = Math.round(offset / 2) * 2;
+    if (hill.light !== light) {
+      const { pixels, colors, g } = hill;
+      for (let y = 0; y < HILL; y++) {
+        const skyY = light + 265 + (y - 153) * 0.35;
+        const index = skyY > 710 ? 0 : 1;
+        const t = clamp(((index ? 690 : 930) - skyY) / (index ? 230 : 200), 0, 1);
+        const a = colors[index], b = colors[index + 1];
+        const end = (y + 1) * 215 * 4;
+        for (let i = y * 215 * 4; i < end; i += 4) {
+          if (!pixels.data[i + 3]) continue;
+          for (let j = i; j < i + 3; j++) pixels.data[j] = a[j] + (b[j] - a[j]) * t;
+        }
+      }
+      g.putImageData(pixels, 0, 0);
+      hill.light = light;
+    }
+    return hill.canvas;
+  }
+
+  // 확대 높이를 고정해야 한 픽셀씩 스크롤할 때 별과 윤곽선이 흔들리지 않는다.
+  function scaledHeight(height) {
+    const k = cv.width / 215;
+    return Math.round(height * k) / k;
+  }
+  function strip(image, u, v, height, y) {
+    if (y * DOT >= VH || (y + height) * DOT < -up - DOT) return;
+    snap(z => {
+      const k = DOT * z;
+      x.drawImage(image, u, v, 215, height, 0, Math.round(y * k + 1e-7), cv.width, Math.round(height * k));
+    });
+  }
+
+  function mountain(sky, top) {
+    if (sky * DOT >= VH) return;
+    strip(IM.nmSky, 0, 0, SKY, sky);
+    if ((top + 112) * DOT >= VH) return;
+    const forest = hillside(top - sky);
+    strip(forest, 0, 0, HILL, top + 112);
+    // 세로로 긴 기기에서는 지면까지 숲 아래쪽을 연장한다.
+    for (let y = top + 112 + scaledHeight(HILL); y * DOT < VH; y += scaledHeight(64)) {
+      strip(forest, 0, HILL - 64, 64, y);
+    }
     // 표지판과 수풀까지만 읽는다. 지면은 drawGround가 충돌 위치에 따로 그린다.
     if (-s.cam - 82 * DOT < VH) {
       snap((z) => {
@@ -397,48 +449,62 @@ Object.assign(IM, {
   }
   function scenery() {
     const m = (-s.cam - (H - 330)) / PX;
-    const height = PANEL * DOT;
-    const summit = H - 330 - 115 * DOT;
-    const panel = (id, y) => {
+    const height = scaledHeight(PANEL);
+    const span = height + scaledHeight(LINK);
+    const panel = (id, y, lap) => {
       const tile = id - 1;
-      snap((z) => {
-        const a = Math.round(y * z);
-        const b = Math.round((y + height) * z);
-        x.drawImage(IM.nmOrbit, (tile % 2) * 215, Math.floor(tile / 2) * PANEL,
-          215, PANEL, 0, a, cv.width, b - a);
-      });
-      if (id === 2) sprite(268, 22, 69, 39, (s.t * 24 + 220) % (W + 120) - 60, y + 135 * DOT);
-      if (id === 3) sprite(341, 17, 29, 47, 68 + Math.sin(s.t) * 6, y + 170 * DOT);
-      if (id === 4 || id === 6) sprite(375, 20, 52, 36, W - 75 + Math.sin(s.t * 0.45) * 22, y + 115 * DOT);
+      strip(IM.nmOrbit, (tile % 2) * 215, Math.floor(tile / 2) * PANEL, PANEL, y);
+      const bottom = y + height;
+      if (id === 2) mountain(bottom, bottom - dawn + antenna);
+      else {
+        // 두 번째 은하수부터는 지구 대신 얼음 행성의 밤하늘로 잇는다.
+        const link = id === 5 && lap ? 8 : id - 3;
+        strip(IM.nmSky, 215, link * LINK, LINK, bottom);
+      }
+      if (id === 2) sprite(268, 22, 69, 39, (s.t * 24 + 220) % (W + 120) - 60, (y + 135) * DOT);
+      if (id === 3) sprite(341, 17, 29, 47, 68 + Math.sin(s.t) * 6, (y + 170) * DOT);
+      if (id === 4 || id === 6) sprite(375, 20, 52, 36, W - 75 + Math.sin(s.t * 0.45) * 22, (y + 115) * DOT);
     };
 
-    // 정상에서 송신탑 끝과 포포의 높이를 맞추고 그 위로 상공을 잇는다.
     if (m < GOAL) {
-      const foot = Math.min(VH, H + 68) - 466 * DOT;
-      const from = (330 - 84) / PX;
-      const top = foot + (summit - foot) * clamp((m - from) / (GOAL - from), 0, 1);
-      mountain(m, Math.max(top, Math.min(-s.cam, VH) - 466 * DOT));
-      const sky = summit - (GOAL - m) * 6;
-      if (sky > -up) panel(2, sky - height);
+      const distance = Math.max(0, m - fromGround);
+      const sky = morning + skySpeed * distance;
+      const foot = Math.min(0, VH / DOT - 466);
+      // 마지막 32m에서 송신탑이 하늘과 같은 속도에 도달하도록 등가속한다.
+      const ramp = 32;
+      const speed = (antenna - foot - skySpeed * ramp / 2) / (GOAL - fromGround - ramp / 2);
+      const near = Math.max(0, m - GOAL + ramp);
+      const top = foot + speed * distance + (skySpeed - speed) * near ** 2 / (2 * ramp);
+      mountain(sky, top);
+      strip(IM.nmOrbit, 215, 0, PANEL, sky - height);
       return;
     }
+
     const zone = zoneAt(m);
     const progress = (m - zone.start) / (zone.end - zone.start);
-    const entry = -250 * DOT;
-    const start = zone.start === GOAL ? summit - height : entry;
-    const top = start + (entry + height - start) * progress;
-    // 인접한 구간이 같은 픽셀 경계를 공유하도록 카메라 위치로만 스크롤한다.
-    let current = zone;
-    for (let y = top + height; y < VH; y += height) {
-      if (current.start === GOAL) {
-        mountain(m, y);
-        break;
-      }
-      current = zoneAt(current.start - 1);
-      panel(current.scene, y);
+    // 각 구간의 중간에서 주제 그림 중앙이 포포 높이에 오도록 배치한다.
+    const entry = (H - 330) / DOT - (height + span) / 2;
+    let top = entry + span * progress;
+    if (zone.scene === 2) {
+      // 정상 통과 직후의 급가속을 막고 성층권의 스크롤 속도까지 부드럽게 잇는다.
+      const start = dawn - height;
+      const travel = entry + span - start;
+      const duration = zone.end - zone.start;
+      const initial = skySpeed * duration;
+      const final = span * duration / (zoneAt(zone.end).end - zone.end);
+      const t = progress;
+      top = start + travel * t + t * (1 - t) * ((1 - t) * (initial - travel) + t * (travel - final));
     }
-    panel(zone.scene, top);
-    if (top > -up) panel(zoneAt(zone.end).scene, top - height);
+    panel(zone.scene, top, zone.lap);
+    if (top * DOT > -up) {
+      const next = zoneAt(zone.end);
+      panel(next.scene, top - span, next.lap);
+    }
+    let current = zone;
+    for (let y = top + span; current.scene !== 2 && y * DOT < VH; y += span) {
+      current = zoneAt(current.start - 1);
+      panel(current.scene, y, current.lap);
+    }
   }
   // 윗돌과 석축을 한 번에 그려 두면 카메라가 움직여도 줄눈과 바닥 사이가 벌어지지 않는다.
   let wall;
