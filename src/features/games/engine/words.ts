@@ -329,7 +329,7 @@ const stages: Record<GameCode, Labels[]> = {
   ],
   "4-1": [
     ["따릉이를 타고 서울숲을 달려요", "Ride a Seoul Bike through Seoul Forest", "タルンイでソウルの森を走ろう", "骑首尔单车穿行首尔林"],
-    ["가고 싶은 줄을 콕! 따릉 버튼으로 벨을 울려요", "Tap a lane to move. Ring the bell with the button", "行きたい列をタップ！ボタンでベルを鳴らそう", "点想去的车道！用按钮按铃"],
+    ["화살표로 줄을 바꾸고 벨을 눌러요", "Use the arrows to switch lanes and tap the bell.", "矢印で車線を変えてベルを鳴らそう", "用箭头切换车道，轻点铃铛"],
     ["↑ ↓ 로 줄을 바꾸고 Space로 벨을 울려요", "Change lanes with ↑ ↓ and ring the bell with Space", "↑ ↓ で列を変えて、Space でベルを鳴らそう", "用 ↑ ↓ 换车道，按 Space 按铃"],
     ["동전 3개를 모으면 피버! 대여소에 들르면 하트가 차요", "Collect 3 coins for FEVER! Bike stations refill hearts", "コイン 3 枚でフィーバー！貸出所でハート回復", "收集 3 枚硬币进入狂热！到租借点恢复爱心"],
     ["서울숲 쌩쌩!", "Forest Zoom!", "ソウルの森ビュンビュン！", "首尔林飞驰！"],
@@ -343,7 +343,8 @@ const stages: Record<GameCode, Labels[]> = {
     ["직접 눌러 봐요. 가고 싶은 줄을 눌러도 돼요", "Give it a try. You can tap a lane too", "押してみて。行きたい列を押してもOK", "亲自按按看，点想去的车道也可以"],
     ["밝은 곳이나 ↑ ↓ 키를 눌러 봐요", "Press the bright area or the ↑ ↓ keys", "明るいところか ↑ ↓ キーを押してみて", "点亮起的地方，或按 ↑ ↓ 键"],
     ["앞에 사람이 있으면 벨을 울려요", "Ring the bell when someone is ahead", "前に人がいたらベルを鳴らそう", "前面有人时按铃"],
-    ["따릉 버튼을 누르면 비켜줘요", "Press the bell button and they step aside", "ベルのボタンを押すとよけてくれるよ", "按下铃铛按钮，对方会让开"],
+    ["벨 울리기", "Ring the bell", "ベルを鳴らす", "按铃"],
+    ["오른쪽 벨을 누르면 비켜줘요", "Tap the bell on the right to clear the lane", "右のベルを押すとよけてくれるよ", "按右侧的铃铛，行人会让开"],
     ["Space를 누르면 비켜줘요. 직접 눌러 봐요", "Press Space and they step aside. Give it a try", "Space を押すとよけてくれるよ。押してみて", "按 Space 对方会让开，亲自试试"],
     ["벨을 눌러 봐요", "Try the bell", "ベルを押してみて", "按一下铃"],
     ["하트를 지키며 멀리 달리면 별을 받아요", "Keep your hearts and ride far to earn stars", "ハートを守って遠くまで走ると星がもらえるよ", "保住爱心并骑得更远，就能获得星星"],
