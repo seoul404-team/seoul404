@@ -29,7 +29,7 @@ let createSeoulRoutes: typeof import("../src/app/router").createSeoulRoutes;
 beforeEach(async () => {
   localStorage.clear();
   // 터치 기기로 인식되면 숨은 명소가 처음부터 열린다.
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query !== "(pointer: coarse)" }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query !== "(pointer: coarse)" && query !== "(display-mode: standalone)" }));
   fetchPoints.mockClear();
   vi.mocked(drawMapTile).mockClear();
   vi.resetModules();
