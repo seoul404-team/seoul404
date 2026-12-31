@@ -252,10 +252,11 @@
             hun = Math.min(100, hun + 11);
             const tw = o.k === today ? 2 : 1,
               m = (1 + Math.min(4, Math.floor(combo / 5))) * tw;
+            const previousScore = S;
             add(50 * m);
             good();
             burst(o.x, py, tw > 1 ? PARTY : YEL, tw > 1 ? 16 : 7);
-            pop(FN[o.k] + " +" + 50 * m, o.x, py - 14, YEL, tw > 1 ? MID : SMALL);
+            pop(FN[o.k] + " +" + (S - previousScore), o.x, py - 14, YEL, tw > 1 ? MID : SMALL);
             if (tw > 1) {
               hun = Math.min(100, hun + 6);
               feed(0.34);
