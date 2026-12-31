@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
@@ -51,6 +51,58 @@ function StarGauge({ goals, stars, score, unit }: { goals: number[]; stars: numb
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function ShareResult({ text }: { text: string }) {
+  const { t } = gameCopy(useLanguage());
+  const [status, setStatus] = useState<"idle" | "busy" | "copied" | "manual">("idle");
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 2400);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  async function share() {
+    if (status === "busy") return;
+    setStatus("busy");
+    const payload = { text };
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
+        await navigator.share(payload);
+        setStatus("idle");
+        return;
+      }
+    } catch (error) {
+      // 공유 창에서 취소한 경우 클립보드를 변경하지 않는다.
+      if (error && typeof error === "object" && "name" in error && error.name === "AbortError") {
+        setStatus("idle");
+        return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+    } catch {
+      setStatus("manual");
+    }
+  }
+
+  return (
+    <div className={styles.share}>
+      <button type="button" onClick={share} disabled={status === "busy"}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M9 1h2v2h2v2h2v2h-3V6h-1v7H9V6H8v1H5V5h2V3h2zM2 10h2v6h12v-6h2v7h-1v1H3v-1H2z" />
+        </svg>
+        <span aria-live="polite">{status === "copied" ? t("copied") : t("share")}</span>
+      </button>
+      {status === "manual" && (
+        <label>
+          <span role="status">{t("manualCopy")}</span>
+          <textarea readOnly rows={2} value={text} onFocus={event => event.currentTarget.select()} />
+        </label>
+      )}
     </div>
   );
 }
@@ -126,26 +178,23 @@ export function Result() {
       <DotTitle className={styles.heading} word={win ? "CLEAR!" : "FAILED"} />
       <StarGauge goals={starGoals(code)} stars={run.stars} score={run.score} unit={run.unit} />
       <p className={styles.hint}>{recordHint}</p>
+      <ShareResult key={run.id} text={`SEOUL404 · ${title(game)}\n${t("myScore")} ${points(run.score)} · ${t("stars", run.stars)}`} />
       {win && (game.place ? (
         <details className={styles.nearby}>
           <summary className={styles.tip} aria-label={t("nearby", travelTip(code))}>{travelTip(code)}</summary>
           <NearbyChoices code={code} />
         </details>
       ) : <p className={styles.tip}>{travelTip(code)}</p>)}
-      <footer className={styles.actions}>
-        {win && editing ? (
+      <footer className={styles.actions} data-clear={win}>
+        {win ? (
           <>
-            <Link to={href.play(code)} state={target} replace>{t("replay")}</Link>
-            <Link {...exitProps} className={styles.primary}>{t("backToRoom")}</Link>
-          </>
-        ) : win ? (
-          <>
-            <Link to={href.play(code)} state={target} replace>{t("replay")}</Link>
             <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : run.first ? target : { discoveryOrigin }} replace className={styles.primary} aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
               {run.first && <NewBadge className={styles.badge} />}
               {primary.sub && <small>{primary.sub}</small>}
               {primary.next ? <span className={styles.next}>{primary.label}</span> : primary.label}
             </Link>
+            <Link {...exitProps}>{t("exit")}</Link>
+            <Link to={href.play(code)} state={target} replace>{t("replay")}</Link>
           </>
         ) : (
           <>

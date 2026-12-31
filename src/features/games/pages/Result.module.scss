@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: center;
   min-height: 100%;
-  padding: max(calc(var(--safe-top) + 24px), min(19cqh, 100cqh - 600px)) 24px max(34px, var(--safe-bottom));
+  padding: max(calc(var(--safe-top) + 24px), min(19cqh, 100cqh - 695px)) 24px max(clamp(14px, 100cqh - 650px, 34px), var(--safe-bottom));
   text-align: center;
   color: white;
   background: #0e0c20;
@@ -60,10 +60,14 @@
   }
 }
 .popo { width: 120px; height: 104px; margin-top: -16px; flex: none; }
-.heading { height: 48px; margin-top: 56px; flex: none; }
+.heading { height: 48px; margin-top: clamp(10px, 24cqh - 144px, 56px); flex: none; }
 // 그림 안에서 한쪽으로 치우친 만큼 옮겨, 포포 얼굴이 제목 가운데에 오게 한다.
 .popo { position: relative; left: 4px; }
 .rain + .popo { left: 6px; }
+@container (max-height: 710px) {
+  .popo { width: 90px; height: 78px; margin-top: -12px; }
+  .page:has(h1) { padding-top: calc(var(--safe-top) + 52px); }
+}
 .gauge {
   position: relative;
   flex: none;
@@ -157,7 +161,41 @@
     background: #ffe05c;
   }
 }
-.tip, .nearby { margin-top: 56px; }
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: clamp(10px, 10cqh - 54px, 24px);
+  button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-width: min(128px, calc(50% - 5px));
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid #ffffff80;
+    border-radius: 24px;
+    background: #ffffff12;
+    font-size: 16px;
+    font-weight: 700;
+    &:active { background: #ffffff30; }
+  }
+  label { width: 100%; }
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-size: 16px;
+    border-radius: 8px;
+    background: #14152f;
+    user-select: text;
+  }
+}
+.tip, .nearby { margin-top: clamp(12px, 13cqh - 76px, 32px); }
 .nearby .tip { margin-top: 0; }
 .nearby {
   width: 100%;
@@ -192,6 +230,12 @@
   padding-top: 16px;
   display: flex;
   gap: 10px;
+  &[data-clear="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    a { width: 100%; height: clamp(46px, 9cqh, 56px); }
+    .primary { grid-column: 1 / -1; }
+  }
   &:has(.badge) { padding-top: 24px; }
   a {
     position: relative;
@@ -202,7 +246,7 @@
     gap: 2px;
     height: 56px;
     width: 130px;
-    padding-inline: 12px;
+    padding-inline: clamp(6px, 10cqw - 26px, 12px);
     background: #fff;
     border: 2px solid #14152f;
     border-radius: 20px;
@@ -212,6 +256,15 @@
   }
   .primary { flex: 1; background: #ffe05c; box-shadow: inset 0 -3px #e8b93a, 0 3px #0000004d; color: #14152f; }
   small { font-size: 12px; font-weight: 500; color: #1c1c1e99; }
+}
+@container (max-height: 620px) {
+  .page:has(.background) { padding-top: max(16px, var(--safe-top)); }
+  .popo { width: 72px; height: 62.4px; margin-top: -10px; }
+  .heading { margin-top: 6px; }
+  .hint { margin-top: 6px; }
+  .share { margin-top: 6px; button { min-height: 42px; } }
+  .nearby, .tip { margin-top: 8px; }
+  .actions { padding-top: 10px; }
 }
 .badge { position: absolute; top: -14px; right: -6px; }
 .next {
