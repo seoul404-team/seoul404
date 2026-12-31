@@ -114,7 +114,7 @@ it("걷던 포포는 시트를 올리면 멈추고 프로필에서 고른 색을
   const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.discover] });
   render(<RouterProvider router={router} />);
   const panel = await screen.findByLabelText("추천 장소");
-  const popo = panel.querySelector('img[src="/v8/explore/popo-2.webp"]')!.parentElement!.parentElement!;
+  const popo = panel.querySelector('img[src="/v8/explore/popo-2.webp"]')!.closest<HTMLElement>('[aria-hidden="true"]')!;
   expect(popo.dataset.still).toBeUndefined();
   fireEvent.click(screen.getByRole("button", { name: "이런 곳 어때요?" }));
   await waitFor(() => expect(popo.dataset.still).toBe("true"));

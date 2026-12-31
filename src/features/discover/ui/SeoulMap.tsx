@@ -29,7 +29,9 @@ import { SavedSheet } from "./SavedSheet";
 import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { WalkingPopo } from "./WalkingPopo";
 
-const chips = ["저장한 곳", ...filters.filter(f => f !== "전체" && f !== "저장한 곳")];
+const chips = ["저장한 곳", "숨은 명소", ...filters.filter(f => f !== "전체" && f !== "저장한 곳" && f !== "숨은 명소")];
+// 검색창을 누르면 먼저 보여 주는 추천 키워드. 장소의 종류와 이름에서 찾는다.
+const keywords = ["시장", "베이커리", "디저트", "공원", "서점"];
 const clearPanel = { returns: undefined, group: undefined, savedAreas: undefined, focus: undefined, pinGroup: undefined, expanded: false, full: false, reveal: false, pinSelection: false, course: undefined };
 
 export function SeoulMap({ filter }: { filter: string }) {
@@ -95,11 +97,15 @@ export function SeoulMap({ filter }: { filter: string }) {
   const term = query.trim().toLowerCase();
   const matchesText = (value: string) => [value, tr(value)].some(text => text.toLowerCase().includes(term));
   const seoul = !!term && matchesText("서울");
-  const districts = !term || seoul ? areas : areas.filter(area => matchesText(title(area)));
-  const matches = term ? places.filter(p => matchesText(isOpen(p) ? p.name : p.hint) || matchesText(title(p.area))) : [];
+  const districts = seoul ? areas : areas.filter(area => matchesText(title(area)));
+  // 추천 키워드는 어느 언어에서 골라도 한국어 종류로 찾는다. 잠긴 명소는 안내 문구로 찾되, 키워드에서는 뺀다(시장 ≠ 전시장).
+  const keyword = keywords.find(word => tr(word).toLowerCase() === term);
+  const kind = keyword ?? term;
+  const matches = term ? places.filter(p => (isOpen(p) ? matchesText(p.name) || p.name.includes(kind) || !!p.location?.toLowerCase().includes(kind) : !keyword && matchesText(p.hint))
+    || matchesText(title(p.area))) : [];
   // 잠긴 명소의 이름은 추천 검색어로 알려 주지 않는다.
   const suggestions = searching && term && !submitted ? searchSuggestions(query,
-    ["서울", ...areas.map(title), ...places.filter(isOpen).map(p => p.name)].map(word => tr(word))) : [];
+    ["서울", ...areas.map(title), ...keywords, ...places.filter(isOpen).map(p => p.name)].map(word => tr(word))) : [];
   function distance(place: Place) {
     const target = points.get(place.id);
     return fix && target ? (meters(fix, target) / 1000).toFixed(1) + "km" : undefined;
@@ -175,6 +181,8 @@ export function SeoulMap({ filter }: { filter: string }) {
   function submitSearch(text: string) {
     setQuery(text);
     setSubmitted(!!text.trim());
+    // 결과를 가리지 않도록 화면 키보드를 내린다.
+    if (text.trim() && document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
   useEffect(() => {
     if (!searching) return;
@@ -313,7 +321,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     else if (expanded) change({ expanded: false, full: false });
   }
   return (
-    <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly}
+    <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly} data-searching={searching}
       data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal}
       onKeyDown={!asking && (searching || active || savedOnly || expanded) ? closeOnEscape(dismissWithEscape) : undefined}>
       <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} selected={active} selectedGroup={grouped ? nearby : undefined}
@@ -327,11 +335,10 @@ export function SeoulMap({ filter }: { filter: string }) {
           else if (expanded && coursePins) change({ expanded: false, full: false });
           else if (expanded || savedOnly) selectFilter("전체");
         }} />
+      {searching && <div className="sm-search-veil" />}
       <form className="sm-search" role="search" data-tour="search" inert={reveal || lockOpen} onSubmit={e => {
         e.preventDefault();
         submitSearch(query);
-        // 결과를 가리지 않도록 화면 키보드를 내린다.
-        if (term && document.activeElement instanceof HTMLElement) document.activeElement.blur();
       }}>
         <label><LineIcon name="search" />
         <input type="search" enterKeyHint="search" autoComplete="off" aria-label={tr("장소 검색")} placeholder={tr("가고 싶은 곳을 검색해 보라냥")} value={query}
@@ -355,10 +362,12 @@ export function SeoulMap({ filter }: { filter: string }) {
           if (following) return stopLocation();
           dismissPanel();
           setAsking(true);
-        }}><LineIcon name="locate-fixed" /></button>}
+        }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M2 12h3M19 12h3M12 2v3M12 19v3" /><circle cx="12" cy="12" r="7" /><circle className="detail" cx="12" cy="12" r="3" />
+        </svg></button>}
       {!reveal && !lockOpen && !expanded && !active && !savedOnly && !coursePins && !searching &&
         <Link className="sm-list-link" to={area ? href.districtPlaces(area) : paths.placeList} state={{ filter }}>
-          <LineIcon name="list" />{tr("목록으로 보기")}
+          <img src="/v8/map-list.svg" alt="" />{tr("목록으로 보기")}
         </Link>}
       {active ? <>
         {!reveal && !following && <div className="sm-popo"><WalkingPopo still /></div>}
@@ -383,13 +392,10 @@ export function SeoulMap({ filter }: { filter: string }) {
             name: walkingCourses[courseId].name, stops: coursePins.map(s => s.place), close: () => showDistrict(courseId),
           } : undefined}
           choose={p => choose(p)} following={following} />}
-      {searching && !term && <div className="sm-results" role="region" aria-label={tr("동네별로 보기")}>
-        <button onClick={() => navigate(paths.placeList, { state:{ filter } })}>
-          {tr("목록으로 서울 전체 보기")}
-        </button>
-        <button onClick={() => showDistrict("seoul")}>{tr("지도로 서울 전체 보기")}</button>
-        {districts.map(area =>
-          <button key={area} onClick={() => showDistrict(area)}>{tr(title(area))} {tr("동네 보기")}</button>)}
+      {searching && !term && <div className="sm-results sm-keywords" role="region" aria-label={tr("추천 키워드")}>
+        {keywords.map((word, i) => <button key={word} onClick={() => submitSearch(tr(word))}>
+          <b aria-hidden="true">{i + 1}</b>{tr(word)}
+        </button>)}
       </div>}
       {!!suggestions.length && <div className="sm-results" role="region" aria-label={tr("추천 검색어")}>
         {suggestions.map(word => <button key={word} className="sm-suggestion" onClick={() => submitSearch(word)}>

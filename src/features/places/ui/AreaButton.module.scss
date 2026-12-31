@@ -1,13 +1,11 @@
-@use "../../../shared/styles/tokens" as *;
-
 // 지도 위의 동네 버튼(.sm-area-button)과 같은 모양이다.
 .area {
-  display: flex;
+  // 배포본은 스타일이 읽히는 순서가 달라, 필터 줄의 기본 배치(grid)에 밀리지 않게 고정한다.
+  display: flex !important;
   align-items: center;
   gap: 4px !important;
   padding: 0 12px !important;
-  border-radius: 18px !important;
-  background: #e8e8ea !important;
+  background: white !important;
+  box-shadow: inset 0 0 0 1.5px var(--popo-accent);
   font-weight: 600 !important;
-  &[data-active="true"] { background: $ink !important; color: white; }
 }

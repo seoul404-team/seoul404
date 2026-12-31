@@ -51,21 +51,32 @@ async function findListed(text: string | RegExp) {
   return screen.getByText(text);
 }
 
-it("검색창을 누르면 둘러보기, 입력 중에는 추천 검색어, 엔터를 치면 결과를 보여 준다", async () => {
+it("검색창을 누르면 추천 키워드, 입력 중에는 추천 검색어, 엔터를 치면 결과를 보여 준다", async () => {
   const router = await visit(paths.saved);
   expect(await screen.findByText("아직 저장한 곳이 없어요")).toBeTruthy();
   expect(screen.queryByRole("link", { name: "서울 장소 둘러보기" })).toBeNull();
   await act(() => router.navigate(paths.discover));
   const input = await screen.findByLabelText("장소 검색");
   fireEvent.focus(input);
-  const browse = () => within(screen.getByLabelText("동네별로 보기"));
-  expect(browse().getAllByRole("button").map(button => button.textContent)).toEqual([
-    "목록으로 서울 전체 보기", "지도로 서울 전체 보기", ...areas.map(area => title(area) + " 동네 보기")]);
+  const browse = () => within(screen.getByLabelText("추천 키워드"));
+  const keywords = ["시장", "베이커리", "디저트", "공원", "서점"];
+  expect(browse().getAllByRole("button").map(button => button.textContent)).toEqual(keywords.map((word, i) => i + 1 + word));
+  // 키워드를 누르면 종류나 이름이 맞는 장소가 바로 나온다.
+  for (const word of keywords) {
+    fireEvent.click(browse().getByRole("button", {name: word}));
+    expect(input).toHaveProperty("value", word);
+    const names = within(screen.getByLabelText("검색 결과")).getAllByRole("button").map(button => button.textContent);
+    expect(names.length).toBeGreaterThan(2);
+    expect(names.some(name => name?.endsWith("잠김"))).toBe(false);
+    const [place] = places.filter(p => !p.game && p.location?.includes(word));
+    expect(names.some(name => name?.startsWith(place.name))).toBe(true);
+    fireEvent.change(input, {target: {value: ""}});
+  }
   fireEvent.change(input, {target: {value: "   "}});
   expect(browse()).toBeTruthy();
 
   fireEvent.change(input, {target: {value: "망원시"}});
-  expect(screen.queryByLabelText("동네별로 보기")).toBeNull();
+  expect(screen.queryByLabelText("추천 키워드")).toBeNull();
   expect(screen.queryByLabelText("검색 결과")).toBeNull();
   fireEvent.click(within(screen.getByLabelText("추천 검색어")).getByRole("button", {name: "망원시장"}));
   expect(within(screen.getByLabelText("검색 결과")).getByRole("button", {name: /^망원시장/})).toBeTruthy();
@@ -137,8 +148,7 @@ it.each([
 it("위치 추적은 동의 후에만 시작하며 잠긴 장소의 이름을 숨긴다", async () => {
   const router = await visit(paths.discover);
   const head = screen.getByRole("button", { name: "내 위치" });
-  const pin = head.querySelector<HTMLElement>('.line-icon[data-icon="locate-fixed"]');
-  expect(pin?.style.maskImage).toContain("data:image/svg+xml");
+  expect(head.querySelector("svg")).toBeTruthy();
   fireEvent.click(head);
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
   expect(await screen.findByLabelText("포포 · 내 위치")).toBeTruthy();
@@ -544,11 +554,11 @@ it("서울 지도에서 이동과 확대, 내 위치 복귀, 필터와 목록 �
   expect(filters.getAllByRole("button").map((b) => b.textContent)).toEqual([
     "동네",
     "저장한 곳",
+    "숨은 명소",
     "먹거리",
     "카페/바",
     "볼거리",
     "산책",
-    "숨은 명소",
   ]);
   fireEvent.click(filters.getByRole("button", { name: "먹거리" }));
   await filters.findByRole("button", { name: "먹거리", pressed: true });
@@ -1248,5 +1258,19 @@ it("정확한 좌표가 없는 검색 결과에는 다른 장소의 핀을 빌�
   await screen.findByText("표시할 수 있는 위치 정보가 없어요");
   expect(within(screen.getByLabelText("지도 영역")).queryByLabelText("난지 잔디광장")).toBeNull();
   expect(router.state.location.pathname).toBe(paths.discover);
+  router.dispose();
+});
+
+it("필터 줄에서 숨은 명소와 저장한 곳을 켜고 끈다", async () => {
+  const router = await visit(paths.discover, { mapArea: "seoul" });
+  const filters = within(screen.getByLabelText("장소 필터"));
+  for (const name of ["숨은 명소", "저장한 곳"]) {
+    fireEvent.click(filters.getByRole("button", { name }));
+    await filters.findByRole("button", { name, pressed: true });
+    expect(router.state.location.state.filter).toBe(name);
+    fireEvent.click(filters.getByRole("button", { name }));
+    await filters.findByRole("button", { name, pressed: false });
+    expect(router.state.location.state.filter).toBe("전체");
+  }
   router.dispose();
 });

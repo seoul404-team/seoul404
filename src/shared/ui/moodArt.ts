@@ -24,4 +24,22 @@ export const moodArt = {
     feet: "M13 12h2v1h-2zM13 17h2v1h-2zM12 22h1v1h-1zM15 22h1v1h-1zM12 23h1v1h-1zM15 23h2v1h-2zM12 24h1v1h-1zM15 24h2v1h-2z",
     pupils: "M10 13h3v1h-3zM16 13h2v1h-2zM10 14h3v1h-3zM15 14h3v1h-3zM10 15h3v1h-3zM15 15h3v1h-3zM10 16h3v1h-3zM15 16h3v1h-3z",
   },
+  // 확정 원화(public/v8/confirmed/popo.webp)의 왼쪽 갸우뚱. 시트의 앉기와 발끝 줄을 맞췄다.
+  tilt: {
+    outline: "M11 3h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM9 5h1v1h-1zM13 5h1v1h-1zM8 6h1v1h-1zM14 6h2v1h-2zM8 7h1v1h-1zM16 7h1v1h-1zM7 8h2v1h-2zM17 8h1v1h-1zM6 9h1v1h-1zM18 9h1v1h-1zM4 10h3v1h-3zM19 10h1v1h-1zM3 11h1v1h-1zM20 11h1v1h-1zM2 12h1v1h-1zM20 12h1v1h-1zM2 13h1v1h-1zM20 13h1v1h-1zM2 14h1v1h-1zM19 14h1v1h-1zM3 15h2v1h-2zM19 15h1v1h-1zM5 16h1v1h-1zM18 16h1v1h-1zM6 17h1v1h-1zM18 17h1v1h-1zM6 18h1v1h-1zM19 18h1v1h-1zM7 19h2v1h-2zM19 19h1v1h-1zM8 20h1v1h-1zM19 20h3v1h-3zM7 21h1v1h-1zM22 21h1v1h-1zM7 22h1v1h-1zM22 22h1v1h-1zM7 23h1v1h-1zM21 23h1v1h-1zM8 24h1v1h-1zM18 24h3v1h-3zM9 25h9v1h-9z",
+    body: "M11 4h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM9 6h1v1h-1zM13 6h1v1h-1zM9 7h1v1h-1zM12 7h4v1h-4zM9 8h3v1h-3zM15 8h2v1h-2zM8 9h3v1h-3zM16 9h2v1h-2zM7 10h4v1h-4zM17 10h2v1h-2zM4 11h7v1h-7zM17 11h3v1h-3zM3 12h2v1h-2zM6 12h2v1h-2zM17 12h3v1h-3zM3 13h1v1h-1zM6 13h1v1h-1zM17 13h3v1h-3zM3 14h2v1h-2zM6 14h1v1h-1zM13 14h6v1h-6zM5 15h2v1h-2zM13 15h6v1h-6zM6 16h2v1h-2zM13 16h5v1h-5zM7 17h2v1h-2zM13 17h5v1h-5zM7 18h12v1h-12zM9 19h10v1h-10zM9 20h3v1h-3zM13 20h2v1h-2zM16 20h3v1h-3zM8 21h4v1h-4zM13 21h2v1h-2zM16 21h6v1h-6zM8 22h4v1h-4zM13 22h2v1h-2zM16 22h6v1h-6zM8 23h3v1h-3zM13 23h2v1h-2zM17 23h4v1h-4zM9 24h9v1h-9z",
+    ears: "M11 5h1v1h-1zM10 6h3v1h-3zM10 7h2v1h-2zM5 12h1v1h-1zM4 13h2v1h-2zM5 14h1v1h-1z",
+    feet: "M7 9h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM12 22h1v1h-1zM15 22h1v1h-1zM11 23h2v1h-2zM15 23h2v1h-2z",
+    eyes: "M12 8h3v1h-3zM11 9h2v1h-2zM15 9h1v1h-1zM11 10h1v1h-1zM16 10h1v1h-1zM11 11h2v1h-2zM16 11h1v1h-1zM8 12h6v1h-6zM16 12h1v1h-1zM7 13h2v1h-2zM11 13h6v1h-6zM7 14h1v1h-1zM12 14h1v1h-1zM7 15h2v1h-2zM12 15h1v1h-1zM8 16h2v1h-2zM12 16h1v1h-1zM9 17h4v1h-4z",
+    pupils: "M13 9h2v1h-2zM12 10h4v1h-4zM13 11h3v1h-3zM14 12h2v1h-2zM9 13h2v1h-2zM8 14h4v1h-4zM9 15h3v1h-3zM10 16h2v1h-2z",
+  },
+  // 엎드려 윙크하는 원화(public/v8/wink.webp).
+  wink: {
+    outline: "M14 10h3v1h-3zM11 11h3v1h-3zM17 11h1v1h-1zM4 12h4v1h-4zM9 12h2v1h-2zM17 12h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM17 13h1v1h-1zM3 14h1v1h-1zM17 14h1v1h-1zM3 15h1v1h-1zM18 15h1v1h-1zM3 16h1v1h-1zM18 16h3v1h-3zM4 17h1v1h-1zM21 17h1v1h-1zM4 18h1v1h-1zM22 18h1v1h-1zM4 19h1v1h-1zM22 19h1v1h-1zM4 20h1v1h-1zM23 20h1v1h-1zM3 21h1v1h-1zM24 21h1v1h-1zM3 22h1v1h-1zM24 22h1v1h-1zM4 23h2v1h-2zM17 23h7v1h-7zM4 24h1v1h-1zM10 24h3v1h-3zM18 24h1v1h-1zM5 25h5v1h-5zM13 25h5v1h-5z",
+    body: "M14 11h3v1h-3zM11 12h3v1h-3zM16 12h1v1h-1zM4 13h4v1h-4zM9 13h5v1h-5zM16 13h1v1h-1zM4 14h1v1h-1zM8 14h9v1h-9zM4 15h1v1h-1zM7 15h11v1h-11zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h5v1h-5zM17 16h1v1h-1zM5 17h1v1h-1zM11 17h3v1h-3zM16 17h5v1h-5zM5 18h1v1h-1zM11 18h2v1h-2zM15 18h7v1h-7zM5 19h1v1h-1zM11 19h4v1h-4zM17 19h5v1h-5zM5 20h2v1h-2zM10 20h13v1h-13zM4 21h6v1h-6zM11 21h2v1h-2zM14 21h6v1h-6zM22 21h2v1h-2zM4 22h7v1h-7zM13 22h6v1h-6zM20 22h4v1h-4zM9 23h5v1h-5zM5 24h5v1h-5zM13 24h5v1h-5z",
+    ears: "M14 12h2v1h-2zM14 13h2v1h-2zM5 14h3v1h-3zM5 15h2v1h-2zM5 16h1v1h-1z",
+    feet: "M20 21h2v1h-2zM19 22h1v1h-1zM6 23h3v1h-3zM14 23h3v1h-3z",
+    eyes: "M7 16h3v1h-3zM15 16h2v1h-2zM6 17h1v1h-1zM10 17h1v1h-1zM14 17h2v1h-2zM6 18h1v1h-1zM10 18h1v1h-1zM13 18h2v1h-2zM6 19h1v1h-1zM10 19h1v1h-1zM15 19h2v1h-2zM7 20h3v1h-3zM10 21h1v1h-1zM13 21h1v1h-1zM11 22h2v1h-2z",
+    pupils: "M7 17h3v1h-3zM7 18h3v1h-3zM7 19h3v1h-3z",
+  },
 };

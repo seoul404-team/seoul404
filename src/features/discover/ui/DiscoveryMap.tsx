@@ -55,10 +55,8 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, illus
   const reserved = expanded && !selected ? [] : [{
     left: size.width - 60, top: sheet - 60, width: 44, height: 44,
   }];
-  if (!following) reserved.push({
-    left: size.width * (selected ? .091 : filter === "먹거리" ? .607 : filter === "저장한 곳" ? .256 : expanded ? .488 : .23),
-    top: sheet - 45, width: 62, height: 45,
-  });
+  // 포포가 주로 머무는 왼쪽 자리.
+  if (!following) reserved.push({ left: 24, top: sheet - 52, width: 60, height: 52 });
   if (position && !selected) {
     const { left, top } = position;
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :

@@ -27,11 +27,11 @@ function pick(...names: string[]) {
   fireEvent.click(sheet.getByRole("button", { name: /곳 보기$/ }));
 }
 
-it.each([paths.placeList, href.districtPlaces("seongsu")])("%s에는 동네와 카테고리만 보여 주고 지도에도 이어 준다", async url => {
+it.each([paths.placeList, href.districtPlaces("seongsu")])("%s에는 동네와 저장한 곳, 카테고리를 보여 주고 지도에도 이어 준다", async url => {
   const { router, shown } = await open(url, ["tower"]);
   const filters = within(screen.getByLabelText("장소 필터"));
   expect(filters.getAllByRole("button")).toHaveLength(1);
-  expect(filters.getAllByRole("link").map(link => link.textContent)).toEqual(["전체", "먹거리", "카페/바", "볼거리", "산책", "숨은 명소"]);
+  expect(filters.getAllByRole("link").map(link => link.textContent)).toEqual(["전체", "저장한 곳", "먹거리", "카페/바", "볼거리", "산책", "숨은 명소"]);
   fireEvent.click(filters.getByRole("link", { name: "먹거리" }));
   await screen.findByRole("link", { name: "먹거리", current: true });
   expect(shown().every(p => p.tags.includes("먹거리"))).toBe(true);
@@ -136,5 +136,26 @@ it("저장한 장소도 동네와 카테고리로 나누어 본다", async () =>
   fireEvent.click(screen.getByRole("link", { name: "지도에서 보기" }));
   await screen.findByText("지도");
   expect(router.state.location.state).toEqual({ filter: "저장한 곳", mapArea: "seoul", savedAreas: ["namsan", "seongsu"] });
+  router.dispose();
+});
+
+it("장소 목록에서 저장한 곳만 골라 보고 고른 동네와 함께 지도로 이어 준다", async () => {
+  const { router, shown } = await open(paths.placeList, ["tower", "market", "forest"]);
+  fireEvent.click(screen.getByRole("link", { name: "저장한 곳" }));
+  await vi.waitFor(() => expect(shown().map(p => p.id).sort()).toEqual(["forest", "market", "tower"]));
+  pick("남산", "성수");
+  await vi.waitFor(() => expect(shown().map(p => p.id).sort()).toEqual(["forest", "tower"]));
+  fireEvent.click(screen.getByRole("link", { name: "지도에서 보기" }));
+  await screen.findByText("지도");
+  expect(router.state.location.state).toEqual({ filter: "저장한 곳", mapArea: "seoul", savedAreas: ["namsan", "seongsu"] });
+  router.dispose();
+});
+
+it("저장한 곳이 없으면 안내를 보여 주고 다른 필터로 돌아갈 수 있다", async () => {
+  const { router, shown } = await open(paths.placeList);
+  fireEvent.click(screen.getByRole("link", { name: "저장한 곳" }));
+  expect(await screen.findByText("아직 저장한 곳이 없어요")).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: "전체" }));
+  await vi.waitFor(() => expect(shown().length).toBeGreaterThan(0));
   router.dispose();
 });
