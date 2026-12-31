@@ -18,9 +18,18 @@
   .pr-bubble:lang(ko) { word-break: keep-all; }
   .pr-bubble {
     top: auto;
-    bottom: calc(var(--nav-bottom) + var(--nav-height) + 20px);
+    // 기지의 검은 시작 버튼이 옆이나 아래로 비치지 않도록 버튼보다 넓게, 같은 높이에 둔다.
+    left: min(21px, 5%);
+    bottom: calc(var(--nav-bottom) + var(--nav-height) + 12px);
     padding-right: 40px;
+    // 기지의 버튼도 이 높이부터 4px 내려간다.
+    @media (max-height: 770px) { bottom: calc(var(--nav-bottom) + var(--nav-height) + 8px); }
   }
+}
+
+// iOS는 터치로 들어와도 자동으로 옮긴 초점에 테두리를 그린다. 키보드를 쓰는 PC에서는 그대로 둔다.
+@media (hover: none) and (pointer: coarse) {
+  :is(.pr-film, .pr-welcome, .pr-tour, .pr-free-welcome) :focus-visible { outline: none; }
 }
 
 .pr-free-welcome {
