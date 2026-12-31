@@ -29,8 +29,11 @@ export const pinSize = 21;
 const overviewPinSize = 15;
 // 서울 전체(11.7)에서는 동네 색이 보이게 작게 그리고, 일반 핀이 나타나는 12.5까지 원래 크기로 키운다.
 const pinGrowth = (zoom: number) => Math.min(1, Math.max(0, (zoom - 12) * 2));
+// 골목이 보일 만큼 확대하면(15.5~18) 작아 보이지 않게 조금 더 키운다.
+const closePinSize = 26;
+const closeGrowth = (zoom: number) => Math.min(1, Math.max(0, (zoom - 15.5) / 2.5));
 export function placePinSize(zoom: number) {
-  return overviewPinSize + (pinSize - overviewPinSize) * pinGrowth(zoom);
+  return overviewPinSize + (pinSize - overviewPinSize) * pinGrowth(zoom) + (closePinSize - pinSize) * closeGrowth(zoom);
 }
 // 숨은 명소는 확대하면 일반 핀보다 2px 크다.
 // 40px 원화 중 4px은 흰 테두리라 눈에 보이는 안쪽 36px을 기준으로 맞춘다.

@@ -174,11 +174,11 @@ it("저장한 곳은 겹쳐도 맨 앞에 보인다", () => {
   expect(discoveryPins(project(point, 13), points, { ...options, saved: id => id === "park" })[0].places[0].id).toBe("park");
 });
 
-it("서울 전체에서는 핀이 15px이고 확대하면 일반 장소는 21px, 숨은 명소는 23px로 커진다", () => {
+it("서울 전체에서는 핀이 15px이고 확대하면 일반 장소는 21px, 골목까지 확대하면 26px로 커지며 숨은 명소는 2px 더 크다", () => {
   const point = publicPoints.get("tower")!;
   const size = (id: string, zoom: number, options = {}) => discoveryPins(project(point, zoom), new Map([[id, point]]),
     { ...defaults, eligible: new Set([id]), reserved: [], ...options })[0].icon.width;
-  for (const [zoom, plain, secret] of [[11.7, 15, 15], [12, 15, 15], [12.25, 18, 19], [12.5, 21, 23], [13, 21, 23], [17, 21, 23]]) {
+  for (const [zoom, plain, secret] of [[11.7, 15, 15], [12, 15, 15], [12.25, 18, 19], [12.5, 21, 23], [13, 21, 23], [15.5, 21, 23], [16.75, 23.5, 25.5], [18, 26, 28], [19, 26, 28]]) {
     const normal = size("tower", zoom, { saved: () => true });
     expect(normal).toBe(plain);
     expect(size("jamdubong", zoom, { locked: () => true }) * 36 / 40).toBeCloseTo(secret);
