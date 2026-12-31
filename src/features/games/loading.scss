@@ -19,7 +19,7 @@
   background: #0c0820;
   transition: opacity .3s ease-out;
   &[data-done] { opacity: 0; pointer-events: none; }
-  .ga-loading { animation: ga-late .2s .8s backwards; }
+  .ga-loading:not(:empty) { animation: ga-late .2s backwards; }
 }
 @keyframes ga-late { from { opacity: 0; } }
 
@@ -30,22 +30,23 @@
   background: #fefefe;
   color: #1c1c1e;
   text-align: center;
-  > img {
+  &:empty { background: transparent; }
+  > span {
     position: absolute;
-    top: 385px;
+    top: min(374px, 50% - 92px);
     left: 50%;
     transform: translateX(-50%);
-    width: 113px;
-    height: 82px;
-    image-rendering: pixelated;
+    width: 112px;
+    height: 96px;
+    svg { display: block; width: 100%; }
   }
   > strong, > p {
     position: absolute;
     left: 0;
     right: 0;
   }
-  > strong { top: 520px; font-size: 17px; font-weight: 600; }
-  > p { top: 558px; font-size: 13px; color: #636366; }
+  > strong { top: min(520px, 50% + 54px); font-size: 17px; font-weight: 600; }
+  > p { top: min(558px, 50% + 92px); padding: 0 16px; text-wrap: balance; font-size: 13px; color: #636366; }
 }
 
 .ga-offline {
