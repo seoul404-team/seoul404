@@ -31,9 +31,9 @@ it.each([paths.placeList, href.districtPlaces("seongsu")])("%s에는 동네와 �
   const { router, shown } = await open(url, ["tower"]);
   const filters = within(screen.getByLabelText("장소 필터"));
   expect(filters.getAllByRole("button")).toHaveLength(1);
-  expect(filters.getAllByRole("link").map(link => link.textContent)).toEqual(["전체", "저장한 곳", "먹거리", "카페/바", "볼거리", "산책", "숨은 명소"]);
-  fireEvent.click(filters.getByRole("link", { name: "먹거리" }));
-  await screen.findByRole("link", { name: "먹거리", current: true });
+  expect(filters.getAllByRole("link").map(link => link.textContent)).toEqual(["전체", "저장한 곳", "맛집", "카페·바", "가볼 만한 곳", "산책로", "숨은 명소"]);
+  fireEvent.click(filters.getByRole("link", { name: "맛집" }));
+  await screen.findByRole("link", { name: "맛집", current: true });
   expect(shown().every(p => p.tags.includes("먹거리"))).toBe(true);
   fireEvent.click(screen.getByRole("link", { name: "지도에서 보기" }));
   await screen.findByText("지도");
@@ -43,8 +43,8 @@ it.each([paths.placeList, href.districtPlaces("seongsu")])("%s에는 동네와 �
 
 it("여러 동네와 카테고리를 함께 고르고, 지도에서는 카테고리를 뺀 서울 전체를 연다", async () => {
   const { router, places, shown } = await open(paths.placeList);
-  fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
-  await screen.findByRole("link", { name: "먹거리", current: true });
+  fireEvent.click(screen.getByRole("link", { name: "맛집" }));
+  await screen.findByRole("link", { name: "맛집", current: true });
   pick("성수", "망원동");
   await vi.waitFor(() => expect(filterButton().textContent).toBe("망원동·성수"));
   expect(router.state.location).toMatchObject({ pathname: paths.placeList, search: "", state: { filter: "먹거리", areas: ["mangwon", "seongsu"] } });
@@ -119,7 +119,7 @@ it("전체 목록은 10곳씩 15페이지로 나누고 장소를 보고 돌아�
   await router.navigate(paths.discover);
   await router.navigate(-1);
   await vi.waitFor(() => expect(shown()).toHaveLength(7));
-  fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
+  fireEvent.click(screen.getByRole("link", { name: "맛집" }));
   await screen.findByRole("link", { name: "1페이지", current: "page" });
   router.dispose();
 });
@@ -131,7 +131,7 @@ it("저장한 장소도 동네와 카테고리로 나누어 본다", async () =>
   pick("남산", "성수");
   await vi.waitFor(() => expect(ids()).toEqual(["forest", "tonkatsu", "tower"]));
   expect(router.state.location.pathname).toBe(paths.saved);
-  fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
+  fireEvent.click(screen.getByRole("link", { name: "맛집" }));
   await vi.waitFor(() => expect(ids()).toEqual(["tonkatsu"]));
   fireEvent.click(screen.getByRole("link", { name: "지도에서 보기" }));
   await screen.findByText("지도");

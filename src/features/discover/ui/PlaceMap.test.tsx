@@ -18,7 +18,7 @@ it("좌표가 있는 모든 장소는 상세 지도의 보이는 영역 가운�
     const pins = [...container.querySelectorAll<HTMLElement>('.sm-pin[aria-pressed="true"]')];
     const [pin] = pins;
     const placed = pins.length === 1 && Math.abs(parseFloat(pin.style.left) - 215) < 2 &&
-      Math.abs(parseFloat(pin.style.top) - 245) < 2 && !!pin.querySelector("small") && !pin.querySelector(".sm-pin-count");
+      Math.abs(parseFloat(pin.style.top) - 245) < 2 && !!pin.querySelector("small");
     unmount();
     return !placed;
   });

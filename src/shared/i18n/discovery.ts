@@ -73,7 +73,6 @@ const copy: Record<string, [string, string, string]> = {
   "저장됨": ["Saved", "保存済み", "已收藏"],
   "저장하기": ["Save", "保存する", "收藏"],
   "저장한 곳 닫기": ["Close saved places", "保存済みを閉じる", "关闭收藏"],
-  "최근 저장순": ["Newest first", "保存順", "最近收藏"],
   "저장 그룹": ["Saved groups", "保存グループ", "收藏分组"],
   "아직 저장한 곳이 없어요": ["No saved places yet", "保存した場所はありません", "暂无收藏"],
   "주변 장소": ["Nearby places", "周辺スポット", "附近地点"],
@@ -101,6 +100,14 @@ const copy: Record<string, [string, string, string]> = {
   "새 그룹": ["New group", "新規グループ", "新建分组"],
   "어디에 저장할까냥?": ["Save to which group?", "どこに保存する？", "收藏到哪个分组？"],
   "새 그룹 추가": ["Add group", "グループ追加", "添加分组"],
+  "{}개 그룹에 찜했다냥!": ["Saved to {} groups!", "{}個のグループに保存しました", "已收藏到{}个分组"],
+  "그룹 수정": ["Edit group", "グループを編集", "编辑分组"],
+  "{} 그룹 메뉴": ["{} group menu", "{}のメニュー", "{}分组菜单"],
+  "{} 그룹을 삭제할까요?": ["Delete {}?", "{}を削除しますか？", "删除{}分组？"],
+  "이 그룹에만 저장한 {}곳은 저장도 취소돼요.": ["{} places saved only here will be removed from saved.", "このグループだけに保存した{}か所は、保存も解除されます。", "仅收藏在此分组的{}处地点也将取消收藏。"],
+  "저장이 취소되는 장소는 없어요.": ["No saved places will be removed.", "保存が解除される場所はありません。", "不会取消任何收藏。"],
+  "수정": ["Edit", "編集", "编辑"],
+  "삭제": ["Delete", "削除", "删除"],
   "저장 취소": ["Remove from saved", "保存を解除", "取消收藏"],
   "그룹 목록으로": ["Back to groups", "グループに戻る", "返回分组"],
   "그룹 이름": ["Group name", "グループ名", "分组名称"],
@@ -112,6 +119,7 @@ const copy: Record<string, [string, string, string]> = {
   "완료": ["Done", "完了", "完成"],
   "발자국": ["Paw", "足跡", "爪印"],
   "하트": ["Heart", "ハート", "爱心"],
+  "별": ["Star", "星", "星星"],
   "생선": ["Fish", "魚", "鱼"],
   "고양이": ["Cat", "猫", "猫"],
   "털실": ["Yarn", "毛糸", "毛线"],
@@ -427,11 +435,19 @@ const names: Record<string, string> = {
   "산동교자": "Sandong Gyoja",
 };
 
+// 분류 값은 DB와 같게 두고 한국어 화면에 보이는 이름만 바꾼다.
+const categoryNames: Record<string, string> = { "먹거리": "맛집", "카페/바": "카페·바", "볼거리": "가볼 만한 곳", "산책": "산책로" };
+
 export function discoveryCopy(language: string) {
   const key = languageKey(language);
   const index = languages.indexOf(key);
   function tr(value: string): string {
-    if (!index || !value) return value;
+    if (!value) return value;
+    if (!index) {
+      // "볼거리 · 전망대"처럼 분류로 시작하는 설명도 같은 이름을 쓴다.
+      const [category] = value.split(" · ", 1);
+      return Object.hasOwn(categoryNames, category) ? categoryNames[category] + value.slice(category.length) : value;
+    }
     const translated = copy[value.replaceAll("\n", " ")]?.[index - 1];
     if (translated) return translated;
     const text = placeText[value.trim()]?.[index - 1];

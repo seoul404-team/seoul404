@@ -63,7 +63,7 @@ it.each(["닫기 버튼", "아래로 끌기", "배경", "뒤로", "Escape"])("�
 
 it.each([false, true])("Esc는 추천 시트만 접고 먹거리 필터를 유지한다 (펼침: %s)", async expanded => {
   const router = open(paths.discover, { filter: "먹거리", expanded, full: expanded });
-  const chip = await screen.findByRole("button", { name: "먹거리", pressed: true });
+  const chip = await screen.findByRole("button", { name: "맛집", pressed: true });
   const map = screen.getByLabelText("서울 발견 지도");
   const entry = router.state.location.key;
   fireEvent.keyDown(chip, { key: "Escape" });
@@ -112,10 +112,10 @@ it("추천 장소는 모든 동네를 포함한다", () => {
 
 it.each(areas)("%s 먹거리 핀은 그 동네의 먹거리 목록만 표시한다", async (area) => {
   const router = open();
-  fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
-  fireEvent.click(await screen.findByRole("button", { name: /^먹거리 \d+$/ }));
+  fireEvent.click(screen.getByRole("button", { name: "맛집" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^맛집 \d+$/ }));
   const items = places.filter((p) => p.area === area && p.tags.includes("먹거리"));
-  const name = title(area) + " 먹거리 " + items.length + "곳 보기";
+  const name = title(area) + " 맛집 " + items.length + "곳 보기";
   fireEvent.click(await screen.findByRole("link", { name }));
   await screen.findByText(title(area) + " 장소 목록");
   expect(router.state.location).toMatchObject({ pathname: href.districtPlaces(area), search: "", state: { filter: "먹거리" } });
@@ -124,7 +124,7 @@ it.each(areas)("%s 먹거리 핀은 그 동네의 먹거리 목록만 표시한�
     [...items.filter(p => !p.game), ...items.filter(p => p.game)].map((p) => href.place(p.id)),
   );
   fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
-  expect(await screen.findByRole("button", { name: "먹거리", pressed: true })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "맛집", pressed: true })).toBeTruthy();
   router.dispose();
 });
 

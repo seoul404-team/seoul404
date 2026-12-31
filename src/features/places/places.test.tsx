@@ -24,7 +24,7 @@ it("음식 필터를 선택한 뒤 장소를 눌러 지도로 가도 같은 필�
     },
   );
   render(<RouterProvider router={router} />);
-  fireEvent.click(await screen.findByText("먹거리"));
+  fireEvent.click(await screen.findByText("맛집"));
   expect(await screen.findByText("101번지 남산돈까스")).toBeTruthy();
   expect(screen.queryByText("N서울타워")).toBeNull();
   fireEvent.click(screen.getByText("101번지 남산돈까스"));

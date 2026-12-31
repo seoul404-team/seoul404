@@ -47,7 +47,7 @@ it("가이드에서 분류를 바꾸고 발견 탭을 누르면 직전 지도 �
   fireEvent.change(await screen.findByLabelText("장소 검색"), { target: { value: "남산" } });
   fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
   fireEvent.click(screen.getByRole("button", { name: "남산 동네 보기" }));
-  fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
+  fireEvent.click(screen.getByRole("button", { name: "맛집" }));
   const entry = router.state.location.key;
   fireEvent.click(screen.getByRole("link", { name: "가이드" }));
   fireEvent.click(await screen.findByRole("button", { name: "교통" }));

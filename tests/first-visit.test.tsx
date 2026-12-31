@@ -447,6 +447,8 @@ it("탭 동기화 직전에 저장해도 다른 탭의 안내 완료·승차권�
   const bookmark = await screen.findByRole("button", { name: "저장하기" });
   localStorage.setItem(key, JSON.stringify({ gift: true, onboarded: true, language: "English" }));
   fireEvent.click(bookmark);
+  fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  fireEvent.click(document.querySelector("dialog .v-btn")!);
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
     gift: true, onboarded: true, language: "English", saved: ["tower"],
   });

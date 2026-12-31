@@ -228,7 +228,7 @@ it.each([
   const router = visit(paths.discover, { area: "gangnam" });
   try {
     const map = await screen.findByLabelText("지도 영역");
-    const marker = (await within(map).findAllByRole("button", { name: "숨은 명소 · 잠김" }))[0];
+    const marker = (await within(map).findAllByRole("button", { name: "숨은 명소 · 잠김" })).reverse().find(pin => pin.getAttribute("aria-description"))!;
     const x = () => parseFloat(marker.style.left);
     const y = () => parseFloat(marker.style.top);
     const start = { x: x(), y: y() };

@@ -72,16 +72,16 @@ it("잠긴 장소의 예전 지도 주소로 들어가도 이름과 길찾기를
 
 it.each(areas)("%s 목록에서 발견 지도와 목록을 왕복할 때 동네와 필터를 유지한다", async area => {
   const router = open(href.districtPlaces(area));
-  fireEvent.click(screen.getByRole("link", { name: "먹거리" }));
-  await screen.findByRole("link", { name: "먹거리", current: true });
+  fireEvent.click(screen.getByRole("link", { name: "맛집" }));
+  await screen.findByRole("link", { name: "맛집", current: true });
   fireEvent.click(screen.getByRole("link", { name: "지도에서 보기" }));
-  await screen.findByRole("button", { name: "먹거리", pressed: true });
+  await screen.findByRole("button", { name: "맛집", pressed: true });
   expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: { filter: "먹거리", mapArea: area } });
   const food = new Set(places.filter(p => p.area === area && p.tags.includes("먹거리")).map(p => p.name));
   expect(map().getAllByRole("button").some(pin => food.has(pin.getAttribute("aria-label")!))).toBe(true);
   await act(() => router.navigate(-1));
   await screen.findByText(title(area) + " 장소 목록");
-  expect(screen.getByRole("link", { name: "먹거리", current: true })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "맛집", current: true })).toBeTruthy();
   router.dispose();
 });
 

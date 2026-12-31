@@ -21,7 +21,7 @@ const headerOffset = -140;
 export function PlaceMap({ place, overlap = 0 }: { place: Place; overlap?: number }) {
   const { tr } = useDiscoveryCopy();
   const { ref, size } = useMapSize(fallback);
-  const { saved, locked, isOpen } = useTravel();
+  const { saved, locked, isOpen, groupFor } = useTravel();
   const points = useDiscoveryPoints();
   const point = place.visitOnHold && !place.game ? undefined : points.get(place.id);
   const view = useMemo(() => {
@@ -34,7 +34,7 @@ export function PlaceMap({ place, overlap = 0 }: { place: Place; overlap?: numbe
   const arrange = () => discoveryPins(view, points, {
     eligible,
     selected: point && place, saved, locked, size, headerOffset, translate: tr,
-    bottom: size.height - overlap - 24, illustrated: false, filter: "전체",
+    bottom: size.height - overlap - 24, filter: "전체",
     // 왼쪽 위의 뒤로 가기 버튼
     reserved: [{ left: 16, top: 20, width: 44, height: 44 }],
   });
@@ -45,7 +45,7 @@ export function PlaceMap({ place, overlap = 0 }: { place: Place; overlap?: numbe
     // 이 장소의 이름은 꼭 보이도록 바로 아래 이름 자리를 막는 주변 핀을 뺀다.
     for (const pin of pins.slice(1)) {
       if (Math.abs(pin.left - current.left) < 84 && Math.abs(pin.top - current.top - 11) < 36)
-        for (const { id } of pin.places) eligible.delete(id);
+        eligible.delete(pin.places[0].id);
     }
     pins = arrange();
   }
@@ -53,11 +53,11 @@ export function PlaceMap({ place, overlap = 0 }: { place: Place; overlap?: numbe
     <div inert>
       <Tiles view={view} size={size} preview />
       <BuildingLayer view={view} size={size} />
-      {pins.map(({ places: [pin, ...rest], left, top, label, icon }) => {
+      {[...pins].reverse().map(({ places: [pin], left, top, label, icon }) => {
         const selected = !!point && pin.id === place.id;
         return <DiscoveryPin key={pin.id} place={pin} left={left} top={top} label={label} filter="전체"
-          illustrated={false} scale={selected ? undefined : icon.width / 40} selected={selected} reveal={false}
-          locked={locked(pin)} count={selected ? 1 : rest.length + 1} choose={() => {}} />;
+          scale={selected ? undefined : icon.width / 40} selected={selected} reveal={false}
+          locked={locked(pin)} group={!locked(pin) && saved(pin.id) ? groupFor(pin.id) : undefined} choose={() => {}} />;
       })}
     </div>
     {!point && <p>{tr("표시할 수 있는 위치 정보가 없어요")}</p>}

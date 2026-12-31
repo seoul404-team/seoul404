@@ -11,13 +11,13 @@ import { buildingVisibility, decodeBuildings } from "./buildings";
 
 const defaults = {
   eligible: new Set(publicPoints.keys()), filter: "전체", saved: () => false,
-  bottom: 710, illustrated: false, reserved: [{ left: 370, top: 692, width: 44, height: 44 }],
+  bottom: 710, reserved: [{ left: 370, top: 692, width: 44, height: 44 }],
 };
 
-it("남산 초입의 가까운 세 장소는 이름을 따로 붙이고 같은 골목만 묶는다", () => {
+it("남산 초입의 가까운 세 장소는 이름을 따로 붙이고 같은 골목만 겹친다", () => {
   const pins = discoveryPins(towerView, publicPoints, defaults);
   expect(pins.length).toBeGreaterThanOrEqual(13);
-  expect(pins.filter(p => p.label).length).toBeGreaterThanOrEqual(13);
+  expect(pins.filter(p => p.label).length).toBeGreaterThanOrEqual(12);
   for (const id of ["tower", "cable", "tonkatsu", "mokmyeok", "library", "hanok", "park"]) {
     const pin = pins.find(p => p.places[0].id === id);
     expect(pin?.label, id).toBeDefined();
@@ -41,9 +41,10 @@ it.each(areas)("%s 동네의 표시 위치는 원 좌표와 일치하고 이름�
   const view = districtView(area, publicPoints);
   const eligible = new Set(places.filter(p => p.area === area).map(p => p.id));
   const pins = discoveryPins(view, publicPoints, { ...defaults, eligible });
-  expect(pins.filter(p => p.label).length).toBeGreaterThanOrEqual(7);
+  expect(pins.filter(p => p.label).length).toBeGreaterThanOrEqual(6);
   const occupied = [...defaults.reserved];
-  const icons = new Set<object>(pins.map(pin => pin.icon));
+  const owner = new Map<object, typeof pins[number]>(pins.flatMap(pin => [[pin.icon, pin] as const, ...(pin.label ? [[pin.label, pin] as const] : [])]));
+  const piled = (a: object, b: object) => owner.get(a)?.places.includes(owner.get(b)?.places[0] ?? places[0]);
   for (const pin of pins) {
     const { id } = pin.places[0];
     expect(pin).toMatchObject(screenPoint(view, publicPoints.get(id)!));
@@ -54,11 +55,8 @@ it.each(areas)("%s 동네의 표시 위치는 원 좌표와 일치하고 이름�
       expect(box.top).toBeGreaterThan(154);
       expect(box.top + box.height).toBeLessThan(742);
       for (const b of occupied) {
-        // 둥근 핀끼리는 네모 상자가 아니라 중심 거리로 겹침을 본다.
-        if (icons.has(box) && icons.has(b)) {
-          expect(Math.hypot(box.left - b.left, box.top - b.top), id).toBeGreaterThanOrEqual(box.width);
-          continue;
-        }
+        // 겹친 핀끼리는 그림이 겹치고, 맨 앞 핀의 이름이 뒤에 깔린 핀 위에 놓일 수 있다.
+        if (piled(box, b) || (pins.some(p => p.icon === box) && pins.some(p => p.icon === b))) continue;
         expect(box.left >= b.left + b.width || b.left >= box.left + box.width ||
           box.top >= b.top + b.height || b.top >= box.top + box.height, id).toBe(true);
       }
@@ -88,31 +86,41 @@ it.each(areas)("%s 숨은 명소 필터는 모든 사각 핀을 실제 위치에
   }
 });
 
-it("같은 화면 위치에 핀이 모이면 축소 지도에서 대표 아이콘과 이름을 더 적게 표시한다", () => {
+it("일반 핀은 서울 전체에서 숨고 확대할수록 늘어나며, 저장한 곳은 축소해도 제자리에서 겹친다", () => {
   const anchor = publicPoints.get("tower")!;
   const ids = ["tower", "library", "cable", "park", "hanok", "tonkatsu", "mokmyeok", "burger"];
-  function pinLayout(zoom: number) {
-    const view = project(anchor, zoom);
-    const points = new Map(ids.map((id, index) => [id, {
-      lng: anchor.lng + (index % 4 - 1.5) * 35 * 360 / (256 * 2 ** zoom),
-      lat: anchor.lat + (index < 4 ? 16 : -16) * 360 * Math.cos(anchor.lat * Math.PI / 180) / (256 * 2 ** zoom),
-    }]));
-    return discoveryPins(view, points, { ...defaults, eligible: new Set(ids), reserved: [] });
-  }
-  const overview = pinLayout(12);
+  const points = new Map(ids.map((id, index) => [id, {
+    lng: anchor.lng + (index % 4 - 1.5) * .0008, lat: anchor.lat + (index < 4 ? .0005 : -.0005),
+  }]));
+  const pinLayout = (zoom: number, saved = () => false) => discoveryPins(project(anchor, zoom), points, { ...defaults, eligible: new Set(ids), reserved: [], saved });
+  expect(pinLayout(12)).toEqual([]);
+  const counts = [12.5, 14.5, 15.5, 17].map(zoom => pinLayout(zoom).length);
+  expect(counts).toEqual([...counts].sort((a, b) => a - b));
+  expect(counts[0]).toBeLessThan(ids.length);
+  // 숨은 이웃도 보이는 핀의 목록에서 찾을 수 있다.
+  expect(new Set(pinLayout(12.5).flatMap(pin => pin.places.map(p => p.id)))).toEqual(new Set(ids));
+  const overview = pinLayout(12, () => true);
+  expect(overview.every(pin => !pin.label)).toBe(true);
   const detail = pinLayout(17);
-  expect(overview.length).toBeLessThan(detail.length);
+  expect(overview).toHaveLength(ids.length);
+  expect(detail).toHaveLength(ids.length);
+  // 겹친 핀은 누른 장소를 앞세운 목록을 열고, 떨어진 핀은 그 장소만 연다.
+  for (const pin of overview) expect(new Set(pin.places.map(p => p.id))).toEqual(new Set(ids));
+  expect(new Set(overview.map(pin => pin.places[0].id))).toEqual(new Set(ids));
+  for (const pin of detail) {
+    expect(pin.places).toHaveLength(1);
+    expect(pin.tap).toBe(44);
+  }
   expect(overview.filter(pin => pin.label).length).toBeLessThan(detail.filter(pin => pin.label).length);
-  expect(new Set(overview.flatMap(pin => pin.places.map(place => place.id)))).toEqual(new Set(ids));
 });
 
-it("을지로에서 잠긴 핀과 열린 핀이 겹치면 열린 핀의 원화를 보여 준다", () => {
+it("을지로에서 잠긴 핀과 열린 핀이 겹치면 열린 핀의 원화를 앞에 놓는다", () => {
   const view = districtView("euljiro", hiddenPreviewPoints, true);
   const eligible = new Set(["euljiro-30", "euljiro-32"]);
   const pins = discoveryPins(view, hiddenPreviewPoints, {
     ...defaults, eligible, filter: "숨은 명소", locked: place => place.id === "euljiro-30",
   });
-  expect(pins).toHaveLength(1);
+  expect(pins).toHaveLength(2);
   expect(pins[0].places.map(p => p.id)).toEqual(["euljiro-32", "euljiro-30"]);
   expect(pins[0]).toMatchObject(screenPoint(view, hiddenPreviewPoints.get("euljiro-32")!));
 });
@@ -153,21 +161,29 @@ it("게임으로 연 명소는 대표 핀보다 먼저 보인다", () => {
     const view = project(point, zoom);
     const [pin] = discoveryPins(view, points, { ...options, locked: () => false });
     expect(pin.places.map(p => p.id)).toEqual(["jamdubong", "tower"]);
-    expect(discoveryPins(view, points, { ...options, locked: () => true })[0].places[0].id).toBe("tower");
+    // 서울 전체에서는 대표 핀도 숨기고 숨은 명소만 남긴다.
+    expect(discoveryPins(view, points, { ...options, locked: () => true })[0].places[0].id).toBe(zoom < 12.5 ? "jamdubong" : "tower");
   }
 });
 
-it("일반 장소는 늘 21px이고 숨은 명소만 확대하면 23px로 커진다", () => {
+it("저장한 곳은 겹쳐도 맨 앞에 보인다", () => {
+  const point = publicPoints.get("tower")!;
+  const points = new Map(["tower", "jamdubong", "park"].map(id => [id, point]));
+  const options = { ...defaults, eligible: new Set(points.keys()), reserved: [], locked: () => false };
+  expect(discoveryPins(project(point, 13), points, options)[0].places[0].id).toBe("jamdubong");
+  expect(discoveryPins(project(point, 13), points, { ...options, saved: id => id === "park" })[0].places[0].id).toBe("park");
+});
+
+it("서울 전체에서는 핀이 15px이고 확대하면 일반 장소는 21px, 숨은 명소는 23px로 커진다", () => {
   const point = publicPoints.get("tower")!;
   const size = (id: string, zoom: number, options = {}) => discoveryPins(project(point, zoom), new Map([[id, point]]),
     { ...defaults, eligible: new Set([id]), reserved: [], ...options })[0].icon.width;
-  for (const [zoom, secret] of [[11.7, 21], [12, 21], [12.25, 22], [12.7, 23], [13, 23], [17, 23]]) {
-    const normal = size("tower", zoom);
-    expect(normal).toBe(21);
+  for (const [zoom, plain, secret] of [[11.7, 15, 15], [12, 15, 15], [12.25, 18, 19], [12.5, 21, 23], [13, 21, 23], [17, 21, 23]]) {
+    const normal = size("tower", zoom, { saved: () => true });
+    expect(normal).toBe(plain);
     expect(size("jamdubong", zoom, { locked: () => true }) * 36 / 40).toBeCloseTo(secret);
     expect(size("jamdubong", zoom, { locked: () => false }) * 36 / 40).toBeCloseTo(secret);
-    expect(size("tower", zoom, { saved: () => true })).toBe(normal);
+    if (zoom >= 12.5) expect(size("tower", zoom)).toBe(normal);
     expect(size("tower", zoom, { filter: "볼거리" })).toBe(normal);
-    expect(size("jamdubong", zoom, { illustrated: true })).toBe(size("tower", zoom, { illustrated: true }));
   }
 });

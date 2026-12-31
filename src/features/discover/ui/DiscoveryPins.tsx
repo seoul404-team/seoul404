@@ -1,9 +1,9 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import type { CSSProperties } from "react";
-import { photoIntent, PlaceVisual, useTravel, type Place } from "../../places";
+import { photoIntent, PlaceVisual, type Place } from "../../places";
+import type { SaveGroup } from "../../progress";
 import { hiddenPinLabel } from "../data/hiddenPoints";
-import { Shape } from "./SaveGroups";
-import { categoryIcons, mapIcon } from "./mapArt";
+import { categoryIcons, chipColors, mapIcon, pinIcon } from "./mapArt";
 
 
 // 3916:28310–28331. 잠두봉 중심을 기준으로 해 두 번째 명소도 자기 위치에서 열린다.
@@ -29,37 +29,35 @@ export function UnlockEffect({ place }: { place: Place }) {
   </>;
 }
 
-export function DiscoveryPin({ place, filter, top, left, label, illustrated, compact, scale, selected, reveal, locked, groupHint, count = 1, inactive, choose }: {
+export function DiscoveryPin({ place, filter, top, left, label, scale, selected, reveal, locked, groupHint, tap, group, inactive, choose }: {
   place: Place; filter: string; top: number; left: number; selected: boolean; reveal: boolean; inactive?: boolean; choose: () => void;
-  illustrated: boolean; compact?: boolean; scale?: number; locked: boolean; groupHint?: string; count?: number;
+  scale?: number; locked: boolean; groupHint?: string; tap?: number; group?: SaveGroup;
   label?: { left: number; top: number; width: number };
 }) {
   const { tr } = useDiscoveryCopy();
-  const { saved, groupFor } = useTravel();
-  const group = !locked && saved(place.id) ? groupFor(place.id) : undefined;
   const activeCategory = Object.hasOwn(categoryIcons, filter) && place.tags.includes(filter);
   const category = activeCategory && !group ? filter : place.category;
+  const savedShape = group && <span className="sm-saved-shape" aria-hidden="true" style={{ maskImage: `url("${pinIcon(group.shape)}")` }} />;
   const name = tr(locked ? hiddenPinLabel : place.name);
-  const icon = place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : categoryIcons[place.category] ?? "scope";
-  const squarePin = !!place.game || illustrated;
+  // 두 카테고리에 속한 장소도 고른 칩과 같은 아이콘으로 그린다.
+  const icon = activeCategory ? categoryIcons[filter] : place.id === "library" ? "book" : place.id === "market-shinheung" ? "bowl" : categoryIcons[place.category] ?? "camera";
   return (
-    <button className="sm-pin" inert={inactive} style={{ left, top, "--pin-scale": scale } as CSSProperties} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
-      data-illustrated={illustrated} data-pin-category={category}
+    <button className="sm-pin" inert={inactive} style={{ left, top, "--pin-scale": scale, "--pin-tap": tap && tap + "px", "--pin-light": activeCategory && !place.game ? chipColors[filter] : undefined } as CSSProperties} data-tour={locked ? "secret" : place.id === "tower" ? "place" : undefined} data-secret={!!place.game}
+      data-pin-category={category}
       aria-haspopup={groupHint || locked ? "dialog" : undefined} aria-description={groupHint ?? (group ? tr("저장됨") : undefined)}
       data-active={activeCategory}
       data-saved={!!group} data-reveal={reveal} data-locked={locked} aria-label={locked ? name + " · " + tr("잠김") : name}
-      aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id, { gallery: count === 1 })}>
-      {squarePin ? <span className={place.game ? "sm-secret" : "sm-pixel"} data-compact={compact}>
+      aria-pressed={selected} onClick={choose} {...photoIntent(inactive || locked ? undefined : place.id, { gallery: !groupHint })}>
+      {place.game ? <span className="sm-secret">
         <PlaceVisual place={place} src={locked ? place.lockedThumb : undefined} alt="" draggable={false} />
         {reveal && <UnlockEffect place={place} />}
       </span> : selected ? <span className="sm-focus" style={{ backgroundImage: `url("${mapIcon("bubble")}")` }}>
         <PlaceVisual place={place} alt="" decoding="sync" />
       </span> : <span className="sm-dot">
-        {group ? <Shape shape={group.shape} /> : <span className="sm-category-icon" aria-hidden="true"
+        {savedShape || <span className="sm-category-icon" aria-hidden="true"
           style={{ maskImage: `url("${mapIcon(icon)}")` }} />}
       </span>}
-      {!selected && group && squarePin && <span className="sm-saved-badge"><Shape shape={group.shape} /></span>}
-      {count > 1 && <span className="sm-pin-count" aria-hidden="true">{count}</span>}
+      {!selected && group && place.game && <span className="sm-saved-badge">{savedShape}</span>}
       {!reveal && label && <small style={{
         left: label.left - left + 22, top: label.top - top + 22, width: label.width,
       }}>{name}</small>}

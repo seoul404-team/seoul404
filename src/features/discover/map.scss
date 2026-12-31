@@ -4,6 +4,8 @@
 // Figma 2-1 발견 · 서울 지도 (4046:130160–130161, 4046:130178–130179).
 $default-pin-surface: #99999e;
 $default-pin-label: #58585d;
+// 저장한 핀은 카테고리와 포포 색에 상관없이 같은 검은 바탕에 형광 라임 그림이고, 그룹은 그림으로 구분한다.
+$saved-shape: #d4fc4f;
 
 .dm-map,
 .sm-map {
@@ -174,11 +176,11 @@ $default-pin-label: #58585d;
   }
 }
 @keyframes sm-keyword { from { opacity:0; transform:translateY(12px); } }
-.sm-filters,.sm-districts,.sm-saved nav {
+.sm-filters,.sm-districts {
   display:flex; gap:$space-button; overflow:auto hidden; scrollbar-width:none; scroll-padding-inline:24px;
   > * { flex:none; min-width:57px; padding:0 16px; height:36px; display:flex; gap:6px; align-items:center; justify-content:center; border-radius:12px;
     background:#f2f2f3; font-size:14px; font-weight:600; white-space:nowrap; }
-  [aria-pressed="true"] { background:#1c1c1e; color:white; .sm-shape { filter:invert(1); } }
+  [aria-pressed="true"] { background:#1c1c1e; color:white; }
 }
 // 끝까지 올린 시트와 겹치는 동안에는 검색창과 필터를 감춘다.
 .sm-search, .sm-filters {
@@ -207,8 +209,13 @@ $default-pin-label: #58585d;
 .sm-map-context { position:absolute; inset:var(--sm-context-top) 16px auto; pointer-events:none; }
 .sm-districts { margin:34px -24px 10px; padding:0 24px; }
 .sm-pin {
-  position:absolute; pointer-events:auto; width:44px; height:44px; display:grid; place-items:center;
+  position:absolute; pointer-events:none; width:44px; height:44px; display:grid; place-items:center;
   transform:translate(-50%,-50%); color:$default-pin-label;
+  // 확대하면서 새로 나타나는 핀은 서서히 보인다.
+  @media (prefers-reduced-motion:no-preference) { animation:sm-appear .2s ease-out; }
+  // 붙어 있는 핀은 누르는 영역을 줄여 옆 핀이 대신 눌리지 않게 한다.
+  &::before { content:""; position:absolute; width:var(--pin-tap,44px); height:var(--pin-tap,44px); border-radius:50%; }
+  &::before, > small, &[aria-pressed="true"] { pointer-events:auto; }
   > small {
     font-size:12px; white-space:nowrap; line-height:1.4; position:absolute; letter-spacing:-.24px;
     // Figma 4046:116108의 바깥쪽 흰색 외곽선 1.5px.
@@ -217,25 +224,12 @@ $default-pin-label: #58585d;
   }
   &:is([data-saved="true"],[data-active="true"],[data-secret="true"],[aria-pressed="true"]) { color:$ink; }
   &[aria-pressed="true"] { z-index:1; > small { font-weight:600; } }
-  &[aria-pressed="true"][data-locked="false"] :is(.sm-pixel, .sm-secret) {
+  &[aria-pressed="true"][data-locked="false"] .sm-secret {
     outline:2px solid var(--pin-accent, var(--popo-glow));
   }
-  &[data-illustrated="true"][aria-pressed="true"] {
-    .sm-pixel, .sm-secret { width:48px; height:48px; border-radius:14px; }
-    > small {
-      background:#1c1c1e; color:white; line-height:32px; padding:0 10px; border-radius:16px;
-      -webkit-text-stroke:0; text-shadow:none; font-size:14px; font-weight:500;
-    }
-  }
-  &:has(.sm-pin-count) > :is(.sm-dot, .sm-secret, .sm-pixel) {
-    filter:drop-shadow(2px 2px 0 white) drop-shadow(1px 1px 0 #99999e);
-  }
-  &[data-active="true"][data-saved="false"] .sm-dot {
-    background:var(--pin-light, var(--popo-soft)); box-shadow:inset 0 0 0 2px $ink;
-    .sm-category-icon { background-color:$ink; }
-  }
+  &[data-active="true"] .sm-dot { background:var(--pin-light); }
   &[data-saved="true"] .sm-dot {
-    background:var(--pin-light, var(--popo-soft)); box-shadow:inset 0 0 0 2px $ink;
+    background:$ink; border:2px solid white; box-shadow:0 1px 3px #0003;
   }
 }
 :is(.sm-pin, .sm-no-point)[data-reveal="true"] .sm-secret {
@@ -261,39 +255,40 @@ $default-pin-label: #58585d;
 }
 .sm-saved-badge {
   position:absolute; top:-4px; right:-4px; width:19px; height:19px;
-  display:grid; place-items:center; background:var(--pin-light, var(--popo-soft)); border-radius:50%; border:1px solid;
-  img { width:12px; }
+  display:grid; place-items:center; background:$ink; border-radius:50%; border:1px solid white;
+  .sm-saved-shape { width:12px; height:12px; }
 }
+@keyframes sm-appear { from { opacity:0; } }
 @keyframes sm-light { from { transform:scale(.53); } 65% { transform:scale(1.1); } }
 @keyframes sm-unmask { 0%,30% { opacity:1; } to { opacity:0; } }
 @keyframes sm-shard { from { transform:translate(0,0) rotate(0deg); opacity:0; } }
-.sm-dot, .sm-secret, .sm-pixel {
+.sm-dot, .sm-secret {
   display:grid; place-items:center; position:absolute;
 }
-// 일반 핀은 무채색으로 유지하고, 필터와 찜 상태에서 Accent Light를 표시한다.
+// 일반 핀은 무채색으로 유지하고, 필터를 고르면 칩과 같은 색, 저장하면 검은 바탕에 형광 그림이 된다.
 .sm-dot {
   width:40px; height:40px; border-radius:50%; background:$default-pin-surface;
-  > img { width:25px; height:25px; }
+  // 겹친 핀의 경계를 구분한다.
+  box-shadow:0 0 0 2.5px white;
 }
-.sm-category-icon {
+.sm-category-icon, .sm-saved-shape {
   width:26px; height:26px; background-color:white;
   mask-position:center; mask-size:contain; mask-repeat:no-repeat;
 }
-.sm-secret, .sm-pixel {
+.sm-saved-shape { background-color:$saved-shape; }
+.sm-secret {
   width:40px; height:40px; background:#99999e; border-radius:12px; border:2px solid white; box-shadow:0 1px 3px #0003;
   img { width:100%; height:100%; object-fit:cover; border-radius:inherit; image-rendering:pixelated; }
 }
 // 확대 중에는 크기 대신 transform만 바꿔 레이아웃을 다시 계산하지 않는다.
 .sm-dot, .sm-secret { transform:scale(var(--pin-scale, 1)); }
-.sm-pixel { width:36px; height:36px; }
-.sm-pixel[data-compact="true"] { width:28px; height:28px; border-radius:9px; }
 .sm-pin[data-locked="true"] {
   color:$default-pin-label;
   // 열기 전에는 둥근 검은 바탕에 흰 실루엣을 모서리까지 깎지 않고 보여 준다.
   .sm-secret {
     background:black;
     box-shadow:0 1px 3px rgb(0 0 0 / 18%);
-    > img { border-radius:0; filter:brightness(0) invert(1); }
+    > img { width:28px; height:28px; border-radius:0; filter:brightness(0) invert(1); }
   }
 }
 .sm-focus {
@@ -321,16 +316,23 @@ $default-pin-label: #58585d;
 .sm-saved {
   position:absolute; inset:var(--sheet-top) 0 0; background:white; padding:28px 24px 0;
   border-radius:20px 20px 0 0; box-shadow:0 -4px 20px #0002; transform:translateY(var(--sheet-drag,0));
-  h2 { display:flex; align-items:center; justify-content:space-between; font-size:20px; font-weight:600; line-height:24px; }
-  h2 small { color:#737378; font-weight:400; font-size:14px; }
-  .sm-shape { width:18px; }
-  nav { margin:$space-row (-$space-side) $space-card 0; padding-right:$space-side;
-    button { border-radius:12px; font-weight:400; padding-inline:13px; gap:7px; }
-    button:first-child { position:sticky; left:0; z-index:1; min-width:56px; font-weight:600; }
-    // 동네와 저장 그룹은 다른 기준이라 선으로 나눈다.
-    > i { min-width:0; width:1px; height:20px; padding:0; margin:0 4px; border-radius:0; background:#d1d1d4; align-self:center; }
+  header {
+    display:flex; align-items:center; gap:$space-button; margin-bottom:$space-card;
+    h2 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:20px; font-weight:600; line-height:24px; }
+    > button:first-child { flex:none; display:grid; place-items:center; width:44px; height:44px; margin:-4px 0 -4px -12px; }
+    > button:last-child { flex:none; height:36px; border-radius:12px; font-size:14px; }
   }
-  > div { height:calc(100% - 80px); overflow:auto; scrollbar-width:none; padding-bottom:120px; }
+  > div, > ul { height:calc(100% - 44px); overflow:auto; scrollbar-width:none; padding:0 0 120px; }
+  li {
+    display:flex; align-items:center;
+    + li { border-top:1px solid #1c1c1e14; }
+    > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:14px; min-height:76px; text-align:left; }
+    .sm-shape { flex:none; width:44px; height:44px; padding:10px; border-radius:14px; box-shadow:inset 0 0 0 1.5px #d1d1d4; }
+    span { min-width:0; flex:1; > * { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
+    strong { font-size:16px; line-height:22px; font-weight:600; }
+    small { margin-top:$space-button; font-size:12px; line-height:17px; color:#636366; }
+  }
+  .sm-group-more { flex:none; display:grid; place-items:center; width:44px; height:44px; margin-right:-12px; color:$gray; }
   > div button { padding:8px 0; gap:14px; text-align:left;
     > img:first-child { width:64px; height:64px; border-radius:12px; image-rendering:pixelated; }
     > small { flex:none; max-width:35%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -418,14 +420,4 @@ $default-pin-label: #58585d;
   font:11px/15px var(--font-body);
   // 목록으로 보기 버튼이 있으면 그 위로 올린다.
   .sm-map:has(> .sm-list-link) & { right:16px; bottom:calc(100% - var(--sheet-top) + 70px); }
-}
-
-.sm-pin-count {
-  position:absolute; right:0; bottom:1px; min-width:18px; height:18px; padding:0 3px;
-  display:grid; place-items:center; border-radius:9px; border:1px solid white;
-  background:#1c1c1e; color:white; font-size:11px; font-weight:700;
-  // 작아진 원화의 모서리에 걸치도록 함께 줄여 안쪽으로 옮긴다.
-  transform:translate(calc((var(--pin-scale, 1) - 1) * 9px), calc((var(--pin-scale, 1) - 1) * 9px)) scale(calc(.7 + .3 * var(--pin-scale, 1)));
-  // 선택한 핀은 말풍선이 위로 올라가므로 이름을 가리지 않게 말풍선 모서리에 붙인다.
-  .sm-focus ~ & { top:-49px; right:-8px; bottom:auto; }
 }
