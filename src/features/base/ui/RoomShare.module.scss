@@ -1,0 +1,54 @@
+.shareRoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  position: absolute;
+  top: calc(max(12px, var(--safe-top)) + 52px);
+  right: 14px;
+  z-index: 4;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #19192b;
+  background: #fff;
+  box-shadow: 0 2px 8px #18142733;
+}
+.roomDialog {
+  width: min(364px, 100vw - 32px);
+  max-height: min(810px, 100dvh - 36px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 12px 18px 18px;
+  border: 0;
+  border-radius: 24px;
+  color: #17172a;
+  background: #fff;
+  box-shadow: 0 12px 52px #10102540;
+  font: var(--text-body);
+  text-align: center;
+  &::backdrop { background: #0e0c20aa; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  strong { font-size: 19px; font-weight: 750; }
+  header button { width: 44px; height: 44px; font-size: 25px; margin-right: -10px; }
+  img { display: block; width: 100%; height: auto; max-height: min(490px, 52dvh); object-fit: contain; image-rendering: pixelated; }
+  p { margin: 12px 4px 0; font-size: 13px; color: #4a4a58; line-height: 1.45; text-wrap: pretty; }
+  [role="alert"] { color: #9b2825; }
+  .kakao, div { margin-top: 12px; width: 100%; }
+  div { display: flex; gap: 8px; }
+  .kakao, div > * {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    min-height: 46px;
+    border-radius: 15px;
+    color: #17172a;
+    background: #f0f1f5;
+  }
+  div > button { color: white; background: #19192b; }
+  .kakao { background: #fee500; color: #191919; }
+}
