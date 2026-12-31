@@ -98,7 +98,7 @@ Object.assign(IM, {
   games.push({
     instructions: {
       g: "차를 피해 코엑스 앞 길을 건너요",
-      m: "가운데를 누르면 앞으로, 양옆을 누르면 옆으로 가요",
+      m: "탭하면 앞으로, 밀면 그 방향으로 한 칸 가요",
       pc: "↑ 앞으로 · ← → 옆으로 · ↓ 뒤로",
       w: "가만히 있으면 화면에 밀려요!",
     },
@@ -107,36 +107,34 @@ Object.assign(IM, {
     bg: "#2c4a7a",
     goal: 45,
     unit: "칸",
-    hint: "가만히 있으면 비둘기가 쪼아요!",
-    how: "↓로 한 칸 뒤로 갈 수도 있어요",
+    hint: "탭하면 앞으로, 밀면 그 방향으로 한 칸 가요",
+    how: "아래로 밀거나 ↓ 키를 누르면 한 칸 물러나요",
     pad: PC,
+    // 손을 뗄 때 한 번만 판정한다. 짧은 움직임은 탭으로 보고, 스와이프 도중엔 전진하지 않는다.
+    swipe(dx, dy) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return 2;
+      if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 0 : 3;
+      return dy > 0 ? 1 : 2;
+    },
+    resetInput() { this.queued = null; },
     keys: KC,
     coach: {
       steps: [
         {
-          // 휴대폰은 화살표 버튼을, 버튼이 없는 컴퓨터는 화면의 누를 자리를 밝힌다.
-          t: "↑를 누르면 앞으로 가요",
-          pt: "가운데를 누르면 앞으로 가요",
-          s: "직접 눌러 봐요. 화면 가운데를 눌러도 돼요",
-          pc: "밝은 곳이나 ↑ 키를 눌러 봐요",
-          holes: () => [
-            { x: W * 0.27, y: 96, w: W * 0.46, h: gy(P.r) + 36 - 96, k: 2, quiet: !isPC() },
-            ...(isPC() ? [] : [{ pad: 2, k: 2 }, { x: P.x - 24, y: gy(P.r) - 40, w: 48, h: 50 }]),
-          ],
+          t: "화면을 한 번 톡 눌러 봐요",
+          s: "어디를 눌러도 한 칸 앞으로 가요",
+          pc: "화면을 클릭하거나 ↑ 키를 눌러 봐요",
+          gestures: [2],
+          holes: () => [{ x: P.x - 36, y: gy(P.r) - 120, w: 72, h: 138, k: 2 }],
           act: (k) => games[0].press(k),
         },
         {
-          t: "← →를 누르면 옆으로 가요",
-          pt: "양옆을 누르면 옆으로 가요",
-          s: "직접 눌러 봐요. 화면 양옆을 눌러도 돼요",
-          pc: "밝은 곳이나 ← → 키를 눌러 봐요",
-          holes: () => [
-            { x: 6, y: 96, w: W * 0.27 - 12, h: gy(P.r) + 36 - 96, k: 0, quiet: !isPC() },
-            { x: W * 0.73 + 6, y: 96, w: W * 0.27 - 12, h: gy(P.r) + 36 - 96, k: 3, quiet: !isPC() },
-            ...(isPC() ? [] : [{ pad: 0, k: 0 }, { pad: 3, k: 3 }]),
-            { x: P.x - 24, y: gy(P.r) - 40, w: 48, h: 50 },
-          ],
-          miss: "그쪽은 막혀 있어요! 반대쪽을 눌러 봐요",
+          t: "이번엔 옆으로 밀어 봐요",
+          s: "화면 어디에서든 왼쪽이나 오른쪽으로 밀어요",
+          pc: "옆으로 드래그하거나 ← → 키를 눌러 봐요",
+          gestures: [0, 3],
+          holes: () => [{ x: P.x - 85, y: gy(P.r) - 46, w: 170, h: 74, k: 0 }],
+          miss: "막힌 길이에요. 반대쪽으로 가 봐요",
           act(k) {
             const from = P.x;
             games[0].press(k);
@@ -145,7 +143,8 @@ Object.assign(IM, {
         },
         {
           t: "하트를 지키며 많이 건너면 별을 받아요",
-          s: "차에 부딪히거나 가만히 있으면 하트가 줄어요. ↓는 한 칸 뒤로 가요",
+          s: "아래로 밀면 한 칸 물러나요. 차에 부딪히거나 멈춰 있으면 하트가 줄어요",
+          pc: "차에 부딪히거나 가만히 있으면 하트가 줄어요. ↓는 한 칸 뒤로 가요",
           holes: () => [
             { x: 4, y: 42, w: 84, h: 34 },
             { x: W - 84, y: 42, w: 80, h: 34 },
@@ -157,6 +156,7 @@ Object.assign(IM, {
       },
     },
     init() {
+      this.resetInput();
       P = { x: W / 2, r: 0, h: 0, fx: W / 2, fr: 0, d: 0 };
       rows = [];
       cam = 0;
@@ -246,7 +246,12 @@ Object.assign(IM, {
       }
     },
     press(k) {
-      if (dead > 0 || P.h > 0.35) return;
+      if (dead > 0) return;
+      if (P.h > 0.35) {
+        // 점프 도중 빠른 두 번째 입력 하나만 기억한다. 기존 이동 간격은 그대로 둔다.
+        if (mode === "play") this.queued ??= k;
+        return;
+      }
       k = [0, 3, 1, 2][k];
       if (k === 3) {
         const o = row(P.r - 1);
@@ -289,12 +294,6 @@ Object.assign(IM, {
         if (o.rv) pop("한강이다!", W / 2, gy(nr) - 72, YEL, MID);
       }
     },
-    down(a, b) {
-      if (a < W * 0.27) hit(0);
-      else if (a > W * 0.73) hit(3);
-      else hit(b > gy(P.r) + 36 ? 1 : 2);
-      key.fill(false);
-    },
     moved() {
       if (pg > 0) {
         pop("휴, 피했다!", P.x, gy(P.r) - 60, YEL, SMALL);
@@ -305,6 +304,7 @@ Object.assign(IM, {
     },
     die(t) {
       if (dead > 0 || inv > 0) return;
+      this.resetInput();
       idle = 0;
       pg = 0;
       life--;
@@ -360,6 +360,11 @@ Object.assign(IM, {
       }
       if (life <= 0) return;
       P.h = Math.max(0, P.h - dt * 7.5);
+      if (P.h <= 0.35 && this.queued != null) {
+        const k = this.queued;
+        this.resetInput();
+        this.press(k);
+      }
       cam += (0.1 + Math.min(0.25, T * 0.003)) * R * dt;
       const pu = un(P.r);
       if (pu - 3.5 * R > cam) cam += (pu - 3.5 * R - cam) * dt * 4;
