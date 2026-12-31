@@ -104,7 +104,7 @@ Object.assign(IM, {
     instructions: {
       g: "팝업스토어 줄에 끼어드는 새치기를 막아요",
       m: "줄로 끼어드는 사람을 콕 눌러요",
-      pc: "끼어드는 사람을 클릭해요",
+      pc: "← →로 사람을 고르고 Enter로 막아요",
       w: "초록 옷 직원과 그냥 지나가는 사람은 누르면 안 돼요!",
       f: "tap",
     },
@@ -116,11 +116,13 @@ Object.assign(IM, {
     hint: "줄 쪽으로 슬쩍 오는 사람을 콕!",
     how: "줄로 끼어드는 빌런만 콕! 변장은 두 번, 박스는 움직일 때!",
     pad: [],
+    keyboard: [["← →", "선택"], ["Enter", "막기"]],
     coach: {
       steps: [
         {
           t: "줄로 끼어드는 사람을 콕 눌러요",
           s: "밝은 곳에 있는 사람을 직접 눌러 봐요",
+          pc: "Enter로 끼어드는 사람을 막아 봐요",
           enter() {
             ppl = [{ x: W * 0.55, y: LY() + 34, vx: 0, c: "a", cut: true, kd: "sun", turn: 1, st: 1, tx: 0 }];
           },
@@ -148,6 +150,7 @@ Object.assign(IM, {
       },
     },
     init() {
+      this.selected = null;
       ppl = [];
       nx = 1.2;
       life = 3;
@@ -156,7 +159,17 @@ Object.assign(IM, {
       blocked = 0;
       cam = camTo();
     },
+    keyInput(direction) {
+      const people = ppl.filter((p) => !p.gone && p.x >= 0 && p.x <= W).sort((a, b) => a.x - b.x);
+      const index = people.indexOf(this.selected);
+      if (direction) {
+        const dx = direction[0];
+        if (!dx || !people.length) return;
+        this.selected = people[index < 0 ? (dx > 0 ? 0 : people.length - 1) : (index + dx + people.length) % people.length];
+      } else if (index >= 0) this.choose(this.selected);
+    },
     down(a, b) {
+      this.selected = null;
       /* 누른 자리 근처에 끼어드는 빌런이 있으면 그 사람이 먼저. 지나가는 사람은 정확히 눌렀을 때만 */ const near =
           ppl.filter((p) => !p.gone && Math.abs(p.x - a) < 36 && b > p.y - 96 && b < p.y + 20),
         o =
@@ -167,7 +180,9 @@ Object.assign(IM, {
           ppl
             .filter((p) => !p.gone && Math.abs(p.x - a) < 20 && b > p.y - 80 && b < p.y + 10)
             .sort((p, q) => q.y - p.y)[0];
-      if (!o) return;
+      if (o) this.choose(o);
+    },
+    choose(o) {
       if (o.kd === "box" && o.hid) {
         pop("그냥 박스인가…?", o.x, o.y - 70, "#fff", SMALL);
         return;
@@ -356,6 +371,9 @@ Object.assign(IM, {
         for (let q = 0; q < 5; q++)
           sheetAt(IM.ppPost, [0, 4, 10], (q * 60 + 20 - (cam % 60)) * DOT, b0 + 300 * DOT);
       staffSpeech();
+      const p = this.selected;
+      if (p && !p.gone && p.x >= 0 && p.x <= W && document.activeElement === cv)
+        focusBox(clamp(p.x - 27, 4, W - 58), p.y - 84, 54, 88);
       gbar(prog, "door");
     },
     top() {

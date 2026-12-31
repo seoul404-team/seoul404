@@ -216,7 +216,7 @@ Object.assign(IM, {
     instructions: {
       g: "튀김을 딱 맞게 익혀서 꺼내요",
       m: "「덜 익음」이 사라진 튀김을 콕 눌러요",
-      pc: "「덜 익음」이 사라진 튀김을 클릭해요",
+      pc: "방향키로 고르고 익으면 Enter로 꺼내요",
       w: "덜 익은 걸 누르면 하트가 줄고, 「빨리!」가 붙은 건 금방 타요",
       f: "tap",
     },
@@ -228,11 +228,13 @@ Object.assign(IM, {
     hint: "「덜 익음」이 사라지면 콕! ⚠가 뜨면 빨리!",
     how: "「빨리!」 붙은 새우는 먼저! 점수도 더 줘요",
     pad: [],
+    keyboard: [["← ↑ ↓ →", "선택"], ["Enter", "꺼내기"]],
     coach: {
       steps: [
         {
           t: "「덜 익음」이 사라지면 콕 눌러요",
           s: "튀김이 익을 때까지 기다렸다가 눌러 봐요",
+          pc: "익으면 Enter를 눌러 봐요",
           miss: "아직 덜 익었어요! 글자가 사라지면 눌러 봐요",
           holes() {
             const [a, b, h] = games[0].at(0);
@@ -260,6 +262,7 @@ Object.assign(IM, {
       },
     },
     init() {
+      this.selected = null;
       lf = [];
       dp = [];
       gl = [];
@@ -306,12 +309,25 @@ Object.assign(IM, {
       drop(px / DOT, py / DOT, 10, 60, OIL);
       sizz(0.25, 0.05);
     },
+    keyInput(direction) {
+      const items = sl.flatMap((s, id) =>
+        s.on ? [{ id, col: id % 2, row: Math.floor(id / 2) }] : []
+      );
+      if (direction || this.selected == null) {
+        this.selected = gridTarget(items, this.selected, direction ?? directions.ArrowRight);
+        return;
+      }
+      this.take(this.selected);
+    },
     down(a, b) {
+      this.selected = null;
       const k = sl.findIndex((s, j) => {
         const p = this.at(j);
         return s.on && Math.abs(a - p[0]) < 70 && Math.abs(b - p[1]) < p[2] / 2;
       });
-      if (k < 0) return;
+      if (k >= 0) this.take(k);
+    },
+    take(k) {
       const s = sl[k],
         [px, py] = this.at(k);
       if (s.t < 0.15) return;
@@ -662,6 +678,10 @@ Object.assign(IM, {
         }
     },
     top() {
+      if (this.selected != null && document.activeElement === cv) {
+        const [a, b, h] = this.at(this.selected);
+        focusBox(a - 62, b - h / 2 + 5, 124, h - 10);
+      }
       hearts(life);
       stat("레벨 " + lv);
     },
