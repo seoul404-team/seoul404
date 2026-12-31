@@ -8,7 +8,15 @@ const { download, from } = vi.hoisted(() => {
   return { download, list, from: vi.fn(() => ({ download, list })) };
 });
 vi.mock("../../../shared/api/supabase", () => ({
-  getSupabase: () => ({ client: { storage: { from } } }),
+  getSupabase: () => ({ client: { storage: { from }, from: () => ({
+    select() { return this; }, order() { return this; }, abortSignal() { return this; },
+    throwOnError: async () => ({ count: 4, data: [
+      { place_id: "gangnam-03", object_path: "gangnam-03.webp" },
+      { place_id: "market", object_path: "market/first.webp" },
+      { place_id: "hotteok", object_path: "hotteok/first.webp" },
+      { place_id: "market", object_path: "market/second.webp" },
+    ] }),
+  }) } }),
 }));
 
 afterEach(() => {
@@ -17,14 +25,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("경로 목록을 별도로 기다리지 않고 등록된 파일을 한 번만 요청한다", async () => {
+it("기존 대표가 비공개인 경우 첫 공개 사진을 한 번만 요청한다", async () => {
   vi.useFakeTimers();
   const data = new Blob(["webp"], { type: "image/webp" });
   download.mockResolvedValue({ data, error: null });
   const load = () => getPlacePhoto("market");
   const pair = [load(), load()];
   expect(await Promise.all(pair)).toEqual([data, data]);
-  expect(download).toHaveBeenCalledExactlyOnceWith("market.webp");
+  expect(download).toHaveBeenCalledExactlyOnceWith("market/first.webp");
   expect(await load()).toBe(data);
   expect(from).toHaveBeenCalledExactlyOnceWith("place-images");
   vi.advanceTimersByTime(30 * 60_000);

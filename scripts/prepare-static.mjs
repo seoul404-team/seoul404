@@ -77,9 +77,9 @@ async function registrations() {
       (path.startsWith(id + "/") && /^[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(path))))
       throw Error("사진 연결 오류 " + path);
   }
-  for (const { id } of places) if (!tags.has(id + ".webp")) throw Error("대표 사진 누락 " + id);
   const selection = selectStaticPhotos(rows);
   return places.flatMap(({ id }) => {
+    if (!selection.has(id)) throw Error("대표 사진 누락 " + id);
     const { cover, gallery } = selection.get(id);
     return [cover, ...gallery].map(({ object_path: path, sort_order }) => {
       const hero = path === cover.object_path;

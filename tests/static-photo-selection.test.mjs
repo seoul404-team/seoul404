@@ -26,8 +26,12 @@ it("봉은사는 대표 사진과 추가 사진 두 장을 모두 유지하고 �
   expect(selection.get("euljiro-30")).toEqual({ cover: alley, gallery: [] });
 });
 
-it("기존 등록이 빠졌으면 불완전한 묶음을 만들지 않는다", () => {
-  expect(() => selectStaticPhotos([photo("tower", 1)])).toThrow("tower");
+it("기존 대표가 비공개여도 승격된 대표와 갤러리는 그대로 유지한다", () => {
+  const rows = [photo("tower", 3), photo("tower", 1)];
+  expect(selectStaticPhotos(rows)).toEqual(selectStaticPhotos([...rows, photo("tower", 0)]));
+  expect(() => selectStaticPhotos([photo("gangnam-03", 2)])).toThrow("gangnam-03");
+  expect(() => selectStaticPhotos([photo("euljiro-30", 1)])).toThrow("euljiro-30");
+  expect(() => selectStaticPhotos([{ ...photo("tower", 1), object_path: "other/1.webp" }])).toThrow("tower");
 });
 
 it("같은 사진이라도 대표 전송본은 기존 갤러리 캐시를 재사용하지 않는다", () => {

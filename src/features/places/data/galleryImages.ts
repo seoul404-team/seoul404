@@ -20,9 +20,9 @@ async function placeImages() {
 
 async function readStoragePaths(id: string) {
   const { data } = await (await placeImages()).select("object_path")
-    .eq("place_id", id).gt("sort_order", 0).order("sort_order")
+    .eq("place_id", id).order("sort_order")
     .abortSignal(AbortSignal.timeout(10000)).throwOnError();
-  return data.map(row => row.object_path as string);
+  return data.slice(1).map(row => row.object_path as string);
 }
 
 async function readCdnPaths(id: string) {
@@ -66,7 +66,7 @@ export function prepareUnlockedGalleryPaths(ids: string[]) {
   if (!missing.length) return;
   const batch = (async () => {
     const { data } = await (await placeImages()).select("place_id,object_path")
-      .in("place_id", missing).gt("sort_order", 0).order("sort_order")
+      .in("place_id", missing).order("sort_order")
       .abortSignal(AbortSignal.timeout(10000)).throwOnError();
     if (data.length >= 1000) throw Error("Incomplete gallery list");
     const byId = new Map<string, string[]>();
@@ -79,7 +79,7 @@ export function prepareUnlockedGalleryPaths(ids: string[]) {
   })();
   for (const id of missing) {
     const paths = batch.then(rows => {
-      const result = rows.get(id) ?? [];
+      const result = rows.get(id)?.slice(1) ?? [];
       cached.set(id, { until: Date.now() + 300000, paths: result });
       return result;
     }).catch(() => undefined).finally(() => priming.delete(id));

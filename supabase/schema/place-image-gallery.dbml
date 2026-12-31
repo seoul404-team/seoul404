@@ -6,6 +6,7 @@ Table public.place_images {
   place_id text [not null, ref: > public.places.id]
   sort_order integer [not null, default: 0, note: '0은 대표 사진, 양수는 추가 사진 순서']
   object_path text [not null, unique]
+  is_public boolean [not null, default: true, note: 'false이면 비로그인 및 로그인 사용자에게 경로와 사진 파일 모두 비공개']
   source_url text [not null]
   width_px integer [not null]
   height_px integer [not null]

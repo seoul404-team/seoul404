@@ -15,12 +15,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("추가 사진 경로를 순서대로 조회하고 진입 전 조회와 화면의 요청을 합친다", async () => {
   const paths = ["tower/west.webp", "tower/east.webp"];
-  api.throwOnError.mockResolvedValue({ data: paths.map(object_path => ({ object_path })) });
+  api.throwOnError.mockResolvedValue({ data: ["tower/cover.webp", ...paths].map(object_path => ({ object_path })) });
   const first = galleryPaths("tower");
   expect(galleryPaths("tower")).toBe(first);
   const result = await first;
   expect(api.eq).toHaveBeenCalledWith("place_id", "tower");
-  expect(api.gt).toHaveBeenCalledWith("sort_order", 0);
+  expect(api.gt).not.toHaveBeenCalled();
   expect(api.order).toHaveBeenCalledWith("sort_order");
   expect(result).toEqual(paths);
   expect(await galleryPaths("tower")).toBe(result);
@@ -57,6 +57,8 @@ it("게스트가 연 숨은 명소는 목록을 한 번 준비하고 공개 CDN�
   const requestAlbum = vi.fn();
   vi.stubGlobal("window", { placeGallery: { requestAlbum } });
   api.throwOnError.mockResolvedValue({ data: [
+    { place_id: "cliff", object_path: "cliff/first.webp" },
+    { place_id: "ilmi", object_path: "ilmi.webp" },
     { place_id: "cliff", object_path: "cliff/cafe.webp" },
     { place_id: "ilmi", object_path: "ilmi/dinner.webp" },
   ] });

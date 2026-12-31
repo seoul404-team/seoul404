@@ -56,9 +56,7 @@ const tags = new Map(objects.map(file => [file.name, tagOf(file.metadata.eTag)])
 if (hasNext || tags.size !== count) throw Error("Storage와 등록 목록 불일치");
 for (const id of paths.keys()) if (!catalog.has(id)) failures.push(id + " — 앱 카탈로그에 없음");
 let decoded = 0;
-await inspect(catalog, async id => {
-  if (paths.get(id) !== id + ".webp") throw Error("DB 파일 연결 누락");
-  const path = paths.get(id);
+await inspect(paths, async (id, path) => {
   const tag = tags.get(path);
   if (!tag) throw Error("Storage 버전 누락");
   const { data, error } = await storage.download(path, { cacheNonce: tag });
@@ -83,6 +81,10 @@ const selection = selectStaticPhotos(rows);
 const files = new Map();
 for (const [id, place] of catalog) {
   const photo = manifest.photos[id];
+  if (!selection.has(id)) {
+    failures.push(id + " — 공개 대표 사진 누락");
+    continue;
+  }
   const { cover, gallery } = selection.get(id);
   const source = (path, promoted = false) => manifest.sources[sourceKey(path, tags.get(path), promoted)];
   const [hero, sheet = hero] = source(cover.object_path, cover.sort_order > 0) ?? [];
