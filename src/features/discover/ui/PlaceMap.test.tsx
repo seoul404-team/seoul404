@@ -25,6 +25,12 @@ it("좌표가 있는 모든 장소는 상세 지도의 보이는 영역 가운�
   expect(wrong.map(({ id }) => id)).toEqual([]);
 });
 
+it.each([[300, 1], [394, 0], [466, 0]])("본문이 지도를 %ipx 덮으면 선택한 핀은 %i개이고 화면이 멈추지 않는다", (overlap, count) => {
+  const tower = places.find(({ id }) => id === "tower")!;
+  const { container } = render(<PlaceMap place={tower} overlap={overlap} />, { wrapper: MemoryRouter });
+  expect(container.querySelectorAll(".sm-pin[aria-pressed=\"true\"]")).toHaveLength(count);
+});
+
 it("좌표가 없는 장소는 다른 핀을 고르지 않고 위치 정보가 없다고 알린다", () => {
   expect(missing.length).toBeGreaterThan(0);
   for (const place of missing as Place[]) {

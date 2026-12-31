@@ -27,6 +27,8 @@ const seoulRank = (id: string) => {
 const pageSize = 10;
 const savedFilter = "저장한 곳";
 const categories = filters.filter(f => f !== savedFilter);
+// 저장한 장소만 모은 화면에는 저장한 곳을 다시 넣지 않는다.
+const listFilters = ["전체", savedFilter, ...categories.filter(f => f !== "전체")];
 
 // 동네(여러 곳), 카테고리(한 가지), 페이지는 주소 대신 화면 상태에 둔다.
 // 한 동네만 고르면 그 동네 목록의 주소를 쓴다.
@@ -43,7 +45,8 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   if (districtId && !areas.includes(districtId)) return <Missing />;
   const picked = districtId ? [districtId] :
     areas.filter(area => Array.isArray(state?.areas) && state.areas.includes(area));
-  const filter = categories.includes(state?.filter) ? state.filter : "전체";
+  const chips = savedOnly ? categories : listFilters;
+  const filter = chips.includes(state?.filter) ? state.filter : "전체";
   const picks = !savedOnly && Array.isArray(state?.picks) ? (state.picks as string[]).flatMap(id => byId(id) ?? []) : undefined;
   const matching = picks ?? filterPlaces(savedOnly ? filterPlaces(places, savedFilter, saved) : places, filter, saved);
   const inAreas = (p: { area: string }) => !picked.length || picked.includes(p.area);
@@ -54,13 +57,14 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
   const ordered = [...list.filter(p => !locked(p)), ...list.filter(locked)];
   const total = Math.max(1, Math.ceil(ordered.length / pageSize));
   const page = Number.isInteger(state?.page) ? Math.min(total, Math.max(1, state.page)) : 1;
-  const nothingSaved = savedOnly && !places.some(p => saved(p.id));
+  const savedView = savedOnly || filter === savedFilter;
+  const nothingSaved = savedView && !places.some(p => saved(p.id));
 
   const view = { filter, areas: picked, ...(picks && { picks: state.picks, picksName: state.picksName }) };
   // 발견 지도는 필터를 한 가지만 쓰고, 저장한 곳이 아니면 동네도 한 곳이나 서울 전체만 보여 준다.
   const mapFilter = savedOnly ? savedFilter : filter;
-  const mapState = { filter: picked.length > 1 && !savedOnly ? "전체" : mapFilter, ...(picked.length === 1 ? { mapArea: picked[0], area: picked[0] } : { mapArea: "seoul" }),
-    ...(savedOnly && picked.length && { savedAreas: picked }) };
+  const mapState = { filter: picked.length > 1 && !savedView ? "전체" : mapFilter, ...(picked.length === 1 ? { mapArea: picked[0], area: picked[0] } : { mapArea: "seoul" }),
+    ...(savedView && picked.length && { savedAreas: picked }) };
 
   function selectAreas(next: string[]) {
     void navigate(savedOnly ? paths.saved : next.length === 1 ? href.districtPlaces(next[0]) : paths.placeList,
@@ -75,10 +79,10 @@ export function PlaceList({ savedOnly = false }: { savedOnly?: boolean }) {
           back={savedOnly ? paths.my : districtId ? href.district(districtId) : paths.discover}
           right={savedOnly || picks ? t.count(list.length) : tr("열린 곳") + " " + countOpen(all) + " / " + all.length}
         />
-        {!nothingSaved && !picks && (
-          <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")}>
+        {!(savedOnly && nothingSaved) && !picks && (
+          <HorizontalScroll as="nav" className="tv-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")} wheel>
             <AreaButton picked={picked} open={() => setChoosing(true)} />
-            {categories.map((f) => (
+            {chips.map((f) => (
               <Link to="." replace state={{ ...view, filter: f }} key={f} aria-current={filter === f}>
                 {tr(f)}
               </Link>

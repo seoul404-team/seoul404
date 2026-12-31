@@ -7,7 +7,7 @@ import styles from "./AreaButton.module.scss";
 export function AreaButton({ picked, open }: { picked: string[]; open: () => void }) {
   const { tr, fill } = useDiscoveryCopy();
   const names = picked.map(area => tr(title(area)));
-  return <button type="button" className={styles.area} aria-haspopup="dialog" data-active={!!names.length} onClick={open}>
+  return <button type="button" className={styles.area} aria-haspopup="dialog" onClick={open}>
     <LineIcon name="map-pin" size={16} />
     {!names.length ? tr("동네") : names.length < 3 ? names.join("·") : fill("{} 외 {}곳", names[0]).replace("{}", String(names.length - 1))}
     <LineIcon name="chevron-down" size={16} />

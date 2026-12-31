@@ -40,7 +40,8 @@ export function PlaceMap({ place, overlap = 0 }: { place: Place; overlap?: numbe
   });
   let pins = arrange();
   const [current] = pins;
-  if (point && !current.label) {
+  // 본문이 지도를 거의 다 덮으면 핀이 들어갈 자리가 없을 수 있다.
+  if (point && current && !current.label) {
     // 이 장소의 이름은 꼭 보이도록 바로 아래 이름 자리를 막는 주변 핀을 뺀다.
     for (const pin of pins.slice(1)) {
       if (Math.abs(pin.left - current.left) < 84 && Math.abs(pin.top - current.top - 11) < 36)

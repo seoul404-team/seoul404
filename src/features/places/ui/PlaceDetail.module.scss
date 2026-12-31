@@ -2,31 +2,37 @@
 
 .page {
   position: relative;
-  display: flex;
-  flex-direction: column;
   height: 100%;
   overflow: hidden;
   background: white;
   container-type: size;
 }
-.scroll {
-  flex: 1;
+.map {
+  position: absolute;
+  inset: 0;
+  > * { width: 100%; height: 100%; }
+}
+// 내용이 잘리지 않게 높이를 내용에 맞춘다. 화면보다 길 때만 뒤로 가기 버튼 아래에서 멈추고 안쪽을 스크롤한다.
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - max(20px, var(--safe-top)) - 52px);
+  overflow: hidden;
+  background: white;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -4px 20px #0002;
+  @media (prefers-reduced-motion: no-preference) { animation: rise .32s cubic-bezier(.22, 1, .36, 1); }
+}
+@keyframes rise { from { transform: translateY(100%); } }
+.body {
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
-}
-// 화면 크기와 상관없이 첫 화면의 절반은 지도다.
-.map {
-  height: 50cqh;
-  > * { width: 100%; height: 100%; }
-}
-.body {
-  position: relative;
-  margin-top: -24px;
-  padding: 24px $space-side 28px;
-  background: white;
-  border-radius: 24px 24px 0 0;
+  padding: 24px $space-side 12px;
   h1 {
     font-size: 26px;
     font-weight: 500;
@@ -69,7 +75,19 @@
     border-radius: 12px;
     overflow: hidden;
   }
-  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  img, button > span { display: block; width: 100%; height: 100%; object-fit: cover; }
+  button > span { background: #e5e5e8; }
+  // 짧은 화면에서도 한 번에 다 보이도록 사진을 조금 줄인다.
+  @container (max-height: 720px) { > * { width: 128px; } }
+}
+.slot {
+  display: grid;
+  place-items: center;
+  background: #e5e5e8;
+  color: $gray;
+  font-size: 14px;
+  font-weight: 600;
+  .photos:has(img, button > span) > & { display: none; }
 }
 .tip {
   display: flex;

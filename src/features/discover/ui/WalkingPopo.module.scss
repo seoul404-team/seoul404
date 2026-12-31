@@ -1,8 +1,11 @@
 // 30 × 26도트 자세를 2배로 그린다. 위치와 자세는 지도와 시트를 다시 그리지 않도록 transform과 visibility로만 바꾼다.
+// 40초 가운데 앞의 18초는 왼쪽에서 쉬고, 나머지 동안 오른쪽에 한 번 다녀온다. 8초 지점에서 시작해 처음에는 10초 뒤에 출발한다.
 .track { position:absolute; left:24px; right:140px; bottom:100%; height:52px; pointer-events:none; }
 .popo {
   position:absolute; inset:0;
-  img { position:absolute; left:0; bottom:0; width:480px; max-width:none; height:52px; image-rendering:pixelated; }
+  // 한 자세만 보이는 창. 그림은 창 안에서 한 칸(60px)씩만 옮겨 옆 자세가 비치지 않게 한다.
+  > span { position:absolute; left:0; bottom:0; width:60px; height:52px; overflow:hidden; }
+  img { display:block; width:480px; max-width:none; height:52px; image-rendering:pixelated; }
   // 원화의 눈은 검게 차 있어, 멈춰 있을 때만 흰자와 눈동자를 덧그린다.
   i {
     display:none; position:absolute; left:20px; bottom:18px; width:6px; height:8px; overflow:hidden; background:white;
@@ -10,27 +13,41 @@
     &::after { content:""; position:absolute; left:0; top:2px; width:4px; height:6px; background:black; }
   }
 }
-.sit { clip-path:inset(0 420px 0 0); }
-.run { visibility:hidden; clip-path:inset(0 240px 0 180px); translate:-180px 0; }
+// 시트의 여덟 자세 옆에 갸우뚱, 윙크, 웃는 얼굴을 한 칸씩 잇는다. 웃는 얼굴 옆에서는 빛이 번갈아 반짝인다.
+.poses { display:flex; width:660px; svg { flex:none; width:60px; height:52px; } }
+.poses > .twinkle { margin-left:-60px; fill:var(--popo-glow); stroke:#1c1c1e; paint-order:stroke; }
+.popo > .run { visibility:hidden; img { transform:translateX(-180px); } }
 .track[data-still] {
-  .popo, img { animation-play-state:paused !important; }
-  .sit { visibility:visible !important; }
+  .popo, .rest, .poses, .run, img { animation-play-state:paused !important; }
+  .rest { visibility:visible !important; }
+  .poses { transform:none !important; }
   .run { visibility:hidden !important; }
   i { display:block; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .popo { animation:path 26s linear infinite; }
-  .sit { animation:sit 26s steps(1) infinite; }
-  .run { animation:run 26s steps(1) infinite, legs .36s steps(1) infinite; }
+  .popo { animation:path 40s linear -8s infinite; }
+  .rest { animation:rest 40s steps(1) -8s infinite; }
+  .poses { animation:pose 120s steps(1) -8s infinite; }
+  .twinkle path { animation:twinkle 1.2s steps(1) infinite; + path { animation-delay:-.6s; } }
+  .run { animation:run 40s steps(1) -8s infinite; img { animation:legs .36s steps(1) infinite; } }
   .popo i { animation:blink 5s steps(1) infinite; }
   .popo i::after { animation:look 5s steps(1) infinite; }
 }
-@keyframes path { 0%,12% { transform:none; } 46%,62% { transform:translateX(100%); } 96%,100% { transform:none; } }
-@keyframes sit { 0% { visibility:visible; } 12% { visibility:hidden; } 46% { visibility:visible; } 62% { visibility:hidden; } 96% { visibility:visible; } }
-@keyframes run { 0% { visibility:hidden; scale:1 1; } 12% { visibility:visible; } 46% { visibility:hidden; } 62% { visibility:visible; scale:-1 1; } 96% { visibility:hidden; } }
-@keyframes legs {
-  0% { clip-path:inset(0 240px 0 180px); translate:-180px 0; transform-origin:210px 50%; }
-  50% { clip-path:inset(0 180px 0 240px); translate:-240px 0; transform-origin:270px 50%; }
+@keyframes path { 0%,45.4% { transform:none; } 67.5%,77.9% { transform:translateX(100%); } 100% { transform:none; } }
+@keyframes rest { 0% { visibility:visible; } 45.4% { visibility:hidden; } 67.5% { visibility:visible; } 77.9%,100% { visibility:hidden; } }
+@keyframes run { 0% { visibility:hidden; scale:1 1; } 45.4% { visibility:visible; scale:1 1; } 67.5% { visibility:hidden; scale:1 1; } 77.9%,100% { visibility:visible; scale:-1 1; } }
+// 왼쪽에서는 앉거나 눕기만 하고, 쉴 때마다 자세를 세 번만 바꾼 뒤 출발한다. 걷는 그림은 .run에서 자리를 옮길 때만 쓴다.
+// 세 바퀴(120초)를 돌아가며 쓴다. 자세를 되돌리는 시점은 .rest가 숨은 뒤라 보이지 않는다.
+// ① 앉기 → 눕기 → 앉기 → 갸우뚱  ② 앉기 → 반짝 → 눈 감기 → 윙크  ③ 앉기 → 눈 감기 → 눕기 → 반짝
+@keyframes pose {
+  0%,6.58%,8.84%,15.2%,24.17%,48.6%,57.5%,81.9%,90.84%,100% { transform:none; }
+  8.67%,24%,39.92%,57.33%,69.58%,90.67% { transform:translateX(-60px); }
+  2.92%,73.25% { transform:translateX(-300px); }
+  10.83% { transform:translateX(-480px); }
+  44.17% { transform:translateX(-540px); }
+  36.25%,77.5% { transform:translateX(-600px); }
 }
+@keyframes twinkle { 0% { visibility:inherit; } 50%,100% { visibility:hidden; } }
+@keyframes legs { 0% { transform:translateX(-180px); } 50%,100% { transform:translateX(-240px); } }
 @keyframes look { 0% { transform:none; } 30% { transform:translateX(2px); } 58% { transform:translate(2px,-2px); } 72% { transform:none; } }
 @keyframes blink { 0%,53%,100% { clip-path:none; } 50% { clip-path:inset(6px 0 0); } }

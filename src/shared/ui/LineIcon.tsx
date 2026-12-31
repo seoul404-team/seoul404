@@ -11,7 +11,6 @@ const bounds = {
   search: [19.5, 19.5],
   "chevron-left": frame,
   "chevron-right": frame,
-  "locate-fixed": [21.5, 21.5],
   "map-pin": [17.5, 21.5],
   lock: frame,
   "lock-open": frame,
