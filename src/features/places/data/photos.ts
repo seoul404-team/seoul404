@@ -47,6 +47,28 @@ async function bucket() {
   return getSupabase().client.storage.from(placeImageBucket);
 }
 
+// 비공개 처리된 순서 0의 경로를 추측하지 않고 공개 목록의 첫 사진을 사용한다.
+let covers: Map<string, string> | undefined;
+let coversUntil = 0;
+let loadingCovers: Promise<Map<string, string>> | undefined;
+async function publicCovers(refresh = false) {
+  if (loadingCovers) return loadingCovers;
+  if (!refresh && covers && Date.now() < coversUntil) return covers;
+  loadingCovers = (async () => {
+    const { getSupabase } = await import("../../../shared/api/supabase");
+    const { data, count } = await getSupabase().client.from("place_images")
+      .select("place_id,object_path", { count: "exact" }).order("sort_order")
+      .abortSignal(AbortSignal.timeout(10000)).throwOnError();
+    if (data.length !== count) throw Error("Incomplete photo list");
+    const first = new Map<string, string>();
+    for (const row of data) if (!first.has(row.place_id)) first.set(row.place_id, row.object_path);
+    covers = first;
+    coversUntil = Date.now() + 300000;
+    return first;
+  })().finally(() => { loadingCovers = undefined; });
+  return loadingCovers;
+}
+
 async function download(id: string, tag?: string) {
   const base = gallery();
   let data: Blob | null = null;
@@ -73,8 +95,9 @@ async function download(id: string, tag?: string) {
     const current = version(id);
     if (current === null || (tag !== undefined && current !== tag)) return;
     tag = current;
+    const file = (await publicCovers()).get(id);
+    if (!file) return;
     const storage = await bucket();
-    const file = id + ".webp";
     const result = tag ? await storage.download(file, { cacheNonce: tag }) : await storage.download(file);
     if (result.error) return;
     data = result.data;
@@ -189,10 +212,12 @@ export function applyPhotoVersions(manifest: unknown) {
 }
 
 async function localVersions() {
-  const { data } = await (await bucket()).list("", { limit: 1000 });
-  if (!data?.length || data.length >= 1000) return;
-  const tags = new Map(data.map((row) => [row.name, row.metadata?.eTag?.replace(/^"|"$/g, "")]));
-  return Object.fromEntries(places.map(({ id }) => [id, tags.get(id + ".webp") ?? null]));
+  const [paths, { data }] = await Promise.all([
+    publicCovers(true), (await bucket()).listV2({ limit: 1000, with_delimiter: false }),
+  ]);
+  if (!data?.objects.length || data.hasNext) return;
+  const tags = new Map(data.objects.map((row) => [row.name, row.metadata?.eTag?.replace(/^"|"$/g, "")]));
+  return Object.fromEntries(places.map(({ id }) => [id, tags.get(paths.get(id) ?? "") ?? null]));
 }
 
 export function watchPlacePhotos() {

@@ -19,6 +19,8 @@ export function selectStaticPhotos(rows) {
   return new Map([...groups].map(([id, group]) => {
     const ordered = group.sort((a, b) => a.sort_order - b.sort_order);
     const [legacy, ...extras] = ordered;
+    if (legacy.sort_order > 0 && !keepExistingCover.has(id) && legacy.object_path.startsWith(id + "/"))
+      return [id, { cover: legacy, gallery: extras }];
     if (legacy.sort_order !== 0 || legacy.object_path !== id + ".webp")
       throw Error("기존 대표 사진 누락 " + id);
     if (keepExistingCover.has(id) || !extras.length) return [id, { cover: legacy, gallery: extras }];

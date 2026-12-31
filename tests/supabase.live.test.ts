@@ -68,7 +68,12 @@ it.runIf(import.meta.env.MODE === "supabase")(
     for (const row of rows) expect(row.object_path === row.place_id + ".webp" ||
       row.object_path.startsWith(row.place_id + "/")).toBe(true);
     expect(rows.length).toBeGreaterThanOrEqual(147);
-    expect(rows.find((row) => row.object_path === "market.webp")?.object_path).toBe("market.webp");
+    expect(new Set(rows.map(row => row.place_id)).size).toBe(147);
+    expect(rows.some(row => row.object_path === "market.webp")).toBe(false);
+    expect(rows.filter(row => row.place_id === "gangnam-03")).toHaveLength(3);
+    expect(rows.some(row => row.object_path === "euljiro-30.webp")).toBe(true);
+    const blocked = await client.storage.from("place-images").download("market.webp");
+    expect(blocked.error).not.toBeNull();
     const { error } = await client.from("place_images").select("source_url").limit(1);
     expect(error).not.toBeNull();
     for (const id of ["market", "hotteok", "gangnam-03"]) {
