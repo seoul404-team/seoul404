@@ -413,7 +413,7 @@
     instructions: {
       g: "달고나 모양이 깨지지 않게 떼어내요",
       m: "빨간 점부터 손가락으로 선을 따라 그어요",
-      pc: "빨간 점부터 마우스를 누른 채 선을 따라가요",
+      pc: "Space로 바늘을 놓고 방향키로 그려요",
       w: "갈수록 선이 좁아지고, 너무 빨리 그으면 금이 가요",
       f: "drag",
     },
@@ -425,12 +425,13 @@
     unit: "점",
     hint: "빨간 점부터 손가락으로 천천히 그어요",
     pad: [],
+    keyboard: [["Space", "바늘 놓기·떼기"], ["← ↑ ↓ →", "선 긋기"]],
     coach: {
       steps: [
         {
           t: "빨간 점부터 선을 따라 그어요",
           s: "손가락을 떼지 말고 천천히 따라가 봐요",
-          pc: "마우스를 누른 채 천천히 따라가 봐요",
+          pc: "Space로 시작하고 방향키로 선을 따라가요",
           miss: "빨간 점에서 시작해 선을 따라가 봐요",
           enter() {
             down = false;
@@ -451,11 +452,14 @@
               b -= CY();
               const near = (k) => Math.hypot(pts[k][0] - a, pts[k][1] - b);
               /* 반대 방향으로 그어도 된다 */
+              if (idx === 0 && near(0) < 8) return null;
               if (idx === 0 && near(NP - 8) < 9 && near(NP - 8) < near(8)) pts.reverse();
-              let far = 1e9;
-              for (let k = idx; k <= idx + 9; k++) {
+              let far = Infinity;
+              const limit = Math.min(NP, idx + 9);
+              for (let k = idx; k <= limit; k++) {
                 const d = near(k);
-                far = Math.min(far, d);
+                if (d >= far) continue;
+                far = d;
                 if (d < tol) idx = k;
               }
               if (idx > NP * 0.2) return true;
@@ -495,6 +499,7 @@
               ],
         s = SH.find((v) => v[0] === L[0]);
       if (round === 5) pop("이제부터 진짜 어려워요!", W / 2, TOP + 120, "#fff", MID);
+      this.needle = null;
       this.nm = s[0];
       NP = L[3];
       if (round) pop("이번엔 " + L[0] + "!", W / 2, TOP + 84, "#fff", MID);
@@ -507,7 +512,30 @@
       lick = 0;
       down = false;
     },
+    keyInput(direction, drag = this) {
+      if (stamp > 0 || cool > 0) return;
+      if (!direction) {
+        if (this.needle) return this.resetInput();
+        const [a, b] = pts[idx];
+        const start = [W / 2 + a, CY() + b];
+        drag.down(...start);
+        this.needle = start;
+        return;
+      }
+      if (!this.needle || !down) return;
+      const [dx, dy] = direction;
+      const [a, b] = this.needle;
+      this.needle = [a + 3 * dx, b + 3 * dy];
+      const result = drag.move(...this.needle);
+      if (drag !== this) coachResult(result);
+      if (!down) this.needle = null;
+    },
+    resetInput() {
+      this.needle = null;
+      down = false;
+    },
     down(a, b) {
+      this.needle = null;
       down = true;
       lastP = [a, b];
       lastT = performance.now();
@@ -559,6 +587,7 @@
         }
       }
       if (idx === 0) {
+        if (this.needle && Math.hypot(pts[0][0] - a, pts[0][1] - b) < 8) return;
         const rv = Math.min(
             ...[5, 6, 7, 8, 9, 10, 11, 12].map((k) => Math.hypot(pts[NP - k][0] - a, pts[NP - k][1] - b)),
           ),
@@ -675,9 +704,11 @@
             if (h > 0) dt2(u - Math.round(h - 0.5), v + j, Math.round(h - 0.5) * 2 + 1, 1, c);
           }
         if (idx < 12) txt("여기서 시작!", W / 2 + pts[0][0], (v + 21) * DOT, 21, "#fff", { st: "#7a2a08" });
-        /* 바늘 : 누르는 동안은 손끝, 아니면 다음 자리 위에서 까딱 */ const nx =
-            down && lastP ? Math.round(lastP[0] / DOT) : u + 2,
-          ny = down && lastP ? Math.round(lastP[1] / DOT) : v - 2 - (Math.sin(T * 4) > 0 ? 1 : 0);
+        /* 바늘 : 누르는 동안은 손끝, 아니면 다음 자리 위에서 까딱 */
+        const tip = this.needle || lastP;
+        const nx = down && tip ? Math.round(tip[0] / DOT) : u + 2,
+          ny = down && tip ? Math.round(tip[1] / DOT) : v - 2 - (Math.sin(T * 4) > 0 ? 1 : 0);
+        if (this.needle) focusBox(this.needle[0] - 9, this.needle[1] - 9, 18, 18);
         if (!down && pts[Math.min(NP, idx + 14)][0] > p[0])
           snap((s) => {
             x.translate(Math.round((u - 1) * s * DOT), 0);

@@ -1008,6 +1008,7 @@
         b.addEventListener("click", () => {
           G.level = i;
           levelBtns();
+          $("lv").children[i].focus({ preventScroll: true });
         });
         return b;
       }),
@@ -1124,6 +1125,7 @@
     }
     $("over").hidden = true;
     $("stage").inert = $("pad").inert = false;
+    cv.focus({ preventScroll: true });
     BGM.start(G);
   }
   function pause() {
@@ -1405,6 +1407,7 @@
       if (mode === "over" && ev === "pointerdown") endSkip();
       if (G?.swipe) return; // 빈 여백까지 포함한 게임 화면에서 한 번만 처리한다.
       if (mode !== "play") return;
+      if (ev === "pointerdown") cv.focus({ preventScroll: true });
       if (armed) {
         if (ev === "pointerdown") armed = false;
         return;
@@ -1423,7 +1426,33 @@
         if (fn === "up") key[0] = key[1] = false;
       } else if (G.pad && G.pad.length === 1 && fn === "down") hit(0);
     });
+  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const confirmKey = (k) => k === " " || k === "Enter";
+
+  function focusBox(a, b, w, h) {
+    x.save();
+    for (const [width, color] of [[6, INK], [3, "#fff"]]) {
+      x.lineWidth = width;
+      x.strokeStyle = color;
+      x.strokeRect(a, b, w, h);
+    }
+    x.restore();
+  }
+
+  // 같은 행이나 열에서 빈 칸을 건너뛰고 가장 가까운 대상을 선택한다.
+  function gridTarget(items, current, direction) {
+    const [dx, dy] = direction;
+    const here = items.find((item) => item.id === current);
+    if (!here) return items[0]?.id;
+    const distance = (item) => (item.col - here.col) * dx + (item.row - here.row) * dy;
+    const next = items.filter((item) =>
+      (dx ? item.row === here.row : item.col === here.col) && distance(item) > 0
+    ).sort((a, b) => distance(a) - distance(b))[0];
+    return next?.id ?? current;
+  }
+
   addEventListener("keydown", (e) => {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
     if (!$("coach").hidden) return coachKey(e);
     if (!$("tut").hidden) {
       if ([" ", "Enter", "ArrowRight"].includes(e.key)) {
@@ -1441,6 +1470,17 @@
       return mode === "play" ? pause() : mode === "pause" ? play() : null;
     }
     if (mode === "play") {
+      if (e.target !== cv && e.target.tagName !== "BODY") return;
+      if (e.target !== cv && e.key !== "Tab") cv.focus({ preventScroll: true });
+      if (G.keyInput && (directions[e.key] || confirmKey(e.key))) {
+        e.preventDefault();
+        if (armed) {
+          armed = false;
+          return;
+        }
+        if (!e.repeat || directions[e.key]) G.keyInput(directions[e.key]);
+        return;
+      }
       const M = G._K || {};
       if (e.key in M) {
         e.preventDefault();
@@ -1465,6 +1505,7 @@
     }
   });
   addEventListener("blur", release);
+  cv.addEventListener("blur", release);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
   });
@@ -1692,6 +1733,7 @@
     }
     if (l === "one" || l === "dpad act") R.push(["Space", P.find((p) => !ARROWS.includes(gl(p.t))).t]);
     if (l === "pick") P.forEach((p, i) => R.push([(/^[OX]$/.test(p.t) ? p.t + " / " : "") + (i + 1), p.t]));
+    if (g.keyboard) R.push(...g.keyboard);
     if (l === "none") {
       const f = descOf(g).f;
       R.push(["마우스", f === "drag" ? "누른 채 긋기" : f === "hold" ? "꾹 눌렀다 떼기" : "클릭"]);
@@ -1751,6 +1793,13 @@
           b.setAttribute("aria-label", tr(p.a || p.t));
           b.replaceChildren($(p.art).content.cloneNode(true));
         }
+        b.addEventListener("click", (e) => {
+          if (e.detail === 0) {
+            hit(i);
+            key[i] = false;
+            b.classList.remove("on");
+          }
+        });
         b.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -1767,9 +1816,11 @@
         return b;
       }),
     );
-    // 키보드 안내판은 이 프레임보다 넓은 바깥 화면에 그린다.
+    // 좁은 화면에서도 게임 화면에 초점을 두면 조작 안내를 읽을 수 있다.
+    const keys = keyRows(g).map((row) => row.map(tr));
+    cv.setAttribute("aria-label", [nameOf(g), ...keys.map((row) => row.join(" "))].join(". "));
     parent.postMessage(
-      { type: "arcade:controls", code: options.code, title: nameOf(g), text: tr(descOf(g).pc), keys: keyRows(g).map((row) => row.map(tr)) },
+      { type: "arcade:controls", code: options.code, title: nameOf(g), text: tr(descOf(g).pc), keys },
       options.parentOrigin,
     );
   }
@@ -1828,15 +1879,6 @@
     d.style.backgroundPositionX = -p * 90 + "px";
     return d;
   };
-  /* 선택 테두리는 Tab 키로 옮겨 다닐 때만 */
-  addEventListener(
-    "keydown",
-    (e) => {
-      if (e.key === "Tab") document.body.classList.add("kb");
-    },
-    true,
-  );
-  addEventListener("pointerdown", () => document.body.classList.remove("kb"), true);
   function panel(o) {
     $("over").className = o.layout || "card";
     $("pause-title").hidden = o.layout !== "paused";
@@ -2120,7 +2162,7 @@
     $("cnext").hidden = coTry();
     $("cnext").textContent = tr(last ? (coReview ? "계속하기" : G.levels ? "난이도 고르기" : "시작하기") : "다음");
     $("cskip").hidden = last;
-    if (!coTry()) setTimeout(() => $("cnext").focus({ preventScroll: true }), 0);
+    (coTry() ? $("coach") : $("cnext")).focus({ preventScroll: true });
     coachPlace();
   }
   /* 밝힐 자리를 화면 좌표로. 포포나 바늘이 움직이면 따라간다 */
@@ -2187,7 +2229,7 @@
     } else coachDone();
   }
   function coachDone() {
-    cancelSwipe();
+    release();
     $("coach").hidden = true;
     if (coReview) {
       mode = "pause";
@@ -2210,6 +2252,7 @@
     if (coWait > 0 || r == null) return;
     if (r === false) return coachShow(coStep().miss);
     if (r === "more") return;
+    G.resetInput?.();
     $("csub").hidden = false;
     $("csub").textContent = tr("좋아요!");
     $("cbub").classList.remove("miss");
@@ -2232,11 +2275,18 @@
       e.preventDefault();
       return coachDone();
     }
-    if (e.key === "Tab" || e.repeat) return;
+    if (e.key === "Tab" || (e.repeat && !(coTry() && G.keyInput && directions[e.key]))) return;
     const M = G._K || {},
       onSkip = e.target === $("cskip");
     if (coTry()) {
-      if (!(e.key in M) || onSkip) return;
+      if (onSkip || coWait > 0) return;
+      if (G.keyInput && (confirmKey(e.key) || directions[e.key])) {
+        e.preventDefault();
+        if (coStep().drag) G.keyInput(directions[e.key], coStep().drag);
+        else if (confirmKey(e.key)) coachAct(coachHoles().find((h) => h.k != null)?.k);
+        return;
+      }
+      if (!(e.key in M)) return;
       e.preventDefault();
       const k = M[e.key];
       coachAct((coStep().gestures?.includes(k) ?? coachHoles().some((h) => h.k === k)) ? k : null);

@@ -126,9 +126,10 @@ Object.assign(IM, {
     }
   };
   /* 카드 수에 따라 3x4 → 4x5(20장) → 5x6(30장) */
+  const columns = (n) => n > 20 ? 5 : n > 12 ? 4 : 3;
   const box = (i, n) => {
     const V = Math.floor(VH / DOT),
-      c = n > 20 ? 5 : n > 12 ? 4 : 3,
+      c = columns(n),
       r = n > 20 ? 6 : n > 12 ? 5 : 4,
       g = c > 3 ? 4 : 6,
       w = c > 3 ? Math.floor((199 - (c - 1) * g) / c) : 60,
@@ -157,7 +158,7 @@ Object.assign(IM, {
     instructions: {
       g: "같은 시장 음식 카드 두 장을 찾아요",
       m: "카드를 콕 눌러 뒤집어요",
-      pc: "카드를 클릭해서 뒤집어요",
+      pc: "방향키로 고르고 Enter로 뒤집어요",
       w: "처음에 보여줄 때 잘 외워요. 틀리면 하트가 줄어요",
       f: "tap",
     },
@@ -171,6 +172,7 @@ Object.assign(IM, {
     noFast: true,
     how: "맞히면 시장 음식 이름을 알려줘요",
     pad: [],
+    keyboard: [["← ↑ ↓ →", "선택"], ["Enter", "뒤집기"]],
     coach: {
       steps: [
         {
@@ -181,6 +183,7 @@ Object.assign(IM, {
         {
           t: "같은 그림 두 장을 눌러요",
           s: "밝은 카드를 차례로 눌러 봐요",
+          pc: "Enter로 밝은 카드를 차례로 뒤집어요",
           enter() {
             peek = 0;
             cards.forEach((c) => (c.up = false));
@@ -223,6 +226,7 @@ Object.assign(IM, {
       cards = shuffle(w.flatMap((p, i) => [0, 1].map(() => ({ i, t: p[0], en: p[1], r: p[2] })))).map(
         (c) => ({ ...c, f: 0, up: true, ok: false }),
       );
+      this.selected = null;
       sel = [];
       wait = 0;
       peek =
@@ -233,7 +237,22 @@ Object.assign(IM, {
             : Math.max(5, [6, 7, 8.5][Math.min(2, boards)] - Math.max(0, boards - 2) * 0.5);
       this.pk0 = peek;
     },
+    keyInput(direction) {
+      const n = cards.length;
+      const cols = columns(n);
+      // 짝이 맞은 칸도 통과할 수 있어야 떨어진 두 카드 사이를 오갈 수 있다.
+      const items = cards.map((_, id) => {
+        const pos = slot(id, n);
+        return { id, col: pos % cols, row: Math.floor(pos / cols) };
+      });
+      if (direction || this.selected == null) {
+        this.selected = gridTarget(items, this.selected, direction ?? directions.ArrowRight);
+        return;
+      }
+      this.flipCard(this.selected);
+    },
     down(a, b) {
+      this.selected = null;
       if (peek > 0 || wait > 0) return;
       a /= DOT;
       b /= DOT;
@@ -242,7 +261,11 @@ Object.assign(IM, {
           const [u, v, w, h] = box(slot(j, n), n);
           return a > u && a < u + w && b > v && b < v + h;
         });
-      if (i < 0 || cards[i].ok || sel.includes(i)) return;
+      if (i >= 0) this.flipCard(i);
+    },
+    flipCard(i) {
+      const n = cards.length;
+      if (peek > 0 || wait > 0 || cards[i].ok || sel.includes(i)) return;
       cards[i].up = true;
       sel.push(i);
       feat();
@@ -308,6 +331,10 @@ Object.assign(IM, {
       const n = cards.length,
         no = wait > 0 && sel.length === 2;
       cards.forEach((c, i) => card(c, ...box(slot(i, n), n), n, no && sel.includes(i)));
+      if (this.selected != null && document.activeElement === cv) {
+        const [a, b, w, h] = box(slot(this.selected, n), n);
+        focusBox(a * DOT, b * DOT, w * DOT, h * DOT);
+      }
     },
     top() {
       if (cards.length < 13) sitPopo(50, VH - 44);

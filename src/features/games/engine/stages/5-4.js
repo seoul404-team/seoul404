@@ -265,7 +265,7 @@ Object.assign(IM, {
     instructions: {
       g: "청계천 과녁에 동전을 던져 소원을 빌어요",
       m: "과녁 쪽을 꾹 누르고, 노란 점이 과녁에 오면 손을 떼요",
-      pc: "과녁 쪽을 꾹 클릭하고, 노란 점이 오면 떼요",
+      pc: "방향키로 조준하고 Enter로 던져요",
       w: "빗나가면 하트가 줄어요. 처음 두 번은 연습!",
       f: "hold",
     },
@@ -276,12 +276,13 @@ Object.assign(IM, {
     unit: "점",
     hint: "작은 과녁일수록 점수가 커요!",
     pad: [],
+    keyboard: [["← ↑ ↓ →", "조준"], ["Enter", "던지기"]],
     coach: {
       steps: [
         {
           t: "꾹 누르고, 노란 점이 과녁에 오면 떼요",
           s: "과녁 쪽을 누른 채 기다렸다가 손을 떼 봐요",
-          pc: "과녁 쪽을 누른 채 기다렸다가 떼 봐요",
+          pc: "방향키로 과녁에 맞추고 Enter를 눌러요",
           miss: "아까워요! 노란 점이 과녁에 왔을 때 떼 봐요",
           holes: () => [
             { x: 8, y: wy() + 4, w: W - 16, h: wb() - wy() - 8, k: 0, at: [tg[0].x - 8, tg[0].y - wy()] },
@@ -328,6 +329,7 @@ Object.assign(IM, {
       const k = Math.max(0.5, 1 - Math.max(0, cn - 8) * 0.025),
         v = Math.min(80, 12 + (cn - 6) * 4);
       ph = "aim";
+      this.aimY = null;
       tt = 0;
       co = null;
       const used = [];
@@ -351,6 +353,25 @@ Object.assign(IM, {
       const p = (tt * v) % 2;
       return p < 1 ? p : 2 - p;
     },
+    keyInput(direction, drag = this) {
+      if (ph === "aim") {
+        drag.down(W / 2, wb());
+        if (ph !== "pow") return;
+        this.aimY = (wy() + wb()) / 2;
+      }
+      if (ph !== "pow" || this.aimY == null) return;
+      if (!direction) {
+        drag.up();
+        return;
+      }
+      const [dx, dy] = direction;
+      drag.move(ax + dx * 6);
+      this.aimY = clamp(this.aimY + dy * 6, wy(), wb());
+    },
+    resetInput() {
+      if (this.aimY != null && ph === "pow") ph = "aim";
+      this.aimY = null;
+    },
     down(a, b) {
       if (ph !== "aim" || b < TOP + 40 || life <= 0) return;
       ax = clamp(a, 30, W - 30);
@@ -363,7 +384,8 @@ Object.assign(IM, {
     },
     up() {
       if (ph !== "pow") return;
-      pw = this.sw(0.76);
+      pw = this.aimY == null ? this.sw(0.76) : (wb() - this.aimY) / (wb() - wy());
+      this.aimY = null;
       ph = "fly";
       tt = 0;
       cn++;
@@ -674,7 +696,7 @@ Object.assign(IM, {
       for (const p of wd) px_(p.x, p.y, p.z, p.z, p.c);
       /* 힘 게이지 */
       const pw_ = ph === "pow",
-        yb = pw_ ? DY_(wb() - (wb() - wy()) * this.sw(0.76)) : 0;
+        yb = pw_ ? DY_(this.aimY ?? (wb() - (wb() - wy()) * this.sw(0.76))) : 0;
       if (pw_) {
         const t0 = Math.round(DY_(wy())),
           t1 = Math.round(DY_(wb())),
@@ -719,7 +741,8 @@ Object.assign(IM, {
       x.drawImage(L, 0, SY(), W, 466 * SK);
       for (const [v, a, b] of lab) txt(v, a, b, 15, "#fff", { st: INK });
       cocoAt(W / 2, VH - 12, CAT2, 1, 1, 0, ph === "fly" ? 2 : fev > 0 ? 6 : -1, 1);
-      if (ph === "aim" && cn < 2 && !holding) txt("과녁 쪽을 꾹 눌러요", W / 2, VH - 94, 20, "#fff", { st: INK });
+      if (ph === "aim" && cn < 2 && !holding)
+        txt(isPC() ? this.instructions.pc : "과녁 쪽을 꾹 눌러요", W / 2, VH - 94, 20, "#fff", { st: INK, max: W - 32 });
       if (fev > 0 && (fev > 1 || Math.sin(T * 18) > 0))
         txt(fev > 1 ? "소원 피버 " + fev : "마지막 피버!", W / 2, wy() - 8, 20, "#8bf0e0", { st: INK });
       else if (cb > 0) txt(cb + "연속", W / 2, wy() - 8, 18, "#fff", { st: INK });

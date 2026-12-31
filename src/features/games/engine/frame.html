@@ -1058,8 +1058,17 @@
       .half {
         letter-spacing: -0.025em;
       }
-      body:not(.kb) :focus-visible {
-        outline: none !important;
+      #coach:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: -5px;
+        box-shadow: inset 0 0 0 7px #14152f;
+      }
+      #stage:has(#c:focus-visible)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 0 2px #14152f, inset 0 0 0 5px #fff, inset 0 0 0 7px #14152f;
+        pointer-events: none;
       }
       /* 까망은 그림에 흰 테두리가 이미 있음 */
       .wline #tpopo,
@@ -1303,7 +1312,7 @@
       <div id="scr">
         <div id="game" hidden>
           <div id="stage">
-            <canvas id="c" aria-label="게임 화면"></canvas>
+            <canvas id="c" tabindex="0" aria-label="게임 화면"></canvas>
             <button id="pz" aria-label="일시정지"><i></i></button>
           </div>
           <div id="pad"></div>
@@ -1331,7 +1340,7 @@
               <button id="tnext">다음</button>
             </div>
           </div>
-          <div id="coach" role="dialog" aria-modal="true" aria-labelledby="ctitle" aria-describedby="csub" hidden>
+          <div id="coach" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ctitle" aria-describedby="csub" hidden>
             <svg aria-hidden="true">
               <mask id="cmask"><rect width="100%" height="100%" fill="#fff" /><g id="choles"></g></mask>
               <rect id="cshade" width="100%" height="100%" mask="url(#cmask)" />
