@@ -1,7 +1,7 @@
 import type { Article } from "./guideSources";
 
 export const diningGuides: Article[] = [
-  { id: "waiting", images: [2, 4], sources: ["book","waitlist"],
+  { id: "waiting", images: [1, 2, 3, 4], sources: ["book","waitlist"],
     title: ["현장 웨이팅 등록하기","Join a waitlist","順番待ちをする","现场排队取号"],
     steps: [
       ["입구에서 바로 줄을 서는지 먼저 번호를 받는지 살펴요.","Check whether to queue or take a number first.","入口で並ぶ方式か番号を取る方式か確認します。","在门口看是直接排队还是先取号。"],
@@ -11,7 +11,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["캐치테이블 글로벌의 원격 줄서기는 지원 매장에서만 이용해요.","Remote waitlisting in CATCHTABLE Global depends on the restaurant.","CATCHTABLE Globalの遠隔受付は対応店のみです。","仅部分餐厅支持 CATCHTABLE Global 远程排队。"],
   },
-  { id: "book", images: [2], sources: ["book"],
+  { id: "book", images: [1, 2, 3, 4], sources: ["book"],
     title: ["한국 번호 없이 식당 예약하기","Book without a Korean number","韓国の番号なしで予約する","不用韩国手机号订餐厅"],
     steps: [
       ["캐치테이블 글로벌에서 식당 이름과 지점을 대조해요.","Find the exact branch in CATCHTABLE Global.","CATCHTABLE Globalで店名と支店名を照合します。","在 CATCHTABLE Global 核对餐厅和分店。"],
@@ -21,7 +21,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["대기 등록은 시간 예약과 달라요. 확정 시각이 있는지 봐요.","A waitlist spot is not a timed booking. Look for a confirmed time.","順番待ちと時間予約は別です。確定時刻を確認しましょう。","排队不等于预约，注意有没有确认的时间。"],
   },
-  { id: "table", images: [1, 3], sources: ["food"],
+  { id: "table", images: [1, 2, 3], sources: ["food"],
     title: ["수저와 호출벨 찾기","Find cutlery and call staff","箸と呼び出しベルを探す","找餐具和呼叫铃"],
     steps: [
       ["테이블 위에 수저가 없으면 옆면의 얕은 서랍을 찾아요.","No cutlery on top? Look for a shallow side drawer.","卓上に箸がなければテーブル側面の浅い引き出しを探します。","桌上没餐具时，看看桌子侧面的小抽屉。"],
@@ -30,7 +30,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["버튼이 없으면 직원과 눈을 맞추고 가볍게 손을 들어요.","No bell? Make eye contact and raise a hand.","ベルがなければ目が合ったときに軽く手を上げます。","没有铃时，和店员对视后轻轻举手。"],
   },
-  { id: "self", images: [2, 3], sources: ["food"],
+  { id: "self", images: [1, 2, 3], sources: ["food"],
     title: ["물과 반찬 셀프바 이용하기","Use the self-service bar","セルフコーナーを使う","使用自助区"],
     steps: [
       ["물이나 반찬 옆에 셀프 표시가 있는지 봐요.","Look for a self-service sign by the water or side dishes.","水やおかずの近くにセルフの表示があるか見ます。","看饮水处或小菜旁是否标注自助。"],
@@ -39,7 +39,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["메뉴판에 가격이 적힌 추가 메뉴는 기본 반찬과 달라요.","Priced extras on the menu are separate from basic sides.","メニューに値段のある追加料理は基本のおかずとは別です。","菜单上标价的加点菜品和配菜不同。"],
   },
-  { id: "veg", images: [2], sources: ["veg"],
+  { id: "veg", images: [1, 2, 3], sources: ["veg"],
     title: ["채식 메뉴 고르기","Check a vegetarian order","ベジタリアン料理を選ぶ","选择素食"],
     steps: [
       ["먹지 않는 재료를 주문 전에 목록으로 보여줘요.","Show a list of ingredients you avoid before ordering.","注文前に避けたい食材の一覧を見せます。","点餐前出示不吃的食材清单。"],
@@ -48,7 +48,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["이미 끓인 육수는 바꾸기 어려워요. 불확실하면 다른 메뉴를 골라요.","Premade broth can be hard to change. If unsure, pick another dish.","仕込み済みのだしは変更が難しいので、不明なら別の料理を選びます。","预制汤底很难更换，不确定时换道菜。"],
   },
-  { id: "bibim", images: [2], sources: ["culture"],
+  { id: "bibim", images: [1, 2, 3], sources: ["culture"],
     title: ["비빔밥 맵기 조절하기","Adjust the heat in bibimbap","ビビンバの辛さを調整する","调整拌饭辣度"],
     steps: [
       ["주문할 때 고추장을 따로 받을 수 있는지 물어봐요.","Ask for the chili paste on the side when ordering.","注文時にコチュジャンを別添えにできるか聞きます。","点餐时问能否把辣酱分开放。"],
@@ -57,7 +57,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["빨간 양념이 이미 섞여 나오는 메뉴라면 주문 전에 맵기를 확인해요.","If the dish comes premixed, check the heat before ordering.","たれが混ざって出る料理なら注文前に辛さを確認します。","如果酱料已拌好，点单前先问辣度。"],
   },
-  { id: "ssam", images: [2], sources: ["culture"],
+  { id: "ssam", images: [1, 2, 3], sources: ["culture"],
     title: ["고깃집에서 쌈 싸 먹기","Make a Korean BBQ wrap","焼肉を葉で包んで食べる","用菜叶包烤肉"],
     steps: [
       ["상추나 깻잎 한 장을 손바닥에 펼쳐요.","Lay a lettuce or perilla leaf on your palm.","手のひらにサンチュかエゴマの葉を広げます。","在掌心摊开一片生菜或苏子叶。"],
@@ -66,7 +66,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["처음에는 한입 크기로 작게 싸면 양념이 덜 흘러요.","Start with a bite-sized wrap to keep the sauce inside.","最初は一口大に包むとたれがこぼれにくいです。","第一次包小一点，酱汁不容易漏。"],
   },
-  { id: "banchan", images: [1], sources: ["culture"],
+  { id: "banchan", images: [1, 2, 3], sources: ["culture"],
     title: ["백반 한 상 나눠 먹기","Share a baekban meal","韓国定食を取り分ける","分享韩式家常套餐"],
     steps: [
       ["내 앞의 밥과 국, 가운데 놓인 공용 반찬을 구분해요.","Identify your rice and soup and the shared dishes in the middle.","手前のご飯と汁物、中央の共有のおかずを見分けます。","分清面前的米饭和汤，以及中间共享的小菜。"],
@@ -75,7 +75,7 @@ export const diningGuides: Article[] = [
     ],
     tip: ["작은 접시들이 따로 나와도 한 상의 일부예요. 밥과 번갈아 먹어봐요.","Small sides are part of the meal. Alternate them with bites of rice.","小皿も定食の一部。ご飯と交互に楽しんでください。","小菜也是套餐的一部分，可以搭配米饭吃。"],
   },
-  { id: "bill", images: [2], sources: ["food"],
+  { id: "bill", images: [1, 2, 3], sources: ["food"],
     title: ["식당에서 계산하고 나오기","Pay after a meal","食後の会計をする","餐后结账"],
     steps: [
       ["선결제한 주문인지 테이블에 계산서가 놓였는지 봐요.","Check whether you prepaid or have a table bill.","先払い済みか、テーブルに伝票があるか確認します。","确认是否已预付，桌上有没有账单。"],

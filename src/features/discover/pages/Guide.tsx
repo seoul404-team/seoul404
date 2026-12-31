@@ -10,12 +10,16 @@ import { Missing } from "../../../shared/ui/Missing";
 import { useGameStore } from "../../progress";
 import { EmergencyButton } from "../../my";
 import { guides } from "../data/guides";
+import { rememberGuide } from "../data/recentGuides";
+import { guideScenes } from "../data/guideScenes";
+import { useSceneInView } from "../hooks/useSceneInView";
+import { GuideScene } from "../ui/GuideScene";
 import { GuideList } from "./GuideList";
 import styles from "./Guide.module.scss";
 
 // Match the Korean wording on signs even when the device is set to another language.
 const signLabels: Record<string, Record<number, string>> = {
-  bus: { 1: "가로변 · 중앙", 2: "정류소 번호 12-345 · 버스 701", 3: "3분 · 곧 도착" },
+  bus: { 1: "가로변 · 중앙", 2: "정류소 번호 22-137 · 버스 405", 3: "1분 · 곧 도착" },
   topup: { 2: "교통카드 충전" }, metro: { 2: "1회용 교통카드", 5: "보증금 환급" },
   restroom: { 1: "화장실" }, pharmacy: { 1: "약국" }, lost: { 2: "경찰민원24 · 습득물" },
   change: { 2: "갈아타는 곳" }, arex: { 2: "일반열차", 3: "직통열차" },
@@ -35,6 +39,9 @@ export function Guide() {
   const { tr, lang, back: backLabel } = guideCopy(progress.language);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => { dialog.current?.focus({ preventScroll: true }); }, [guideId]);
+  useEffect(() => { if (data) rememberGuide(data.id); }, [data]);
+  const steps = useRef<HTMLDivElement>(null);
+  const inView = useSceneInView(steps, data?.id);
   if (!data) return <Missing />;
   const action = guideActions[data.id];
   const moveIn = !!state?.guideList && (data.id === "metro" || data.id === "kiosk");
@@ -56,10 +63,10 @@ export function Guide() {
           <div><h1 id="guide-title">{tr(data.title)}</h1><p>{tr(data.type)}</p></div>
           <button type="button" aria-label={backLabel} onClick={back}><LineIcon name="close" /></button>
         </header>
-        <div key={data.id} className={styles.steps} data-restore-scroll="guide-steps">
+        <div key={data.id} ref={steps} className={styles.steps} data-restore-scroll="guide-steps">
           {data.steps.map(([title, caption], i) => (
             <section className={styles.step} key={caption}>
-              {data.images.includes(i + 1) && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
+              {guideScenes[data.id] ? <GuideScene id={data.id} step={i + 1} moving={i === inView} /> : data.images.includes(i + 1) && <img src={`/v8/confirmed/guide-${data.id}-${i + 1}.webp`} width="342" height="208" loading={i > 1 ? "lazy" : "eager"} alt="" />}
               <div>
                 <b>{i + 1}</b>
                 <div>

@@ -1,7 +1,7 @@
 import type { Article } from "./guideSources";
 
 export const shoppingGuides: Article[] = [
-  { id: "store", images: [1], sources: ["store"],
+  { id: "store", images: [1, 2, 3], sources: ["store"],
     title: ["편의점 1+1 행사 이용하기","Get a convenience store deal","コンビニの特典を使う","享受便利店买赠优惠"],
     steps: [
       ["가격표의 행사 기간과 대상 상품명을 봐요.","Check the dates and product on the offer tag.","値札の期間と対象商品名を見ます。","核对价签上的活动日期和商品名。"],
@@ -10,7 +10,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["결제 전에 할인된 합계를 봐요. 같은 브랜드라도 용량이 다르면 제외될 수 있어요.","Check the discounted total. A different size may not qualify.","支払い前に合計を確認。同じブランドでも容量違いは対象外の場合があります。","付款前确认优惠后总额，同品牌不同规格可能不参加活动。"],
   },
-  { id: "atm", images: [1], sources: ["money"],
+  { id: "atm", images: [1, 2, 3], sources: ["money"],
     title: ["해외 카드로 원화 인출하기","Get won from an ATM","海外カードでウォンを引き出す","用境外卡取韩元"],
     steps: [
       ["Global 표시와 내 카드 결제망 로고를 찾아요.","Look for Global and your card network logo.","Global表示とカードの国際ブランドを確認します。","找 Global 标识和银行卡组织标志。"],
@@ -19,7 +19,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["카드와 현금을 둘 다 챙겨요. 발급사 수수료는 별도로 붙을 수 있어요.","Take both card and cash. Your bank may charge extra.","カードと現金を忘れずに。発行会社の手数料が別途かかる場合があります。","取回卡和现金，发卡行可能另收费。"],
   },
-  { id: "exchange", images: [1], sources: ["money"],
+  { id: "exchange", images: [1, 2, 3], sources: ["money"],
     title: ["환전소에서 원화 바꾸기","Exchange cash for won","現金をウォンに両替する","兑换韩元现金"],
     steps: [
       ["은행이나 공인 환전소에서 보유 통화를 받는지 봐요.","Check if a bank or authorized booth accepts your currency.","銀行や公認両替所で手持ちの通貨を扱うか確認します。","确认银行或正规兑换点是否接受所持币种。"],
@@ -28,7 +28,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["은행이 닫힌 뒤엔 영업 중인 공인 환전소를 찾아봐요.","After banking hours, look for an open authorized booth.","銀行の営業時間外は営業中の公認両替所を探しましょう。","银行下班后可找仍营业的正规兑换点。"],
   },
-  { id: "card", images: [2], sources: ["shopping","money"],
+  { id: "card", images: [1, 2, 3], sources: ["shopping","money"],
     title: ["해외 카드 결제가 안 될 때","Handle a declined card","海外カードが使えないとき","境外卡付款失败"],
     steps: [
       ["매장에 내 카드 브랜드의 결제 표시가 있는지 봐요.","Check whether the shop accepts your card network.","店がカードのブランドに対応するか見ます。","查看店铺是否支持该卡组织。"],
@@ -37,7 +37,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["승인 알림과 매장 기록이 다르면 영수증을 보관하고 발급사에 문의해요.","If alerts and store records differ, keep the slip and contact your issuer.","通知と店の記録が違えば控えを保管し、カード会社に相談します。","提醒和商户记录不符时保留凭条，联系发卡行。"],
   },
-  { id: "refund", images: [2], sources: ["complaint"],
+  { id: "refund", images: [1, 2, 3], sources: ["complaint"],
     title: ["교환·환불 요청하기","Request an exchange or refund","交換・返金を依頼する","申请退换货"],
     steps: [
       ["영수증의 구입 지점과 매장 교환 기한을 확인해요.","Check the branch on the receipt and its return window.","レシートの購入店と返品期限を確認します。","确认小票上的分店和退换期限。"],
@@ -46,7 +46,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["단순 변심은 매장 규정을 확인해요. 분쟁이 남으면 관광불편신고에 상담해요.","Check store terms for a change of mind. For disputes use the tourism complaint service.","自己都合は店の規定を確認。解決しない場合は観光苦情窓口に相談します。","非质量问题先看店规，纠纷未解决可向旅游投诉中心咨询。"],
   },
-  { id: "tax", images: [1, 3], sources: ["tax"],
+  { id: "tax", images: [1, 2, 3], sources: ["tax"],
     title: ["매장에서 즉시 세금 환급받기","Get an instant tax refund","店頭で即時還付を受ける","在门店即时退税"],
     steps: [
       ["계산 전에 즉시 환급 참여 매장인지 확인해요.","Before paying, check whether instant refunds are offered.","会計前に即時還付の対象店か確認します。","结账前确认是否支持即时退税。"],
@@ -55,7 +55,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["전액을 냈다면 일반 영수증 외에 환급용 전표를 요청해요.","If you paid full price, ask for a tax refund slip as well as the receipt.","全額払ったら通常のレシートとは別に還付用伝票を依頼します。","若付了全款，除普通小票外还要索取退税单。"],
   },
-  { id: "airport-tax", images: [2, 3], sources: ["customs","tax"],
+  { id: "airport-tax", images: [1, 2, 3, 4], sources: ["customs","tax"],
     title: ["인천공항에서 세금 환급받기","Tax refund at Incheon Airport","仁川空港で還付を受ける","仁川机场退税"],
     steps: [
       ["여권과 환급 전표, 미사용 구매 물품을 꺼내기 쉽게 챙겨요.","Keep your passport, refund slips and unused goods accessible.","パスポート、還付伝票、未使用品を出しやすくします。","把护照、退税单和未使用商品放在方便取出的位置。"],
@@ -65,7 +65,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["검사 전에 짐부터 부치면 물품을 보여주기 어려워요.","Once a bag is checked, you may be unable to show the goods.","先に預けると対象品を提示できなくなります。","先托运可能导致无法出示商品。"],
   },
-  { id: "duty", images: [3], sources: ["duty"],
+  { id: "duty", images: [1, 2, 3], sources: ["duty"],
     title: ["시내 면세점 물건 수령하기","Collect downtown duty-free orders","市内免税店の商品を受け取る","提取市内免税店商品"],
     steps: [
       ["구입할 때 여권과 출국 항공편 정보를 준비해요.","Have your passport and departure flight details ready.","購入時にパスポートと出国便情報を用意します。","购物时备好护照和离境航班信息。"],
@@ -74,7 +74,7 @@ export const shoppingGuides: Article[] = [
     ],
     tip: ["면세품 인도장과 세금 환급 창구는 다른 곳이에요.","Duty-free pickup and tax refund counters serve different purposes.","免税品の引渡場と税金の還付窓口は別です。","免税品提货处和退税柜台不同。"],
   },
-  { id: "complaint", images: [1], sources: ["complaint"],
+  { id: "complaint", images: [1, 2, 3], sources: ["complaint"],
     title: ["바가지요금 신고하기","Report overcharging","不当請求を相談する","投诉乱收费"],
     steps: [
       ["표시 가격과 실제 결제 금액을 나란히 기록해요.","Record the displayed and charged prices side by side.","表示価格と請求額を並べて記録します。","记下标价和实际付款金额。"],

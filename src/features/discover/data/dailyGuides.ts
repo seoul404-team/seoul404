@@ -10,7 +10,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["서울 지하철역에는 공중화장실이 있어요. 표지판의 층수도 확인하세요.","Seoul subway stations have public restrooms. Check the floor on the sign.","ソウルの地下鉄駅には公衆トイレがあります。階数も確認しましょう。","首尔地铁站设有公共卫生间，留意标牌上的楼层。"],
   },
-  { id: "locker", images: [1, 3], sources: ["locker","rail"],
+  { id: "locker", images: [1, 2, 3, 4], sources: ["locker","rail"],
     title: ["지하철 물품보관함 쓰기","Use a station locker","駅のロッカーを使う","使用地铁储物柜"],
     steps: [
       ["역 안내도에서 보관함을 찾고 짐이 들어갈 크기를 골라요.","Locate lockers on the station map and choose a size.","駅の地図でロッカーを探し、大きさを選びます。","看站内地图找到储物柜，按行李大小选柜。"],
@@ -20,7 +20,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["역 이름만 기억하면 헷갈려요. 보관함 번호와 가까운 출구를 함께 기록해요.","Save the locker number and nearest exit, not just the station.","駅名に加えてロッカー番号と最寄り出口も控えましょう。","除站名外，还要记下柜号和最近的出口。"],
   },
-  { id: "luggage", images: [1], sources: ["locker"],
+  { id: "luggage", images: [1, 2, 3], sources: ["locker"],
     title: ["큰 캐리어 맡기기","Store a large suitcase","大型の荷物を預ける","寄存大件行李"],
     steps: [
       ["보관함에 안 들어가면 T-Luggage 운영 역을 찾아요.","For oversized bags, look for a station with T-Luggage.","ロッカーに入らなければT-Luggageのある駅を探します。","放不进储物柜时，查找有 T-Luggage 的车站。"],
@@ -29,7 +29,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["접수증을 보관해요. 보관과 배송은 접수 마감이 다를 수 있어요.","Keep the claim slip. Storage and delivery cutoffs can differ.","控えを保管しましょう。保管と配送は受付終了時間が異なる場合があります。","收好凭证，寄存和配送的截止时间可能不同。"],
   },
-  { id: "sim", images: [1], sources: ["comm"],
+  { id: "sim", images: [1, 2, 3], sources: ["comm"],
     title: ["유심·eSIM 개통하기","Set up a SIM or eSIM","SIM・eSIMを設定する","开通 SIM 或 eSIM"],
     steps: [
       ["휴대폰이 eSIM을 지원하는지 구입 전에 확인해요.","Check eSIM compatibility before buying.","購入前に端末のeSIM対応を確認します。","购买前确认手机是否支持 eSIM。"],
@@ -38,7 +38,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["와이파이를 잠시 끄고 지도가 열리는지 테스트해요.","Turn off Wi-Fi briefly and load a map to test.","Wi-Fiを一度切り、地図が開くか試しましょう。","暂时关闭无线网络，试试能否打开地图。"],
   },
-  { id: "wifi", images: [1], sources: ["comm","wifi"],
+  { id: "wifi", images: [1, 2, 3], sources: ["comm","wifi"],
     title: ["무료 와이파이 연결하기","Connect to public Wi-Fi","無料Wi-Fiにつなぐ","连接免费无线网络"],
     steps: [
       ["역이나 안내소에서 공식 와이파이 안내판을 찾아요.","Find the official Wi-Fi sign at the station or information desk.","駅や案内所で公式Wi-Fiの掲示を探します。","在车站或问讯处找官方无线网络标牌。"],
@@ -47,7 +47,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["이동 중에는 연결이 끊길 수 있어요. 경로를 미리 저장해요.","Coverage can drop on the move. Save your route first.","移動中に切れることがあります。経路を先に保存しましょう。","移动中可能断网，先保存路线。"],
   },
-  { id: "power", images: [3], sources: ["comm"],
+  { id: "power", images: [1, 2, 3], sources: ["comm"],
     title: ["충전기와 콘센트 확인하기","Check your charger","充電器とコンセントを確認する","检查充电器和插座"],
     steps: [
       ["충전기 뒷면의 입력 전압 표시를 찾아요.","Find the input rating on your charger.","充電器の入力電圧表示を探します。","查看充电器背面的输入电压。"],
@@ -56,7 +56,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["플러그 어댑터는 전압을 바꾸지 않아요. 호환 여부가 불분명하면 연결하지 마세요.","Plug adapters do not change voltage. If unsure, do not plug in.","変換プラグは変圧しません。対応不明なら接続しないでください。","转换插头不能变压，不确定是否兼容时请勿插电。"],
   },
-  { id: "trash", images: [2], sources: ["waste"],
+  { id: "trash", images: [1, 2, 3], sources: ["waste"],
     title: ["숙소에서 쓰레기 버리기","Sort waste at your stay","宿でごみを分別する","在住处分垃圾"],
     steps: [
       ["숙소 안내에서 배출 장소와 요일, 시간을 확인해요.","Check the property’s collection point, days and hours.","宿の案内で場所、曜日、時間を確認します。","查看住处规定的投放点、日期和时间。"],
@@ -65,7 +65,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["다른 구에서 산 봉투를 쓰기 전에 숙소에 확인해요.","Check with your host before using bags bought in another district.","別の区で買った袋を使う前に宿に確認しましょう。","使用其他区买的垃圾袋前先问房东。"],
   },
-  { id: "post", images: [3], sources: ["comm"],
+  { id: "post", images: [1, 2, 3], sources: ["comm"],
     title: ["해외로 엽서 보내기","Mail a postcard abroad","海外にはがきを送る","寄国际明信片"],
     steps: [
       ["받는 사람의 주소와 우편번호를 적고 마지막 줄에 국가명을 써요.","Write the address and postal code with the country on the last line.","宛先と郵便番号を書き、最後の行に国名を書きます。","写好地址和邮编，最后一行写目的国。"],
@@ -74,7 +74,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["우체통을 못 찾으면 호텔 프런트에 발송 대행이 가능한지 물어봐요.","No mailbox nearby? Ask if your hotel can mail it.","ポストがなければホテルで投函を頼めるか聞きましょう。","附近没邮筒时，可问酒店前台能否代寄。"],
   },
-  { id: "router", images: [3], sources: ["comm"],
+  { id: "router", images: [1, 2, 3], sources: ["comm"],
     title: ["여럿이 포켓 와이파이 쓰기","Share a pocket Wi-Fi router","ポケットWi-Fiを共有する","共享随身无线网络"],
     steps: [
       ["공항 통신사 창구에서 대여 일수와 반납 지점을 확인해요.","Check rental dates and return point at the airport telecom desk.","空港の通信会社窓口で貸出日数と返却場所を確認します。","在机场通信柜台确认租期和归还点。"],
@@ -83,7 +83,7 @@ export const dailyGuides: Article[] = [
     ],
     tip: ["따로 움직이면 공유기가 없는 쪽은 연결이 끊겨요. 만날 곳을 정해둬요.","Anyone leaving the router’s range loses access. Set a meeting point.","機器から離れるとつながりません。待ち合わせ場所を決めましょう。","离开设备范围就会断网，先约好集合地点。"],
   },
-  { id: "tour", images: [1], sources: ["complaint","emergency"],
+  { id: "tour", images: [1, 2, 3], sources: ["complaint","emergency"],
     title: ["1330으로 여행 상담받기","Ask 1330 for travel help","1330で観光相談をする","拨打1330咨询旅行问题"],
     steps: [
       ["한국 안에서는 1330으로 전화해 원하는 언어를 골라요.","In Korea, dial 1330 and select your language.","韓国内から1330に電話し、言語を選びます。","在韩国境内拨1330并选择语言。"],

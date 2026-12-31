@@ -1,0 +1,27 @@
+.scene {
+  position: relative; aspect-ratio: 1606 / 979; border-radius: 16px; overflow: hidden; background: #f2f2f3;
+  > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+.popo, .arrow { position: absolute; svg { display: block; width: 100%; } }
+.popo[data-flip] { scale: -1 1; }
+// 그림은 오른쪽을 가리킨다. 나머지 방향은 뒤집거나 돌린다.
+.arrow:is([data-to="left"], [data-to="down"]) { scale: -1 1; }
+.arrow:is([data-to="up"], [data-to="down"]) { rotate: -90deg; }
+.shadow { position: absolute; aspect-ratio: 9; border-radius: 50%; background: rgb(31 20 13 / 45%); filter: blur(1px); }
+// 여러 장이 함께 보여도 지금 보는 한 장만, 도트 한 칸씩 끊어서 움직인다.
+@media (prefers-reduced-motion: no-preference) { .scene[data-moving] {
+  .popo { animation: guide-bob 1.6s steps(1) infinite; }
+  .popo[data-pose="jump"] { animation: guide-hop 1.6s steps(1) infinite; }
+  .shadow[data-pose="jump"] { animation: guide-hop-shadow 1.6s steps(1) infinite; }
+  .arrow svg { animation: guide-point 1.2s steps(1) infinite; }
+} }
+// 포포는 세로 26칸, 화살표는 가로 12칸이다.
+@keyframes guide-bob { 50% { transform: translateY(calc(-100% / 26)); } }
+@keyframes guide-hop {
+  0%, 50% { transform: none; }
+  8%, 42% { transform: translateY(calc(-100% / 26)); }
+  16%, 34% { transform: translateY(calc(-200% / 26)); }
+  24% { transform: translateY(calc(-300% / 26)); }
+}
+@keyframes guide-hop-shadow { 0%, 50% { transform: none; } 8%, 42% { transform: scaleX(.92); } 16%, 34% { transform: scaleX(.84); } 24% { transform: scaleX(.76); } }
+@keyframes guide-point { 0% { transform: none; } 45% { transform: translateX(calc(-100% / 12)); } 65% { transform: translateX(calc(-200% / 12)); } }
