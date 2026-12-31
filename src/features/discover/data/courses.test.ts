@@ -6,6 +6,7 @@ import { afterEach, expect, it } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
 import { byId } from "../../places";
 import { Course } from "../pages/Course";
+import { placeIcon } from "../ui/mapArt";
 import { courseStops, type courses, rainStops, recommendations, walkingCourses } from "./courses";
 import { publicPoints } from "./publicPoints";
 
@@ -21,16 +22,16 @@ function openCourse(id: keyof typeof courses) {
   ).container;
 }
 
-it("비 오는 날 추천은 실내 다섯 곳을 번호 없이 지도와 같은 도트로 안내한다", () => {
+it("비 오는 날 추천은 실내 다섯 곳을 번호 없이 지도와 같은 아이콘으로 안내한다", () => {
   const course = openCourse("rain");
   const stops = courseStops("rain");
   expect(screen.getByText("코엑스").closest("a")?.getAttribute("href")).toBe(href.place("coex"));
   expect([...course.querySelectorAll("li strong")].map(el => el.textContent)).toEqual(stops.map(p => p.name));
-  const art = (root: Element) => [...root.querySelectorAll<HTMLElement>(".theme-pixel")].map(el => el.dataset.art);
-  expect(art(course.querySelector("ul")!)).toEqual(stops.map(p => p.thumb));
+  const art = (root: Element) => [...root.querySelectorAll<HTMLElement>(".theme-pixel")].map(el => el.dataset.icon);
+  expect(art(course.querySelector("ul")!)).toEqual(stops.map(placeIcon));
   const map = screen.getByRole("group", { name: "코스 장소 위치" });
   expect(within(map).getAllByRole("link").map(pin => pin.getAttribute("aria-label"))).toEqual(stops.map(p => p.name));
-  expect(art(map)).toEqual(stops.map(p => p.thumb));
+  expect(art(map)).toEqual(stops.map(placeIcon));
   expect(map.querySelector("line")).toBeNull();
   expect(screen.getByText("강남 실내 5곳이에요")).toBeTruthy();
   expect(screen.getByText("강남 둘러보기").getAttribute("href")).toBe(href.district("gangnam"));

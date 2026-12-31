@@ -128,14 +128,15 @@ $saved-shape: #d4fc4f;
     --sm-search-top: max(calc(32px + var(--safe-top)), calc(58px + var(--map-header-offset)));
   }
   &[data-reveal="true"] {
-    .sm-live::after { content:""; position:absolute; inset:0; background:#11111b88; }
     .sm-shade { background:none; }
-    .sm-filters { filter:brightness(.5); }
     .sm-search { pointer-events:none; }
   }
 }
 .app-shell:has(.sm-map[data-selected="true"]:not([data-reveal="true"])) .v-tabs { display:none; }
-.app-shell:has(.sm-map[data-reveal="true"]) .v-tabs { filter:brightness(.5); }
+.app-shell:has(.sm-map[data-reveal="true"]) .v-tabs { transition:filter .5s; }
+.app-shell:has(.sm-map[data-unlock="fly"]) .v-tabs { filter:brightness(.4); }
+// 카드가 들어오기 전에는 열린 핀을 숨긴다.
+.sm-map[data-unlock="fly"] :is(.sm-pin, .sm-no-point)[data-reveal="true"] { visibility:hidden; }
 .sm-search {
   position:absolute; inset:var(--sm-search-top) $space-side auto; height:48px; display:flex; align-items:center; gap:8px;
   border-radius:12px; border:1.5px solid #d1d1d4; background:white; padding:0 13px; box-shadow:0 2px 10px #0000001a;
@@ -212,7 +213,7 @@ $saved-shape: #d4fc4f;
   position:absolute; pointer-events:none; width:44px; height:44px; display:grid; place-items:center;
   transform:translate(-50%,-50%); color:$default-pin-label;
   // 확대하면서 새로 나타나는 핀은 서서히 보인다.
-  @media (prefers-reduced-motion:no-preference) { animation:sm-appear .2s ease-out; }
+  @media (prefers-reduced-motion:no-preference) { animation:sm-pin-appear .2s ease-out; }
   // 붙어 있는 핀은 누르는 영역을 줄여 옆 핀이 대신 눌리지 않게 한다.
   &::before { content:""; position:absolute; width:var(--pin-tap,44px); height:var(--pin-tap,44px); border-radius:50%; }
   &::before, > small, &[aria-pressed="true"] { pointer-events:auto; }
@@ -224,44 +225,46 @@ $saved-shape: #d4fc4f;
   }
   &:is([data-saved="true"],[data-active="true"],[data-secret="true"],[aria-pressed="true"]) { color:$ink; }
   &[aria-pressed="true"] { z-index:1; > small { font-weight:600; } }
-  &[aria-pressed="true"][data-locked="false"] .sm-secret {
-    outline:2px solid var(--pin-accent, var(--popo-glow));
-  }
   &[data-active="true"] .sm-dot { background:var(--pin-light); }
   &[data-saved="true"] .sm-dot {
     background:$ink; border:2px solid white; box-shadow:0 1px 3px #0003;
   }
 }
+// 새로 열린 명소는 같은 모양으로 더 크게 보여 준다.
 :is(.sm-pin, .sm-no-point)[data-reveal="true"] .sm-secret {
-  width:76px; height:76px; border-radius:22px; border:4px solid white;
-  box-shadow:0 2px 4px #0002,0 0 70px 28px color-mix(in srgb, var(--popo-glow) 79%, transparent);
-  .sm-mask {
-    position:absolute; inset:0; display:grid; place-items:center;
-    border-radius:inherit; background:#969699; opacity:0;
-    img { filter:brightness(0) invert(1); }
-  }
-  i { position:absolute; background:#adadb2; pointer-events:none; }
-  @media (prefers-reduced-motion:no-preference) {
-    animation:sm-light .65s ease-out;
-    .sm-mask { animation:sm-unmask .45s ease-out both; }
-    i, .sm-spark { animation:sm-shard .48s .12s ease-out both; }
-  }
+  width:76px; height:76px; border-radius:38px 38px 38px 6px; border:4px solid white; background:white; rotate:-45deg;
+  outline:2px solid var(--pin-accent, var(--popo-glow));
+  box-shadow:0 2px 4px #0002;
+  img { rotate:45deg; border-radius:50%; }
 }
-.sm-spark {
-  position:absolute; width:25px; aspect-ratio:1; color:var(--popo-glow); pointer-events:none;
-  background:linear-gradient(white, white) center/20% 20% no-repeat,
-    linear-gradient(currentColor, currentColor) center/20% 100% no-repeat,
-    linear-gradient(currentColor, currentColor) center/100% 20% no-repeat;
+.sm-pin[data-reveal="true"] .sm-secret { translate:0 -51px; }
+// 고른 핀은 지도에 있던 아이콘 그대로 커지며, 끝이 장소를 가리키는 물방울이 된다.
+.sm-pin[aria-pressed="true"]:not([data-reveal="true"], [data-locked="true"]) {
+  .sm-dot, .sm-secret { width:44px; height:44px; border-radius:22px 22px 22px 4px; rotate:-45deg; translate:0 -29px; }
+  // 카테고리를 골랐을 때의 핀과 같은 색이다.
+  .sm-dot { background:var(--pin-light, #{$ink}); }
+  &[data-saved="true"] .sm-dot { background:$ink; }
+  .sm-secret { border-width:3px; background:white; outline:2px solid var(--pin-accent, var(--popo-glow)); }
+  .sm-secret img { rotate:45deg; border-radius:50%; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sm-pin:is([data-sizing], [aria-pressed="true"]) {
+    .sm-dot, .sm-secret, .sm-secret img {
+      transition:.32s cubic-bezier(.3,.7,.3,1);
+      transition-property:width, height, transform, translate, rotate, background-color, border-width, border-radius, outline-color, box-shadow;
+    }
+  }
+  // 시트에 가려졌다가 지도가 움직이며 나타난 핀도 작은 크기에서 자란다.
+  .sm-pin[aria-pressed="true"]:not([data-reveal="true"]) :is(.sm-dot, .sm-secret) {
+    @starting-style { transform:scale(.55); translate:0 0; border-radius:22px; }
+  }
 }
 .sm-saved-badge {
   position:absolute; top:-4px; right:-4px; width:19px; height:19px;
   display:grid; place-items:center; background:$ink; border-radius:50%; border:1px solid white;
   .sm-saved-shape { width:12px; height:12px; }
 }
-@keyframes sm-appear { from { opacity:0; } }
-@keyframes sm-light { from { transform:scale(.53); } 65% { transform:scale(1.1); } }
-@keyframes sm-unmask { 0%,30% { opacity:1; } to { opacity:0; } }
-@keyframes sm-shard { from { transform:translate(0,0) rotate(0deg); opacity:0; } }
+@keyframes sm-pin-appear { from { opacity:0; } }
 .sm-dot, .sm-secret {
   display:grid; place-items:center; position:absolute;
 }
@@ -270,6 +273,9 @@ $saved-shape: #d4fc4f;
   width:40px; height:40px; border-radius:50%; background:$default-pin-surface;
   // 겹친 핀의 경계를 구분한다.
   box-shadow:0 0 0 2.5px white;
+  // 고를 때 뾰족한 끝만 자라나도록 미리 돌려 둔다.
+  rotate:-45deg;
+  > * { rotate:45deg; }
 }
 .sm-category-icon, .sm-saved-shape {
   width:26px; height:26px; background-color:white;
@@ -278,6 +284,8 @@ $saved-shape: #d4fc4f;
 .sm-saved-shape { background-color:$saved-shape; }
 .sm-secret {
   width:40px; height:40px; background:#99999e; border-radius:12px; border:2px solid white; box-shadow:0 1px 3px #0003;
+  // 고른 핀을 닫을 때 색 선이 서서히 옅어진다.
+  outline:2px solid transparent;
   img { width:100%; height:100%; object-fit:cover; border-radius:inherit; image-rendering:pixelated; }
 }
 // 확대 중에는 크기 대신 transform만 바꿔 레이아웃을 다시 계산하지 않는다.
@@ -290,11 +298,6 @@ $saved-shape: #d4fc4f;
     box-shadow:0 1px 3px rgb(0 0 0 / 18%);
     > img { width:28px; height:28px; border-radius:0; filter:brightness(0) invert(1); }
   }
-}
-.sm-focus {
-  position:absolute; bottom:30px; width:48px; height:59.2px; background:center/contain no-repeat;
-  display:flex; justify-content:center; padding-top:4.5px;
-  img { width:40px; height:40px; object-fit:cover; border-radius:50%; image-rendering:pixelated; }
 }
 .sm-locate {
   position:absolute; right:16px; top:calc(var(--sheet-top) - 60px);
@@ -334,7 +337,7 @@ $saved-shape: #d4fc4f;
   }
   .sm-group-more { flex:none; display:grid; place-items:center; width:44px; height:44px; margin-right:-12px; color:$gray; }
   > div button { padding:8px 0; gap:14px; text-align:left;
-    > img:first-child { width:64px; height:64px; border-radius:12px; image-rendering:pixelated; }
+    > .sm-mark { flex:none; width:64px; height:64px; border-radius:12px; image-rendering:pixelated; }
     > small { flex:none; max-width:35%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   }
 }

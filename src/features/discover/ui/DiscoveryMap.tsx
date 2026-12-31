@@ -62,13 +62,16 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, saved
     reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
-  const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, filter, reserved, locked, size, headerOffset, translate: tr });
+  const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, filter, reserved, locked, reveal, size, headerOffset, translate: tr });
   // 그룹 하나를 보는 중이면 여러 그룹에 저장한 곳도 그 그룹의 모양으로 그린다.
   function groupOf(p: Place) {
     if (locked(p) || !saved(p.id)) return;
     const own = groupsFor(p.id);
     return own.find(g => g.id === savedGroup) ?? own[0];
   }
+  // 저장한 곳, 숨은 명소, 일반 장소 순으로 위에 놓는다. 고를 때 순서가 바뀌면 커지는 움직임이 끊기므로 장소마다 순서를 고정한다.
+  const layer = (p: Place) => groupOf(p) ? 2 : p.game ? 1 : 0;
+  const ordered = [...pins].sort(({ places: [a] }, { places: [b] }) => layer(a) - layer(b) || (a.id < b.id ? -1 : 1));
   const name = (p: Place) => tr(locked(p) ? hiddenPinLabel : p.name);
 
   return <>
@@ -94,7 +97,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, saved
           className={className} style={style} aria-label={label} aria-pressed={selected?.id === place.id}
           onClick={() => choose(place)}><span>{number}</span></button>} />}
       {/* 나중에 그린 핀이 위에 놓인다. */}
-      {[...pins].reverse().map(({ places: cluster, left, top, label, icon, tap }) => {
+      {ordered.map(({ places: cluster, left, top, label, icon, tap }) => {
         const place = cluster[0];
         const current = selected?.id === place.id;
         // 확대하거나 옮겨 겹침이 달라져도 고른 핀은 열린 목록에 맞춘다.

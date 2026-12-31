@@ -12,6 +12,7 @@ import { districtTones, seoulInk, waterColor } from "../data/districtColors";
 import { featured } from "../data/seoul";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { mapIcon } from "./mapArt";
+import { PlaceMark } from "./PlaceMark";
 import styles from "./SheetPicks.module.scss";
 
 // 다섯 동네 밖에서는 서울 전체를 뜻하는 한강색 뱃지를 보여 준다.
@@ -65,7 +66,7 @@ export function SheetPicks({ area, choose, save }: { area?: string; choose: (pla
           </span>
           <strong>{fill(courses[card.id].name, tr(title(stops[0].area)))}</strong>
           <small>{tr(card.text)}</small>
-          <span className={styles.stops}>{stops.slice(0, 6).map(p => <Thumb key={p.id} place={p} locked={!isOpen(p)} />)}</span>
+          <span className={styles.stops}>{stops.slice(0, 6).map(p => isOpen(p) ? <PlaceMark key={p.id} place={p} /> : <Thumb key={p.id} place={p} locked />)}</span>
         </Link>;
       })}
     </HorizontalScroll>

@@ -385,7 +385,7 @@ it("발견은 원형 아이콘을 강조하고 동네 필터는 2-13의 픽셀 �
   fireEvent.click(target());
   await screen.findByLabelText("장소 요약");
   expect(target().getAttribute("aria-pressed")).toBe("true");
-  expect(target().querySelectorAll(".sm-focus, .sm-dot")).toHaveLength(1);
+  expect(target().querySelectorAll(".sm-dot")).toHaveLength(1);
   expect(target().querySelector("small")?.textContent).toBe("101번지 남산돈까스");
   expect(router.state.location.pathname).toBe(paths.discover);
   router.dispose();
@@ -543,7 +543,7 @@ it("겹친 핀도 하나씩 그려 저장한 곳에만 저장 표시를 한다",
   router.dispose();
 });
 
-it("네 카테고리의 저장 핀은 선택하면 원화 하나를 표시하고 닫으면 저장 모양을 되돌린다", async () => {
+it("네 카테고리의 저장 핀은 선택하고 닫아도 저장 모양을 그대로 보여 준다", async () => {
   const ids = ["library", "mokmyeok", "comfortable", "park"];
   localStorage.setItem(key, JSON.stringify({ saved: ids }));
   const router = await visit(paths.discover, { mapArea: "namsan" });
@@ -555,8 +555,8 @@ it("네 카테고리의 저장 핀은 선택하면 원화 하나를 표시하고
     fireEvent.click(pin());
     const sheet = within(await screen.findByLabelText("장소 요약"));
     expect(sheet.getByRole("button", { name: place.name })).toBeTruthy();
-    expect(pin().querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc(place.thumb));
-    expect(pin().querySelector(".sm-dot, .sm-saved-badge")).toBeNull();
+    expect(pin().querySelector(".sm-dot .sm-saved-shape")).toBeTruthy();
+    expect(pin().querySelector("img, .sm-saved-badge")).toBeNull();
     fireEvent.click(sheet.getByRole("button", { name: "닫기" }));
     expect(pin().querySelector(".sm-dot .sm-saved-shape")).toBeTruthy();
   }
@@ -1091,8 +1091,8 @@ it("핀 카드에서 그룹을 만들고 이동한 뒤 저장한 곳을 그룹�
   expect(pickedIcon("cat")).not.toBe(mapIcon("cat"));
   expect(mapIcon("heart")).toMatch(/^data:image\/svg/);
   expect(card.getByText("저장됨").querySelector("i")?.style.maskImage).toContain(mapIcon("heart"));
-  expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
-  expect(pin.querySelector(".sm-dot")).toBeNull();
+  expect(pin.querySelector(".sm-dot .sm-saved-shape")).toBeTruthy();
+  expect(pin.querySelector("img")).toBeNull();
   expect(pin.querySelector(".sm-saved-badge")).toBeNull();
   fireEvent.click(button("그룹 바꾸기"));
   fireEvent.click(box(/맛집 0곳/));
@@ -1245,8 +1245,8 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
   fireEvent.click(square);
   expect(screen.queryByRole("dialog")).toBeNull();
   await screen.findByLabelText("장소 요약");
-  expect(map.getByLabelText("잠두봉 포토아일랜드").querySelectorAll(".sm-secret, .sm-focus")).toHaveLength(1);
-  expect(map.getByLabelText("잠두봉 포토아일랜드").querySelector(".sm-focus")).toBeNull();
+  expect(map.getByLabelText("잠두봉 포토아일랜드").querySelectorAll(".sm-secret")).toHaveLength(1);
+  expect(map.getByLabelText("잠두봉 포토아일랜드").querySelector(".sm-dot")).toBeNull();
   fireEvent.click(screen.getByLabelText("닫기"));
   await screen.findByLabelText("추천 장소");
   for (const [name, category] of [
@@ -1261,8 +1261,8 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
     expect(card.queryByText(category)).toBeNull();
     expect(card.queryByText("숨은 명소")).toBeNull();
     expect(card.queryByRole("img", { name: name + " 원화" })).toBeNull();
-    expect(pin.querySelectorAll(".sm-focus, .sm-secret")).toHaveLength(1);
-    expect(!!pin.querySelector(".sm-focus")).toBe(name === "남산케이블카");
+    expect(pin.querySelectorAll(".sm-dot, .sm-secret")).toHaveLength(1);
+    expect(!!pin.querySelector(".sm-dot")).toBe(name === "남산케이블카");
     if (name === "잠두봉 포토아일랜드") {
       expect(pin.querySelector(".sm-saved-badge")).toBeNull();
     }
@@ -1274,7 +1274,7 @@ it("열린 숨은 명소는 선택과 저장 후에도 네모 하나만 남고 �
   }
   await act(() => router.navigate(paths.discover, { state: { focus: "jamdubong", reveal: true } }));
   expect(within(screen.getByLabelText("새로 열린 명소")).queryByText("가볼 만한 곳")).toBeNull();
-  expect(map.getByLabelText("잠두봉 포토아일랜드").querySelector(".sm-mask")).toBeTruthy();
+  expect(map.getByLabelText("잠두봉 포토아일랜드").getAttribute("data-reveal")).toBe("true");
   router.dispose();
 });
 
@@ -1291,8 +1291,7 @@ it("첫 선택 때 지도 핀과 버튼은 모두 앱에 포함된 리소스로 
   expectInlineCategories();
   fireEvent.click(pin);
   const card = await screen.findByLabelText("장소 요약");
-  expect(pin.querySelector<HTMLElement>(".sm-focus")?.style.backgroundImage).toContain("data:image/svg+xml");
-  expect(pin.querySelector(".sm-focus img")?.getAttribute("src")).toBe(placeArtSrc("/v8/pixels/tower.webp"));
+  expect(pin.querySelector("img")).toBeNull();
   const save = within(card).getByRole("button", { name: /저장/ }).querySelector("i");
   expect(save?.style.maskImage).toContain("data:image/svg+xml");
   const icons = map.querySelectorAll(".sm-pin img, .sm-card footer img");

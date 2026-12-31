@@ -14,6 +14,8 @@ type Pin = {
 type Options = {
   eligible: Set<string>; selected?: Place; saved: (id: string) => boolean;
   bottom: number; filter: string; reserved: Box[]; locked?: (place: Place) => boolean;
+  // 방금 열려 크게 보여 주는 핀이 있다.
+  reveal?: boolean;
   size?: MapSize; headerOffset?: number; translate?: (name: string) => string;
 };
 export const landmarks = new Set(["tower", "market", "coex", "forest", "euljiro-01"]);
@@ -51,7 +53,7 @@ export function plainPinGap(zoom: number) {
 // 저장한 곳, 숨은 명소, 고른 카테고리와 동네의 대표 장소는 겹치더라도 제자리에 그리고 나머지는 자리가 있을 때 나타난다.
 // 앞에 놓을 핀부터 돌려주며, 이름은 아래, 위, 양옆 순으로 빈 자리를 찾는다.
 export function discoveryPins(view: View, points: MapPoints, options: Options) {
-  const { eligible, selected, saved, bottom, filter, reserved, locked, size: screen = viewport, headerOffset = 0, translate } = options;
+  const { eligible, selected, saved, bottom, filter, reserved, locked, reveal, size: screen = viewport, headerOffset = 0, translate } = options;
   const toScreen = screenProjection(view, screen);
   const gap = plainPinGap(view.zoom);
   const candidates = places.flatMap(place => {
@@ -78,12 +80,12 @@ export function discoveryPins(view: View, points: MapPoints, options: Options) {
   const pins = shown.flatMap((pin): Pin[] => {
     const { left, top, place, current, base } = pin;
     if (left < 16 || left > screen.width - 16 || top < 177 + headerOffset || top > bottom) return [];
-    const focus = current && !place.game;
-    const size = focus ? 48 : current ? 40 : base;
-    const icon = { left: left - size / 2, top: focus ? top - 68 : top - size / 2,
-      width: size, height: focus ? 68 : size };
-    if (icon.left < 1 || icon.left + size > screen.width - 1 || icon.top < 158 + headerOffset ||
-        reserved.some(box => overlaps(icon, box))) return [];
+    // 고른 핀은 뾰족한 끝이 장소를 가리키는 물방울이라 위로 솟는다.
+    const size = !current ? base : reveal ? 80 : 48;
+    const tall = !current ? base : reveal ? 94 : 56;
+    const icon = { left: left - size / 2, top: current ? top + 2 - tall : top - size / 2, width: size, height: tall };
+    if (!(current && reveal) && (icon.left < 1 || icon.left + size > screen.width - 1 || icon.top < 158 + headerOffset ||
+        reserved.some(box => overlaps(icon, box)))) return [];
     const distance = (other: typeof pin) => Math.hypot(other.left - left, other.top - top);
     // 자리가 없어 숨은 장소도 겹친 핀의 목록에서는 찾을 수 있다.
     const together = candidates.filter(other => other !== pin && distance(other) < (base + other.base) / 2);
