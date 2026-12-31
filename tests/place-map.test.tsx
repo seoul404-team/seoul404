@@ -104,6 +104,41 @@ it.each(["tower", "market", "mangwon-09", "coex", "seongsu-07", "euljiro-27"])(
   },
 );
 
+it("상세 지도에서 다른 장소를 이어서 골라도 뒤로 한 번에 처음 화면으로 돌아간다", async () => {
+  const router = open(paths.discover, { mapArea: "namsan", filter: "전체" });
+  await screen.findByLabelText("지도 영역");
+  await act(() => router.navigate(href.placeDetail("tower"), { state: { fromMapKey: router.state.location.key, filter: "전체" } }));
+  const detailMap = (name: string) => screen.findByRole("group", { name: name + " · 지도 위치 정보" });
+  const openPin = (group: HTMLElement) => within(group).getAllByRole("button", { pressed: false })
+    .map(pin => ({ pin, place: places.find(p => !p.game && p.name === pin.getAttribute("aria-label"))! })).find(({ place }) => place)!;
+  let name = "N서울타워";
+  for (let i = 0; i < 2; i++) {
+    const { pin, place } = openPin(await detailMap(name));
+    fireEvent.click(pin);
+    expect(await screen.findByRole("heading", { level: 1, name: place.name })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(href.placeDetail(place.id));
+    // 처음 연 장소의 지도 구도를 다른 장소에 쓰지 않는다.
+    expect(router.state.location.state.fromMapKey).toBeUndefined();
+    name = place.name;
+  }
+  await act(() => router.navigate(-1));
+  await screen.findByLabelText("지도 영역");
+  expect(router.state.location).toMatchObject({ pathname: paths.discover, state: { mapArea: "namsan" } });
+  router.dispose();
+});
+
+it("상세 지도에서 잠긴 명소를 고르면 여는 방법을 보여 주고 닫으면 상세로 돌아온다", async () => {
+  const router = open(href.placeDetail("tower"));
+  const group = await screen.findByRole("group", { name: "N서울타워 · 지도 위치 정보" });
+  fireEvent.click(within(group).getAllByRole("button", { name: /잠김/ })[0]);
+  const card = within(await screen.findByLabelText("잠긴 장소 요약"));
+  expect(router.state.location.pathname).toBe(paths.discover);
+  fireEvent.click(card.getByRole("button", { name: "닫기" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "N서울타워" })).toBeTruthy();
+  expect(router.state.location.pathname).toBe(href.placeDetail("tower"));
+  router.dispose();
+});
+
 it("목록에서 연 장소 카드는 닫으면 목록으로 돌아가고 다른 핀을 고르면 지도에 남는다", async () => {
   const router = open(href.districtPlaces("gangnam"), { filter: "전체" });
   const row = () => screen.findByText("코엑스");

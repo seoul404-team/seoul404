@@ -21,7 +21,7 @@ import styles from "./PlaceDetail.module.scss";
 const photoSlots = import.meta.env.MODE === "development" ? ["대표 사진", "추가 사진 1", "추가 사진 2"] : [];
 
 // 내용 높이만큼 올라온 시트가 지도를 얼마나 덮는지 잰다.
-function useSheetHeight() {
+function useSheetHeight(placeId: string) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   useLayoutEffect(() => {
@@ -33,7 +33,8 @@ function useSheetHeight() {
     const observer = new ResizeObserver(measure);
     observer.observe(sheet);
     return () => observer.disconnect();
-  }, []);
+    // 장소가 바뀌면 시트를 새로 그리므로 다시 잰다.
+  }, [placeId]);
   return { ref, height };
 }
 
@@ -43,7 +44,7 @@ export function PlaceDetail({ place, children }: { place: Place; children?: Reac
   const { directions, price, tip } = usePlaceProse(place);
   const { state } = useGameStore();
   const { back } = useTravel();
-  const sheet = useSheetHeight();
+  const sheet = useSheetHeight(place.id);
   const [photo, setPhoto] = useState<number>();
   const { tr: guideText } = guideCopy(state.language);
   const guide = place.guide && guides.find(g => g.id === place.guide);
