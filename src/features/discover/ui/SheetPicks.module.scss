@@ -23,14 +23,14 @@
 .cover {
   position:relative; display:grid; place-items:center; height:136px; margin-bottom:14px; border-radius:20px; overflow:hidden; background:#f2f2f3;
   .photo { position:absolute; inset:0; }
-  > :global(.tv-thumb) { width:88px; height:88px; object-fit:contain; background:none; }
+  > :global(.tv-thumb) { width:88px; height:88px; padding:0; object-fit:contain; background:none; }
   .badge { position:absolute; left:12px; top:12px; }
   b { position:absolute; right:12px; top:12px; padding:0 9px; border-radius:7px; background:white; font-size:13px; line-height:24px; font-weight:600; }
 }
 .stops {
   display:flex; gap:6px; margin-top:12px;
   :global(.tv-thumb) { flex:none; width:36px; height:36px; border-radius:10px; }
-  :global(.tv-thumb.locked) { padding:5px; background:#f2f2f3; object-fit:contain; }
+  :global(.tv-thumb.locked) { padding:2px; background:#f2f2f3; object-fit:contain; }
 }
 .section {
   margin-top:$space-section;
@@ -60,6 +60,6 @@
   b { display:grid; place-items:center; height:48px; border-radius:14px; background:var(--popo-glow); color:var(--popo-on-glow); font-size:15px; font-weight:600; }
 }
 .secrets {
-  display:flex; gap:8px; margin:18px 0;
-  :global(.tv-thumb) { flex:0 1 44px; width:44px; min-width:0; height:44px; padding:0; border-radius:0; background:none; object-fit:contain; opacity:1; filter:brightness(0) invert(.55); }
+  display:flex; margin:14px -4px;
+  :global(.tv-thumb) { flex:0 1 52px; width:52px; min-width:0; height:52px; padding:0; border-radius:0; background:none; object-fit:contain; opacity:1; filter:brightness(0) invert(.55); }
 }

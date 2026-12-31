@@ -47,7 +47,8 @@
     height: auto;
     aspect-ratio: 1;
     border-radius: 12px;
-    &.locked { padding: 14px; background: #f2f2f3; }
+    // 실루엣은 컬러 그림과 같은 자리에 있어 여백 없이 겹친다.
+    &.locked { padding: 0; background: #f2f2f3; }
   }
   .ga-intro-lock {
     position: absolute;
