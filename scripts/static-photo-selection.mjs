@@ -6,7 +6,9 @@ export function sourceKey(path, tag, promoted) {
   return createHash("sha256").update(version).digest("hex").slice(0, 24);
 }
 
-// 등록 순서 0은 기존 대표 사진이다. 같은 장소의 추가 사진 중 가장 앞선 한 장을 승격한다.
+// 이미 교체한 봉은사와 을지로 철공소 골목은 현재 대표 사진을 유지한다.
+const keepExistingCover = new Set(["gangnam-03", "euljiro-30"]);
+
 export function selectStaticPhotos(rows) {
   const groups = new Map();
   for (const row of rows) {
@@ -16,9 +18,11 @@ export function selectStaticPhotos(rows) {
   }
   return new Map([...groups].map(([id, group]) => {
     const ordered = group.sort((a, b) => a.sort_order - b.sort_order);
-    const [legacy, cover = legacy, ...gallery] = ordered;
+    const [legacy, ...extras] = ordered;
     if (legacy.sort_order !== 0 || legacy.object_path !== id + ".webp")
       throw Error("기존 대표 사진 누락 " + id);
+    if (keepExistingCover.has(id) || !extras.length) return [id, { cover: legacy, gallery: extras }];
+    const [cover, ...gallery] = extras;
     return [id, { cover, gallery }];
   }));
 }

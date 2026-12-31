@@ -8,13 +8,22 @@ function photo(place_id, sort_order) {
 }
 
 it("순서가 건너뛰어도 같은 장소의 첫 추가 사진만 대표로 올리고 나머지 순서를 유지한다", () => {
-  const first = photo("gangnam-03", 2);
-  const remaining = [photo("gangnam-03", 3), photo("gangnam-03", 11)];
-  const legacy = photo("euljiro-30", 0);
-  const rows = [remaining[1], first, legacy, photo("gangnam-03", 0), remaining[0]];
+  const first = photo("tower", 2);
+  const remaining = [photo("tower", 3), photo("tower", 11)];
+  const legacy = photo("market", 0);
+  const rows = [remaining[1], first, legacy, photo("tower", 0), remaining[0]];
   const selection = selectStaticPhotos(rows);
-  expect(selection.get("gangnam-03")).toEqual({ cover: first, gallery: remaining });
-  expect(selection.get("euljiro-30")).toEqual({ cover: legacy, gallery: [] });
+  expect(selection.get("tower")).toEqual({ cover: first, gallery: remaining });
+  expect(selection.get("market")).toEqual({ cover: legacy, gallery: [] });
+});
+
+it("봉은사는 대표 사진과 추가 사진 두 장을 모두 유지하고 철공소 골목은 기존 대표만 표시한다", () => {
+  const temple = photo("gangnam-03", 0);
+  const gallery = [photo("gangnam-03", 2), photo("gangnam-03", 3)];
+  const alley = photo("euljiro-30", 0);
+  const selection = selectStaticPhotos([gallery[1], alley, temple, gallery[0]]);
+  expect(selection.get("gangnam-03")).toEqual({ cover: temple, gallery });
+  expect(selection.get("euljiro-30")).toEqual({ cover: alley, gallery: [] });
 });
 
 it("기존 등록이 빠졌으면 불완전한 묶음을 만들지 않는다", () => {
