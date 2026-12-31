@@ -15,7 +15,7 @@ function entryScript(page: Document) {
 export async function hasNewBuild(signal: AbortSignal) {
   const current = entryScript(document);
   if (!current) return false;
-  const response = await fetch("/", { cache: "no-store", signal });
+  const response = await fetch(import.meta.env.BASE_URL, { cache: "no-store", signal });
   if (!response.ok) return false;
   const latest = entryScript(new DOMParser().parseFromString(await response.text(), "text/html"));
   return !!latest && latest !== current;
@@ -26,7 +26,7 @@ export async function hasNewBuild(signal: AbortSignal) {
 function revalidateModules(startedAt: number, signal: AbortSignal) {
   const assets = new Set<string>();
   for (const entry of performance.getEntriesByType?.("resource") ?? []) {
-    if (entry.startTime < startedAt || !entry.name.startsWith(location.origin + "/assets/")) continue;
+    if (entry.startTime < startedAt || !entry.name.startsWith(location.origin + import.meta.env.BASE_URL + "assets/")) continue;
     if (/\.(js|css)$/.test(entry.name)) assets.add(entry.name);
   }
   for (const url of assets) {

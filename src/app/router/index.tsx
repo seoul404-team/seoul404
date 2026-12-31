@@ -75,5 +75,5 @@ export function createSeoulRouter() {
     : navigation?.type === "back_forward" ? "back_forward" : "navigate";
   const recoveredKey = recovered ? window.history.state?.key ?? "default" : undefined;
   const routes = createSeoulRoutes(() => <BrowserEntry mode={mode} />, recoveredKey);
-  return createBrowserRouter(routes);
+  return createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
 }

@@ -36,6 +36,6 @@
   display: grid;
   place-items: center;
   background: $paper;
-  > :global(.tv-thumb) { width: 56%; height: 56%; padding: 0; border-radius: 0; background: none; object-fit: contain; }
+  > :global(.tv-thumb) { width: 68%; height: 68%; padding: 0; border-radius: 0; background: none; object-fit: contain; }
   i { position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: white; }
 }

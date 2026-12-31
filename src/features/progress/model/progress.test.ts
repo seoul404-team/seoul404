@@ -1,7 +1,30 @@
 // @vitest-environment jsdom
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { games } from "../../games";
-import { initialState, progress, recordRun, viewChapter } from "./progress";
+import { initialState, opensEverything, progress, recordRun, viewChapter } from "./progress";
+
+it.each([
+  ["설치 앱", { standalone: true }, false, true],
+  ["독립 실행 PWA", {}, true, true],
+  ["아이폰 브라우저", { userAgent: "iPhone Safari" }, false, true],
+  ["안드로이드 브라우저", { userAgent: "Android Chrome" }, false, true],
+  ["모바일 브라우저 힌트", { userAgentData: { mobile: true } }, false, true],
+  ["데스크톱 모드 iPad", { platform: "MacIntel", maxTouchPoints: 5 }, false, true],
+  ["일반 PC", { platform: "MacIntel", maxTouchPoints: 0 }, false, false],
+] as const)("%s에서 기본 포인터가 터치가 아닌 경우의 해금 조건", (_, device, installed, expected) => {
+  vi.stubGlobal("navigator", device);
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: installed && q === "(display-mode: standalone)" }));
+  try {
+    const unlocked = opensEverything();
+    expect(unlocked).toBe(expected);
+    const status = progress(initialState("포포"), unlocked);
+    expect(status.canPlay("5-4")).toBe(expected);
+    expect(status.opened("5-4", 3)).toBe(expected);
+    expect(status).toMatchObject({ stars: 0, completed: 0, stamps: [] });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 it("첫 실패를 시도 횟수에만 반영하고 첫 성공에 보상을 기록한다", () => {
   const game = games[0];

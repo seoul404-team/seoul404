@@ -14,6 +14,7 @@
     "prepare:static": "node --env-file-if-exists=.env.local scripts/prepare-static.mjs",
     "pack:static": "node scripts/pack-static.mjs",
     "build:static": "npm run typecheck && node scripts/build-static.mjs",
+    "build:pages": "npm run typecheck && node scripts/cloudflare-release.mjs --pages",
     "build:cloudflare": "npm run typecheck && node scripts/cloudflare-release.mjs",
     "preview:static": "vite preview --mode static --outDir dist-static",
     "photos:manage": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.photos.local scripts/manage-place-photos.mjs"

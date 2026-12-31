@@ -97,7 +97,7 @@ export function Recap() {
       if (navigator.canShare?.({ files: [image] })) await navigator.share({ files: [image] });
       else {
         // 공유 창이 없는 PC에서는 링크를 복사해 준다.
-        await navigator.clipboard.writeText(location.origin + "/");
+        await navigator.clipboard.writeText(location.origin + import.meta.env.BASE_URL);
         setNotice(t("copied"));
       }
       if (!state.hiddenColor) {

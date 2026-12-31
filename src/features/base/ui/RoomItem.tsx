@@ -24,7 +24,7 @@ export function RoomSprite({ name, direction = 0, preview = false }: { name: str
   }
   if (sprites[name] === "studio" || itemGroup(name) === 5) {
     const path = artwork(name);
-    const inline = firstFurniture["/public" + path];
+    const inline = firstFurniture["/public/" + path.slice(import.meta.env.BASE_URL.length)];
     return (
       <img alt="" draggable={false} loading={preview && !inline ? "lazy" : "eager"} src={inline ?? path}
         style={{width:"100%",height:"100%",objectFit:"contain",imageRendering:"pixelated",transform: direction >= 4 ? "scaleX(-1)" : undefined}} />

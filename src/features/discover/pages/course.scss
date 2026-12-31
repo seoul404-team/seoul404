@@ -37,7 +37,7 @@
   .theme-art { flex: none; width: 72px; height: 72px; border-radius: 16px; }
   [data-locked="true"] {
     .theme-art { display: grid; place-items: center; background: $paper; }
-    .tv-thumb { width: 44px; height: 44px; padding: 0; border-radius: 0; background: none; object-fit: contain; }
+    .tv-thumb { width: 54px; height: 54px; padding: 0; border-radius: 0; background: none; object-fit: contain; }
     .line-icon { margin-right: 6px; color: $gray; }
   }
   // 발견 지도의 도트 핀과 같은 모양이다. 지도와 목록에서 같은 장소를 찾게 한다.
@@ -140,5 +140,5 @@
   border-radius: 12px;
   > span { height: 100%; }
   .tv-thumb { border-radius: 0; }
-  .tv-thumb.silhouette { padding: 8px; }
+  .tv-thumb.silhouette { padding: 3px; }
 }

@@ -78,12 +78,14 @@ Object.assign(IM, {
         w = PW,
         px = rnd(4, W - w - 4);
       const mv = !easy && h > 2600 && Math.random() < 0.06 + 0.3 * d;
+      // 타워부터 얼음 행성까지 이동 발판의 최저·최고 속도를 함께 높인다.
+      const climb = clamp((altitude(y) - GOAL) / (ZONES.at(-1)[0] - GOAL), 0, 1);
       const p = {
         x: px,
         y,
         w,
         k: mv || aboveTower(y) ? "cloud" : "roof",
-        vx: mv ? rnd(45, 75 + 55 * d) * (Math.random() < 0.5 ? -1 : 1) : 0,
+        vx: mv ? (rnd(45, 75 + 55 * d) + 90 * climb) * (Math.random() < 0.5 ? -1 : 1) : 0,
         shake: 0,
         c: Math.floor(Math.random() * 4),
       };

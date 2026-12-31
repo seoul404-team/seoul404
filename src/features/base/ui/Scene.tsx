@@ -15,7 +15,7 @@ const roomArt = import.meta.glob<string>("/public/v8/studio/{3-15,3-21,4-*,6-3,6
 });
 function sceneArt(group: number, index: number) {
   const path = art(group, index);
-  return roomArt["/public" + path] ?? path;
+  return roomArt["/public/" + path.slice(import.meta.env.BASE_URL.length)] ?? path;
 }
 
 function Floor({ index }: { index: number }) {
