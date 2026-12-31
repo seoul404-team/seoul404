@@ -42,7 +42,7 @@ it.each([paths.placeList, href.districtPlaces("namsan")])("%s에서 잠긴 카�
   router.dispose();
 });
 
-it("가이드에서 추천 지역을 바꾸고 발견 탭을 누르면 직전 지도 기록으로 돌아간다", async () => {
+it("가이드에서 분류를 바꾸고 발견 탭을 누르면 직전 지도 기록으로 돌아간다", async () => {
   const router = visit(paths.discover);
   fireEvent.change(await screen.findByLabelText("장소 검색"), { target: { value: "남산" } });
   fireEvent.submit(screen.getByLabelText<HTMLInputElement>("장소 검색").form!);
@@ -50,8 +50,7 @@ it("가이드에서 추천 지역을 바꾸고 발견 탭을 누르면 직전 �
   fireEvent.click(screen.getByRole("button", { name: "먹거리" }));
   const entry = router.state.location.key;
   fireEvent.click(screen.getByRole("link", { name: "가이드" }));
-  fireEvent.click(await screen.findByRole("button", { name: /남산 추천 가이드/ }));
-  fireEvent.click(screen.getByRole("button", { name: "성수" }));
+  fireEvent.click(await screen.findByRole("button", { name: "교통" }));
   fireEvent.click(screen.getByRole("link", { name: "발견" }));
   await screen.findByLabelText("지도 영역");
   expect(router.state.location).toMatchObject({ key: entry, pathname: paths.discover, state: { area: "namsan", filter: "먹거리" } });

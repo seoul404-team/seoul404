@@ -1,18 +1,17 @@
-import { Dialog } from "../../../shared/ui/Dialog";
 import { GuideIcon } from "../ui/GuideIcon";
 import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { guideCopy } from "../data/guideCopy";
 import { useGameStore } from "../../progress";
 import { EmergencyButton } from "../../my";
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
-import { areas, title } from "../../places";
+import { Pagination } from "../../places";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { popoTheme } from "../../../shared/assets/popo";
 import { guides } from "../data/guides";
 
+const pageSize = 7;
 const shortcuts = [["restroom", "화장실"], ["topup", "교통카드 충전"], ["lost", "분실물"], ["pharmacy", "약국"]];
 const summaries: Record<string, string> = {
   metro: "일회용 승차권 발급", kiosk: "메뉴 선택부터 결제까지", cash: "가격 확인과 거스름돈 받기",
@@ -22,30 +21,31 @@ const summaries: Record<string, string> = {
   waiting: "대기번호와 해외 전화번호", lost: "경찰민원24와 방문 신고", pharmacy: "야간·휴일 영업 확인", ambulance: "119에 위치 알리기",
 };
 
-const nearbyTips: Record<string, [string, string]> = {
-  namsan: ["해방촌 신흥시장", "명동역"],
-  mangwon: ["망원시장", "망원역"],
-};
+const picks = [
+  ["cash", "시장에서 현금 내기", "guide-cash-3"],
+  ["subway", "지하철 타기", "guide-subway-1"],
+  ["kiosk", "키오스크로 주문하기", "guide-kiosk-1"],
+];
 
 const searchText = (value: string) => value.replaceAll("\u2009", "").toLowerCase();
 
 export function GuideList({ background = false }: { background?: boolean }) {
   const { language, color } = useGameStore().state;
-  const { lang, tr, back: backLabel } = guideCopy(language);
+  const { lang, tr } = guideCopy(language);
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [choosingArea, setChoosingArea] = useState(false);
   const article = useRef<HTMLElement>(null);
   const listState = state?.guideList ?? state;
-  const area = areas.includes(listState?.area) ? listState.area as string : "namsan";
-  const [market, station] = nearbyTips[area] ?? ["시장", "지하철역"];
-  const cash = ["cash", "시장에서 현금 내기", "guide-cash-3", market];
-  const subway = ["subway", "지하철 타기", "guide-subway-1", station];
-  const kiosk = ["kiosk", "키오스크로 주문하기", "guide-kiosk-1", "메뉴 선택부터 결제까지"];
-  const picks = area === "gangnam" || area === "seongsu" ? [kiosk, cash, subway] : [cash, subway, kiosk];
   const type = listState?.type ?? "전체";
   const query: string = listState?.query ?? "";
-  const guideList = { area, type, query };
+  const list = guides.filter(
+    (g) =>
+      (type === "전체" || type === g.type) &&
+      searchText([g.title, g.label, g.type, g.tip, g.phrase ?? "", summaries[g.id] ?? "", ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ")).includes(searchText(query.trim())),
+  );
+  const total = Math.max(1, Math.ceil(list.length / pageSize));
+  const page = Number.isInteger(listState?.page) ? Math.min(total, Math.max(1, listState.page)) : 1;
+  const guideList = { type, query, page };
   const guideScroll = state?.guideScroll;
 
   useLayoutEffect(() => {
@@ -55,6 +55,13 @@ export function GuideList({ background = false }: { background?: boolean }) {
     if (list?.parentElement) list.parentElement.scrollTop = guideScroll.top;
     if (strip) strip.scrollLeft = guideScroll.left;
   }, [background, guideScroll]);
+
+  // 페이지 번호를 누르면 목록의 처음부터 보여 준다.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const turned = state?.turned === true;
+  useEffect(() => {
+    if (turned) heading.current?.scrollIntoView?.({ block: "start" });
+  }, [turned, page]);
 
   function openGuide(event: MouseEvent<HTMLAnchorElement>, id: string) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
@@ -68,14 +75,9 @@ export function GuideList({ background = false }: { background?: boolean }) {
       },
     } });
   }
-  const search = (patch: { area?: string; query?: string; type?: string }) => {
-    navigate(paths.guides, { replace: true, state: { area, type, query, discoveryOrigin: state?.discoveryOrigin, ...patch } });
+  const search = (patch: { query?: string; type?: string }) => {
+    navigate(paths.guides, { replace: true, state: { type, query, discoveryOrigin: state?.discoveryOrigin, ...patch } });
   };
-  const list = guides.filter(
-    (g) =>
-      (type === "전체" || type === g.type) &&
-      searchText([g.title, g.label, g.type, g.tip, g.phrase ?? "", summaries[g.id] ?? "", ...g.steps.flat()].flatMap(value => [value, tr(value)]).join(" ")).includes(searchText(query.trim())),
-  );
   return (
     <article lang={lang} ref={article} className="tv-guides" aria-hidden={background || undefined}>
       <header className="tv-guide-header">
@@ -93,33 +95,13 @@ export function GuideList({ background = false }: { background?: boolean }) {
         />
       </label>
       {!query.trim() && <>
-      <button type="button" className="tv-guide-pick-label" aria-haspopup="dialog" onClick={() => setChoosingArea(true)}>
-        <strong style={popoTheme(color)}>
-          <span aria-hidden="true" className="tv-guide-pin" />
-          {tr(title(area))} {tr("추천 가이드")}
-        </strong>
-      </button>
-      {choosingArea && (
-        <Dialog label={tr("추천 지역 선택")} closeLabel={backLabel} close={() => setChoosingArea(false)}>
-          <h2>{tr("추천 지역 선택")}</h2>
-          <div className="tv-area-options" style={popoTheme(color)}>
-            {areas.map(key => (
-              <button type="button" key={key} aria-pressed={area === key} onClick={() => {
-                setChoosingArea(false);
-                if (area !== key) search({ area: key });
-              }}>
-                <LineIcon name="map-pin" size={16} />{tr(title(key))}
-              </button>
-            ))}
-          </div>
-        </Dialog>
-      )}
-      <HorizontalScroll key={area} className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks"
-        role="navigation" aria-label={tr("동네 추천 가이드")} wheel="gesture">
-        {picks.map(([id, label, image, caption]) => (
+      <h2>{tr("추천 가이드")}</h2>
+      <HorizontalScroll className="tv-picks" data-tour="guide-picks" data-restore-scroll="guide-picks"
+        role="navigation" aria-label={tr("추천 가이드")} wheel="gesture">
+        {picks.map(([id, label, image]) => (
           <Link key={id} to={href.guide(id)} state={{ guideList }} onClick={event => openGuide(event, id)}>
             <img src={`/v8/confirmed/${image}.webp`} alt="" loading="lazy" />
-            <strong>{tr(label)}</strong>{" "}<small>{tr(caption)}</small>
+            <strong>{tr(label)}</strong>{" "}<small>{tr(summaries[id])}</small>
           </Link>
         ))}
       </HorizontalScroll>
@@ -132,7 +114,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
         ))}
       </div>
       </>}
-      <h2>{tr(query.trim() ? "검색 결과" : "전체 가이드")} <small>{list.length}</small></h2>
+      <h2 ref={heading} className="tv-guide-all">{tr(query.trim() ? "검색 결과" : type + " 가이드")} <small>{list.length}</small></h2>
       <nav className="tv-filters" aria-label={tr("가이드 분류")}>
         {["전체", "교통", "식당", "쇼핑·결제", "생활", "긴급"].map((t) => (
           <button key={t} aria-pressed={t === type} onClick={() => search({ type: t })}>
@@ -140,7 +122,7 @@ export function GuideList({ background = false }: { background?: boolean }) {
           </button>
         ))}
       </nav>
-      {list.map((g, i) => (
+      {list.slice((page - 1) * pageSize, page * pageSize).map((g, i) => (
         <Link key={g.id} data-tour={i ? undefined : "guide-item"} className="tv-guide-item" to={href.guide(g.id)} state={{ guideList }} onClick={event => openGuide(event, g.id)}>
           <span className="tv-guide-icon" aria-hidden="true">
             <GuideIcon id={g.id === "subway" ? "metro" : g.id} type={g.type} />
@@ -152,6 +134,8 @@ export function GuideList({ background = false }: { background?: boolean }) {
           <LineIcon name="chevron-right" size={16} />
         </Link>
       ))}
+      <Pagination page={page} total={total}
+        state={next => ({ type, query, page: next, discoveryOrigin: state?.discoveryOrigin, turned: true })} />
       {!list.length && (
         <EmptyPopo kind="guides" color={color} title={tr("일치하는 가이드가 없어요")}
           hint={tr("검색어를 줄이거나 다른 분류를 선택해 보세요.")} />

@@ -39,7 +39,7 @@ $line: #d1d1d4;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: $space-inner;
     > button {
       width: 44px;
       height: 44px;
@@ -96,7 +96,7 @@ $line: #d1d1d4;
     position: relative;
     display: block;
     margin-bottom: $space-row;
-    &:has(+ .tv-guide-pick-label) { margin-bottom: $space-inner; }
+    + h2:has(+ .tv-picks) { margin-top: $space-side; }
     .line-icon {
       position: absolute;
       left: 11px;
@@ -107,7 +107,7 @@ $line: #d1d1d4;
   }
   .tv-filters {
     gap: $space-button;
-    margin: 0 (-$space-side) 4px;
+    margin: 0 (-$space-side) $space-inner;
   }
   .tv-filters button {
     width: auto;
@@ -125,6 +125,7 @@ $line: #d1d1d4;
     }
   }
 }
+.tv-guide-all { scroll-margin-top: max(var(--safe-top), 24px); }
 .tv-guide-item {
   display: flex;
   gap: 12px;
@@ -162,9 +163,11 @@ $line: #d1d1d4;
     line-height: 22px;
   }
   p {
+    // 긴 설명은 두 줄까지 보여 준다.
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     font-size: 14px;
     line-height: var(--body-leading, 20px);
     margin-top: 4px;
@@ -181,76 +184,6 @@ $line: #d1d1d4;
   }
 }
 
-.tv-area-options {
-  display: grid;
-  gap: $space-card;
-  margin-top: $space-inner;
-  button {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 0 16px;
-    border-radius: 16px;
-    font: 500 16px var(--font-body);
-    &[aria-pressed="true"] {
-      color: var(--popo-ink);
-      background: color-mix(in srgb, var(--popo-accent) 10%, white);
-      font-weight: 700;
-      &::after {
-        content: "";
-        width: 24px;
-        height: 24px;
-        margin-left: auto;
-        background: currentColor;
-        -webkit-mask: url("../../shared/ui/icons/check.svg") center / contain no-repeat;
-        mask: url("../../shared/ui/icons/check.svg") center / contain no-repeat;
-      }
-    }
-  }
-}
-.tv-guide-pick-label {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  border-radius: 16px;
-  &::before { content: ""; position: absolute; inset: -8px 0; }
-  strong::after {
-    content: "";
-    flex: none;
-    width: 16px;
-    height: 16px;
-    background: currentColor;
-    -webkit-mask: url("../../shared/ui/icons/chevron-down-16.svg") center / contain no-repeat;
-    mask: url("../../shared/ui/icons/chevron-down-16.svg") center / contain no-repeat;
-  }
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 26px;
-  font-size: 12px;
-  color: #636366;
-  margin-bottom: $space-row;
-
-  strong {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: color-mix(in srgb, var(--popo-accent) 10%, white);
-    color: var(--popo-ink);
-    font-size: 14px;
-    line-height: var(--body-leading, 20px);
-    padding: 3px 12px 3px 8px;
-    border-radius: 16px;
-  }
-  .tv-guide-pin {
-    background-color: currentColor;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    mask: url("../../shared/ui/icons/map-pin-16.svg?inline") center no-repeat;
-  }
-}
 .tv-guides .tv-picks {
   display: flex;
   gap: $space-card;
@@ -277,9 +210,8 @@ $line: #d1d1d4;
 
 .tv-guides {
   @include typography.readable;
-  &:not(:lang(ko)) .tv-guide-pick-label { height: auto; flex-wrap: wrap; }
   &:is(:lang(ja), :lang(zh)) {
-    .tv-picks strong, .tv-guide-item strong, .tv-guide-pick-label strong { font-weight: 600; }
+    .tv-picks strong, .tv-guide-item strong { font-weight: 600; }
     .tv-filters button, .tv-picks small { font-weight: 400; }
   }
 }

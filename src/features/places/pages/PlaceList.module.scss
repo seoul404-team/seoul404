@@ -19,7 +19,7 @@
     > * { border: 0; background: $paper; padding: 0 16px; }
     > [aria-current="true"] { background: $ink; }
     // 흰 배경에서도 동네 버튼이 떠 보이게 지도와 같은 그림자를 더한다.
-    > button { box-shadow: inset 0 0 0 1.5px var(--popo-accent), 0 2px 10px #0000001a; }
+    > button { box-shadow: inset 0 0 0 1.5px var(--area-line, #d1d1d4), 0 2px 10px #0000001a; }
   }
 }
 .head { padding-bottom: 16px; }

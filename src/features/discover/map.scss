@@ -186,8 +186,17 @@ $default-pin-label: #58585d;
   .sm-map:has(> .sm-sheet[data-full]) > & { opacity:0; visibility:hidden; }
 }
 .sm-filters > * { background:white; box-shadow:0 2px 10px #0000001a; }
-// 동네는 카테고리와 역할이 달라 내 포포색 테두리로 구분한다.
-.sm-filters > .sm-area-button { padding:0 12px; gap:4px; box-shadow:inset 0 0 0 1.5px var(--popo-accent), 0 2px 10px #0000001a; }
+// 고르기 전에는 회색이고, 동네를 고르면 글자와 테두리가 그 권역 색이 된다.
+.sm-filters > .sm-area-button { padding:0 12px; gap:4px; color:var(--area-ink, #6e6e73); box-shadow:inset 0 0 0 1.5px var(--area-line, #d1d1d4), 0 2px 10px #0000001a; }
+.sm-filters > [aria-pressed] { padding:0 14px 0 11px; gap:5px; }
+.sm-area-button[aria-expanded="true"] .line-icon:last-child { transform:rotate(180deg); }
+.sm-area-menu {
+  position:absolute; z-index:3; padding:4px; border-radius:14px; background:white; box-shadow:0 6px 20px #0000002e;
+  button { display:block; width:100%; min-width:92px; height:40px; padding:0 12px; border-radius:10px; text-align:left; font-size:14px; font-weight:500; white-space:nowrap; }
+  [aria-pressed="true"] { color:var(--ink, #1c1c1e); background:var(--ground, #f2f2f3); font-weight:600; }
+}
+// 권역 색(회색, 연두, 보라, 주황, 분홍)과 겹치지 않는 파스텔을 쓴다.
+.sm-chip-icon { flex:none; width:18px; height:18px; background:var(--chip, currentColor); mask:center / contain no-repeat; }
 .sm-filters {
   // 그림자가 잘리지 않게 스크롤 영역을 화면 끝과 위아래로 넓히고, 버튼 위치는 안쪽 여백으로 맞춘다.
   position:absolute;

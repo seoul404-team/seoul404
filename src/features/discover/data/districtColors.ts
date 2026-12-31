@@ -15,13 +15,4 @@ export const districtTones = {
   euljiro: { ground: "#f8d4e3", green: "#fae2ec", trees: "#fae2ec", road: "#fef6f9", roof: "#f9dde9", light: "#f2cfdd", dark: "#e9c7d5" },
 } satisfies Record<keyof typeof districtBoundaries, MapTone>;
 
-// 동네 뱃지. 바탕은 지도 색이고 글자는 같은 계열에서 대비 4.5:1을 넘는 진한 색이다.
-export const districtInks: Record<keyof typeof districtBoundaries, string> = {
-  gangnam: "#4a4b4d", namsan: "#59660f", mangwon: "#5b3aa6", seongsu: "#9c450a", euljiro: "#a32060",
-};
 export const seoulInk = "#2f5566";
-
-// 픽셀 외곽선. 각 권역에서 가장 진한 색보다 한 단계 더 진하다.
-export const districtOutlines: Record<keyof typeof districtBoundaries, string> = {
-  gangnam: "#b7b8b9", namsan: "#c4cf7a", mangwon: "#c0ace4", seongsu: "#ecb692", euljiro: "#e8a7c4",
-};

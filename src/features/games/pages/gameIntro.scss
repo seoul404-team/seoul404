@@ -10,7 +10,17 @@
   // 뒤에 있는 실제 게임 화면을 어둡게 비춘다.
   background: #0e0c20bd;
 
-  > img { display: block; width: 120px; height: 104px; object-fit: contain; margin: 0 auto 24px; }
+  // 게임의 일시정지 버튼과 같은 자리에 둔다.
+  .ga-intro-back {
+    position: absolute;
+    top: max(var(--safe-top), 12px);
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .ga-intro-popo { flex: none; width: 120px; height: 104px; margin: 0 auto 24px; }
   h1 { font-size: 22px; line-height: 26px; }
   p { color: #fffc; font-size: 14px; line-height: var(--body-leading, 20px); }
   > p { margin-top: 12px; }
@@ -64,7 +74,7 @@
     translate: -50% -50%;
     image-rendering: pixelated;
   }
-  button {
+  .ga-intro-start {
     flex: none;
     position: sticky;
     bottom: max(34px, var(--safe-bottom));

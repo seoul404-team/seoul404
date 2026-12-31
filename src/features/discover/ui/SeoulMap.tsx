@@ -1,6 +1,7 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
+import { districtTheme } from "../../../shared/assets/districts";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { closeOnEscape } from "../../../shared/ui/Dialog";
 import { href, paths } from "../../../shared/navigation/paths";
@@ -28,7 +29,10 @@ import { OutsideSeoul } from "./OutsideSeoul";
 import { SavedSheet } from "./SavedSheet";
 import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { WalkingPopo } from "./WalkingPopo";
+import { AreaMenu } from "./AreaMenu";
+import { categoryIcons, mapIcon } from "./mapArt";
 
+const chipColors: Record<string, string> = { "저장한 곳": "#ff9191", "숨은 명소": "#6cc5f2", "먹거리": "#f6c544", "카페/바": "#58cfb6", "볼거리": "#84a4f7", "산책": "#7fd08a" };
 const chips = ["저장한 곳", "숨은 명소", ...filters.filter(f => f !== "전체" && f !== "저장한 곳" && f !== "숨은 명소")];
 // 검색창을 누르면 먼저 보여 주는 추천 키워드. 장소의 종류와 이름에서 찾는다.
 const keywords = ["시장", "베이커리", "디저트", "공원", "서점"];
@@ -45,6 +49,7 @@ export function SeoulMap({ filter }: { filter: string }) {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [choosingArea, setChoosingArea] = useState(false);
+  const [areaMenu, setAreaMenu] = useState<{ left: number; top: number }>();
   const [submitted, setSubmitted] = useState(false);
   const [asking, setAsking] = useState(false);
   const [allowFollow, setAllowFollow] = useState(false);
@@ -146,6 +151,8 @@ export function SeoulMap({ filter }: { filter: string }) {
     "--sm-collapsed-top": `${layout.collapsed}px`,
   } as CSSProperties;
   const area = district ?? areaAtCenter(map.view, points);
+  // 직접 고른 동네만 칩에 표시한다. 고르기 전이나 지도를 옮긴 뒤에는 회색이다.
+  const picked = state?.mapArea && district;
   const previousView = useRef(restored?.overview ?? defaultView);
   const previousFocus = useRef(restored ? active?.id : undefined);
 
@@ -347,13 +354,21 @@ export function SeoulMap({ filter }: { filter: string }) {
         {searching && <button type="button" aria-label={tr("검색 닫기")} onClick={resetSearch}><LineIcon name="close" /></button>}
       </form>
       <HorizontalScroll as="nav" className="sm-filters" data-restore-scroll="filters" aria-label={tr("장소 필터")} wheel>
-        <button className="sm-area-button" aria-haspopup="dialog" disabled={reveal || lockOpen} onClick={() => { resetSearch(); setChoosingArea(true); }}>
-          <LineIcon name="map-pin" size={16} />{tr("동네")}<LineIcon name="chevron-down" size={16} />
+        <button className="sm-area-button" style={districtTheme(picked)} aria-expanded={!!areaMenu} aria-controls="area-menu" disabled={reveal || lockOpen} onClick={e => {
+          resetSearch();
+          const chip = e.currentTarget, strip = chip.offsetParent as HTMLElement | null;
+          setAreaMenu(areaMenu ? undefined : {
+            left: Math.max(12, (strip?.offsetLeft ?? 0) + chip.offsetLeft - (strip?.scrollLeft ?? 0)),
+            top: (strip?.offsetTop ?? 0) + chip.offsetTop + chip.offsetHeight + 6,
+          });
+        }}>
+          <LineIcon name="map-pin" size={16} />{tr(picked ? title(picked) : "동네")}<LineIcon name="chevron-down" size={16} />
         </button>
         {chips.map(f => <button key={f} aria-pressed={filter === f} disabled={reveal || lockOpen} onClick={e => {
           selectFilter(f);
           e.currentTarget.scrollIntoView?.({block:"nearest",inline:"nearest"});
-        }}>{tr(f)}</button>)}
+        }}><i className="sm-chip-icon" aria-hidden="true"
+          style={{ "--chip": chipColors[f], maskImage: `url("${mapIcon(f === "저장한 곳" ? "paw" : categoryIcons[f] ?? "gem")}")` } as CSSProperties} />{tr(f)}</button>)}
       </HorizontalScroll>
       {!reveal && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={following}
         aria-haspopup={following ? undefined : "dialog"} onClick={() => {
@@ -414,7 +429,9 @@ export function SeoulMap({ filter }: { filter: string }) {
             hint={tr("다른 장소 이름이나 동네 이름으로 검색해 보세요.")} />
         )}
       </div>}
-      {choosingArea && <AreaSheet single={!savedOnly} selected={savedOnly ? savedAreas : area ? [area] : []}
+      {areaMenu && <AreaMenu at={areaMenu} selected={picked ?? (state?.mapArea === "seoul" ? "seoul" : undefined)}
+        choose={area => { setAreaMenu(undefined); selectAreas(area === "seoul" ? [] : [area]); }} close={() => setAreaMenu(undefined)} />}
+      {choosingArea && <AreaSheet selected={savedAreas}
         count={area => matching.filter(p => p.area === area).length} apply={selectAreas} close={() => setChoosingArea(false)} />}
       {outside && <OutsideSeoul close={() => setOutside(false)} />}
       {asking && <LocationPrompt resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}

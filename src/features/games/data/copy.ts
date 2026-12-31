@@ -53,7 +53,6 @@ const text = {
   book: ["도감", "Collection", "図鑑", "图鉴"],
   go: ["게임하러 가기", "Play game", "ゲームへ", "前往游戏"],
   // 게임 소개와 불러오기
-  runFar: ["멀리 달릴수록 별을 많이 받아요", "The farther you run, the more stars you earn", "遠くまで走るほど星がたくさんもらえます", "跑得越远，获得的星星越多"],
   secrets: ["이 게임을 깨면 숨은 명소가 열려요", "Clear this game to unlock hidden gems", "クリアすると穴場スポットが開放されます", "通关后解锁隐藏景点"],
   secretLocked: ["잠긴 명소, 별 {0}개를 받으면 열려요", "Locked spot. Stars needed: {0}", "未開放のスポット。星 {0} 個で開放", "未解锁景点，获得 {0} 颗星即可解锁"],
   secretOpen: ["{0}, 이미 열었어요", "{0}, already unlocked", "{0}、開放済み", "{0}，已解锁"],
