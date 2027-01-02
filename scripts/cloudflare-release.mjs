@@ -3,8 +3,8 @@ import { readFile, unlink } from "node:fs/promises";
 import { releaseKey, restoreRelease } from "../netlify/media/release.mjs";
 
 // 배포할 버전을 고정해 이전 커밋을 빌드할 때도 같은 자료를 사용한다.
-const assetId = "977038091";
-const digest = "e586dcbca5777a3a8021025c80fc6ab8fdfce412d7fffed078af4b2bba6a0692";
+const assetId = "988233944";
+const digest = "211964ee3f42341bebbf03c852d37faf1bb57369dcbbf060ae285fb3ad84e290";
 
 async function archive() {
   const token = process.env.STATIC_RELEASE_TOKEN;
