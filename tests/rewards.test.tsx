@@ -47,12 +47,14 @@ it.each([
   render(<RouterProvider router={router} />);
   fireEvent.click(await screen.findByText(/카드 \d장을 받았어요/));
   fireEvent.click(screen.getByText("다음 챕터 " + area));
-  // 마지막 칸은 눌러도 넘어가지 않고, 버튼을 눌러야 다음 게임으로 간다.
+  // 마지막 칸은 눌러도 넘어가지 않고, 버튼을 눌러야 맵의 다음 동네로 가서 말풍선이 나온다.
   fireEvent.click(await screen.findByText("SKIP"));
   fireEvent.click(document.querySelector(".st-page")!);
   expect(router.state.location.pathname).toBe(href.comic(code[0]));
-  fireEvent.click(screen.getByText(new RegExp("^다음 게임 " + next)));
-  await waitFor(() => expect(router.state.location.pathname).toBe(href.tutorial(next)));
+  fireEvent.click(screen.getByText("다음 챕터 " + area));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
+  expect(router.state.location.state.code).toBe(next);
+  expect(await screen.findByRole("dialog", { name: "동네 이야기" })).toBeTruthy();
   router.dispose();
 });
 
@@ -169,7 +171,13 @@ it("자유 모드 엔딩은 처음부터 열려 있고 카드에서는 5-4를 �
   await act(() => router.navigate(href.cards("final")));
   fireEvent.click(await screen.findByText("카드 2장을 받았어요"));
   expect(screen.queryByText("엔딩 보기")).toBeNull();
-  fireEvent.click(screen.getByText("마지막 이야기 보기"));
+  fireEvent.click(screen.getByText("서울 데이터 복구하기"));
+  // 복구 화면에서 뒤로 가면 보던 카드로 돌아간다.
+  await screen.findByText("마지막 이야기 보기");
+  expect(router.state.location.pathname).toBe(paths.recovery);
+  fireEvent.click(screen.getByRole("button", { name: "뒤로" }));
+  fireEvent.click(await screen.findByText("서울 데이터 복구하기"));
+  fireEvent.click(await screen.findByText("마지막 이야기 보기"));
   // SKIP은 마지막 칸에서 멈추고, 엔딩은 버튼을 눌러야 나온다.
   fireEvent.click(await screen.findByText("SKIP"));
   expect(screen.queryByText("SKIP")).toBeNull();
@@ -184,7 +192,7 @@ it("자유 모드 엔딩은 처음부터 열려 있고 카드에서는 5-4를 �
     finish(games.find(g => g.code === "2-2")!, "sixteenth", { stars: 1, score: 9000, unit: "점" });
   });
   await act(() => router.navigate(href.cards("sixteenth")));
-  expect((await screen.findByText("마지막 이야기 보기")).getAttribute("href")).toBe(href.comic("5"));
+  expect((await screen.findByText("서울 데이터 복구하기")).getAttribute("href")).toBe(paths.recovery);
   router.dispose();
 });
 
@@ -270,9 +278,9 @@ it.each([["1-1", "1-2", "1-3"], ["1-3", "1-2", "1-1"]])("탐사 모드는 %s, %s
   fireEvent.click(story);
   fireEvent.click(await screen.findByText("SKIP"));
   expect(document.querySelector('.ga-celebrate')).toBeNull();
-  fireEvent.click(screen.getByText("다음 게임 2-1 시장 카드 뒤집기"));
-  await screen.findByRole("button", { name: "시작하기" });
-  expect(router.state.location).toMatchObject({ pathname: href.tutorial("2-1"), search: "" });
+  fireEvent.click(screen.getByText("다음 챕터 망원동"));
+  await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
+  expect(router.state.location).toMatchObject({ pathname: paths.exploration, search: "", state: { code: "2-1" } });
   router.dispose();
 });
 
@@ -320,7 +328,8 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("카드 2장을 받았어요"));
-  fireEvent.click(screen.getByText("마지막 이야기 보기"));
+  fireEvent.click(screen.getByText("서울 데이터 복구하기"));
+  fireEvent.click(await screen.findByText("마지막 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
   fireEvent.click(await screen.findByText("엔딩 보기"));
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));

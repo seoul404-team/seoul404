@@ -97,7 +97,7 @@ const text = {
   secretFound: ["숨은 명소가 열렸어요!", "Hidden gem unlocked!", "穴場スポットが開放されました！", "隐藏景点已解锁！"],
   putInRoom: ["방에 놓기", "Place in room", "部屋に置く", "放入房间"],
   nextChapter: ["다음 챕터 {0}", "Next chapter: {0}", "次のチャプター {0}", "下一章节 {0}"],
-  lastStory: ["마지막 이야기 보기", "See the last story", "最後の物語を見る", "观看最后的故事"],
+  restoreSeoul: ["서울 데이터 복구하기", "Restore Seoul data", "ソウルデータを復旧する", "恢复首尔数据"],
   checkAtBase: ["기지에서 기념품 확인하기", "Souvenirs at the base", "基地でお土産を見る", "在基地查看纪念品"],
   stamp: ["{0} 스탬프", "{0} stamp", "{0}のスタンプ", "{0}印章"],
   gotStamp: ["{0} 스탬프를 받았어요!", "You got the {0} stamp!", "{0}のスタンプをゲット！", "获得了{0}印章！"],

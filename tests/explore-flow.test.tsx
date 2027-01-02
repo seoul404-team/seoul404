@@ -287,9 +287,8 @@ it("챕터를 마치고 나갔다가 돌아와도 다음 이야기를 볼 수 �
   const router = await visit(paths.gameList);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
-  fireEvent.click(screen.getByText("다음 게임 2-1 시장 카드 뒤집기"));
-  await screen.findByRole("button", { name: "시작하기" });
-  expect(router.state.location.pathname).toBe(href.tutorial("2-1"));
+  fireEvent.click(screen.getByText("다음 챕터 망원동"));
+  await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
   router.dispose();
   cleanup();
   vi.resetModules();

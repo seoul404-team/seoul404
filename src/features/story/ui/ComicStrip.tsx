@@ -88,7 +88,7 @@ type Props = {
   chapter: number; language: string; sound: boolean;
   // 마지막 칸에 나오는 버튼 이름. 없으면 마지막 칸을 눌러 닫는다.
   nextLabel?: string;
-  // 다음 게임으로 갈 때만 카드 화면과 같은 화살표를 붙인다.
+  // 다음 챕터로 갈 때만 카드 화면과 같은 화살표를 붙인다.
   nextArrow?: boolean;
   onDone: () => void;
 };

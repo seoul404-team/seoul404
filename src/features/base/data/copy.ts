@@ -25,6 +25,7 @@ const text = {
   remaining: ["다음 큰 별까지 게임 #개", "Games until the next big star: #", "次の大きな星まであと # ゲーム", "再完成 # 个游戏即可获得下一颗大星星"],
   restore: ["서울 데이터 복구", "Restore Seoul data", "ソウルデータ復旧", "恢复首尔数据"],
   cleared: ["게임 {total}개 중 #개를 깼어요", "Games cleared: # / {total}", "全 {total} ゲーム中 # ゲームをクリア", "已通关 # 个游戏，共 {total} 个"],
+  lastStory: ["마지막 이야기 보기", "See the last story", "最後の物語を見る", "观看最后的故事"],
   final: ["여행의 마지막 이야기를 만나 보세요", "See how your journey ends.", "旅の最後の物語を見てみよう。", "看看这段旅程的结局吧。"],
   circuit: ["이 게임을 깨면 별이 켜지고 회로가 이어져요", "Clear this game to light up a star and connect the circuit.", "ゲームをクリアすると星が光り、回路がつながります。", "通关后星星会亮起，电路也会接通。"],
   go: ["게임하러 가기", "Go to game", "ゲームへ", "前往游戏"],

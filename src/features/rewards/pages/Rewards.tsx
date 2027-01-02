@@ -7,7 +7,7 @@ import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
-import { chapters, DotTitle, gameByCode, gameCopy, games } from "../../games";
+import { DotTitle, gameByCode, gameCopy, games } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars, useDiscoveryCopy } from "../../places";
 import { useRewardProgress } from "../hooks/useRewardProgress";
@@ -50,7 +50,7 @@ export function Rewards() {
   const nextGame = gameByCode(played.nextAfter(game.code))!;
   const atBase = { tab: 1, item: game.item, earned: game.code, fresh: run.first, run: run.id };
   const primary: { to: string; label: string; next?: boolean } = ending
-    ? { to: href.comic(String(chapters.length)), label: t("lastStory") }
+    ? { to: paths.recovery, label: t("restoreSeoul") }
     : chapterEnd
       ? { to: href.comic(String(game.chapter)), label: t("nextChapter", areaName(nextGame.chapter)), next: true }
       : { to: href.tutorial(nextGame.code), label: t("nextGame", title(nextGame)), next: true };
@@ -113,7 +113,7 @@ export function Rewards() {
         <LineIcon name="chevron-right" size={16} />
       </Link>
       <footer>
-        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, ending }} replace>
+        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, endingRun: ending ? run.id : undefined }} replace>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
         </Link>
         <Link to={origin?.path ?? paths.exploration} state={{ code: game.code }} replace onClick={onReturnLink}>{t("exit")}</Link>
