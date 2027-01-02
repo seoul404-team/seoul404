@@ -2,10 +2,14 @@ import "../recap.scss";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { hiddenColor } from "../../../shared/assets/popo";
+import { playSound, wakeSound } from "../../../shared/audio/sound";
+import { useMusic } from "../../../shared/audio/useMusic";
+import { useSounds } from "../../../shared/audio/useSounds";
 import { paths } from "../../../shared/navigation/paths";
 import { useBack } from "../../../shared/navigation/useBack";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { useGameStore } from "../../progress";
+import { cardSounds, openSound, recapSong, turnSound } from "../data/recapSounds";
 import { artOf, backdrops, backdropStyle, cardImage, receiptRows } from "../model/drawing";
 import { makeRecap, type Card, type RecapData } from "../model/recap";
 import { CardArt } from "../ui/CardArt";
@@ -48,9 +52,18 @@ export function Recap() {
   const motion = useDotMotion<HTMLDivElement>(gift ? "gift" : card);
   const paper = artOf("receipt", data);
 
+  // 깜짝 선물 화면은 따로 팡파르를 울리므로 그동안 음악을 쉰다.
+  const sounding = state.sound && !gift;
+  useMusic(sounding ? recapSong : undefined);
+  useSounds(sounding ? cardSounds[card] : undefined);
+
   function move(by: number) {
     setNotice("");
-    setStep(Math.max(0, Math.min(data.cards.length - 1, index + by)));
+    const next = Math.max(0, Math.min(data.cards.length - 1, index + by));
+    if (next === index) return;
+    const audio = state.sound && wakeSound();
+    if (audio) playSound(audio, audio.destination, card === "box" ? openSound : turnSound, audio.currentTime);
+    setStep(next);
   }
 
   useEffect(() => {
