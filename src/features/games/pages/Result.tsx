@@ -8,7 +8,7 @@ import { Confetti } from "../../../shared/ui/Confetti";
 import { Missing } from "../../../shared/ui/Missing";
 import { AchievementToast } from "../../collection";
 import { Unlock } from "../../base";
-import { NearbyChoices, gameSecrets, requiredStars, useDiscoveryCopy, usePlaces } from "../../places";
+import { NearbyChoices, gameSecrets, hasNearby, requiredStars, useDiscoveryCopy, usePlaces } from "../../places";
 import { useGameStore, useLanguage } from "../../progress";
 import { gameByCode, games } from "../data/games";
 import { gameCopy } from "../data/copy";
@@ -188,7 +188,7 @@ export function Result() {
       <StarGauge goals={starGoals(code)} stars={run.stars} score={run.score} unit={run.unit} />
       <p className={styles.hint}>{recordHint}</p>
       <ShareResult key={run.id} text={`SEOUL404 · ${title(game)}\n${t("myScore")} ${points(run.score)} · ${t("stars", run.stars)}`} />
-      {win && (game.place ? (
+      {win && (hasNearby(code) ? (
         <details className={styles.nearby}>
           <summary className={styles.tip} aria-label={t("nearby", travelTip(code))}>{travelTip(code)}</summary>
           <NearbyChoices code={code} />

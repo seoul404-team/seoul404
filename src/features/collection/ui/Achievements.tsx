@@ -10,16 +10,7 @@ export function Badge({ award }: { award: Achievement }) {
   const { id, earned } = award;
   return (
     <span className={styles.art}>
-      {id === "seoul" && earned && (
-        <svg className={styles.confetti} viewBox="0 0 40 40" aria-hidden="true" shapeRendering="crispEdges">
-          <path fill="#ff609c" d="M6 9h2v2h2v2H8v-2H6zM27 32h3v2h-3zM35 17h2v2h-2z" />
-          <path fill="#469dff" d="M13 4h2v4h-2zM32 26h2v2h2v2h-2v-2h-2zM5 22h3v2H5z" />
-          <path fill="#39c895" d="M30 8h2v2h-2v2h-2v-2h2zM9 29h2v3H9zM22 4h2v2h-2z" />
-          <path fill="#9964ed" d="M4 15h2v3H4zM34 11h2v2h-2zM15 33h2v2h-2z" />
-          <path fill="#ff933b" d="M10 18h1v2h-1zM25 9h2v2h-2zM21 30h2v3h-2zM34 21h2v2h-2z" />
-        </svg>
-      )}
-      <img src={`/v8/awards/${id}${earned ? "" : "-locked"}.webp`} alt="" />
+      <img className={id === "seoul" ? styles.confetti : undefined} src={`/v8/awards/${id}${earned ? "" : "-locked"}.webp`} alt="" />
     </span>
   );
 }

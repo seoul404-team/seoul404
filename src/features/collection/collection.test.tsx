@@ -3,8 +3,8 @@ import "../../../tests/explorationSession";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it } from "vitest";
-import { findPlace } from "../places";
-import { cardCount, cards } from "./model/cards";
+import { findPlace, places } from "../places";
+import { cardCount, cards, isEarned, placeOf } from "./model/cards";
 import { Collection } from "./pages/Collection";
 import { paths } from "../../shared/navigation/paths";
 import { finish, setOpenAll } from "../progress";
@@ -33,8 +33,8 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   render(<MemoryRouter initialEntries={[{ pathname: paths.collection, state: { filter: "망원동" } }]}>
     <Collection />
   </MemoryRouter>);
-  expect(screen.getByText("카드 0 / 6")).toBeTruthy();
-  expect(screen.getAllByText("???")).toHaveLength(6);
+  expect(screen.getByText("카드 0 / 9")).toBeTruthy();
+  expect(screen.getAllByText("???")).toHaveLength(9);
   fireEvent.click(screen.getByText("업적"));
   expect(screen.getByText("0 / 33")).toBeTruthy();
   const awards = screen.getAllByRole("listitem");
@@ -56,16 +56,36 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
     expect(screen.getByText("0 / 33")).toBeTruthy();
   }
   fireEvent.click(screen.getByText("카드"));
-  expect(screen.getByText("카드 0 / 6")).toBeTruthy();
+  expect(screen.getByText("카드 0 / 9")).toBeTruthy();
   fireEvent.click(screen.getByText("업적"));
   expect(screen.getByRole("button", { name: "누적 기록" }).getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "전체" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(33);
   fireEvent.click(screen.getByText("카드"));
-  expect(screen.getByText("카드 0 / 6")).toBeTruthy();
+  expect(screen.getByText("카드 0 / 9")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "을지로" }));
-  expect(await screen.findByText("카드 0 / 8")).toBeTruthy();
-  expect(screen.getAllByText("???")).toHaveLength(8);
+  expect(await screen.findByText("카드 0 / 11")).toBeTruthy();
+  expect(screen.getAllByText("???")).toHaveLength(11);
+});
+
+it("물건과 장소 필터는 모든 동네에서 해당 카드만 보여 준다", async () => {
+  render(<MemoryRouter initialEntries={[{ pathname: paths.collection, state: { filter: "전체" } }]}>
+    <Collection />
+  </MemoryRouter>);
+  const filters = screen.getByRole("navigation", { name: "카드 분류" });
+  fireEvent.click(within(filters).getByRole("button", { name: "물건" }));
+  expect(await screen.findByText("카드 0 / 4")).toBeTruthy();
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(5);
+  expect(screen.getAllByText("???")).toHaveLength(16);
+  const art = [...document.querySelectorAll(".rm-card-grid img")].map(img => img.getAttribute("src"));
+  expect(art).toEqual(cards.filter(card => !card.place).map(({ game }) => `/v8/items/${game.code}-locked.webp`));
+  fireEvent.click(within(filters).getByRole("button", { name: "장소" }));
+  expect(await screen.findByText("카드 0 / 7")).toBeTruthy();
+  expect(screen.getAllByText("???")).toHaveLength(30);
+  const shadows = [...document.querySelectorAll(".rm-card-grid img")].map(img => img.getAttribute("src"));
+  const own = cards.filter(card => card.place).map(card => placeOf(card)!);
+  expect(shadows.sort()).toEqual(own.map(place => place.lockedThumb).sort());
+  expect(screen.getByText("0 / " + cardCount)).toBeTruthy();
 });
 
 it("자유 모드에서 업적과 진행도를 모두 채워 보여 주고 끄면 실제 기록으로 복귀한다", () => {
@@ -81,7 +101,6 @@ it("자유 모드에서 업적과 진행도를 모두 채워 보여 주고 끄�
     expect(screen.getAllByText("업적 9 / 9")).toHaveLength(2);
     expect(screen.getByText("업적 10 / 10")).toBeTruthy();
     expect(screen.getByText("을지로 완벽").closest("li")?.querySelectorAll("img")).toHaveLength(1);
-    expect(screen.getByText("서울 완벽").closest("li")?.querySelector("svg")).toBeTruthy();
     fireEvent.click(screen.getByText("서울 완벽"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="/seoul.webp"]')).toHaveLength(1);
@@ -94,13 +113,36 @@ it("자유 모드에서 업적과 진행도를 모두 채워 보여 주고 끄�
   expect(screen.getByText("0 / 1080")).toBeTruthy();
 });
 
+it("보상 카드가 아닌 숨은 명소도 장소 카드로 보이고 지도와 같은 별 수로 열린다", () => {
+  const ids = cards.flatMap(card => card.place ? [placeOf(card)!.id] : []);
+  const hidden = places.filter(place => place.game);
+  // 을지로 노가리골목처럼 처음부터 열려 있는 곳은 싣지 않는다.
+  expect([...ids].sort()).toEqual(hidden.map(place => place.id).sort());
+  for (const place of hidden) expect(place.lockedThumb).toBeTruthy();
+  const ilmi = cards.find(card => card.spot === "ilmi")!;
+  expect(isEarned(ilmi, (_, minimum = 1) => minimum <= 2)).toBe(false);
+  expect(isEarned(ilmi, (_, minimum = 1) => minimum <= 3)).toBe(true);
+
+  render(<MemoryRouter initialEntries={[{ pathname: paths.collection, state: { filter: "남산" } }]}>
+    <Collection />
+  </MemoryRouter>);
+  const { hint, lockedThumb } = placeOf(ilmi)!;
+  const card = screen.getByRole("button", { name: hint + " 장소 카드 (잠김)" });
+  expect(card.querySelector("img")?.getAttribute("src")).toBe(lockedThumb);
+  fireEvent.click(card);
+  const dialog = screen.getByRole("dialog", { name: "아직 못 얻은 카드" });
+  expect(dialog.textContent).toContain("별 3개");
+  expect(dialog.textContent).toContain(hint);
+  expect(dialog.textContent).not.toContain("일미집");
+});
+
 it("획득 전 전달된 보상 상태로는 물건을 열 수 없다", () => {
   const state = { code: "2-3", place: false };
   render(<MemoryRouter initialEntries={[{ pathname: paths.collection, state }]}>
     <Collection />
   </MemoryRouter>);
   expect(screen.queryByRole("dialog", { name: "드론" })).toBeNull();
-  expect(screen.getByText("0 / 31")).toBeTruthy();
+  expect(screen.getByText("0 / " + cardCount)).toBeTruthy();
 });
 
 it("보상 카드로 진입하면 그 지역과 획득 카드를 찾는다", async () => {
@@ -110,7 +152,7 @@ it("보상 카드로 진입하면 그 지역과 획득 카드를 찾는다", asy
   const place = render(<MemoryRouter initialEntries={[entry(true)]}><Collection /></MemoryRouter>);
   const target = screen.getByRole("button", { name: game.place + " 장소 카드" });
   expect(document.activeElement).toBe(target);
-  expect(screen.getByText("카드 2 / 6")).toBeTruthy();
+  expect(screen.getByText("카드 2 / 8")).toBeTruthy();
   place.unmount();
 
   const item = render(<MemoryRouter initialEntries={[entry(false)]}><Collection /></MemoryRouter>);

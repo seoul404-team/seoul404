@@ -146,7 +146,7 @@
     height: auto;
     aspect-ratio: 134 / 126;
     border-radius: 0;
-    > img:not(.rm-photo, .rm-cable) { width: 112px; height: 80px; }
+    > img:not(.rm-photo) { width: 112px; height: 80px; }
   }
   strong {
     display: block;

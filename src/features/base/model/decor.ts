@@ -1,7 +1,7 @@
 import { games, starsPerItem, type Game } from "../../games";
 import { sets, art } from "../data/studio";
 export const categories = ["액세서리","기념품","가구","벽지","바닥","소품","창밖","진열장","소재","시간","의상","창틀"];
-// 도감과 같은 스테이지 순서. 막차 잡기(3-3)는 장소 없이 교통카드만 있다.
+// 도감과 같은 스테이지 순서. 막차 잡기(3-3)와 야장 먹방(5-3)은 장소 없이 물건만 있다.
 export const souvenirs = new Map<string, Game>();
 for (const game of games) {
   if (game.place) souvenirs.set(game.place, game);

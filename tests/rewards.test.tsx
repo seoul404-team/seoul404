@@ -62,6 +62,9 @@ it("자유 모드 엔딩은 처음부터 열려 있지만 실제 마지막 성�
   });
   await act(() => router.navigate(href.cards("5-3")));
   expect((await screen.findByRole("link", { name: /다음 게임/ })).getAttribute("href")).toBe(href.tutorial("5-4"));
+  // 야장 먹방은 물건 카드만 준다.
+  expect(screen.getByText("카드 1장을 받았어요")).toBeTruthy();
+  expect(document.querySelector(".ga-pair")?.textContent).toBe("포장마차");
   act(() => { finish(games.at(-1)!, "final", { stars: 1, score: 9000, unit: "점" }); });
   await act(() => router.navigate(href.cards("final")));
   fireEvent.click(await screen.findByText("카드 2장을 받았어요"));

@@ -68,7 +68,10 @@ const nearby: Record<ChapterCode, readonly [Suggestion, Suggestion]> = {
   ],
 };
 
+// 장소 카드를 주지 않는 게임에도 근처 여행지는 있을 수 있다.
+export const hasNearby = (code: GameCode): code is ChapterCode => code !== "3-3";
+
 export function recommendationsFor(code: GameCode, cleared: (code: GameCode) => boolean) {
-  if (code === "3-3" || !cleared(code)) return [];
+  if (!hasNearby(code) || !cleared(code)) return [];
   return nearby[code];
 }

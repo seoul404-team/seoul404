@@ -42,7 +42,7 @@
     background: #e5e5e7;
     flex: 0 0 120px;
     height: 120px;
-    img.rm-cushion { width: 96px; }
+    img.rm-goods { width: 96px; height: 96px; }
   }
   > div {
     font-size: 13px;
@@ -73,7 +73,7 @@
     margin: 0 auto 20px;
     width: 96px;
     height: 96px;
-    &[data-locked="true"] img.rm-shadow { width: 72px; &.rm-place { width: 88px; } }
+    &[data-locked="true"] img.rm-shadow { width: 88px; }
   }
   .rm-sheet & h2 {
     justify-content: center;

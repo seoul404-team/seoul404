@@ -14,15 +14,18 @@ import { createSeoulRoutes } from "../src/app/router";
 HTMLElement.prototype.scrollTo = () => {};
 afterEach(cleanup);
 
-it("게임은 장소와 물건을, 장소가 없는 막차 잡기는 물건만 보상으로 줍니다", () => {
-  expect(cardCount).toBe(31);
-  expect(collected((code) => code === "1-1")).toBe(2);
+it("게임은 장소와 물건을, 장소가 없는 막차 잡기와 야장 먹방은 물건만 보상으로 줍니다", () => {
+  // 물건 16개와 게임으로 열리는 숨은 명소 30곳
+  expect(cardCount).toBe(46);
+  expect(collected((code, minimum = 1) => code === "1-1" && minimum <= 1)).toBe(2);
+  expect(collected((code) => code === "1-1")).toBe(3);
   expect(collected((code) => code === "3-3")).toBe(1);
+  expect(collected((code) => code === "5-3")).toBe(1);
   expect(collected(() => true)).toBe(cardCount);
   for (const g of games.filter((g) => g.place))
     expect(findPlace(g)?.name).toBe(g.place);
-  // 받은 카드는 그 게임으로 열리는 숨은 명소다. 5-3만 여는 곳이 없어 유명한 곳을 준다.
-  for (const g of games.filter((g) => g.place && g.code !== "5-3")) expect(findPlace(g)?.game).toBe(g.code);
+  // 받은 카드는 그 게임으로 열리는 숨은 명소다.
+  for (const g of games.filter((g) => g.place)) expect(findPlace(g)?.game).toBe(g.code);
   for (const g of games.filter((g) => !g.place)) expect(findPlace(g)).toBeUndefined();
 });
 

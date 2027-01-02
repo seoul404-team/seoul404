@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { decor, isPlaceCard } from "./decor";
 import { arrange, constrain, dimensions, equip, nextDirection, sprites, toolbarCenter } from "./room";
 
-it("진열장 없는 벽에 장소 액자 15개를 걸어도 창틀과 다른 액자를 가리지 않는다", () => {
+it("진열장 없는 벽에 장소 액자 14개를 걸어도 창틀과 다른 액자를 가리지 않는다", () => {
   const names = decor[1].filter(isPlaceCard);
   const { props } = arrange(["진열장 없음", ...names]);
   const [size] = dimensions(names[0]);
