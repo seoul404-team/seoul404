@@ -172,7 +172,6 @@ it("한 번만 허용하면 기기 위치로 한 번 이동하고 추적하거�
   await screen.findByLabelText("포포 · 내 위치");
   expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(project(fix, 16)).map(t => t.id));
   expect(screen.getByText("강남 코스 보기")).toBeTruthy();
-  expect(screen.queryByText("같이 걷자냥!")).toBeNull();
   expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
   expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/37\.4979|127\.0276/);
   fireEvent.click(screen.getByLabelText("내 위치"));
@@ -649,12 +648,12 @@ it("따라가는 중에 서울을 벗어나면 추적을 멈추고 남산으로 
   const router = await visit(paths.discover);
   fireEvent.click(screen.getByLabelText("내 위치"));
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
-  await screen.findByText("같이 걷자냥!");
+  await screen.findByLabelText("포포 · 내 위치");
   const watch = vi.mocked(navigator.geolocation.watchPosition).mock.calls[0][0];
   act(() => watch({ coords: { latitude: 37.4201, longitude: 127.1265, accuracy: 9 } } as GeolocationPosition));
   expect(await screen.findByText("서울 외 지역입니다")).toBeTruthy();
   expect(navigator.geolocation.clearWatch).toHaveBeenCalledWith(42);
-  expect(screen.queryByText("같이 걷자냥!")).toBeNull();
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
   expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(districtView("namsan", publicPoints)).map(t => t.id));
   router.dispose();
 });
@@ -1232,6 +1231,26 @@ it("요약을 위로 밀면 상세가 바로 열리고 뒤로 가면 같은 핀�
   router.dispose();
 });
 
+it("확대한 지도에서 장소 카드를 닫아도 보던 위치와 배율을 유지한다", async () => {
+  const router = await visit(paths.discover, { mapArea: "namsan" });
+  const start = document.querySelector("[data-zoom]")?.getAttribute("data-zoom");
+  fireEvent.click(screen.getByLabelText("N서울타워"));
+  const summary = await screen.findByLabelText("장소 요약");
+  const map = screen.getByLabelText("지도 영역");
+  for (let i = 0; i < 2; i++) fireEvent.keyDown(map, { key: "+" });
+  const spot = () => {
+    const { left, top } = screen.getByLabelText("N서울타워").style;
+    return { left, top, zoom: document.querySelector("[data-zoom]")?.getAttribute("data-zoom") };
+  };
+  const before = spot();
+  expect(Number(before.zoom)).toBeGreaterThan(Number(start));
+  fireEvent.click(within(summary).getByLabelText("닫기"));
+  await screen.findByText("이런 곳 어때요?");
+  expect(spot()).toEqual(before);
+  expect(router.state.location.state?.focus).toBeUndefined();
+  router.dispose();
+});
+
 it("기기 위치를 따라가다가 지도를 옮기면 추적을 해제하고 좌표를 남기지 않는다", async () => {
   const router = await visit(paths.discover);
   const watch = vi.mocked(navigator.geolocation.watchPosition);
@@ -1239,7 +1258,7 @@ it("기기 위치를 따라가다가 지도를 옮기면 추적을 해제하고 
   fireEvent.click(screen.getByLabelText("내 위치"));
   expect(watch).not.toHaveBeenCalled();
   fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
-  await screen.findByText("같이 걷자냥!");
+  await screen.findByLabelText("포포 · 내 위치");
   expect(watch).toHaveBeenCalledOnce();
   const move = watch.mock.calls[0][0];
   const sample = { coords: { latitude: 37.540123, longitude: 126.981121, accuracy: 13 } } as GeolocationPosition;
@@ -1251,7 +1270,7 @@ it("기기 위치를 따라가다가 지도를 옮기면 추적을 해제하고 
   expect(screen.queryByText("같이 걷자냥!")).toBeNull();
   expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/37\.540123|126\.981121/);
   fireEvent.click(screen.getByLabelText("내 위치"));
-  await screen.findByText("같이 걷자냥!");
+  await screen.findByLabelText("포포 · 내 위치");
   expect(watch).toHaveBeenCalledTimes(2);
   expect(screen.queryByText("한 번 허용")).toBeNull();
   router.dispose();
@@ -1398,9 +1417,7 @@ it("강남에서 위치 확인을 거절하면 남산타워를 표시하고 계�
   fireEvent.click(screen.getByRole("button", { name: "지도에서 직접 보기" }));
   expect(tiles(grid)).toEqual(visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.id));
   expect(within(grid).getByLabelText("N서울타워").style.left).toBe("215px");
-  const context = within(screen.getByRole("group", { name: "지도 위치 정보" }));
-  expect(context.getByText("남산")).toBeTruthy();
-  expect(context.queryByText("내 위치")).toBeNull();
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
   expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
   router.dispose();
 });
@@ -1410,22 +1427,21 @@ it("위치 추적 종료와 동네 선택 후에는 늦은 GPS 응답이 지도�
   const grid = screen.getByLabelText("지도 영역");
   const initial = visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.id);
   const watch = vi.mocked(navigator.geolocation.watchPosition);
-  const context = () => within(screen.getByRole("group", { name: "지도 위치 정보" }));
   async function start() {
     fireEvent.click(screen.getByLabelText("내 위치"));
     fireEvent.click(await screen.findByText("앱을 사용하는 동안 허용"));
     await screen.findByLabelText("포포 · 내 위치");
   }
   await start();
-  expect(context().getByText("추적 중")).toBeTruthy();
+  // 지도에는 포포만 두고 추적 딱지와 말풍선은 띄우지 않는다.
+  expect(screen.queryByText("추적 중")).toBeNull();
+  expect(screen.queryByText("같이 걷자냥!")).toBeNull();
   act(() => watch.mock.calls[0][1]?.({ code: 2 } as GeolocationPositionError));
   expect(tiles(grid)).toEqual(initial);
   expect(screen.getByRole("alert").textContent).toContain("N서울타워");
   await start();
   fireEvent.click(search("성수").getByRole("button", { name: "성수 동네 보기" }));
   await waitFor(() => expect(router.state.location.state.area).toBe("seongsu"));
-  expect(context().getByText("성수")).toBeTruthy();
-  expect(context().getByText("화면 밖")).toBeTruthy();
   const district = tiles(grid);
   expect(district).not.toEqual(initial);
   act(() => watch.mock.calls[1][0]({ coords: { latitude: 37.55, longitude: 127, accuracy: 12 } } as GeolocationPosition));

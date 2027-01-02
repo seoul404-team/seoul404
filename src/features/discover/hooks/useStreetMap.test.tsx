@@ -51,7 +51,7 @@ it.each([[1, -100], [1, 100], [0.5, -100], [0.5, 100]])(
   },
 );
 
-it("짧은 지도에서도 두 손가락 확대와 한 손가락 이동이 이어진다", () => {
+it("짧은 지도에서도 손가락을 벌린 만큼의 확대와 한 손가락 이동이 이어진다", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   const size = { width: 375, height: 408 };
   render(<MapProbe start={seoul} />);
@@ -68,9 +68,10 @@ it("짧은 지도에서도 두 손가락 확대와 한 손가락 이동이 이�
   fireEvent.pointerDown(map, first);
   fireEvent.pointerDown(map, second);
   fireEvent.pointerMove(map, { ...second, clientX: second.clientX + 40 });
-  expect(Number(map.dataset.zoom)).toBe(13);
+  const zoom = Number(map.dataset.zoom);
+  expect(zoom).toBeCloseTo(seoul.zoom + Math.log2(90 / 50));
   fireEvent.pointerUp(map, second);
-  const camera = mapCamera(13, size);
+  const camera = mapCamera(zoom, size);
   const ground = camera.ground({ x: parseFloat(point.style.left) - 187.5, y: parseFloat(point.style.top) - 204 });
   const from = camera.ground({ x: first.clientX - 20 - 187.5, y: first.clientY - 30 - 204 });
   const to = camera.ground({ x: first.clientX + 10 - 20 - 187.5, y: first.clientY - 30 - 204 });
