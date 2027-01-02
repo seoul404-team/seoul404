@@ -4,24 +4,13 @@ import { markAwardRead } from "../model/notifications";
 import { useLanguage } from "../../progress";
 import { bookCopy } from "../data/copy";
 import type { Achievement } from "../model/achievements";
-import { Art } from "./Art";
 import styles from "./Achievements.module.scss";
 
 export function Badge({ award }: { award: Achievement }) {
-  const { earned, art, lockedArt, item } = award;
-  if (award.id === "chef" && item) {
-    return (
-      <span className={styles.art}>
-        <span className={styles.ramenStack} aria-hidden="true">
-          {[0, 1, 2].map(layer => <Art key={layer} name={item} locked={!earned} />)}
-        </span>
-      </span>
-    );
-  }
-  const graphic = earned ? art : lockedArt ?? art;
+  const { id, earned } = award;
   return (
     <span className={styles.art}>
-      {award.id === "seoul" && earned && (
+      {id === "seoul" && earned && (
         <svg className={styles.confetti} viewBox="0 0 40 40" aria-hidden="true" shapeRendering="crispEdges">
           <path fill="#ff609c" d="M6 9h2v2h2v2H8v-2H6zM27 32h3v2h-3zM35 17h2v2h-2z" />
           <path fill="#469dff" d="M13 4h2v4h-2zM32 26h2v2h2v2h-2v-2h-2zM5 22h3v2H5z" />
@@ -30,8 +19,7 @@ export function Badge({ award }: { award: Achievement }) {
           <path fill="#ff933b" d="M10 18h1v2h-1zM25 9h2v2h-2zM21 30h2v3h-2zM34 21h2v2h-2z" />
         </svg>
       )}
-      {graphic ? <img className={!earned && !lockedArt ? styles.silhouette : undefined} src={`/v8/confirmed/${graphic}.webp`} alt="" />
-        : item && <Art name={item} locked={!earned} />}
+      <img src={`/v8/awards/${id}${earned ? "" : "-locked"}.webp`} alt="" />
     </span>
   );
 }
@@ -62,7 +50,7 @@ function AwardItem({ award, fresh }: { award: Achievement; fresh: boolean }) {
   }, [award.id, fresh]);
 
   return (
-    <li ref={item} data-earned={award.earned}
+    <li ref={item} id={"award-" + award.id} tabIndex={-1} data-earned={award.earned}
       aria-label={award.title + " " + t(award.earned ? "achieved" : "pending") + (fresh ? " NEW" : "")}>
       <Badge award={award} />
       {fresh && <NewBadge className={styles.fresh} />}
