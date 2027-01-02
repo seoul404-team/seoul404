@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { slideAway } from "../../../shared/ui/sheetExit";
 import { PlaceMap } from "../../discover";
 import { guides } from "../../discover/data/guides";
 import { guideCopy } from "../../discover/data/guideCopy";
@@ -77,7 +78,14 @@ export function PlaceDetail({ place, children }: { place: Place; children?: Reac
   const sheet = useSheetHeight(place.id);
   const { showOnMap } = useMapReturn(place);
   const { ref: body, canPull } = usePullDown(place.id);
-  const { handleProps, sheetProps } = useSheetDrag(showOnMap, undefined, showOnMap, canPull);
+  const { handleProps, sheetProps } = useSheetDrag(leave, undefined, leave, canPull);
+  const leaving = useRef<HTMLElement>(null);
+  function leave() {
+    // 내려가는 동안 다시 눌러도 한 번만 닫는다. 장소가 바뀌면 시트가 새로 그려져 다시 닫을 수 있다.
+    if (leaving.current && leaving.current === sheet.ref.current) return;
+    leaving.current = sheet.ref.current;
+    slideAway(sheet.ref.current, showOnMap);
+  }
   const [photo, setPhoto] = useState<number>();
   const { tr: guideText } = guideCopy(state.language);
   const guide = place.guide && guides.find(g => g.id === place.guide);

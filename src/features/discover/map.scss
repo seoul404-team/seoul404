@@ -37,7 +37,7 @@ $saved-shape: #d4fc4f;
   &[data-dragging] .sm-handle { cursor: grabbing; }
   @media (prefers-reduced-motion: no-preference) {
     &:not([data-dragging]) {
-      transition: transform 350ms ease-out;
+      transition: transform 350ms ease-out, translate .28s cubic-bezier(.2,.8,.3,1);
     }
   }
 }
@@ -129,6 +129,18 @@ $saved-shape: #d4fc4f;
   }
 }
 .app-shell:has(.sm-map[data-selected="true"]:not([data-reveal="true"])) .v-tabs { display:none; }
+// 닫은 시트가 다 내려간 뒤에 추천 시트와 버튼, 하단 탭이 나와 손잡이 두 개가 겹쳐 보이지 않게 한다.
+@media (prefers-reduced-motion:no-preference) {
+  .sm-locate, .sm-list-link { transition:opacity .2s; }
+  .app-shell:has(.sm-map:not([data-reveal="true"])) .v-tabs { transition:translate .28s cubic-bezier(.2,.8,.3,1), opacity .2s; }
+}
+.sm-map:has(> .sheet-exit) {
+  // 숨을 때는 바로 숨고, 나올 때만 움직인다.
+  > .sm-sheet.sm-sheet { translate:0 calc(100cqh - var(--sm-collapsed-top) + 60px); transition:none; }
+  &[data-expanded="true"] > .sm-sheet { translate:0 100%; }
+  > .sm-locate, > .sm-list-link { opacity:0; transition:none; }
+}
+.app-shell:has(.sm-map > .sm-card.sheet-exit) .v-tabs { translate:0 calc(100% + var(--nav-bottom)); opacity:0; transition:none; }
 .app-shell:has(.sm-map[data-reveal="true"]) .v-tabs { transition:filter .5s; }
 .app-shell:has(.sm-map[data-unlock="fly"]) .v-tabs { filter:brightness(.4); }
 // 카드가 들어오기 전에는 열린 핀을 숨긴다.
@@ -313,6 +325,7 @@ $saved-shape: #d4fc4f;
 .sm-saved {
   position:absolute; inset:var(--sheet-top) 0 0; background:white; padding:28px 24px 0;
   border-radius:20px 20px 0 0; box-shadow:0 -4px 20px #0002; transform:translateY(var(--sheet-drag,0));
+  @media (prefers-reduced-motion:no-preference) { &:not([style*="--sheet-drag"]) { transition:transform .24s cubic-bezier(.32,.72,0,1); } }
   header {
     display:flex; align-items:center; gap:$space-button; margin-bottom:$space-card;
     h2 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:20px; font-weight:600; line-height:24px; }
