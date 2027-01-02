@@ -69,8 +69,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rm-ending :is(button, header img, h1, .v-btn) { animation: rm-ending-in 600ms var(--wait, 0s) ease-out both; }
-  .rm-ending > img { animation: rm-scene-out 1.6s ease-in-out; }
+  .rm-ending:not([data-returning]) :is(button, header img, h1, .v-btn) { animation: rm-ending-in 600ms var(--wait, 0s) ease-out both; }
+  .rm-ending:not([data-returning]) > img { animation: rm-scene-out 1.6s ease-in-out; }
   // 화면이 까매지면 로고(ClosingLogo)가 뜨고, 포포가 로고 위를 다 달린 뒤 글과 버튼이 차례로 나온다.
   .rm-ending h1 { --wait: 4s; }
   .rm-ending .v-btn { --wait: 4.4s; }

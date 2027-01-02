@@ -63,7 +63,7 @@ export function ChapterClear() {
       </Link>
       <footer>
         <Link to={paths.my}>{t("seeMy")}</Link>
-        <Link to={won ? href.comic(String(c)) : paths.gameList} state={{ chapter: c }}>
+        <Link to={won ? href.comic(String(c)) : paths.gameList} state={{ chapter: c, afterGame: openAll && fresh ? latest?.code : undefined }}>
           {t(won ? "story" : "seeList")}
         </Link>
       </footer>

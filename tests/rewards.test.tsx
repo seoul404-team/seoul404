@@ -14,6 +14,91 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it("자유 모드 한강 라면 첫 성공 후 드론쇼로 이어지고 선택한 만화도 같은 게임을 가리킨다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  finish(games.find(g => g.code === "2-2")!, "ramen", { stars: 2, score: 3660, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("ramen")] });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(await screen.findByText("카드 2장을 받았어요"));
+  const next = screen.getByRole("link", { name: "다음 게임 2-3 한강 드론쇼" });
+  expect(next.getAttribute("href")).toBe(href.tutorial("2-3"));
+  expect(screen.getByText("다시 플레이").getAttribute("href")).toBe(href.play("2-2"));
+  fireEvent.click(screen.getByText("스탬프 보기"));
+  fireEvent.click(await screen.findByText("다음 이야기 보기"));
+  fireEvent.click(await screen.findByText("SKIP"));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
+  expect(router.state.location.state.code).toBe("2-3");
+  router.dispose();
+});
+
+it("자유 모드에서 완료한 게임은 건너뛰고 마지막 게임 뒤에는 처음 남은 게임을 권한다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  for (const code of ["1-1", "2-3", "2-2", "5-4"]) {
+    finish(games.find(g => g.code === code)!, code, { stars: 1, score: 2500, unit: "점" });
+  }
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("2-2")] });
+  render(<RouterProvider router={router} />);
+  const next = () => screen.findByRole("link", { name: /다음 게임/ });
+  expect((await next()).getAttribute("href")).toBe(href.tutorial("3-1"));
+  await act(() => router.navigate(href.cards("5-4")));
+  expect((await next()).getAttribute("href")).toBe(href.tutorial("1-2"));
+  router.dispose();
+});
+
+it("자유 모드 엔딩은 처음부터 열려 있지만 실제 마지막 성공 후에만 카드에서 권한다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [paths.ending] });
+  render(<RouterProvider router={router} />);
+  await screen.findByText("SKIP");
+  act(() => {
+    for (const game of games.slice(0, -1)) finish(game, game.code, { stars: 1, score: 9000, unit: "점" });
+    finish(games.at(-1)!, "fail", { stars: 0, score: 0, unit: "점" });
+  });
+  await act(() => router.navigate(href.cards("5-3")));
+  expect((await screen.findByRole("link", { name: /다음 게임/ })).getAttribute("href")).toBe(href.tutorial("5-4"));
+  act(() => { finish(games.at(-1)!, "final", { stars: 1, score: 9000, unit: "점" }); });
+  await act(() => router.navigate(href.cards("final")));
+  fireEvent.click(await screen.findByText("카드 2장을 받았어요"));
+  expect((await screen.findByText("엔딩 보기")).getAttribute("href")).toBe(paths.ending);
+  fireEvent.click(screen.getByText("스탬프 받기"));
+  fireEvent.click(await screen.findByText("다음 이야기 보기"));
+  fireEvent.click(await screen.findByText("SKIP"));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
+  router.dispose();
+});
+
+it("엔딩에서 리캡을 닫거나 뒤로 가면 마무리 화면이 바로 나오고 새로 열면 영상이 재생된다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  const router = createMemoryRouter(createSeoulRoutes(), {
+    initialEntries: [paths.exploration, { pathname: paths.ending, state: { fromMap: true } }],
+  });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(await screen.findByText("SKIP"));
+  for (const close of ["button", "history"]) {
+    fireEvent.click(await screen.findByText("내 기록 돌아보기"));
+    const x = await screen.findByRole("button", { name: "닫기" });
+    if (close === "button") fireEvent.click(x);
+    else await act(() => router.navigate(-1));
+    await screen.findByText("내 기록 돌아보기");
+    expect(document.querySelector(".rm-ending[data-returning]")).toBeTruthy();
+    expect(document.querySelector(".rm-farewell")).toBeNull();
+    expect(router.state.location.state.fromMap).toBe(true);
+  }
+  await act(() => router.navigate(-1));
+  expect(router.state.location.pathname).toBe(paths.exploration);
+  await act(() => router.navigate(paths.ending));
+  expect(await screen.findByText("SKIP")).toBeTruthy();
+  router.dispose();
+});
+
 it("자유 모드 재성공은 카드와 스탬프를 다시 연출하고 실패한 판은 차단한다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, setOpenAll } = await import("../src/features/progress");
