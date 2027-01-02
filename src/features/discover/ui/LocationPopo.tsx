@@ -11,6 +11,8 @@ export const locationPopoScale = (zoom: number) => Math.min(1, Math.max(0.5, 0.5
 // 라임 빛은 밝은 지도와 라임색 남산에 묻히므로 더 진한 초록빛 라임으로 비춘다.
 const isLime = (color: number) => (popoColors[color] ?? popoColors[0]).glow === "#d4fc4f";
 export const beamColor = (color: number) => isLime(color) ? "#72d400" : popoColors[color].glow;
+// 보라는 밝은 지도에서 유독 진해 보여 번지는 색만 낮춘다.
+const tone = (color: number) => popoColors[color]?.name === "보라" ? 0.55 : 1;
 // 흰 버튼 위의 아이콘은 포포색을 그대로 쓰고, 흰 바탕에 묻히는 라임만 진하게 한다.
 export const locateColor = (color: number) => {
   const { chip, glow } = popoColors[color] ?? popoColors[0];
@@ -21,8 +23,8 @@ export const locateColor = (color: number) => {
 const seat = 36;
 
 // 시트 위를 걷던 포포가 떠난 자리에서 내 위치까지 뛰어와 앉는다. looking이면 기기가 향한 쪽으로 눈을 굴린다.
-export function LocationPopo({ color, zoom, area, from, handoff, arriving, arrive, looking, lost }: {
-  color: number; zoom: number; area: number; from: { x: number; y: number }; handoff: RefObject<PopoHandoff>;
+export function LocationPopo({ color, zoom, from, handoff, arriving, arrive, looking, lost }: {
+  color: number; zoom: number; from: { x: number; y: number }; handoff: RefObject<PopoHandoff>;
   arriving: boolean; arrive: () => void; looking: boolean; lost: () => void;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -58,13 +60,10 @@ export function LocationPopo({ color, zoom, area, from, handoff, arriving, arriv
   }, [looking]);
   const src = popoSheet(color);
   const scale = locationPopoScale(zoom);
-  // 정확도 원이 너무 작으면 위치가 눈에 띄지 않으므로 최소 크기를 둔다.
-  const circle = Math.max(area / 120, scale);
   return <span ref={ref} className={styles.location}
-    style={{ "--beam": beamColor(color), "--beam-opacity": isLime(color) ? 0.85 : 0.55, "--popo-scale": scale, "--tilt": Math.cos(pitch(zoom) * Math.PI / 180), "--from-x": from.x + start + "px", "--from-y": from.y + seat + "px" } as CSSProperties}>
-    <b className={styles.rings} style={{ scale: circle }}><b className={styles.area} /><b className={styles.wave} /></b>
+    style={{ "--beam": beamColor(color), "--beam-opacity": isLime(color) ? 0.85 : 0.55 * tone(color), "--tone": tone(color), "--popo-scale": scale, "--tilt": Math.cos(pitch(zoom) * Math.PI / 180), "--from-x": from.x + start + "px", "--from-y": from.y + seat + "px" } as CSSProperties}>
     <b className={styles.beam}><b /></b>
-    <b className={styles.dot} />
+    <b className={styles.spot}><b className={styles.wave} /><b className={styles.glow} /><b className={styles.dot} /></b>
     <span className={styles.popo} data-arriving={arriving || undefined} data-left={from.x + start > 0 || undefined}
       onAnimationEnd={event => { if (event.target === event.currentTarget) arrive(); }}>
       <span className={styles.sit}><img src={src} alt="" /><i /><i /></span>
