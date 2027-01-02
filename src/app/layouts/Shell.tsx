@@ -2,6 +2,7 @@ import { common, languageKey } from "../../shared/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChineseRest } from "../../shared/fonts/ChineseRest";
 import { usePageScroll } from "./usePageScroll";
+import { useMobileViewport } from "./useMobileViewport";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { opensEverything, UnlockToggle, useGameStore } from "../../features/progress";
 import { FreeWelcome, tourPages, WelcomeTour, welcomeCopy } from "../../features/onboarding";
@@ -38,6 +39,7 @@ function TabIndicator({ page }: { page: TabPage }) {
 }
 
 export function Shell() {
+  useMobileViewport();
   const loc = useLocation();
   const [showWelcome, setShowWelcome] = useState(false);
   const { next, onReturnLink } = useDiscoveryHistory();
