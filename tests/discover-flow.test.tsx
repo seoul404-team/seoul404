@@ -175,9 +175,16 @@ it("한 번만 허용하면 기기 위치로 한 번 이동하고 추적하거�
   expect(screen.getByText("강남 코스 보기")).toBeTruthy();
   expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
   expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/37\.4979|127\.0276/);
+  // 다시 누르면 포포만 돌아가고, 또 누르면 묻지 않고 한 번만 찾는다.
   fireEvent.click(screen.getByLabelText("내 위치"));
-  expect(await screen.findByText("한 번 허용")).toBeTruthy();
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  expect(tiles(screen.getByLabelText("지도 영역"))).toEqual(visibleTiles(project(fix, 16)).map(t => t.id));
   expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  expect(screen.queryByText("한 번 허용")).toBeNull();
+  await screen.findByLabelText("포포 · 내 위치");
+  expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledTimes(2);
+  expect(navigator.geolocation.watchPosition).not.toHaveBeenCalled();
   router.dispose();
 });
 
@@ -677,13 +684,19 @@ it("서울 지도에서 이동과 확대, 내 위치 복귀, 필터와 목록 �
   act(() => move({ coords: { latitude: gangnam.lat, longitude: gangnam.lng, accuracy: 9 } } as GeolocationPosition));
   expect(tiles(grid)).toEqual(visibleTiles(project(gangnam, 16)).map(tile => tile.id));
   expect(screen.getByLabelText("포포 · 내 위치").style.left).toBe("215px");
+  // 포포만 시트로 돌아가고 보던 지도는 그대로다. 다시 누르면 묻지 않고 바로 따라간다.
   fireEvent.click(screen.getByLabelText("내 위치"));
-  expect(tiles(grid)).toEqual(visibleTiles(project(publicPoints.get("tower")!, 15)).map(tile => tile.id));
-  expect(within(grid).getByLabelText("N서울타워").style.left).toBe("215px");
+  expect(tiles(grid)).toEqual(visibleTiles(project(gangnam, 16)).map(tile => tile.id));
   expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  expect(screen.queryByText("한 번 허용")).toBeNull();
+  await screen.findByLabelText("포포 · 내 위치");
+  expect(navigator.geolocation.watchPosition).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(search("남산").getByRole("button", { name: "남산 동네 보기" }));
   const filters = within(screen.getByLabelText("장소 필터"));
   expect(filters.getAllByRole("button").map((b) => b.textContent)).toEqual([
-    "동네",
+    "남산",
     "저장한 곳",
     "숨은 명소",
     "맛집",
@@ -1014,13 +1027,123 @@ it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("%s을 고르�
   const grid = screen.getByLabelText("지도 영역");
   fireEvent.click(screen.getByLabelText("내 위치"));
   fireEvent.click(await screen.findByText(choice));
-  const popo = () => screen.getByLabelText("포포 · 내 위치").querySelector<HTMLElement>("span")!.style.backgroundImage;
+  const popo = () => screen.getByLabelText("포포 · 내 위치").querySelector("img")!.src;
   await screen.findByLabelText("포포 · 내 위치");
   const color = popo();
-  expect(color).toContain("url(");
+  expect(color).toContain("/v8/explore/popo-");
   fireEvent.keyDown(grid, { key: "ArrowRight" });
   expect(popo()).toBe(color);
   expect(screen.getByLabelText("추천 장소").firstElementChild!.className).toBe("sm-handle");
+  router.dispose();
+});
+
+function touchDevice(sensor: object) {
+  const original = window.matchMedia;
+  vi.stubGlobal("matchMedia", (query: string) => query === "(pointer: coarse)" ? { matches: true } : original(query));
+  vi.stubGlobal("DeviceOrientationEvent", sensor);
+}
+const turn = (heading: number) => act(async () => {
+  // 포포가 나타난 뒤 센서를 듣기 시작할 때까지 기다린다.
+  await act(async () => {});
+  window.dispatchEvent(Object.assign(new Event("deviceorientation"), { webkitCompassHeading: heading, alpha: 0, absolute: false }));
+});
+
+it("내 위치를 누를 때마다 위치, 방향, 시트 순서로 넘어가고 포포가 시트로 달려 돌아간다", async () => {
+  const requestPermission = vi.fn().mockResolvedValue("granted");
+  touchDevice({ requestPermission });
+  const router = await visit(paths.discover);
+  const button = screen.getByLabelText("내 위치");
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(button);
+  fireEvent.click(await screen.findByText("한 번 허용"));
+  const here = await screen.findByLabelText("포포 · 내 위치");
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  await turn(90);
+  expect(here.querySelector("[data-turned]")).toBeNull();
+  // 방향은 한 번 더 누를 때 처음 묻는다.
+  expect(requestPermission).not.toHaveBeenCalled();
+  expect(button.hasAttribute("data-looking")).toBe(false);
+  await act(async () => { fireEvent.click(button); });
+  expect(requestPermission).toHaveBeenCalledOnce();
+  expect(button.hasAttribute("data-looking")).toBe(true);
+  await turn(90);
+  // 지도가 18도 돌아가 있어 동쪽은 화면의 오른쪽보다 조금 아래다.
+  const popo = here.querySelector<HTMLElement>("[data-turned]")!;
+  expect(popo.style.getPropertyValue("--turn")).toBe("108deg");
+  expect(parseFloat(popo.style.getPropertyValue("--look-x"))).toBeGreaterThan(1.8);
+  expect(parseFloat(popo.style.getPropertyValue("--look-y"))).toBeGreaterThan(0);
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  const back = document.querySelector<HTMLElement>(".sm-sheet [data-returns]")!;
+  expect(back.style.getPropertyValue("--from-x")).toMatch(/px$/);
+  // jsdom에는 AnimationEvent가 없어 React가 webkit 이름으로 듣는다.
+  fireEvent(back, new Event("webkitAnimationEnd", { bubbles: true }));
+  expect(document.querySelector("[data-returns]")).toBeNull();
+  router.dispose();
+});
+
+it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("%s한 뒤 포포가 화면 밖이면 먼저 내 위치로 돌아오고, 보이면 끈다", async choice => {
+  const router = await visit(paths.discover);
+  const grid = screen.getByLabelText("지도 영역");
+  const button = screen.getByLabelText("내 위치");
+  fireEvent.click(button);
+  fireEvent.click(await screen.findByText(choice));
+  const first = await screen.findByLabelText("포포 · 내 위치");
+  fireEvent(first.querySelector("[data-arriving]")!, new Event("webkitAnimationEnd", { bubbles: true }));
+  const home = tiles(grid);
+  for (let i = 0; i < 12; i++) fireEvent.keyDown(grid, { key: "ArrowLeft" });
+  await waitFor(() => expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull());
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(button);
+  const here = await screen.findByLabelText("포포 · 내 위치");
+  expect(tiles(grid)).toEqual(home);
+  expect(here.querySelector("[data-arriving]")).toBeNull();
+  expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledOnce();
+  expect(navigator.geolocation.watchPosition).toHaveBeenCalledTimes(choice === "한 번 허용" ? 0 : 2);
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  router.dispose();
+});
+
+it("방향을 허용하지 않으면 한 번 더 눌렀을 때 바로 시트로 돌아간다", async () => {
+  touchDevice({ requestPermission: vi.fn().mockResolvedValue("denied") });
+  const router = await visit(paths.discover);
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText("한 번 허용"));
+  await screen.findByLabelText("포포 · 내 위치");
+  await act(async () => { fireEvent.click(screen.getByLabelText("내 위치")); });
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  expect(screen.getByLabelText("내 위치").getAttribute("aria-pressed")).toBe("false");
+  router.dispose();
+});
+
+it("방향을 읽지 못하거나 화면을 떠나면 센서를 놓고, 다른 탭에 다녀와도 허용을 다시 묻지 않는다", async () => {
+  touchDevice({});
+  const remove = vi.spyOn(window, "removeEventListener");
+  const released = () => remove.mock.calls.filter(([type]) => type.startsWith("deviceorientation")).length;
+  const router = await visit(paths.discover);
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText("한 번 허용"));
+  await screen.findByLabelText("포포 · 내 위치");
+  const button = screen.getByLabelText("내 위치");
+  fireEvent.click(button);
+  expect(button.hasAttribute("data-looking")).toBe(true);
+  await waitFor(() => expect(released()).toBe(1), { timeout: 4000 });
+  // 방향을 못 읽으면 위치만 보여 주는 단계로 돌아가고, 다음에 누르면 끈다.
+  expect(button.hasAttribute("data-looking")).toBe(false);
+  expect(screen.getByLabelText("포포 · 내 위치")).toBeTruthy();
+  fireEvent.click(button);
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  await act(() => router.navigate(paths.guides));
+  await act(() => router.navigate(paths.discover));
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  expect(screen.queryByText("한 번 허용")).toBeNull();
+  await screen.findByLabelText("포포 · 내 위치");
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  await act(() => router.navigate(paths.guides));
+  expect(released()).toBe(2);
   router.dispose();
 });
 
@@ -1285,7 +1408,12 @@ it("기기 위치를 따라가다가 지도를 옮기면 추적을 해제하고 
   expect(clear).toHaveBeenCalledWith(42);
   expect(screen.queryByText("같이 걷자냥!")).toBeNull();
   expect(JSON.stringify([localStorage, router.state.location])).not.toMatch(/37\.540123|126\.981121/);
-  fireEvent.click(screen.getByLabelText("내 위치"));
+  // 지도를 옮겨도 켜진 채로 남고, 껐다가 다시 켜면 묻지 않고 따라간다.
+  const button = screen.getByLabelText("내 위치");
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(button);
+  expect(screen.queryByLabelText("포포 · 내 위치")).toBeNull();
+  fireEvent.click(button);
   await screen.findByLabelText("포포 · 내 위치");
   expect(watch).toHaveBeenCalledTimes(2);
   expect(screen.queryByText("한 번 허용")).toBeNull();

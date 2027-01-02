@@ -11,10 +11,13 @@ import { useGameStore } from "../../progress";
 import { areaAtCenter, districtView, seoulOverview, useDiscoveryPoints } from "../data/discoveryPoints";
 import { courseStops, isWalkingCourse, walkingCourses } from "../data/courses";
 import { towerView } from "../data/publicPoints";
+import { allowedLocation, allowLocation } from "../model/location";
+import { allowCompass, hasCompass } from "../model/heading";
+import type { PopoHandoff } from "../model/popoHandoff";
 import { discoveryLayout, mapFooter } from "../model/discoveryLayout";
 import { searchSuggestions } from "../model/searchSuggestions";
 import { courseMapStops, courseMapView } from "../model/courseMap";
-import { project, viewport, type Fix, type MapSize, type View } from "../model/streetMap";
+import { project, viewport, visibleMapPosition, type Fix, type MapSize, type View } from "../model/streetMap";
 import { inSeoul } from "../model/districtGeometry";
 import { useDiscoveryGPS } from "../hooks/useDiscoveryGPS";
 import { useMapHistory } from "../hooks/useMapHistory";
@@ -27,6 +30,7 @@ import { RecommendationSheet } from "./RecommendationSheet";
 import { MapCard } from "./MapCard";
 import { MapPlaceList } from "./MapPlaceList";
 import { DiscoveryMap, meters } from "./DiscoveryMap";
+import { locateColor } from "./LocationPopo";
 import { LocationPrompt } from "./LocationPrompt";
 import { OutsideSeoul } from "./OutsideSeoul";
 import { allGroups, SavedSheet } from "./SavedSheet";
@@ -55,8 +59,11 @@ export function SeoulMap({ filter }: { filter: string }) {
   const [areaMenu, setAreaMenu] = useState<{ left: number; top: number }>();
   const [submitted, setSubmitted] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [allowFollow, setAllowFollow] = useState(false);
+  // 시트와 내 위치를 오갈 때 포포가 떠난 자리
+  const handoff = useRef<PopoHandoff>({ walked: 0 });
   const [outside, setOutside] = useState(false);
+  // 내 위치를 한 번 더 누르면 on이 되어 기기가 향한 쪽을 비춘다. 방향을 읽지 못하면 lost로 남아 다음에는 끈다.
+  const [compass, setCompass] = useState<"on" | "lost">();
   const points = useDiscoveryPoints();
   const requestedCourse: unknown = state?.course;
   const courseId = filter === "전체" && isWalkingCourse(requestedCourse) ? requestedCourse : undefined;
@@ -275,8 +282,9 @@ export function SeoulMap({ filter }: { filter: string }) {
   function locate(position: Fix, follow: boolean) {
     setAsking(false);
     if (!inSeoul(position)) return leaveSeoul();
-    setAllowFollow(follow);
+    allowLocation(follow ? "follow" : "once");
     setBrowsing(true);
+    setCompass(undefined);
     const view = project(position, 16);
     change({ ...clearPanel, filter:"전체", area:areaAtCenter(view, points), mapArea:undefined });
     focusOn(view);
@@ -285,7 +293,6 @@ export function SeoulMap({ filter }: { filter: string }) {
   }
   // 서울 밖에서는 기기 위치를 버리고 처음 들어왔을 때와 같은 남산 지도를 보여 준다.
   function leaveSeoul() {
-    setAllowFollow(false);
     gps.reset();
     setBrowsing(false);
     previousView.current = districtView("namsan", points, false, size);
@@ -300,8 +307,29 @@ export function SeoulMap({ filter }: { filter: string }) {
     if (active) focusOn(previousView.current);
     change({ ...clearPanel, filter:filterName });
   }
+  // 위치만 보이면 방향으로, 방향까지 보이면 시트로 넘어간다. 나침반이 없거나 허용하지 않으면 바로 시트로 보낸다.
+  function nextLocationStep() {
+    if (compass || !hasCompass()) return sendHome();
+    const answer = allowCompass();
+    if (answer === true) setCompass("on");
+    else void answer.then(allowed => allowed ? setCompass("on") : sendHome());
+  }
+  // 지도를 옮겨 포포가 화면 밖에 있으면 끄지 않고 내 위치로 돌아온다.
+  function returnTo(position: Fix) {
+    const view = project(position, 16);
+    dismissPanel();
+    change({ area:areaAtCenter(view, points), mapArea:undefined });
+    focusOn(view);
+    if (allowedLocation() === "follow") gps.start(position, true);
+  }
+  // 포포만 시트로 돌려보내고 보던 지도는 그대로 둔다.
+  function sendHome() {
+    setCompass(undefined);
+    gps.reset();
+  }
+  // 위치를 쓸 수 없으면 허용한 것을 잊고 처음 지도로 돌아간다.
   function stopLocation() {
-    setAllowFollow(false);
+    allowLocation();
     gps.reset();
     previousView.current = towerView;
     focusOn(towerView);
@@ -335,7 +363,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     const syncArea = manualMove.current || following;
     manualMove.current = false;
     if (issue) {
-      setAllowFollow(false);
+      allowLocation();
       if (state?.area !== "namsan") change({ area:"namsan" });
     } else if (syncArea && !active && area !== state?.area) {
       // 다른 권역으로 이동하면 이전 검색에서 지정한 동네가 복원되지 않도록 한다.
@@ -356,7 +384,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly} data-searching={searching}
       data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal} data-unlock={unlocking ? unlock : undefined} data-rises={popo === "rise" || undefined}
       onKeyDown={!asking && (searching || active || savedOpen || expanded) ? closeOnEscape(dismissWithEscape) : undefined}>
-      <DiscoveryMap map={map} gps={gps} points={points} eligible={eligible} filter={filter} savedGroup={savedOnly ? savedGroup : undefined} selected={active} selectedGroup={grouped ? nearby : undefined}
+      <DiscoveryMap map={map} gps={gps} looking={compass === "on"} loseHeading={() => setCompass("lost")} handoff={handoff} points={points} eligible={eligible} filter={filter} savedGroup={savedOnly ? savedGroup : undefined} selected={active} selectedGroup={grouped ? nearby : undefined}
         coursePins={coursePins} layout={layout} sheet={sheet}
         blocked={searching || lockOpen} reveal={reveal} expanded={expanded}
         choose={(p, pinGroup) => reveal ? openDetail(p) : choose(p, true, pinGroup)}
@@ -395,15 +423,19 @@ export function SeoulMap({ filter }: { filter: string }) {
         }}><i className="sm-chip-icon" aria-hidden="true"
           style={{ "--chip": chipColors[f], maskImage: `url("${mapIcon(f === "저장한 곳" ? "star" : categoryIcons[f] ?? "gem")}")` } as CSSProperties} />{tr(f)}</button>)}
       </HorizontalScroll>
-      {!reveal && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={following}
-        aria-haspopup={following ? undefined : "dialog"} onClick={() => {
+      {!reveal && !lockOpen && (!expanded || active) && <button className="sm-locate" aria-label={tr("내 위치")} aria-pressed={!!fix} data-looking={compass === "on" || undefined} style={{ "--beam": locateColor(progress.color) } as CSSProperties}
+        aria-haspopup={fix ? undefined : "dialog"} onClick={() => {
           resetSearch();
           setOutside(false);
-          if (following) return stopLocation();
+          if (fix) return visibleMapPosition(map.view, fix, 174 + layout.headerOffset, Math.min(sheet - 24, size.height - 18), size) ? nextLocationStep() : returnTo(fix);
           dismissPanel();
           setAsking(true);
-        }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d="M2 12h3M19 12h3M12 2v3M12 19v3" /><circle cx="12" cy="12" r="7" /><circle className="detail" cx="12" cy="12" r="3" />
+        }}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          {compass === "on" ? <>
+            <linearGradient id="locate-beam" x1="0" y1="1" x2="0" y2="0"><stop offset=".3" stopColor="var(--beam)" /><stop offset="1" stopColor="var(--beam)" stopOpacity="0" /></linearGradient>
+            <path d="M6.2 6.5a8 8 0 1 0 11.6 0M4 12h3.5M16.5 12H20M12 16.5V20" />
+            <path className="beam" d="M12 12.5 5.8 2.5h12.4z" />
+          </> : <><circle cx="12" cy="12" r="8" /><path d="M12 4v3.5M12 16.5V20M4 12h3.5M16.5 12H20" /></>}
         </svg></button>}
       {!reveal && !lockOpen && !expanded && !active && !savedOpen && !coursePins && !searching &&
         <Link className="sm-list-link" to={listArea ? href.districtPlaces(listArea) : paths.placeList} state={{ filter, ...(savedOnly && { areas: savedAreas }) }}>
@@ -425,7 +457,7 @@ export function SeoulMap({ filter }: { filter: string }) {
             close={() => reveal ? leave() : close()} expand={() => openDetail(active)} distance={distance(active)} />}
       </> : savedOpen ?
         <SavedSheet list={results} areas={savedAreas} chooseAreas={() => setChoosingArea(true)} group={savedGroup} select={group => change({group})} close={() => change({ savedFolded: true })} choose={p => choose(p)} /> :
-        <RecommendationSheet step={step} stops={[0, layout.open - layout.collapsed, layout.full - layout.collapsed]}
+        <RecommendationSheet handoff={handoff} step={step} stops={[0, layout.open - layout.collapsed, layout.full - layout.collapsed]}
           changeSheet={next => change(savedOnly ? { savedFolded: !next } : { expanded: next > 0, full: next === 2 })}
           filter={filter} area={savedOnly ? undefined : area} results={results}
           course={courseId && coursePins ? {
@@ -459,7 +491,7 @@ export function SeoulMap({ filter }: { filter: string }) {
       {choosingArea && <AreaSheet selected={savedAreas}
         count={area => matching.filter(p => p.area === area).length} apply={selectAreas} close={() => setChoosingArea(false)} />}
       {outside && <OutsideSeoul close={() => setOutside(false)} />}
-      {asking && <LocationPrompt resume={allowFollow} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
+      {asking && <LocationPrompt resume={allowedLocation()} preview={map.view} onFailure={stopLocation} close={() => setAsking(false)}
         locate={position => locate(position, true)} locateOnce={position => locate(position, false)} />}
     </section>
   );

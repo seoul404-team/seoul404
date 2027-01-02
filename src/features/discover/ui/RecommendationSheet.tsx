@@ -1,5 +1,5 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Link } from "react-router";
@@ -9,6 +9,7 @@ import { caption } from "../data/courses";
 import { useSaving } from "../hooks/useSaving";
 import { useSheetSteps, type SheetStep } from "../hooks/useSheetSteps";
 import { DistrictBadge, SaveButton, SheetPicks } from "./SheetPicks";
+import type { PopoHandoff } from "../model/popoHandoff";
 import { WalkingPopo } from "./WalkingPopo";
 
 type Props = {
@@ -23,9 +24,10 @@ type Props = {
   // 포포가 지도의 내 위치에 나가 있다.
   away?: boolean;
   popoRises?: boolean;
+  handoff: RefObject<PopoHandoff>;
 };
 
-export function RecommendationSheet({ step, stops, changeSheet, filter, area, results, course, choose, away, popoRises }: Props) {
+export function RecommendationSheet({ step, stops, changeSheet, filter, area, results, course, choose, away, popoRises, handoff }: Props) {
   const { tr, fill, unlockText } = useDiscoveryCopy();
   const { isOpen, countOpen } = useTravel();
   const { save, saving, view } = useSaving();
@@ -75,7 +77,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
   return (
     <article className="sm-sheet" data-tour="sheet" aria-label={tr("추천 장소")} ref={sheet}
       data-full={full || undefined} data-dragging={dragging || undefined}>
-      {!away && !saving && <WalkingPopo still={expanded || dragging} rises={popoRises} />}
+      {!away && !saving && <WalkingPopo still={expanded || dragging} rises={popoRises} handoff={handoff} />}
       <button type="button" className="sm-handle" aria-label={heading} aria-expanded={expanded}
         onClick={() => changeSheet(full ? 0 : step === 1 ? 2 : 1)}>
         <span>{picks && <DistrictBadge area={area} />}<span>{heading}</span></span>

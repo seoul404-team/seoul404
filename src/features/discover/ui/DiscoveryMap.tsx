@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
@@ -13,7 +13,8 @@ import { Tiles } from "./Tiles";
 import { BuildingLayer } from "./BuildingLayer";
 import { DiscoveryPin } from "./DiscoveryPins";
 import { CourseMapOverlay } from "./CourseMapOverlay";
-import { popoSheet } from "../../../shared/assets/popo";
+import type { PopoHandoff } from "../model/popoHandoff";
+import { LocationPopo, locationPopoScale } from "./LocationPopo";
 import { useGameStore } from "../../progress";
 import { mapIcon } from "./mapArt";
 
@@ -25,6 +26,9 @@ export function meters(a: Coordinates, b: Coordinates) {
 type Props = {
   map: ReturnType<typeof useStreetMap>;
   gps: ReturnType<typeof useDiscoveryGPS>;
+  looking: boolean;
+  loseHeading: () => void;
+  handoff: RefObject<PopoHandoff>;
   points: MapPoints;
   coursePins?: CourseMapStop[];
   filter: string;
@@ -41,7 +45,7 @@ type Props = {
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, looking, loseHeading, handoff, points, coursePins, filter, savedGroup, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
   const { state: progress } = useGameStore();
   const { view, size, controls, panned } = map;
@@ -61,7 +65,8 @@ export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup,
   if (!fix) reserved.push({ left: 24, top: sheet - 52, width: 60, height: 52 });
   if (position && !selected) {
     const { left, top } = position;
-    reserved.push({ left: left - 36, top: top - 28, width: 72, height: 56 });
+    const scale = locationPopoScale(view.zoom);
+    reserved.push({ left: left - 36 * scale, top: top - 64 * scale, width: 72 * scale, height: 78 * scale });
   }
   const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, filter, reserved, locked, reveal, size, headerOffset, translate: tr });
   // 그룹 하나를 보는 중이면 여러 그룹에 저장한 곳도 그 그룹의 모양으로 그린다.
@@ -87,9 +92,9 @@ export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup,
       </div>
       {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
-        aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}
-        data-arriving={arrived !== origin || undefined} onAnimationEnd={() => setArrived(origin)}>
-        <i style={{width:diameter,height:diameter}}/><span style={{ backgroundImage: `url("${popoSheet(progress.color)}")` }} />
+        aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
+        <LocationPopo color={progress.color} zoom={view.zoom} area={diameter} arriving={arrived !== origin} arrive={() => setArrived(origin)}
+          from={{ x: 54 - position.left, y: sheet - 26 - position.top }} handoff={handoff} looking={looking} lost={loseHeading} />
       </div>}
       {coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
         separate={size.height < 520} pinBounds={{ top: 162 + headerOffset, bottom }}

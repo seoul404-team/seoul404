@@ -22,3 +22,11 @@ export function requestLocation(found: (fix: Fix) => void, failed: (issue: Locat
     failed("denied");
   }
 }
+
+// 앱을 여는 동안 고른 위치 허용. 좌표나 선택을 저장하지 않으므로 새로고침하면 다시 물어본다.
+export type LocationChoice = "once" | "follow";
+let allowed: LocationChoice | undefined;
+export const allowedLocation = () => allowed;
+export function allowLocation(choice?: LocationChoice) {
+  allowed = choice;
+}
