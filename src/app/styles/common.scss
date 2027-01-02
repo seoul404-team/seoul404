@@ -37,6 +37,14 @@
     --nav-bottom: max(8px, var(--safe-bottom));
   }
 }
+// 아이폰 홈 화면 앱은 처음에 dvh와 표시 높이를 상태 표시줄만큼 짧게 알려 아래에 띠가 남는다. 줄지 않는 lvh로 처음부터 채운다.
+@supports (-webkit-touch-callout: none) and (height: 100lvh) {
+  @media (display-mode: standalone) and (max-width: 32rem) and (orientation: portrait) {
+    :root { --viewport-height: 100lvh; }
+    // 짧게 잡힌 화면의 가운데에 맞추면 창이 위로 밀리므로 맨 위에 붙인다.
+    .rm-dialog.rm-dialog, .pr-tour.pr-tour { margin-block: 0; }
+  }
+}
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
