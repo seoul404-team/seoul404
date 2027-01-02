@@ -2,6 +2,7 @@ import "../explore.scss";
 import { type AnimationEvent, type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { wakeSound } from "../../../shared/audio/sound";
+import { useMusic } from "../../../shared/audio/useMusic";
 import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { LineIcon } from "../../../shared/ui/LineIcon";
@@ -11,6 +12,7 @@ import { chapters, gameByCode, gameCopy, games, maxStars, type Game } from "../.
 import { useUnreadAwards } from "../../collection";
 import { seeGuide, seeStory, useGameStore } from "../../progress";
 import { ComicStrip, Talk } from "../../story";
+import { mapSong } from "../data/mapSong";
 import { bubbleSpot, chapterAt, filmSpots, fogHeight, mapPosition } from "../data/mapPoints";
 import { bubblePicture, filmFrames, newDot, playMark, stagePicture, steppingStones } from "../model/pixelArt";
 import { MapScenery } from "../ui/MapScenery";
@@ -96,6 +98,8 @@ export function Explore() {
   useEffect(() => {
     if (story) seeStory(story.kind === "talk" ? "talked" : "watched", story.chapter);
   }, [story]);
+  // 만화를 보는 동안에는 음악을 쉰다. 영상과 게임은 다른 화면이라 저절로 멈춘다.
+  useMusic(state.sound && story?.kind !== "comic" ? mapSong : undefined);
   const map = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
   const point = useRef<HTMLButtonElement>(null);

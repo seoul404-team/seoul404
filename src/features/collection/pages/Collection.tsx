@@ -47,12 +47,12 @@ export function Collection() {
   const reward = cards.find((card) =>
     card.game.code === incoming?.code && card.place === incoming?.place && cleared(card.game.code),
   );
-  const [tab, setTab] = useState<"cards" | "achievements">("cards");
+  const [tab, setTab] = useState<"cards" | "achievements">(incoming?.award ? "achievements" : "cards");
   const [category, setCategory] = useState<Category | "all">("all");
   const savedFilter = filters.find((label) => label === incoming?.filter);
   const filter = reward ? region(reward.game) : savedFilter ?? "전체";
   const select = (label: string) => navigate(paths.collection, { replace: true, state: { filter: label } });
-  const intro = !completed && !savedFilter && !incoming?.welcomeTour;
+  const intro = !completed && !savedFilter && !incoming?.welcomeTour && !incoming?.award;
   const activeFilter = useRef<HTMLButtonElement>(null);
   const { open, modal } = useCard(reward?.place === false ? reward : undefined);
   const focusedCard = useRef<HTMLButtonElement>(null);
@@ -63,6 +63,13 @@ export function Collection() {
   useEffect(() => {
     activeFilter.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [filter, showCards, category]);
+  useEffect(() => {
+    // 알림에서 누른 업적을 가운데에 보여준다. 위의 필터 스크롤보다 나중에 실행해야 자리가 유지된다.
+    const award = incoming?.award && document.getElementById("award-" + incoming.award);
+    if (!award) return;
+    award.scrollIntoView?.({ block: "center" });
+    award.focus({ preventScroll: true });
+  }, [incoming?.award]);
   useEffect(() => {
     if (!reward) return;
     focusedCard.current?.scrollIntoView?.({ block: "nearest" });

@@ -21,6 +21,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   setOpenAll(false);
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
 });
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 function result(id: string) {
@@ -39,10 +40,9 @@ it("동시 달성 토스트는 한 번만 뜨고 도감에 2초 이상 보인 �
   expect(screen.queryByText("업적 달성!")).toBeNull();
   advance(1);
   expect(screen.getByText("외 1개")).toBeTruthy();
-  fireEvent.click(screen.getByText("업적 달성!"));
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByText("업적 달성!").closest("button")).toBeNull();
-  advance(3500);
+  advance(3800);
+  expect(screen.getByText("업적 달성!")).toBeTruthy();
+  advance(200);
   expect(screen.queryByText("업적 달성!")).toBeNull();
   page.unmount();
   const revisit = result("first");
@@ -82,7 +82,7 @@ it("동시 달성 토스트는 한 번만 뜨고 도감에 2초 이상 보인 �
   expect(takeAwards("replay")).toBeUndefined();
 });
 
-it("자유 모드는 제외하고 실패한 판도 누적 업적을 알린 뒤 3초 후 사라진다", () => {
+it("자유 모드는 제외하고 실패한 판도 누적 업적을 알린 뒤 4초 후 사라진다", () => {
   vi.useFakeTimers();
   setOpenAll(true);
   finish(games[0], "free", { stars: 3, score: 1500, unit: "m" }, notifyAchievements);
@@ -94,8 +94,62 @@ it("자유 모드는 제외하고 실패한 판도 누적 업적을 알린 뒤 3
   result("loss");
   advance(1000);
   expect(screen.getByText("서울살이 일주일")).toBeTruthy();
-  advance(3000);
+  advance(3800);
+  advance(200);
   expect(screen.queryByText("업적 달성!")).toBeNull();
+});
+
+it("토스트는 위로 밀면 닫히고, 덜 밀면 남고, 누르면 그 업적이 도감에서 열린다", () => {
+  vi.useFakeTimers();
+  const scrolled: Element[] = [];
+  vi.stubGlobal("IntersectionObserver", undefined);
+  Element.prototype.scrollIntoView = function () { scrolled.push(this); };
+  function open(id: string) {
+    const store = renderHook(useGameStore);
+    act(() => store.result.current.update({ best: {}, plays: {}, highs: {}, feats: {}, runs: [] }));
+    store.unmount();
+    finish(games[0], id, { stars: 3, score: 700, unit: "m" }, notifyAchievements);
+    render(<MemoryRouter initialEntries={[href.result(id)]}><Routes>
+      <Route path={paths.result} element={<Result />} />
+      <Route path={paths.collection} element={<Collection />} />
+    </Routes></MemoryRouter>);
+    advance(1000);
+    return screen.getByText("업적 달성!").closest("a")!;
+  }
+  // jsdom에는 PointerEvent가 없어 마우스 이벤트에 포인터 정보를 붙인다.
+  function pointer(target: Element, type: string, clientY: number) {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientY });
+    fireEvent(target, Object.assign(event, { pointerId: 1, isPrimary: true }));
+  }
+
+  const toast = open("swipe");
+  pointer(toast, "pointerdown", 40);
+  advance(6000);
+  expect(screen.getByText("업적 달성!")).toBeTruthy();
+  pointer(toast, "pointermove", 26);
+  expect(toast.style.getPropertyValue("--toast-drag")).toBe("-14px");
+  pointer(toast, "pointerup", 26);
+  fireEvent.click(toast, { detail: 1 });
+  expect(toast.style.getPropertyValue("--toast-drag")).toBe("");
+  expect(screen.getByText("업적 달성!")).toBeTruthy();
+  pointer(toast, "pointerdown", 40);
+  pointer(toast, "pointermove", 5);
+  pointer(toast, "pointerup", 5);
+  fireEvent.click(toast, { detail: 1 });
+  expect(toast.hasAttribute("data-leaving")).toBe(true);
+  advance(200);
+  expect(screen.queryByText("업적 달성!")).toBeNull();
+  expect(screen.getByRole("region", { name: /끝없는 남산/ })).toBeTruthy();
+  cleanup();
+
+  const link = open("tap");
+  pointer(link, "pointerdown", 40);
+  pointer(link, "pointerup", 41);
+  fireEvent.click(link, { detail: 1 });
+  const award = screen.getByLabelText("첫 별 세 개 달성 NEW");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(award);
+  expect(scrolled.at(-1)).toBe(award);
 });
 
 it("아이템 해금 창이 닫힐 때까지 기다리고 과거 달성분은 다시 알리지 않는다", () => {
