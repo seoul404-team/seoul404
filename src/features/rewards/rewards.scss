@@ -81,6 +81,35 @@
     }
   }
 }
+// 자유 모드는 보상 감상과 재도전을 남기고, 다음 게임을 별도 한 줄로 표시한다.
+.ga-cards footer.ga-free-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  a { position: relative; }
+  a:last-child { grid-column: 1 / -1; }
+}
+@container (max-height: 720px) {
+  .ga-cards:has(.ga-free-actions) {
+    .ga-new { margin-top: 7cqh; }
+    > h1 { margin: 8px 0 20px; }
+    .ga-reward-info { margin-top: 8px; }
+  }
+}
+// 가로 화면에서는 버튼을 카드 아래에 배치한다. 더 짧으면 스크롤할 수 있다.
+@container (max-height: 559px) {
+  .ga-cards:has(.ga-free-actions) {
+    overflow-y: auto;
+    padding-block: max(12px, var(--safe-top)) max(10px, var(--safe-bottom));
+    .ga-new { margin-top: 0; }
+    .ga-new svg { height: 34px; width: auto; }
+    > h1 { margin: 2px 0 14px; }
+    .ga-pair a { padding-block: 6px; }
+    .ga-pair .rm-art { height: clamp(52px, 100cqh - 295px, 140px); }
+    .ga-pair .rm-art img.rm-photo { object-fit: contain; }
+    .ga-reward-info { margin-top: 4px; }
+    footer { position: static; margin: 4px 24px 0; }
+    footer a { height: 46px; }
+  }
+}
 .ga-pair {
   display: grid;
   grid-auto-flow: column;

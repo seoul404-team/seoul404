@@ -1,6 +1,6 @@
 import "../ending.scss";
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { paths } from "../../../shared/navigation/paths";
 import { common, languageKey } from "../../../shared/i18n";
 import { useBack } from "../../../shared/navigation/useBack";
@@ -21,14 +21,20 @@ const lastScene = "/v8/story/ending-last.webp";
 
 function Farewell() {
   const { state } = useGameStore();
-  const [playing, setPlaying] = useState(true);
-  useEffect(() => seeFilm("ending"), []);
-  const finish = useCallback(() => setPlaying(false), []);
   const { state: from } = useLocation();
+  const navigate = useNavigate();
+  // 이 방문 기록으로 돌아올 때만 영상과 마무리 연출을 생략한다.
+  const [returning] = useState(() => from?.endingFinished === true);
+  const [playing, setPlaying] = useState(!returning);
+  useEffect(() => seeFilm("ending"), []);
+  const finish = useCallback(() => {
+    setPlaying(false);
+    navigate(paths.ending, { replace: true, state: { ...from, endingFinished: true } });
+  }, [navigate, from]);
   const goBack = useBack(from?.fromMap ? paths.exploration : paths.base);
   const { t, lang } = endingCopy(state.language);
   return (
-    <div lang={lang} className={playing ? "rm-farewell" : "rm-ending"} data-node-id="3188:14118">
+    <div lang={lang} className={playing ? "rm-farewell" : "rm-ending"} data-returning={returning || undefined} data-node-id="3188:14118">
       <img src={lastScene} alt="" />
       {playing ? (
         <>
@@ -42,7 +48,7 @@ function Farewell() {
             <span className="v-back" />
           </button>
           <header>
-            <ClosingLogo />
+            {returning ? <picture><img src="/v8/profile/wordmark.svg" alt="SEOUL404" /></picture> : <ClosingLogo />}
             <h1>{t("farewell")}</h1>
           </header>
           <Link to={paths.recap} className="v-btn">

@@ -10,7 +10,7 @@ import { CardArt } from "../../collection";
 import { DotTitle, gameByCode, gameCopy, games } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars, useDiscoveryCopy } from "../../places";
-import { useGameStore } from "../../progress";
+import { useRewardProgress } from "../hooks/useRewardProgress";
 import { popoColors, popoSheet } from "../../../shared/assets/popo";
 import { cardSounds, skipCardSounds } from "../data/sounds";
 import { deal, useCardDeal } from "../hooks/useCardDeal";
@@ -23,7 +23,8 @@ export function Rewards() {
   const navigate = useNavigate();
   const placeCard = useRef<HTMLAnchorElement>(null);
   const { state: target } = useLocation();
-  const { state, nextAfter, cleared, stamps, completed, pendingChapter, openAll } = useGameStore();
+  const { store, played } = useRewardProgress();
+  const { state, cleared, stamps, pendingChapter, openAll } = store;
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
   const { moving, step, skip } = useCardDeal();
@@ -43,8 +44,8 @@ export function Rewards() {
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;
   const stamp = (run.chapterClear || openAll) && stamps.includes(game.chapter);
-  const finished = completed === games.length;
-  const next = nextAfter(game.code);
+  const finished = played.completed === games.length;
+  const next = played.nextAfter(game.code);
   const nextGame = gameByCode(next)!;
   const primary: { to: string; label: string; next?: boolean } = stamp
     ? { to: href.chapterClear(String(game.chapter)), label: t(run.chapterClear ? "getStamp" : "viewStamp") }
@@ -111,12 +112,17 @@ export function Rewards() {
         {unlocked && !openAll ? t("secretFound") : destinationPlace ? t("onMap") : t("putInRoom")}
         <LineIcon name="chevron-right" size={16} />
       </Link>
-      <footer>
+      <footer className={openAll ? "ga-free-actions" : undefined}>
         <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>{t("replay")}</Link>
         <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, stamped: stamp, previewRun: openAll ? run.id : undefined }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
           {stamp && run.chapterClear && <NewBadge className="ga-stamp-new" />}
         </Link>
+        {openAll && (
+          <Link to={finished ? paths.ending : href.tutorial(next)} state={{ discoveryOrigin: target?.discoveryOrigin }} replace>
+            {finished ? t("ending") : <span className="ga-next">{t("nextGame", title(nextGame))}</span>}
+          </Link>
+        )}
       </footer>
       {step !== "deal" && <Confetti />}
     </div>
