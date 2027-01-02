@@ -6,6 +6,7 @@ import {equippedIndex,itemGroup,slot,periodOf} from "../model/decor";
 import {arrange,dimensions,displayItem,stage} from "../model/room";
 import {RoomItem,type RoomEditor} from "./RoomItem";
 import {RoomPopo} from "./RoomPopo";
+import {useSpeechPosition} from "../hooks/useSpeechPosition";
 import {useRoam} from "../hooks/useRoam";
 import styles from "./Studio.module.scss";
 
@@ -123,7 +124,7 @@ function Resident({home,props,shelf,edge,depth,mode,editor,coat,outfit,speech,ta
   const position=mode==="base"?roaming:home;
   const {x,direction}=position;
   const {y}=displayItem("포포",position,props,shelf,edge);
-  const left=x>stage.width/2;
+  const {ref: bubble,left}=useSpeechPosition(x,y,speech);
   const worn=[coat,outfit].filter(Boolean).map(n=>label(n!));
   return <>
     <RoomItem props={props} shelf={shelf} edge={edge} name="포포" onTalk={mode==="base"?talk:undefined}
@@ -132,9 +133,8 @@ function Resident({home,props,shelf,edge,depth,mode,editor,coat,outfit,speech,ta
       <RoomPopo motion={mode==="base"?"home":"edit"} action={action} popoLabel={t("popo")}
         outfit={outfit} coat={coat} direction={direction} color={state.color} outfitLabel={worn.join(" · ")}/>
     </RoomItem>
-    {speech!==undefined&&<button type="button" className={styles.speech} data-left={left}
-      aria-label={t("talk")} onClick={talk}
-      style={{left:left?undefined:x+30,right:left?stage.width-x+30:undefined,top:y-100}}>
+    {speech!==undefined&&<button type="button" ref={bubble} className={styles.speech} data-left={left}
+      aria-label={t("talk")} onClick={talk}>
       <span aria-live="polite" aria-atomic="true">{speech}</span>
       <img src="/v8/confirmed/bubble-tail.webp" alt=""/>
     </button>}

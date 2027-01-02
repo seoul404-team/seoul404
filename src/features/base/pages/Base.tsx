@@ -46,7 +46,7 @@ export function Base() {
   return (
     <div className={styles.viewport}>
       <div lang={copy.lang} className={styles.page} data-node-id="3710:23747">
-        <div className={styles.roomScroll} ref={scroll}>
+        <div className={styles.roomScroll} ref={scroll} data-room-scroll="">
           <div className={styles.roomTrack}>
             <BaseScene items={equipped} draft={room} />
           </div>

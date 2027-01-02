@@ -157,6 +157,13 @@ $ink:#1c1c1e;
 }
 .speech img {position:absolute;left:-3px;top:100%;width:27px;height:15px;image-rendering:pixelated}
 .speech[data-left=true] img {left:auto;right:-3px;transform:scaleX(-1)}
+.speech[data-side] {
+  // 높이 320px에서도 두 줄 대사를 44px 터치 영역에 담는다.
+  padding:1px 8px;
+  line-height:1.2;
+  img { left:-21px; top:calc(50% - 8px); transform:rotate(90deg); }
+  &[data-left=true] img { left:auto; right:-21px; transform:rotate(-90deg); }
+}
 .scene :global(.rm-popo-tilt-pose) {visibility:hidden}
 @media (prefers-reduced-motion:no-preference) {
   .scene[data-reaction="curious"] {
