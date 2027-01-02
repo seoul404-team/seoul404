@@ -171,8 +171,11 @@ export function SeoulMap({ filter }: { filter: string }) {
   const measured = useRef(viewport);
   const fitOverview = useEffectEvent(() => {
     const first = measured.current === viewport;
+    // 카드를 닫고 남은 위치처럼 동네 전체 구도가 아니면 화면 크기가 바뀌어도 그대로 둔다.
+    const before = overview(measured.current), base = previousView.current;
+    const moved = base.x !== before.x || base.y !== before.y || base.zoom !== before.zoom;
     measured.current = size;
-    if ((first && restored) || browsing || fix || (!district && !coursePins && mapArea !== "seoul")) return;
+    if ((first && restored) || moved || browsing || fix || (!district && !coursePins && mapArea !== "seoul")) return;
     const next = overview(size);
     previousView.current = next;
     if (!active) setView(next);
@@ -262,9 +265,8 @@ export function SeoulMap({ filter }: { filter: string }) {
   }
   function close(stay = false) {
     if (state?.returns && !stay) return navigate(-1);
-    // 방금 열린 명소를 닫으면 멀리 돌아가지 않고 그 동네에 머문다.
-    if (reveal) previousView.current = map.view;
-    else if (!grouped) focusOn(previousView.current);
+    // 카드를 닫으면 고르기 전으로 돌아가지 않고, 보던 위치와 배율의 지도만 남긴다.
+    previousView.current = map.view;
     if (expanded && active) return navigate(-1);
     change({ returns:undefined, focus:undefined, pinGroup:undefined, pinSelection:false, reveal:false,
       area:reveal ? active!.area : district ?? areaAtCenter(previousView.current, points) });
@@ -277,7 +279,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     setBrowsing(true);
     const view = project(position, 16);
     change({ ...clearPanel, filter:"전체", area:areaAtCenter(view, points), mapArea:undefined });
-    setView(view);
+    focusOn(view);
     if (follow) gps.start(position);
     else gps.once(position);
   }
@@ -287,7 +289,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     gps.reset();
     setBrowsing(false);
     previousView.current = districtView("namsan", points, false, size);
-    setView(previousView.current);
+    focusOn(previousView.current);
     change({ ...clearPanel, area:"namsan", mapArea:undefined, filter:"전체" });
     setOutside(true);
   }
@@ -302,7 +304,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     setAllowFollow(false);
     gps.reset();
     previousView.current = towerView;
-    setView(towerView);
+    focusOn(towerView);
     change({ ...clearPanel, area:"namsan", mapArea:undefined, filter:"전체" });
   }
 
@@ -322,11 +324,11 @@ export function SeoulMap({ filter }: { filter: string }) {
   const leftSeoul = useEffectEvent(leaveSeoul);
   useLayoutEffect(() => {
     if (following && fix) {
-      if (inSeoul(fix)) setView(project(fix, 16));
+      if (inSeoul(fix)) focusOn(project(fix, 16));
       else leftSeoul();
     }
-    if (issue) setView(towerView);
-  }, [following, fix, issue, setView]);
+    if (issue) focusOn(towerView);
+  }, [following, fix, issue, focusOn]);
   useEffect(() => {
     if (map.animating) return;
     // 장소를 고를 때는 choose가 장소와 동네를 한 번에 기록한다.
@@ -354,7 +356,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     <section lang={lang} className="sm-map" style={layoutStyle} aria-label={tr("서울 발견 지도")} data-expanded={expanded} data-saved={savedOnly} data-searching={searching}
       data-selected={!!active} data-lock-open={lockOpen} data-reveal={reveal} data-unlock={unlocking ? unlock : undefined} data-rises={popo === "rise" || undefined}
       onKeyDown={!asking && (searching || active || savedOpen || expanded) ? closeOnEscape(dismissWithEscape) : undefined}>
-      <DiscoveryMap map={map} gps={gps} points={points} area={area} eligible={eligible} filter={filter} savedGroup={savedOnly ? savedGroup : undefined} selected={active} selectedGroup={grouped ? nearby : undefined}
+      <DiscoveryMap map={map} gps={gps} points={points} eligible={eligible} filter={filter} savedGroup={savedOnly ? savedGroup : undefined} selected={active} selectedGroup={grouped ? nearby : undefined}
         coursePins={coursePins} layout={layout} sheet={sheet}
         blocked={searching || lockOpen} reveal={reveal} expanded={expanded}
         choose={(p, pinGroup) => reveal ? openDetail(p) : choose(p, true, pinGroup)}

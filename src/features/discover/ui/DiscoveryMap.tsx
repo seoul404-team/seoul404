@@ -7,12 +7,11 @@ import type { useStreetMap } from "../hooks/useStreetMap";
 import type { discoveryLayout } from "../model/discoveryLayout";
 import { discoveryPins } from "../model/discoveryPins";
 import type { CourseMapStop } from "../model/courseMap";
-import { accuracyRadius, screenPoint, seoul, visibleMapPosition, type Coordinates } from "../model/streetMap";
+import { accuracyRadius, screenPoint, visibleMapPosition, type Coordinates } from "../model/streetMap";
 import { Tiles } from "./Tiles";
 import { BuildingLayer } from "./BuildingLayer";
 import { DiscoveryPin } from "./DiscoveryPins";
 import { CourseMapOverlay } from "./CourseMapOverlay";
-import { MapLocationContext } from "./MapLocationContext";
 import { mapIcon, walkingPopo } from "./mapArt";
 
 export function meters(a: Coordinates, b: Coordinates) {
@@ -24,7 +23,6 @@ type Props = {
   map: ReturnType<typeof useStreetMap>;
   gps: ReturnType<typeof useDiscoveryGPS>;
   points: MapPoints;
-  area?: string;
   coursePins?: CourseMapStop[];
   filter: string;
   savedGroup?: string;
@@ -40,7 +38,7 @@ type Props = {
   dismiss: () => void;
 };
 
-export function DiscoveryMap({ map, gps, points, area, coursePins, filter, savedGroup, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
+export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
   const { view, size, controls, panned } = map;
   const extraBottom = Math.max(0, sheet - size.height);
@@ -50,7 +48,6 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, saved
   const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
   const bottom = Math.min(size.height - 12, sheet - (selected ? 24 : 54));
   const { headerOffset } = layout;
-  const showContext = !blocked && !reveal;
   const position = visibleMapPosition(view, fix, 174 + headerOffset, Math.min(sheet - 24, size.height - 18), size);
   const reserved = expanded && !selected ? [] : [{
     left: size.width - 60, top: sheet - 60, width: 44, height: 44,
@@ -59,7 +56,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, saved
   if (!following) reserved.push({ left: 24, top: sheet - 52, width: 60, height: 52 });
   if (position && !selected) {
     const { left, top } = position;
-    reserved.push(following ? { left: left - 36, top: top - 28, width: 190, height: 56 } :
+    reserved.push(following ? { left: left - 36, top: top - 28, width: 72, height: 56 } :
       { left: left - 16, top: top - 16, width: 32, height: 32 });
   }
   const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, filter, reserved, locked, reveal, size, headerOffset, translate: tr });
@@ -87,7 +84,7 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, saved
       {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
         aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
-        {following ? <><i style={{width:diameter,height:diameter}}/><img src={walkingPopo} alt="" /><b>{tr("같이 걷자냥!")}</b></> :
+        {following ? <><i style={{width:diameter,height:diameter}}/><img src={walkingPopo} alt="" /></> :
           <img src={mapIcon("ears")} alt=""/>}
       </div>}
       {coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
@@ -110,10 +107,6 @@ export function DiscoveryMap({ map, gps, points, area, coursePins, filter, saved
           inactive={reveal && !current} choose={() => choose(place, grouped ? places.map(p => p.id) : undefined)} />;
       })}
     </div>
-    {showContext && <div className="sm-map-context">
-      <MapLocationContext area={area} overview={view.zoom <= seoul.zoom}
-        location={fix ? position ? following ? "following" : "last" : "offscreen" : undefined} />
-    </div>}
     {following && fix && <span className="sm-location-status">{tr("위치 정확도 약")} {Math.ceil(fix.accuracy)}m</span>}
     {issue && <span className="sm-location-status" role="alert">{tr("위치 추적이 중단되어 N서울타워로 돌아왔어요")}</span>}
   </>;

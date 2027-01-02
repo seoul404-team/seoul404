@@ -119,12 +119,8 @@ $saved-shape: #d4fc4f;
   }
 }
 .sm-map {
-  --sm-context-top: max(calc(22px + var(--map-header-offset) / 2), var(--safe-top));
   --sm-search-top: max(calc(58px + var(--map-header-offset)), var(--safe-top));
-  // 폰에서는 검색창 위가 좁으므로 내 위치 안내를 필터 아래에 둔다.
-  @media (max-width: 32rem) { --sm-context-top: calc(var(--sm-search-top) + 48px + #{$space-row} + 44px); }
   @container (max-height: 32rem) {
-    --sm-context-top: var(--safe-top);
     --sm-search-top: max(calc(32px + var(--safe-top)), calc(58px + var(--map-header-offset)));
   }
   &[data-reveal="true"] {
@@ -164,7 +160,7 @@ $saved-shape: #d4fc4f;
 @keyframes sm-veil { from { opacity:0; } }
 .sm-map[data-searching="true"] {
   > .sm-search { z-index:2; }
-  > :is(.sm-filters, .sm-sheet, .sm-locate, .sm-map-context) { visibility:hidden; }
+  > :is(.sm-filters, .sm-sheet, .sm-locate) { visibility:hidden; }
 }
 .app-shell:has(.sm-map[data-searching="true"]) .v-tabs { visibility:hidden; }
 // 추천 키워드는 위에서부터 차례로 떠오른다.
@@ -207,7 +203,6 @@ $saved-shape: #d4fc4f;
   padding:8px $space-side 12px;
   scroll-padding-inline:$space-side;
 }
-.sm-map-context { position:absolute; inset:var(--sm-context-top) 16px auto; pointer-events:none; }
 .sm-districts { margin:34px -24px 10px; padding:0 24px; }
 .sm-pin {
   position:absolute; pointer-events:none; width:44px; height:44px; display:grid; place-items:center;
@@ -409,8 +404,7 @@ $saved-shape: #d4fc4f;
   i { position:absolute; background:#1111; border-radius:50%; border:1px solid #1113; }
   img { position:relative; width:72px; image-rendering:pixelated; }
   > img:only-child { width:32px; }
-  b { position:absolute; left:84px; font-size:14px; padding:7px; background:white; border:3px solid; box-shadow:3px 3px; white-space:nowrap; }
-  @media (prefers-reduced-motion:no-preference) { &:has(b) { animation:sm-walk .48s steps(6) both; } }
+  @media (prefers-reduced-motion:no-preference) { &:has(i) { animation:sm-walk .48s steps(6) both; } }
 }
 @keyframes sm-walk { from { transform:translate(-130px,295px); } }
 .sm-location-status {

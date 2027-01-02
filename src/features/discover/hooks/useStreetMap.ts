@@ -29,7 +29,6 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
   const { view, setView, animateTo, moveDirectly, interrupt, animating } = useMapMotion(initial, interpolate);
   const pointers = useRef(new Map<number, Pixel>());
   const lastPointer = useRef<{ clientX: number; clientY: number }>(undefined);
-  const span = useRef(0);
   const panned = useRef(false);
   const focusOn = useCallback((update: SetStateAction<View>) => animateTo(update, {
     ...panMotion,
@@ -118,12 +117,12 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
   }, []);
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || pointers.current.size >= 2 || event.target !== event.currentTarget) return;
+    // 핀에서 시작한 누르기는 핀이 받되, 두 번째 손가락은 핀 위에 놓여도 확대에 쓴다.
+    if (event.button !== 0 || pointers.current.size >= 2 || (event.target !== event.currentTarget && !pointers.current.size)) return;
     interrupt();
     panned.current = pointers.current.size > 0;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     pointers.current.set(event.pointerId, offset(event.currentTarget, event));
-    span.current = gesture(pointers.current).span;
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
@@ -136,9 +135,8 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     if (next.x === prev.x && next.y === prev.y && next.span === prev.span) return;
     panned.current = true;
     onManualMove?.();
-    const ratio = span.current ? next.span / span.current : 1;
-    const delta = ratio > 1.6 ? 1 : ratio < 0.625 ? -1 : 0;
-    if (delta) span.current = next.span;
+    // 손가락 사이가 벌어진 비율만큼 바로 확대해 손끝 아래의 지점이 따라오게 한다.
+    const delta = prev.span && next.span ? Math.log2(next.span / prev.span) : 0;
     moveDirectly((view) => {
       const camera = mapCamera(view.zoom, size);
       const before = camera.ground(prev);
@@ -150,7 +148,6 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
 
   function release(event: PointerEvent<HTMLDivElement>) {
     if (!pointers.current.delete(event.pointerId)) return;
-    span.current = 0;
     if (!pointers.current.size) interrupt();
   }
 
