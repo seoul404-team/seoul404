@@ -3,7 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { photoIntent, PlaceVisual, type Place } from "../../places";
 import type { SaveGroup } from "../../progress";
 import { hiddenPinLabel } from "../data/hiddenPoints";
-import { categoryIcons, chipColors, mapIcon, pinIcon, placeIcon } from "./mapArt";
+import { categoryIcons, chipColors, mapIcon, placeIcon } from "./mapArt";
 
 
 export function DiscoveryPin({ place, filter, top, left, label, scale, selected, reveal, locked, groupHint, tap, group, inactive, choose }: {
@@ -21,7 +21,7 @@ export function DiscoveryPin({ place, filter, top, left, label, scale, selected,
   }, [selected, sized]);
   const activeCategory = Object.hasOwn(categoryIcons, filter) && place.tags.includes(filter);
   const category = activeCategory && !group ? filter : place.category;
-  const savedShape = group && <span className="sm-saved-shape" aria-hidden="true" style={{ maskImage: `url("${pinIcon(group.shape)}")` }} />;
+  const savedShape = group && <span className="sm-saved-shape" aria-hidden="true" style={{ maskImage: `url("${mapIcon(group.shape)}")` }} />;
   const name = tr(locked ? hiddenPinLabel : place.name);
   // 두 카테고리에 속한 장소도 고른 칩과 같은 아이콘으로 그린다.
   const icon = activeCategory ? categoryIcons[filter] : placeIcon(place);

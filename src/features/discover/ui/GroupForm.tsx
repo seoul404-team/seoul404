@@ -3,12 +3,12 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { groupShapes, type SaveGroup } from "../../progress";
 import { useTravel } from "../../places";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { mapIcon, outlineIcon, pickedIcon } from "./mapArt";
+import { mapIcon, outlineIcon } from "./mapArt";
 
-const labels = { paw: "발자국", star: "별", heart: "하트", fish: "생선", cat: "고양이", yarn: "털실" };
+const labels = { paw: "발자국", star: "별", heart: "하트", fish: "생선", cat: "털실", yarn: "네잎클로버" };
 
-export function Shape({ shape, look }: Pick<SaveGroup, "shape"> & { look?: "outline" | "picked" }) {
-  const src = look === "outline" ? outlineIcon(shape) : look === "picked" ? pickedIcon(shape) : mapIcon(shape);
+export function Shape({ shape, look }: Pick<SaveGroup, "shape"> & { look?: "outline" }) {
+  const src = look === "outline" ? outlineIcon(shape) : mapIcon(shape);
   return <img className="sm-shape" src={src} alt="" />;
 }
 
@@ -46,7 +46,7 @@ export function GroupForm({ group, back, done }: { group?: SaveGroup; back: () =
       {/* 별은 저장한 곳 전체를 뜻하므로, 이미 쓰던 그룹에서만 남겨 둔다. */}
       {groupShapes.filter(s => s !== "star" || group?.shape === "star").map(s => (
         <button type="button" key={s} aria-label={tr(labels[s])} aria-pressed={s === shape} onClick={() => setShape(s)}>
-          <Shape shape={s} look={s === shape ? "picked" : undefined} />
+          <Shape shape={s} />
         </button>
       ))}
     </div>
