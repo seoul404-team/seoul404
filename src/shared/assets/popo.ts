@@ -13,7 +13,7 @@ export const popoColors = [
   { name: "민트", chip: "#00e9a7", pencil: "#000000", body: "#00e9a7", ears: "#ff9ec4", feet: "#008962", ink: "#005c42", mark: "#00e9a7", marked: "#000000", soft: "#b0f7e1", glow: "#00e9a7", onGlow: "#000000", glowSide: "#008962" },
 ];
 
-// 포포네컷을 공유한 사람만 고를 수 있는 색.
+// 포포네컷 공유 보상. 자유 모드에서는 공유 전에도 미리 입어 볼 수 있다.
 export const hiddenColor = 5;
 
 // 30 × 26도트 자세 여덟 칸: 0 앉기, 1 눈 감기, 3·4 달리기

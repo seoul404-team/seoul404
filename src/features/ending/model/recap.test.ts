@@ -38,6 +38,15 @@ it("한 게임이 없으면 영수증과 유형 카드를 건너뛴다", () => {
   expect(makeRecap(state, [], now).cards).toEqual(["box", "tickets", "passport", "photos"]);
 });
 
+it("자유 모드는 첫 플레이 전에도 리캡 6장을 보여 주고, 플레이 후에는 실제 유형을 쓴다", () => {
+  const data = makeRecap(state, [1, 2, 3, 4, 5], now, true);
+  expect(data.cards).toEqual(["box", "tickets", "passport", "receipt", "type", "photos"]);
+  expect(data).toMatchObject({ rows: [], total: 0, words: { type: { title: "여행자 유형 예시" } } });
+  const played = makeRecap({ ...state, plays: { "1-2": 2 } }, [], now, true);
+  expect(played.words.type.title).toContain("돈까스 암흑요리사");
+  expect(played.total).toBe(2);
+});
+
 it("받침에 맞춰 말끝을 붙인다", () => {
   expect([being("마스터"), being("조각가"), being("호떡 도둑"), being("끝없는 남산", true)])
     .toEqual(["마스터예요", "조각가예요", "호떡 도둑이에요", "끝없는 남산이었어요"]);

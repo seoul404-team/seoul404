@@ -24,8 +24,8 @@ export function UnlockToggle() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   function toggle() {
-    // 켠 동안 한 게임의 결과는 끄면 사라지므로 결과 화면에 남지 않게 한다.
-    if (openAll && pathname.startsWith("/runs/")) navigate(paths.exploration, { replace: true });
+    // 결과 주소는 플레이한 모드에서만 유효하다.
+    if (pathname.startsWith("/runs/")) navigate(paths.exploration, { replace: true });
     setOpenAll(!openAll);
   }
   return createPortal(

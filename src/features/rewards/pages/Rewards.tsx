@@ -23,13 +23,14 @@ export function Rewards() {
   const navigate = useNavigate();
   const placeCard = useRef<HTMLAnchorElement>(null);
   const { state: target } = useLocation();
-  const { state, nextAfter, cleared, stamps, completed, pendingChapter } = useGameStore();
+  const { state, nextAfter, cleared, stamps, completed, pendingChapter, openAll } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
   const { moving, step, skip } = useCardDeal();
   const [skipped, setSkipped] = useState(false);
-  useSounds(moving && state.sound && run?.first ? (skipped ? skipCardSounds : cardSounds) : undefined);
-  if (!run?.first || !run.stars || !game || !cleared(game.code)) return <Missing />;
+  const eligible = run && run.stars > 0 && (run.first || openAll);
+  useSounds(moving && state.sound && eligible ? (skipped ? skipCardSounds : cardSounds) : undefined);
+  if (!eligible || !game || !cleared(game.code)) return <Missing />;
   const { t, title, local, lang } = gameCopy(state.language);
   const item = local(game.item);
   const place = findPlace(game);
@@ -41,12 +42,12 @@ export function Rewards() {
   const showOnMap = !!unlocked && hasHiddenMapPoint(unlocked.id);
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;
-  const stamp = run.chapterClear && stamps.includes(game.chapter);
+  const stamp = (run.chapterClear || openAll) && stamps.includes(game.chapter);
   const finished = completed === games.length;
   const next = nextAfter(game.code);
   const nextGame = gameByCode(next)!;
   const primary: { to: string; label: string; next?: boolean } = stamp
-    ? { to: href.chapterClear(String(game.chapter)), label: t("getStamp") }
+    ? { to: href.chapterClear(String(game.chapter)), label: t(run.chapterClear ? "getStamp" : "viewStamp") }
     : finished
       ? { to: paths.ending, label: t("ending") }
       : pendingChapter
@@ -77,8 +78,8 @@ export function Rewards() {
         skip();
       } : undefined}
     >
-      <DotTitle key={step === "deal" ? "wait" : "show"} className="ga-new" word="NEW!" />
-      <h1>{t("gotCards", place ? 2 : 1)}</h1>
+      <DotTitle key={step === "deal" ? "wait" : "show"} className="ga-new" word={run.first ? "NEW!" : "CLEAR!"} />
+      <h1>{t(run.first ? "gotCards" : "rewardCards", place ? 2 : 1)}</h1>
       <div className="ga-pair">
         {place && (
           <Link ref={placeCard} to={paths.collection} state={{ code: game.code, place: true }} aria-label={t("placeCard", placeName!)}>
@@ -107,14 +108,14 @@ export function Rewards() {
           navigate(paths.discover, { state: { ...reveal, from: [box.left, box.top, box.width] } });
         } : undefined}
       >
-        {unlocked ? t("secretFound") : place ? t("onMap") : t("putInRoom")}
+        {unlocked && !openAll ? t("secretFound") : destinationPlace ? t("onMap") : t("putInRoom")}
         <LineIcon name="chevron-right" size={16} />
       </Link>
       <footer>
         <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>{t("replay")}</Link>
-        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, stamped: stamp }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
+        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, stamped: stamp, previewRun: openAll ? run.id : undefined }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
-          {stamp && <NewBadge className="ga-stamp-new" />}
+          {stamp && run.chapterClear && <NewBadge className="ga-stamp-new" />}
         </Link>
       </footer>
       {step !== "deal" && <Confetti />}

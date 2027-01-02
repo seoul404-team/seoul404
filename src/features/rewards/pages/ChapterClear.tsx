@@ -17,13 +17,14 @@ export function ChapterClear() {
   const c = parseChapterId(useParams().chapterId);
   const { state: from } = useLocation();
   const goBack = useBack(paths.gameList);
-  const { state, stamps, completed, cleared } = useGameStore();
+  const { state, stamps, completed, cleared, openAll } = useGameStore();
   const won = c !== undefined && stamps.includes(c);
-  const latest = state.runs.find((r) => r.first && r.stars);
+  const latest = state.runs.find((r) => r.stars && (openAll ? r.id === from?.previewRun : r.first));
   // 카드 화면에서 "스탬프 받기"로 왔을 때만 새로 찍는다. 게임 목록에서 다시 보면 완성된 기판만 보여준다.
-  const fresh = !!from?.stamped && won && !!latest?.chapterClear && games.some((g) => g.code === latest.code && g.chapter === c);
+  const fresh = !!from?.stamped && won && !!latest && (openAll || latest.chapterClear) && games.some((g) => g.code === latest.code && g.chapter === c);
   // 마지막 스탬프면 회로가 모두 켜지고 복구 완료로 끝난다.
-  const last = fresh && completed === games.length;
+  const preview = openAll && !latest?.chapterClear;
+  const last = fresh && (openAll ? !!latest?.complete : completed === games.length);
   const { time, moving, playing, skip } = useStampTime(fresh, 0, last ? finale.end : beats.end);
   const [skipped, setSkipped] = useState(!moving);
   const sounds = last ? (skipped ? restoredSounds : lastSounds) : skipped ? skipSounds : stampSounds;
@@ -34,8 +35,8 @@ export function ChapterClear() {
   const hit = time - beats.hit;
   const before = completed - 1;
   // 마지막 숫자는 색이 다 차는 순간에 맞춰 100%가 된다.
-  const count = fresh ? before + Math.min(1, Math.max(0, last ? hit / (finale.open - beats.hit) : (hit - 0.35) / 0.6)) : completed;
-  const got = t(fresh ? "gotStamp" : "stamp", area);
+  const count = fresh && !openAll ? before + Math.min(1, Math.max(0, last ? hit / (finale.open - beats.hit) : (hit - 0.35) / 0.6)) : completed;
+  const got = t(fresh && !preview ? "gotStamp" : "stamp", area);
   const done = last && time >= finale.open;
   const title = done ? t("restored") : got;
   const typed = Math.floor((done ? time - finale.open : hit) / 0.05) + 1;
@@ -52,7 +53,7 @@ export function ChapterClear() {
       <strong className="ga-rate" data-done={hit >= 0.35 || undefined} data-full={(done && moving) || undefined}>{Math.round((count * 100) / games.length)}<span>%</span></strong>
       <h2 aria-label={done ? `${got} ${title}` : title}>{hit < 0 || (last && !done) ? t("recovery") : playing ? [...title].slice(0, typed).join("") : title}</h2>
       <small>
-        {hit < 0
+        {hit < 0 && !openAll
           ? t("stampCount", stamps.length - 1, chapters.length)
           : `${t(won ? "stamped" : "stampHow")} · ${stamps.length} / ${chapters.length}`}
       </small>

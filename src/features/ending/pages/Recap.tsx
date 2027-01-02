@@ -26,11 +26,12 @@ function describe(card: Exclude<Card, "passport">, data: RecapData) {
 }
 
 export function Recap() {
-  const { state, stamps, update } = useGameStore();
-  const { trip, started, plays, best, feats, language } = state;
+  const { state, stamps, update, openAll, actualBest } = useGameStore();
+  const { trip, started, plays, feats, language } = state;
   const stamped = stamps.join();
   // 기록이 바뀔 때만 다시 만들어 그림을 다시 그리지 않는다.
-  const data = useMemo(() => makeRecap(state, stamps), [trip, started, plays, best, feats, language, stamped]);
+  const data = useMemo(() => makeRecap({ ...state, best: actualBest }, stamps, undefined, openAll),
+    [trip, started, plays, actualBest, feats, language, stamped, openAll]);
   const { t, lang } = data.copy;
   const { state: from } = useLocation();
   const [step, setStep] = useState(() => from?.card === "photos" ? data.cards.length - 1 : 0);

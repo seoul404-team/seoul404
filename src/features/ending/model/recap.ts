@@ -36,7 +36,7 @@ export const countText = (amount: number, unit: string) => unit === "km" ? amoun
 
 const counted = ["", "한", "두", "세", "네", "다섯"];
 
-export function makeRecap(state: State, stamps: number[], now?: Date) {
+export function makeRecap(state: State, stamps: number[], now?: Date, openAll = false) {
   const copy = endingCopy(state.language);
   const { t, index } = copy;
   const { local } = gameCopy(state.language);
@@ -47,14 +47,16 @@ export function makeRecap(state: State, stamps: number[], now?: Date) {
   const top = rows.reduce<(typeof rows)[number] | undefined>((best, row) =>
     !best || row.plays > best.plays || (row.plays === best.plays && (state.best[row.code] ?? 0) > (state.best[best.code] ?? 0)) ? row : best,
   undefined);
-  const kind = top && travelerTypes.find(({ code }) => code === top.code);
+  // 첫 플레이 전에는 빈 영수증과 유형 예시만 보여 준다. 가상 플레이는 만들지 않는다.
+  const example = openAll && !top;
+  const kind = example ? travelerTypes[0] : top && travelerTypes.find(({ code }) => code === top.code);
   const feats = top ? state.feats?.[top.code] ?? 0 : 0;
   const far = kind?.unit[0] === "m" && feats >= 1000;
   // 횟수를 세기 전에 한 게임이거나 한 번도 없었으면 판수를 보여 준다.
-  const shown = top && kind && {
+  const shown = kind && {
     no: kind.no, name: kind.name[index], friend: kind.friend[index],
     ...(feats ? { label: kind.label[index], amount: far ? feats / 1000 : feats, unit: far ? "km" : kind.unit[index] }
-      : { label: t("plays"), amount: top.plays, unit: t("playUnit") }),
+      : { label: t("plays"), amount: top?.plays ?? 0, unit: t("playUnit") }),
   };
   const traveler = shown && { ...shown, count: countText(shown.amount, shown.unit) };
   const long = dates.days === 1 ? t("day") : t("days", dates.days);
@@ -67,8 +69,9 @@ export function makeRecap(state: State, stamps: number[], now?: Date) {
       title: all ? t("passportAll") : t("passportSome", index ? stamps.length : counted[stamps.length]),
       text: t(all ? "passportAllText" : "passportSomeText"),
     } : { title: t("passportNone"), text: t("passportNoneText") },
-    receipt: { title: t("receiptTitle", index ? top?.name ?? "" : being(top?.name ?? "", true)), text: t("receiptText", top?.plays.toLocaleString() ?? 0) },
-    type: {
+    receipt: example ? { title: t("emptyReceipt"), text: t("preview") } :
+      { title: t("receiptTitle", index ? top?.name ?? "" : being(top?.name ?? "", true)), text: t("receiptText", top?.plays.toLocaleString() ?? 0) },
+    type: example ? { title: t("sampleType"), text: t("preview") } : {
       title: t("typeTitle", index ? traveler?.name ?? "" : being(traveler?.name ?? "")),
       text: top && traveler ? t("typeText", top.name, traveler.label, traveler.count + traveler.unit) : "",
     },

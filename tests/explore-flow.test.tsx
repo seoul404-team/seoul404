@@ -8,6 +8,7 @@ import { games, gameTitle } from "../src/features/games";
 HTMLElement.prototype.scrollTo = () => {};
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   history.replaceState(null, "");
   vi.resetModules();
 });
@@ -168,7 +169,7 @@ it("자유 모드를 켜면 모두 열리고, 끄면 저장한 기록 그대로 
   expect(screen.getByText("48 / 48")).toBeTruthy();
   expect(screen.getByText("게임하러 가기").getAttribute("href")).toBe(href.tutorial(games[6].code));
 
-  // 켠 동안 한 게임은 저장하지 않지만 설정은 저장한다.
+  // 자유 모드 기록은 별도로 저장하고 설정만 공유한다.
   let store!: ReturnType<typeof useGameStore>;
   function Probe() { store = useGameStore(); return null; }
   render(<Probe />);

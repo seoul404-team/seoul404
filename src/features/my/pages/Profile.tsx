@@ -13,7 +13,7 @@ import { BackgroundSheet } from "../ui/BackgroundSheet";
 import { EditIcon } from "../ui/EditIcon";
 
 export function Profile() {
-  const { state, update } = useGameStore();
+  const { state, update, openAll } = useGameStore();
   const t = myCopy(state.language);
   const navigate = useNavigate();
   const original = displayNickname(state);
@@ -89,7 +89,7 @@ export function Profile() {
         </button>
         <h2>{t.color}</h2>
         <div className="pr-colors" style={popoTheme(color)}>
-          {[0, 3, 1, 2, 4, ...(state.hiddenColor ? [hiddenColor] : [])].map((i) => (
+          {[0, 3, 1, 2, 4, ...(openAll || state.hiddenColor ? [hiddenColor] : [])].map((i) => (
             <button
               key={i}
               type="button"
