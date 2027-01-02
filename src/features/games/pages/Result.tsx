@@ -140,9 +140,10 @@ export function Result() {
   const earned = secrets.filter(p =>
     requiredStars(p) > run.stars - run.delta && requiredStars(p) <= run.stars
   );
-  const extra = !run.first && (earned.find(p => p === requested) ?? earned[0]);
-  const primary: { to: string; label: string; sub?: string; next?: boolean } = extra ? { to: paths.discover, label: t("onMap"), sub: t("opened", tr(extra.name)) } : run.first
-    ? { to: href.cards(run.id), label: t("getCards") }
+  const cards = run.first || openAll;
+  const extra = !cards && (earned.find(p => p === requested) ?? earned[0]);
+  const primary: { to: string; label: string; sub?: string; next?: boolean } = extra ? { to: paths.discover, label: t("onMap"), sub: t("opened", tr(extra.name)) } : cards
+    ? { to: href.cards(run.id), label: t(run.first ? "getCards" : "viewCards") }
     : pendingChapter
       ? { to: href.comic(String(pendingChapter)), label: t("story") }
       : completed === games.length
@@ -168,7 +169,7 @@ export function Result() {
         )}
         {!preview && <h1>{title(game)}</h1>}
       </header>
-      {win && <Unlock total={run.total} delta={run.delta} />}
+      {win && !openAll && <Unlock total={run.total} delta={run.delta} />}
       {!openAll && <AchievementToast key={run.id} runId={run.id} />}
       {run.stars === 3 && <Confetti />}
       {win
@@ -188,7 +189,7 @@ export function Result() {
       <footer className={styles.actions} data-clear={win}>
         {win ? (
           <>
-            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : run.first ? target : { discoveryOrigin }} replace className={styles.primary} aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
+            <Link to={primary.to} state={extra ? { focus:extra.id, reveal:true, area:extra.area } : cards ? target : { discoveryOrigin }} replace className={styles.primary} aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
               {run.first && <NewBadge className={styles.badge} />}
               {primary.sub && <small>{primary.sub}</small>}
               {primary.next ? <span className={styles.next}>{primary.label}</span> : primary.label}

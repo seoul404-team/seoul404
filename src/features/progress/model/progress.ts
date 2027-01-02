@@ -45,7 +45,7 @@ export function opensEverything() {
     (device?.platform === "MacIntel" && device.maxTouchPoints > 1);
 }
 
-// cleared·stars·stamps는 실제 기록이고, opened·canPlay·openChapter는 지금 열려 있는지다.
+// 주어진 기록을 집계한다. 자유 모드 화면은 전체 공개용 값, recordRun은 실제 기록을 전달한다.
 export function progress(state: State, unlocked = false) {
   const cleared = (code: string, minimum = 1) =>
     !!gameByCode(code) && (state.best[code] ?? 0) >= minimum;

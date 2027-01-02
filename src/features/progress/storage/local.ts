@@ -7,6 +7,21 @@ import { groupShapes, type State } from "../model/types";
 import { storageKey } from "./key";
 export { storageKey };
 let lastRead: string | null = null;
+export const freeKey = storageKey + ":free";
+let lastFree: string | null = null;
+const modeKey = storageKey + ":mode";
+
+export function freeOnThisTab() {
+  try { return sessionStorage.getItem(modeKey) === "free"; }
+  catch { return false; }
+}
+
+export function rememberMode(free: boolean) {
+  try {
+    if (free) sessionStorage.setItem(modeKey, "free");
+    else sessionStorage.removeItem(modeKey);
+  } catch { /* 저장 불가 시 현재 화면에서만 전환한다. */ }
+}
 // 게임 번호를 바꾸기 전의 저장 칸. 게임 기록은 읽지 않고 이름·저장 장소·설정만 한 번 옮긴 뒤 지운다.
 const retiredKey = "seoul404:local-v8:1";
 
@@ -135,6 +150,29 @@ function restore(raw: Partial<State>): State {
   return state;
 }
 
+// 자유 모드에서 실제로 플레이한 값만 저장한다. 전체 공개용 별과 프로필은 제외한다.
+export function gameRecords({ best, plays, highs, feats, stampDays, runs }: State) {
+  return { best, plays, highs, feats, stampDays, runs };
+}
+
+export function readFreeRecords() {
+  try {
+    const raw = localStorage.getItem(freeKey);
+    if (raw === lastFree) return;
+    const records = gameRecords(raw ? restore(JSON.parse(raw)) : initialState());
+    lastFree = raw;
+    return records;
+  } catch { /* 읽기 실패 시 탭의 기록 유지 */ }
+}
+
+export function saveFreeRecords(records: ReturnType<typeof gameRecords>) {
+  try {
+    const raw = JSON.stringify(records);
+    localStorage.setItem(freeKey, raw);
+    lastFree = raw;
+  } catch { /* 저장 불가 시 탭의 기록 유지 */ }
+}
+
 function withoutGames(old: Partial<State> & { discovered?: unknown }): Partial<State> {
   const { best, plays, highs, feats, stampDays, runs, viewedChapters, talked, watched, equipped, room, discovered, ...profile } = old;
   return profile;
@@ -155,7 +193,7 @@ export function readChangedState(): State | undefined {
 
 export function watchStoredState(sync: () => void, additionalKey: (key: string | null) => boolean) {
   function onStorage(event: StorageEvent) {
-    if (event.key === storageKey || additionalKey(event.key)) sync();
+    if (event.key === storageKey || event.key === freeKey || additionalKey(event.key)) sync();
   }
   window.addEventListener("storage", onStorage);
   window.addEventListener("pageshow", sync);

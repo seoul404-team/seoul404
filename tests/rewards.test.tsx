@@ -8,9 +8,30 @@ import { href, paths } from "../src/shared/navigation/paths";
 HTMLElement.prototype.scrollTo = () => {};
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   vi.resetModules();
 });
 afterEach(cleanup);
+
+it("자유 모드 재성공은 카드와 스탬프를 다시 연출하고 실패한 판은 차단한다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  const game = games.find(g => g.code === "3-3")!;
+  finish(game, "miss", { stars: 0, score: 0, unit: "점" });
+  for (const id of ["first", "repeat"]) finish(game, id, { stars: 1, score: 500, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("repeat")] });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(await screen.findByText("카드 보기"));
+  fireEvent.click(await screen.findByRole("heading", { name: "보상 카드 1장" }));
+  expect(document.querySelectorAll(".ga-pair a")).toHaveLength(1);
+  fireEvent.click(await screen.findByText("스탬프 보기"));
+  await waitFor(() => expect(document.querySelector(".ga-clear")).toBeTruthy());
+  expect(document.querySelector(".ga-rate")?.textContent).toBe("100%");
+  await act(() => router.navigate(href.cards("miss")));
+  expect(document.querySelector(".ga-cards")).toBeNull();
+  router.dispose();
+});
 
 it.each([
   { stars: 2, score: 420, opened: "잠두봉 포토아일랜드" },

@@ -1,17 +1,24 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { hiddenColor } from "../../shared/assets/popo";
 import { type Game } from "../games";
-import { everythingOpen, opensEverything, progress, recordRun, viewChapter } from "./model/progress";
+import { everythingOpen, initialState, opensEverything, progress, recordRun, viewChapter } from "./model/progress";
 import { type Film, type Outcome, type State } from "./model/types";
-import { load, readChangedState, readRoom, save, storageKey, watchStoredState, writeRoom } from "./storage/local";
+import {
+  freeOnThisTab, gameRecords, load, readChangedState, readFreeRecords, readRoom, rememberMode,
+  save, saveFreeRecords, storageKey, watchStoredState, writeRoom,
+} from "./storage/local";
 import { applySettings, clearPendingSettings, isPendingSetting, queueSettings, readPendingSettings } from "./storage/preferences";
 
 let committed = load();
 let journals = readPendingSettings();
 let current = applySettings(committed, journals);
-// "자유 모드"를 켠 동안 게임 진행은 여기에만 쌓이고 내 기록은 그대로 둔다. 새로 열면 꺼져 있다.
-let overlay: Partial<State> | undefined;
-let shown = current;
 const unlocked = opensEverything();
+let free = readFreeRecords() ?? gameRecords(initialState());
+// 모바일의 기존 방은 계속 저장하고, PC의 시연용 방만 탭 안에서 분리한다.
+const preview = () => ({ ...everythingOpen(), ...(unlocked ? {} : readRoom(true)) });
+let overlay: Partial<State> | undefined = unlocked || freeOnThisTab() ? preview() : undefined;
+const display = (state: State) => overlay ? { ...state, ...free, ...overlay } : state;
+let shown = display(current);
 const progressKeys: (keyof State)[] = ["best", "plays", "highs", "feats", "stampDays", "runs", "viewedChapters", "talked", "watched", "films", "equipped", "room"];
 
 const listeners = new Set<() => void>();
@@ -21,7 +28,7 @@ let stopWatching: (() => void) | undefined;
 function publish() {
   // 투어는 완료 기록을 쓴 뒤 닫아야 그 직후 다시 열어도 반복되지 않는다.
   const visible = current.onboarded === committed.onboarded ? current : { ...current, onboarded: committed.onboarded };
-  shown = overlay ? { ...visible, ...overlay } : visible;
+  shown = display(visible);
   snapshot = undefined;
   listeners.forEach((fn) => fn());
 }
@@ -29,21 +36,24 @@ function publish() {
 type Change = (state: State) => State;
 type Patch = Partial<State> | ((state: State) => Partial<State>);
 const pending: Change[] = [];
+const pendingFree: Change[] = [];
 let scheduled: Promise<boolean> | undefined;
 
 function sync() {
   const stored = readChangedState();
+  const records = readFreeRecords();
   const entries = readPendingSettings();
-  if (!stored && entries.length === journals.length && entries.every((e, i) => e.key === journals[i].key)) return;
+  if (!stored && !records && entries.length === journals.length && entries.every((e, i) => e.key === journals[i].key)) return;
   if (stored) committed = stored;
   journals = entries;
   current = pending.reduce((state, change) => change(state), applySettings(committed, entries));
+  if (records) free = gameRecords(pendingFree.reduce<State>((state, change) => change(state), { ...current, ...records }));
   publish();
 }
 
 function resume() {
   sync();
-  if (journals.length || pending.length) schedule();
+  if (journals.length || pending.length || pendingFree.length) schedule();
 }
 
 function subscribe(fn: () => void) {
@@ -60,6 +70,10 @@ function subscribe(fn: () => void) {
 
 function flush() {
   sync();
+  if (pendingFree.length) {
+    saveFreeRecords(free);
+    pendingFree.length = 0;
+  }
   if (!journals.length && !pending.length) return;
   const saved = save(current);
   const visitChanged = committed.onboarded !== current.onboarded;
@@ -97,7 +111,7 @@ export function useAfterLocalSave() {
   useEffect(() => () => { version.current++; }, []);
   return (done: () => void) => {
     const request = ++version.current;
-    const saving = pending.length ? schedule() : undefined;
+    const saving = pending.length || pendingFree.length ? schedule() : undefined;
     if (saving) void saving.then(completed => { if (completed && version.current === request) done(); });
     else done();
   };
@@ -120,9 +134,13 @@ function update(input: Patch) {
   let durable = resolve;
   if (overlay) {
     const entries = Object.entries(resolve(shown));
-    const isProgress = ([name]: [string, unknown]) => progressKeys.includes(name as keyof State);
+    // 공유 보상 색상은 실제로 받기 전까지 자유 모드에서만 입어 본다.
+    const previewColor = !current.hiddenColor && entries.some(([name, value]) => name === "color" && value === hiddenColor);
+    if (!previewColor && entries.some(([name]) => name === "color")) delete overlay.color;
+    const isProgress = ([name]: [string, unknown]) => name === "color" ? previewColor :
+      !(unlocked && (name === "room" || name === "equipped")) && progressKeys.includes(name as keyof State);
     overlay = { ...overlay, ...Object.fromEntries(entries.filter(isProgress)) };
-    if (entries.some(([key]) => key === "room" || key === "equipped")) {
+    if (!unlocked && entries.some(([key]) => key === "room" || key === "equipped")) {
       writeRoom(true, { equipped: overlay.equipped ?? [], room: overlay.room });
     }
     if (entries.every(isProgress)) return publish();
@@ -154,7 +172,20 @@ function changeProgress(change: Change) {
 }
 
 export function finish(game: Game, id: string, result: Outcome, onRecorded?: (before: State, after: State) => void) {
-  if (overlay || !onRecorded) return changeProgress(state => recordRun(state, game, id, result));
+  if (overlay) {
+    // 화면에 보이는 별 48개가 첫 성공·최고점 판정에 섞이지 않도록 실제 기록으로 계산한다.
+    sync();
+    const before = { ...current, ...free };
+    const play = (state: State) => recordRun(state, game, id, result);
+    const next = play(before);
+    if (next === before) return false;
+    free = gameRecords(next);
+    pendingFree.push(play);
+    schedule();
+    publish();
+    return true;
+  }
+  if (!onRecorded) return changeStored(state => recordRun(state, game, id, result));
   // 다른 탭의 저장을 반영해 다시 계산되면 마지막 판정만 한 번 전달한다.
   let notify: (() => void) | undefined;
   const changed = changeStored(state => {
@@ -188,12 +219,14 @@ export function seeGuide(code: string) {
 }
 
 export function setOpenAll(value: boolean) {
-  overlay = value ? { ...everythingOpen(), ...readRoom(true) } : undefined;
+  sync();
+  if (!unlocked) rememberMode(value);
+  overlay = value ? preview() : undefined;
   publish();
 }
 
 function makeSnapshot() {
-  return { state: shown, update, openAll: !!overlay, ...progress(shown, unlocked) };
+  return { state: shown, update, openAll: !!overlay, actualBest: overlay ? free.best : current.best, ...progress(shown, !!overlay) };
 }
 
 let snapshot: ReturnType<typeof makeSnapshot> | undefined;

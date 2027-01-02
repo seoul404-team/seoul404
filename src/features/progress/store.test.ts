@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { setOpenAll, useGameStore, useLanguage } from "./store";
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 it("같은 진행 상태를 공유하고 언어 변경과 임시 해금을 각각 반영한다", () => {
   const first = renderHook(useGameStore);
@@ -40,8 +45,10 @@ it("자유 모드에서 꾸미고 게임을 해도 끄면 탐사 방, 옷, 게�
     act(() => store.setOpenAll(true));
     act(() => {
       result.current.update(free);
+      result.current.update({ color: 5 });
       store.finish(games[0], "free", { stars: 3, score: 900, unit: "m" });
     });
+    expect(result.current.state.color).toBe(5);
     expect(result.current.state).toMatchObject(free);
     expect(result.current.state.runs[0].id).toBe("free");
     act(() => store.setOpenAll(false));
@@ -112,6 +119,17 @@ it("저장 이벤트보다 먼저 수정해도 두 탭의 설정과 게임 시�
       while (queued.length) queued.shift()!();
     });
     expect(a.result.current.state.runs[0].id).toBe("preview");
+    act(() => {
+      b.store.setOpenAll(true);
+      a.store.finish(game, "a", score);
+      b.store.finish(game, "b", score);
+      while (queued.length) queued.shift()!();
+      window.dispatchEvent(new StorageEvent("storage", { key: key + ":free" }));
+    });
+    for (const tab of [a, b]) {
+      expect(tab.result.current.state.plays[game.code]).toBe(3);
+      expect(tab.result.current.state.runs.map(run => run.id)).toEqual(["b", "a", "preview"]);
+    }
     expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ country: "일본", runs: persisted.runs });
     a.unmount();
     b.unmount();
@@ -121,7 +139,7 @@ it("저장 이벤트보다 먼저 수정해도 두 탭의 설정과 게임 시�
   }
 });
 
-it("휴대폰에서는 처음부터 모두 열되 별과 도장은 실제로 깬 만큼만 저장한다", async () => {
+it("휴대폰에서는 도감과 엔딩까지 공개하고 실제 플레이만 별도로 저장한다", async () => {
   const key = "seoul404:local-v9:1";
   localStorage.setItem(key, JSON.stringify({ nickname: "포포", onboarded: true }));
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
@@ -131,15 +149,51 @@ it("휴대폰에서는 처음부터 모두 열되 별과 도장은 실제로 깬
   const { result, unmount } = renderHook(store.useGameStore);
   try {
     expect(games.every(({ code }) => result.current.canPlay(code) && result.current.opened(code, 3))).toBe(true);
-    expect(result.current).toMatchObject({ openAll: false, unlocked: true, stars: 0, completed: 0, stamps: [], next: "1-1" });
-    expect(result.current.cleared("1-1")).toBe(false);
+    expect(result.current).toMatchObject({ openAll: true, unlocked: true, stars: 48, completed: 16, stamps: [1, 2, 3, 4, 5] });
+    expect(result.current.actualBest).toEqual({});
     act(() => { store.finish(games[15], "phone", { stars: 2, score: 900, unit: "m" }); });
-    expect(result.current).toMatchObject({ stars: 2, completed: 1, stamps: [] });
+    expect(result.current).toMatchObject({ stars: 48, completed: 16, actualBest: { [games[15].code]: 2 } });
     expect(result.current.state.runs[0]).toMatchObject({ id: "phone", first: true });
-    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(key)!).best).toEqual({ [games[15].code]: 2 }));
+    await vi.waitFor(() => expect(JSON.parse(localStorage.getItem(key + ":free")!).best).toEqual({ [games[15].code]: 2 }));
+    expect(JSON.parse(localStorage.getItem(key)!)).not.toHaveProperty("best");
   } finally {
     unmount();
     vi.unstubAllGlobals();
     localStorage.removeItem(key);
   }
+});
+
+it("자유 모드에서 재접속해도 첫 성공, 최고 점수, 시도 횟수는 탐사 기록과 분리된다", async () => {
+  const key = "seoul404:local-v9:1";
+  const { games } = await import("../games");
+  const game = games[0];
+  const tab = async () => {
+    vi.resetModules();
+    const store = await import("./store");
+    return { ...store, ...renderHook(store.useGameStore) };
+  };
+  const a = await tab();
+  act(() => {
+    a.finish(game, "mine", { stars: 3, score: 800, unit: "m" });
+    a.setOpenAll(true);
+    a.finish(game, "lost", { stars: 0, score: 80, unit: "m" });
+    a.finish(game, "first", { stars: 2, score: 500, unit: "m" });
+    a.finish(game, "first", { stars: 2, score: 500, unit: "m" });
+  });
+  a.unmount();
+  const b = await tab();
+  expect(b.result.current.openAll).toBe(true);
+  act(() => { b.finish(game, "again", { stars: 1, score: 320, unit: "m" }); });
+  expect(b.result.current.state.runs).toMatchObject([
+    { id: "again", first: false, delta: 0, total: 2, chapterClear: false, complete: false },
+    { id: "first", first: true, delta: 2 }, { id: "lost", first: false },
+  ]);
+  b.unmount();
+  sessionStorage.clear();
+  const c = await tab();
+  expect(c.result.current).toMatchObject({ openAll: false, stars: 3, state: { runs: [{ id: "mine" }] } });
+  act(() => c.setOpenAll(true));
+  expect(c.result.current).toMatchObject({ stars: 48, actualBest: { "1-1": 2 }, state: { plays: { "1-1": 3 }, highs: { "1-1": 500 } } });
+  expect(JSON.parse(localStorage.getItem(key + ":free")!)).not.toHaveProperty("nickname");
+  c.unmount();
 });
