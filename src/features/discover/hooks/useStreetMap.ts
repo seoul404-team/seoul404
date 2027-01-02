@@ -6,13 +6,21 @@ import { mapCamera } from "../model/mapCamera";
 
 const panMotion = { duration: 520, easing: (t: number) => t * t * (3 - 2 * t) };
 
-function offset(element: HTMLDivElement, { clientX, clientY }: { clientX: number; clientY: number }) {
+type Frame = { rect: DOMRect; width: number; height: number };
+
+function frameOf(element: HTMLDivElement): Frame {
   const rect = element.getBoundingClientRect();
+  return { rect, width: element.clientWidth || rect.width, height: element.clientHeight || rect.height };
+}
+
+function within({ rect, width, height }: Frame, { clientX, clientY }: { clientX: number; clientY: number }) {
   return {
-    x: rect.width ? ((clientX - rect.left) / rect.width - 0.5) * (element.clientWidth || rect.width) : 0,
-    y: rect.height ? ((clientY - rect.top) / rect.height - 0.5) * (element.clientHeight || rect.height) : 0,
+    x: rect.width ? ((clientX - rect.left) / rect.width - 0.5) * width : 0,
+    y: rect.height ? ((clientY - rect.top) / rect.height - 0.5) * height : 0,
   };
 }
+
+const offset = (element: HTMLDivElement, point: { clientX: number; clientY: number }) => within(frameOf(element), point);
 
 function gesture(pointers: Map<number, Pixel>) {
   const [a, b = a] = pointers.values();
@@ -29,6 +37,8 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
   const { view, setView, animateTo, moveDirectly, interrupt, animating } = useMapMotion(initial, interpolate);
   const pointers = useRef(new Map<number, Pixel>());
   const lastPointer = useRef<{ clientX: number; clientY: number }>(undefined);
+  // 지도 자체는 끄는 동안 움직이지 않는다. 손가락이 움직일 때마다 재면 화면 전체의 배치를 다시 계산한다.
+  const frame = useRef<Frame>(undefined);
   const panned = useRef(false);
   const focusOn = useCallback((update: SetStateAction<View>) => animateTo(update, {
     ...panMotion,
@@ -122,7 +132,8 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     interrupt();
     panned.current = pointers.current.size > 0;
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    pointers.current.set(event.pointerId, offset(event.currentTarget, event));
+    if (!pointers.current.size) frame.current = frameOf(event.currentTarget);
+    pointers.current.set(event.pointerId, within(frame.current!, event));
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
@@ -130,7 +141,7 @@ export function useStreetMap(initial: View, onManualMove?: () => void) {
     if (event.pointerType === "mouse") lastPointer.current = { clientX: event.clientX, clientY: event.clientY };
     if (!active.has(event.pointerId)) return;
     const prev = gesture(active);
-    active.set(event.pointerId, offset(event.currentTarget, event));
+    active.set(event.pointerId, within(frame.current!, event));
     const next = gesture(active);
     if (next.x === prev.x && next.y === prev.y && next.span === prev.span) return;
     panned.current = true;

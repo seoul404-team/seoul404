@@ -7,7 +7,7 @@ import { atTileZoom, tileSize, visibleTiles, type MapPaintSize, type View } from
 const sourceZoom = districtZoom;
 const extent = 4096;
 const unitsPerTile = extent / tileSize;
-const fileRoot = "/v8/discovery/buildings/";
+const fileRoot = import.meta.env.BASE_URL + "v8/discovery/buildings/";
 const coverage = [
   [13972, 13975, 6346, 6349],
   [13970, 13972, 6344, 6346],
@@ -84,8 +84,8 @@ export function decodeBuildings(id: string, buffer: ArrayBuffer) {
   return buildings;
 }
 
-export async function loadBuildings(id: string, signal: AbortSignal) {
-  const response = await fetch(fileRoot + id + ".bin", { signal });
+export async function loadBuildings(id: string) {
+  const response = await fetch(fileRoot + id + ".bin");
   if (!response.ok) throw new Error("Missing building tile");
   return decodeBuildings(id, await response.arrayBuffer());
 }
@@ -106,8 +106,9 @@ export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapPai
   const camera = mapCamera(view.zoom, size);
   const scale = 2 ** (view.zoom - sourceZoom) / unitsPerTile;
   const cx = view.x / scale, cy = view.y / scale;
-  const bottom = size.height + (size.extraBottom ?? 0);
-  const limit = Math.hypot(size.width, bottom) / scale;
+  const edge = size.margin ?? 0;
+  const bottom = size.height + (size.extraBottom ?? 0) + edge;
+  const limit = Math.hypot(size.width + edge, bottom) / scale;
   const visible: { building: Building; depth: number; opacity: number }[] = [];
   for (const tile of tiles) {
     for (const building of tile) {
@@ -118,8 +119,8 @@ export function drawCity(ctx: CanvasRenderingContext2D, view: View, size: MapPai
       if (opacity < 0.015) continue;
       const position = camera.screen(dx * scale, dy * scale);
       const margin = Math.max(24, building.span * scale * 2);
-      if (position.left < -margin || position.top < -margin ||
-          position.left > size.width + margin || position.top > bottom + margin) continue;
+      if (position.left < -edge - margin || position.top < -edge - margin ||
+          position.left > size.width + edge + margin || position.top > bottom + margin) continue;
       visible.push({ building, opacity, depth: rotateGround(dx, dy).y });
     }
   }

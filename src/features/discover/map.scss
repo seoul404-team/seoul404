@@ -391,6 +391,8 @@ $saved-shape: #d4fc4f;
     clip-path: inset(0 0 min(0px, calc(100% - var(--sheet-top))) 0);
   }
   background:#f8f8f8; isolation:isolate; z-index:0;
+  // 핀이 움직여도 지도 밖의 배치는 다시 계산하지 않는다.
+  contain:layout;
 }
 .sm-tiles {
   position:absolute; inset:0; pointer-events:none;
@@ -414,10 +416,9 @@ $saved-shape: #d4fc4f;
 .sm-here {
   pointer-events:none; display:grid; place-items:center;
   i { position:absolute; background:#1111; border-radius:50%; border:1px solid #1113; }
-  img { width:32px; }
   // 탐사 맵과 같은 원화에서 걷는 자세 한 칸만 보여 준다.
   span { position:relative; width:60px; height:52px; background:-180px 0 / 480px 52px no-repeat; image-rendering:pixelated; }
-  @media (prefers-reduced-motion:no-preference) { &:has(i) { animation:sm-walk .48s steps(6) both; } }
+  @media (prefers-reduced-motion:no-preference) { &[data-arriving] { animation:sm-walk .48s steps(6) both; } }
 }
 @keyframes sm-walk { from { transform:translate(-130px,295px); } }
 .sm-location-status {

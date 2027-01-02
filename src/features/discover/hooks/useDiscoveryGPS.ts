@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { validCoordinates, type Fix } from "../model/streetMap";
 
-type GPS = { fix: Fix | undefined; following: boolean; trail: Fix[]; issue: boolean };
+// origin은 내 위치를 눌러 처음 찾은 곳이다. 이 값이 바뀔 때만 포포가 새로 뛰어온다.
+type GPS = { fix: Fix | undefined; origin?: Fix; following: boolean; trail: Fix[]; issue: boolean };
 const off: GPS = { fix: undefined, following: false, trail: [], issue: false };
 
 function validFix(fix: Fix) {
@@ -19,7 +20,7 @@ export function useDiscoveryGPS() {
 
   const stop = useCallback(() => {
     clear();
-    setGPS(prev => prev.following ? { ...off, fix: prev.fix } : prev);
+    setGPS(prev => prev.following ? { ...off, fix: prev.fix, origin: prev.origin } : prev);
   }, [clear]);
 
   const reset = useCallback(() => {
@@ -29,7 +30,7 @@ export function useDiscoveryGPS() {
 
   const once = useCallback((position: Fix) => {
     clear();
-    setGPS(validFix(position) ? { ...off, fix: position } : { ...off, issue: true });
+    setGPS(validFix(position) ? { ...off, fix: position, origin: position } : { ...off, issue: true });
   }, [clear]);
 
   // 위치 안내에서 사용자가 동의한 첫 좌표로만 추적을 시작한다.
@@ -58,7 +59,7 @@ export function useDiscoveryGPS() {
       setGPS(prev => ({ ...prev, fix, trail: [...prev.trail.slice(-7), fix] }));
     }
     if (!validFix(position) || !geo?.watchPosition) return failed();
-    setGPS({ ...off, fix: position, following: true });
+    setGPS({ ...off, fix: position, origin: position, following: true });
     try {
       watch = geo.watchPosition(moved, failed, {
         enableHighAccuracy: true, maximumAge: 0, timeout: 20000,

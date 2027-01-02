@@ -1009,6 +1009,21 @@ it("MY에서 안내를 생략하면 내 위치를 바로 한 번만 확인하고
   router.dispose();
 });
 
+it.each(["한 번 허용", "앱을 사용하는 동안 허용"])("%s을 고르면 포포가 나오고 지도를 옮겨도 시트 위에 또 나오지 않는다", async choice => {
+  const router = await visit(paths.discover);
+  const grid = screen.getByLabelText("지도 영역");
+  fireEvent.click(screen.getByLabelText("내 위치"));
+  fireEvent.click(await screen.findByText(choice));
+  const popo = () => screen.getByLabelText("포포 · 내 위치").querySelector<HTMLElement>("span")!.style.backgroundImage;
+  await screen.findByLabelText("포포 · 내 위치");
+  const color = popo();
+  expect(color).toContain("url(");
+  fireEvent.keyDown(grid, { key: "ArrowRight" });
+  expect(popo()).toBe(color);
+  expect(screen.getByLabelText("추천 장소").firstElementChild!.className).toBe("sm-handle");
+  router.dispose();
+});
+
 it("한 번 확인한 위치는 다른 화면에 다녀오면 지우고 다시 요청하지 않는다", async () => {
   const router = await visit(paths.discover);
   fireEvent.click(screen.getByLabelText("내 위치"));

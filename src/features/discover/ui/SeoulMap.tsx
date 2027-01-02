@@ -1,5 +1,5 @@
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router";
 import { districtTheme } from "../../../shared/assets/districts";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -143,7 +143,7 @@ export function SeoulMap({ filter }: { filter: string }) {
     setBrowsing(true);
   });
   const { focusOn, setView, size } = map;
-  const layout = discoveryLayout(size);
+  const layout = useMemo(() => discoveryLayout(size), [size]);
   const cardKey = grouped ? nearby.map(p => p.id).join(",") : active?.id;
   const card = usePlaceSheet(cardKey);
   const stepped = (active?.game || grouped) && !reveal ? card : undefined;
@@ -410,7 +410,7 @@ export function SeoulMap({ filter }: { filter: string }) {
           <img src="/v8/map-list.svg" alt="" />{tr("목록으로 보기")}
         </Link>}
       {active ? <>
-        {!reveal && !following && <div className="sm-popo"><WalkingPopo still /></div>}
+        {!reveal && !fix && <div className="sm-popo"><WalkingPopo still /></div>}
         {!point && <div className="sm-no-point" role="status" data-reveal={reveal}>
           {reveal && <span className="sm-secret">
             <PlaceVisual place={active} alt="" draggable={false} />
@@ -431,7 +431,7 @@ export function SeoulMap({ filter }: { filter: string }) {
           course={courseId && coursePins ? {
             name: walkingCourses[courseId].name, stops: coursePins.map(s => s.place), close: () => showDistrict(courseId),
           } : undefined}
-          choose={p => choose(p)} following={following} popoRises={popo === "rise"} />}
+          choose={p => choose(p)} away={!!fix} popoRises={popo === "rise"} />}
       {searching && !term && <div className="sm-results sm-keywords" role="region" aria-label={tr("추천 키워드")}>
         {keywords.map((word, i) => <button key={word} onClick={() => submitSearch(tr(word))}>
           <b aria-hidden="true">{i + 1}</b>{tr(word)}
