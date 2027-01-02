@@ -1185,6 +1185,33 @@ it("가고 싶은 곳도 지울 수 있고, 그룹 정보가 없는 저장도 �
   detail.dispose();
 });
 
+it("지도에서 연 상세를 맨 위에서 아래로 내리면 같은 장소의 요약으로 돌아간다", async () => {
+  const router = await visit(paths.discover, { mapArea: "namsan" });
+  fireEvent.click(screen.getByLabelText("N서울타워"));
+  fireEvent.click(within(await screen.findByLabelText("장소 요약")).getByRole("button", { name: "N서울타워" }));
+  const tip = await screen.findByText("포포의 팁");
+  const sheet = tip.closest<HTMLElement>("[data-place-detail]")!.querySelector<HTMLElement>(":scope > div:has(.tv-handle)")!;
+  sheet.setPointerCapture = vi.fn();
+  const pull = (pointerType: string) => {
+    const init = { button: 0, isPrimary: true, pointerId: 21, clientX: 145, pointerType };
+    fireEvent.pointerDown(tip, { ...init, clientY: 300 });
+    fireEvent.pointerMove(tip, { ...init, clientY: 380 });
+    fireEvent.pointerUp(tip, { ...init, clientY: 380 });
+  };
+  pull("mouse");
+  const body = tip.closest<HTMLElement>(".tv-handle + div")!;
+  body.scrollTop = 40;
+  pull("touch");
+  // 글자를 고르거나 내용을 올려 읽는 동안에는 닫히지 않는다.
+  expect(router.state.location.pathname).toBe("/places/tower/detail");
+  body.scrollTop = 0;
+  pull("touch");
+  const summary = await screen.findByLabelText("장소 요약");
+  expect(summary.textContent).toContain("N서울타워");
+  expect(router.state.location.pathname).toBe(paths.discover);
+  router.dispose();
+});
+
 it("요약을 위로 밀면 상세가 바로 열리고 뒤로 가면 같은 핀의 요약으로 돌아간다", async () => {
   const router = await visit(paths.discover, { mapArea: "namsan" });
   const drag = (element: HTMLElement, from: number, to: number) => {
