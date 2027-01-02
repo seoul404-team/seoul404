@@ -29,8 +29,9 @@ export function districtSilhouette(view: View, size: MapPaintSize) {
   const height = width / Math.cos(pitch(zoom) * Math.PI / 180);
 
   const cx = size.width / 2, cy = size.height / 2;
-  const far = camera.planeY(-cy), near = camera.planeY(cy + (size.extraBottom ?? 0));
-  const reach = cx * (1 - camera.depth * far) / scale;
+  const margin = size.margin ?? 0;
+  const far = camera.planeY(-cy - margin), near = camera.planeY(cy + margin + (size.extraBottom ?? 0));
+  const reach = (cx + margin) * (1 - camera.depth * far) / scale;
   const firstColumn = Math.floor((origin.x - reach) / width) - 3;
   const firstRow = Math.floor((origin.y + far / scale) / height) - 3;
   const columns = Math.ceil((origin.x + reach) / width) + 3 - firstColumn;

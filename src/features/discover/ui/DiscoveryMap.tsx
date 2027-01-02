@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useTravel, type Place } from "../../places";
 import { hiddenPinLabel } from "../data/hiddenPoints";
@@ -47,7 +48,8 @@ export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup,
   const extraBottom = Math.max(0, sheet - size.height);
   const paintSize = extraBottom ? { ...size, extraBottom } : size;
   const { saved, locked, groupsFor } = useTravel();
-  const { fix, following, trail, issue } = gps;
+  const { fix, origin, following, trail, issue } = gps;
+  const [arrived, setArrived] = useState<typeof origin>();
   const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
   const bottom = Math.min(size.height - 12, sheet - (selected ? 24 : 54));
   const { headerOffset } = layout;
@@ -56,11 +58,10 @@ export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup,
     left: size.width - 60, top: sheet - 60, width: 44, height: 44,
   }];
   // 포포가 주로 머무는 왼쪽 자리.
-  if (!following) reserved.push({ left: 24, top: sheet - 52, width: 60, height: 52 });
+  if (!fix) reserved.push({ left: 24, top: sheet - 52, width: 60, height: 52 });
   if (position && !selected) {
     const { left, top } = position;
-    reserved.push(following ? { left: left - 36, top: top - 28, width: 72, height: 56 } :
-      { left: left - 16, top: top - 16, width: 32, height: 32 });
+    reserved.push({ left: left - 36, top: top - 28, width: 72, height: 56 });
   }
   const pins = coursePins ? [] : discoveryPins(view, points, { eligible, selected, saved, bottom, filter, reserved, locked, reveal, size, headerOffset, translate: tr });
   // 그룹 하나를 보는 중이면 여러 그룹에 저장한 곳도 그 그룹의 모양으로 그린다.
@@ -86,9 +87,9 @@ export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup,
       </div>
       {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
-        aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
-        {following ? <><i style={{width:diameter,height:diameter}}/><span style={{ backgroundImage: `url("${popoSheet(progress.color)}")` }} /></> :
-          <img src={mapIcon("ears")} alt=""/>}
+        aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}
+        data-arriving={arrived !== origin || undefined} onAnimationEnd={() => setArrived(origin)}>
+        <i style={{width:diameter,height:diameter}}/><span style={{ backgroundImage: `url("${popoSheet(progress.color)}")` }} />
       </div>}
       {coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
         separate={size.height < 520} pinBounds={{ top: 162 + headerOffset, bottom }}

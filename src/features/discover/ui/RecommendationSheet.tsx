@@ -20,11 +20,12 @@ type Props = {
   results: Place[];
   course?: { name: string; stops: Place[]; close: () => void };
   choose: (place: Place) => void;
-  following?: boolean;
+  // 포포가 지도의 내 위치에 나가 있다.
+  away?: boolean;
   popoRises?: boolean;
 };
 
-export function RecommendationSheet({ step, stops, changeSheet, filter, area, results, course, choose, following, popoRises }: Props) {
+export function RecommendationSheet({ step, stops, changeSheet, filter, area, results, course, choose, away, popoRises }: Props) {
   const { tr, fill, unlockText } = useDiscoveryCopy();
   const { isOpen, countOpen } = useTravel();
   const { save, saving, view } = useSaving();
@@ -74,7 +75,7 @@ export function RecommendationSheet({ step, stops, changeSheet, filter, area, re
   return (
     <article className="sm-sheet" data-tour="sheet" aria-label={tr("추천 장소")} ref={sheet}
       data-full={full || undefined} data-dragging={dragging || undefined}>
-      {!following && !saving && <WalkingPopo still={expanded || dragging} rises={popoRises} />}
+      {!away && !saving && <WalkingPopo still={expanded || dragging} rises={popoRises} />}
       <button type="button" className="sm-handle" aria-label={heading} aria-expanded={expanded}
         onClick={() => changeSheet(full ? 0 : step === 1 ? 2 : 1)}>
         <span>{picks && <DistrictBadge area={area} />}<span>{heading}</span></span>

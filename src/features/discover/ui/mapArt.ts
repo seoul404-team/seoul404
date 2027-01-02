@@ -12,7 +12,7 @@ export type CategoryIcon = "bowl" | "cup" | "camera" | "tree" | "book";
 // 지도 아래쪽 자리를 서로 이어받는 시트
 export const mapSheets = ".sm-card, .sm-found, .sm-saved";
 
-type MapIcon = CategoryIcon | SaveGroup["shape"] | "jump" | "peek" | "share" | "ears" | "gem";
+type MapIcon = CategoryIcon | SaveGroup["shape"] | "jump" | "peek" | "share" | "gem";
 
 // 지도 핀과 카테고리 칩이 같은 그림을 쓴다.
 export const categoryIcons: Record<string, CategoryIcon> = { "먹거리": "bowl", "카페/바": "cup", "볼거리": "camera", "산책": "tree" };

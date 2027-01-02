@@ -1,69 +1,63 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { buildingTiles, drawCity, loadBuildings } from "../model/buildings";
-import { districtSilhouette } from "../model/districtOutline";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
+import { renderBuildings } from "../model/buildingRenderer";
+import { buildingTiles } from "../model/buildings";
+import { coversView, shiftTransform } from "../model/mapShift";
 import type { MapPaintSize, View } from "../model/streetMap";
 
-type Tile = Awaited<ReturnType<typeof loadBuildings>>;
+// 화면 둘레로 더 그려 두는 폭. 새 그림을 기다리는 동안 지도를 옮겨도 가장자리가 비지 않게 한다.
+const margin = 96;
+// 남은 폭이 이보다 좁아지면 미리 새로 그린다.
+const spare = 72;
+// 움직임이 멈춘 뒤 또렷하게 다시 그리기까지의 시간.
+const settle = 120;
 
-export function BuildingLayer({ view, size }: { view: View; size: MapPaintSize }) {
+export function BuildingLayer({ view, size: screen }: { view: View; size: MapPaintSize }) {
+  const { width, height, extraBottom = 0 } = screen;
+  const size = useMemo(() => ({ width, height, extraBottom, margin }), [width, height, extraBottom]);
   const ref = useRef<HTMLCanvasElement>(null);
-  const cache = useRef(new Map<string, Tile>());
-  const pending = useRef(new Map<string, AbortController>());
-  const [revision, refresh] = useState(0);
+  const drawn = useRef<{ view: View; size: MapPaintSize }>(undefined);
+  const cancel = useRef<() => void>(undefined);
   const keys = buildingTiles(view, size).join(" ");
-  const selected = keys ? keys.split(" ") : [];
-  useEffect(() => {
-    const ids = keys ? keys.split(" ") : [];
-    // 화면 안에 필요한 타일이 12장이 넘어도 서로를 밀어내지 않는다.
-    for (const key of cache.current.keys()) {
-      if (cache.current.size <= 12) break;
-      if (!ids.includes(key)) cache.current.delete(key);
-    }
-    // 확대 중에도 화면에 남아 있는 타일은 내려받던 요청을 계속 사용한다.
-    for (const [id, request] of pending.current) {
-      if (ids.includes(id)) continue;
-      request.abort();
-      pending.current.delete(id);
-    }
-    for (const id of ids) {
-      if (cache.current.has(id) || pending.current.has(id)) continue;
-      const request = new AbortController();
-      pending.current.set(id, request);
-      loadBuildings(id, request.signal).then(tile => {
-        if (request.signal.aborted) return;
-        cache.current.set(id, tile);
-        refresh(value => value + 1);
-      }).catch(() => {
-        // 건물 정보가 없거나 지도를 벗어나면 기존 도로 지도를 그대로 쓴다.
-      }).finally(() => {
-        if (!request.signal.aborted) pending.current.delete(id);
-      });
-    }
-  }, [keys]);
-  useEffect(() => () => {
-    for (const request of pending.current.values()) request.abort();
-    pending.current.clear();
-  }, []);
+  const visible = !!keys;
 
-  const active = selected.flatMap(id => {
-    const tile = cache.current.get(id);
-    return tile ? [tile] : [];
+  // 그려 둔 그림을 지금 땅에 맞춰 옮긴다. 칠하는 일보다 훨씬 가벼워 움직이는 내내 부른다.
+  const place = useEffectEvent(() => {
+    const canvas = ref.current, last = drawn.current;
+    if (canvas && last) canvas.style.transform = last.view === view ? "" : shiftTransform(last.view, view, last.size);
   });
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
-  const height = size.height + (size.extraBottom ?? 0);
-  useLayoutEffect(() => {
-    const ctx = ref.current?.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, size.width, height);
-    // 바닥 타일의 외곽선은 건물에 가려지므로 땅과 건물을 함께 두른 선을 맨 위에 그린다.
-    const silhouette = districtSilhouette(view, size);
-    drawCity(ctx, view, size, active, silhouette?.cover);
-    silhouette?.draw(ctx);
-  }, [view, size, revision, keys, ratio, height]);
+  const fits = useEffectEvent((room: number) => drawn.current?.size === size && coversView(drawn.current.view, view, size, room));
+  const paint = useEffectEvent(() => {
+    if (!visible) return;
+    cancel.current?.();
+    const request = { view, size, ratio: Math.min(2, window.devicePixelRatio || 1) };
+    cancel.current = renderBuildings(request, (draw, done) => {
+      const canvas = ref.current;
+      if (!canvas) return;
+      draw(canvas);
+      drawn.current = request;
+      if (done) cancel.current = undefined;
+      place();
+      // 그리는 사이에 더 멀리 움직였으면 이어서 그린다.
+      if (done && !fits(spare)) paint();
+    });
+  });
 
-  if (!active.length) return null;
-  return <canvas aria-hidden="true" ref={ref} data-buildings={keys}
-    width={Math.ceil(size.width * ratio)} height={Math.ceil(height * ratio)}
-    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />;
+  useLayoutEffect(() => {
+    place();
+    if (drawn.current?.view === view && drawn.current.size === size) return;
+    // 이미 그리는 중이면 끝난 뒤에 지금 위치를 다시 확인한다.
+    if (!fits(spare) && !cancel.current) paint();
+    const timer = setTimeout(paint, settle);
+    return () => clearTimeout(timer);
+  }, [view, size]);
+  // 건물이 안 보이는 배율로 나가면 그려 둔 그림을 버린다.
+  useEffect(() => () => {
+    cancel.current?.();
+    cancel.current = drawn.current = undefined;
+  }, [visible]);
+
+  if (!visible) return null;
+  return <canvas aria-hidden="true" ref={ref} data-buildings={keys} width={1} height={1}
+    style={{ position: "absolute", left: -margin, top: -margin, width: width + 2 * margin, height: height + extraBottom + 2 * margin,
+      pointerEvents: "none", transformOrigin: `${margin + width / 2}px ${margin + height / 2}px` }} />;
 }
