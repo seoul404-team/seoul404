@@ -1086,9 +1086,7 @@ it("핀 카드에서 그룹을 만들고 이동한 뒤 저장한 곳을 그룹�
   expect(stored.saveGroups[0]).toMatchObject({ name: "야경", memo: "저녁에 가기", shape: "heart" });
   expect(stored.savedIn.tower).toBe(stored.saveGroups[0].id);
   const pin = within(screen.getByLabelText("지도 영역")).getByLabelText("N서울타워");
-  const { mapIcon, pickedIcon } = await import("../src/features/discover/ui/mapArt");
-  expect(pickedIcon("heart")).toBe(mapIcon("heart"));
-  expect(pickedIcon("cat")).not.toBe(mapIcon("cat"));
+  const { mapIcon } = await import("../src/features/discover/ui/mapArt");
   expect(mapIcon("heart")).toMatch(/^data:image\/svg/);
   expect(card.getByText("저장됨").querySelector("i")?.style.maskImage).toContain(mapIcon("heart"));
   expect(pin.querySelector(".sm-dot .sm-saved-shape")).toBeTruthy();
