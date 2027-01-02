@@ -191,6 +191,38 @@ it("포포와 말풍선을 번갈아 누르면 동작과 대사가 함께 바뀌
   router.dispose();
 });
 
+it("짧은 화면에서 말풍선을 포포 옆으로 옮기고 넓어지면 원래 위치로 복원한다", async () => {
+  const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
+  render(<RouterProvider router={router} />);
+  const bubble = await screen.findByRole("button", { name: "포포와 대화" });
+  const pane = document.querySelector("[data-room-scroll]")!;
+  const stage = document.querySelector(".rm-stage")!;
+  const pet = document.querySelector<HTMLElement>(".rm-pet")!;
+  const y = parseFloat(pet.style.top);
+  const scale = 0.8;
+  const box = (top: number, height: number) => new DOMRect(0, top, 430 * scale, height);
+  const room = vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(box(70 - y * scale, 400));
+  for (const name of ["stars", "customize"]) {
+    vi.spyOn(document.querySelector(`[data-tour="${name}"]`)!, "getBoundingClientRect")
+      .mockReturnValue(box(10, name === "stars" ? 52 : 44));
+  }
+  const dock = vi.spyOn(document.querySelector('[data-tour="recovery"]')!, "getBoundingClientRect")
+    .mockReturnValue(box(148, 66));
+  vi.spyOn(bubble, "offsetHeight", "get").mockReturnValue(44);
+  fireEvent.scroll(pane);
+  const top = stage.getBoundingClientRect().top + parseFloat(bubble.style.top) * scale;
+  expect(bubble.hasAttribute("data-side")).toBe(true);
+  expect(top).toBeGreaterThan(62);
+  expect(top + 44 * scale).toBeLessThan(148);
+
+  dock.mockReturnValue(box(430, 66));
+  room.mockReturnValue(box(0, 400));
+  fireEvent.scroll(pane);
+  expect(bubble.hasAttribute("data-side")).toBe(false);
+  expect(bubble.style.top).toBe(y - 100 + "px");
+  router.dispose();
+});
+
 it("말풍선은 마지막 클릭부터 2.5초 뒤에 사라지고 포포를 다시 누르면 다음 대사를 한다", async () => {
   const router = createMemoryRouter(baseRoutes, { initialEntries: [paths.base] });
   render(<RouterProvider router={router} />);
