@@ -35,9 +35,9 @@ const click = (name: string) => fireEvent.click(button(name));
 it("장소 필터에서 해금 조건을 확인하고 획득한 액자를 물건과 함께 저장한다", async () => {
   const router = await openEditor();
   click("기념품");
-  expect(screen.getByText("기념품 31")).toBeTruthy();
+  expect(screen.getByText("기념품 30")).toBeTruthy();
   expect(screen.queryByText(/종류:/)).toBeNull();
-  expect(screen.getByText("기념품 31").parentElement?.contains(button("초기화"))).toBe(true);
+  expect(screen.getByText("기념품 30").parentElement?.contains(button("초기화"))).toBe(true);
   expect(screen.queryByRole("button", { name: "장소" })).toBeNull();
   click("전체");
   fireEvent.pointerDown(button("기념품"));
@@ -49,14 +49,14 @@ it("장소 필터에서 해금 조건을 확인하고 획득한 액자를 물건
   click("장소");
   expect(button("장소").getAttribute("aria-expanded")).toBe("false");
   expect(screen.queryByRole("button", { name: "물건" })).toBeNull();
-  expect(screen.getByText("기념품 15")).toBeTruthy();
+  expect(screen.getByText("기념품 14")).toBeTruthy();
   click("서울함공원");
   expect(screen.getByText(/2-3 한강 드론쇼/)).toBeTruthy();
   click("목록으로");
   const { result } = renderHook(useGameStore);
   act(() => result.current.update({ best: { "1-2": 1, "5-2": 3 } }));
   expect(screen.queryByText("보유만")).toBeNull();
-  expect(screen.getByText("기념품 15")).toBeTruthy();
+  expect(screen.getByText("기념품 14")).toBeTruthy();
   expect(button("뜰안")).toBeTruthy();
   expect(button("서울함공원").getAttribute("data-locked")).toBe("true");
   click("다산성곽길");

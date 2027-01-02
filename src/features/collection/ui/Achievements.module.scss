@@ -29,16 +29,13 @@
   border-radius: 14px;
   background: #f2f2f3;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
-  // 34 × 34도트 그림이다. 서울 완벽의 색종이는 그림 뒤에 깔린다.
-  > img { position: relative; width: 85px; height: 85px; image-rendering: pixelated; }
-}
-.confetti {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  overflow: hidden;
+  --art: 80px;
+  > img { width: var(--art); height: var(--art); max-width: none; image-rendering: pixelated; }
+  // 64px 별 둘레에 색종이를 두른 96px 그림이다. 별을 다른 금색 별과 같은 크기로 맞추고 넘치는 색종이는 자른다.
+  > .confetti { width: calc(var(--art) * 1.5); height: calc(var(--art) * 1.5); }
 }
 
 .fresh {
@@ -75,7 +72,7 @@
     flex: 0 0 46px;
     height: 46px;
     border-radius: 10px;
-    > img { width: 34px; height: 34px; }
+    --art: 32px;
   }
   strong, small { color: #68686f; font-size: 13px; font-weight: 500; }
   strong { display: block; }

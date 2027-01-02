@@ -2,6 +2,7 @@ import { bookCopy } from "../data/copy";
 import "../intro.scss";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { discoveryCopy } from "../../../shared/i18n/discovery";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
 import { asset } from "../../../shared/assets/room";
 import { useBack } from "../../../shared/navigation/useBack";
@@ -11,14 +12,15 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { chapters, gameTitle } from "../../games";
 import { useGameStore, useLanguage } from "../../progress";
 import { useCard } from "../hooks/useCard";
-import { cardCount, cards, collected, kind, region, title } from "../model/cards";
+import { cardCount, cards, collected, isEarned, kind, placeOf, region, title } from "../model/cards";
 import { Ticket } from "../ui/Ticket";
 import { CardArt } from "../ui/CardArt";
 import { achievements, categories, type Category } from "../model/achievements";
 import { useUnreadAwards } from "../model/notifications";
 import { Achievements } from "../ui/Achievements";
 
-const filters = ["전체", ...chapters];
+const kinds = ["물건", "장소"];
+const filters = ["전체", ...chapters, ...kinds];
 
 function Introduction({ close }: { close: () => void }) {
   const { t } = bookCopy(useLanguage());
@@ -41,6 +43,7 @@ function Introduction({ close }: { close: () => void }) {
 export function Collection() {
   const { state, cleared, completed, stars, openAll } = useGameStore();
   const { t, local, lang, back: backLabel } = bookCopy(state.language);
+  const { tr } = discoveryCopy(state.language);
   const { state: incoming } = useLocation();
   const navigate = useNavigate();
   const back = useBack(paths.exploration);
@@ -98,28 +101,31 @@ export function Collection() {
               </button>
             ))}
           </HorizontalScroll>
-          {chapters.filter((label) => filter === "전체" || label === filter).map((label) => {
-            const group = cards.filter((c) => region(c.game) === label);
+          {chapters.filter((label) => !chapters.includes(filter) || label === filter).map((label) => {
+            const group = cards.filter((c) => region(c.game) === label && (!kinds.includes(filter) || kind(c) === filter));
             return (
               <section key={label}>
                 <h2>
                   {local(label)}
-                  <small>{t("cards")} {group.filter((c) => cleared(c.game.code)).length} / {group.length}</small>
+                  <small>{t("cards")} {group.filter((c) => isEarned(c, cleared)).length} / {group.length}</small>
                 </h2>
                 <div className="rm-card-grid">
                   {group.map((c) => {
-                    const earned = cleared(c.game.code);
+                    const earned = isEarned(c, cleared);
+                    const name = c.spot ? tr(title(c)) : local(title(c));
+                    // 한 게임으로 여러 장소가 열리므로 잠긴 숨은 명소는 힌트로 구분한다.
+                    const hidden = c.spot ? tr(placeOf(c)?.hint ?? "") : gameTitle(c.game).replace(c.game.name, local(c.game.name));
                     return (
                       <button
-                        key={c.game.code + kind(c)}
+                        key={c.spot ?? c.game.code + kind(c)}
                         data-tour={c === cards[0] ? "card-place" : c === cards[1] ? "card-item" : undefined}
                         ref={c === reward ? focusedCard : undefined}
                         onClick={() => open(c)}
-                        aria-label={earned ? `${local(title(c))} ${local(kind(c))} ${t("card")}` : `${gameTitle(c.game).replace(c.game.name, local(c.game.name))} ${local(kind(c))} ${t("card")} (${t("locked")})`}
+                        aria-label={earned ? `${name} ${local(kind(c))} ${t("card")}` : `${hidden} ${local(kind(c))} ${t("card")} (${t("locked")})`}
                       >
                         <CardArt card={c} locked={!earned} />
                         <span>
-                          <b>{earned ? local(title(c)) : "???"}</b>
+                          <b>{earned ? name : "???"}</b>
                           <small>{local(kind(c))}</small>
                         </span>
                       </button>

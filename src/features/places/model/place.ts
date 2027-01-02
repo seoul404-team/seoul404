@@ -13,8 +13,8 @@ export const mapFocus = (place: Place) => ({ mapArea: place.area, area: place.ar
 export const asset = (id: string) => "/v8/travel/" + id + ".webp";
 
 // 게임 보상 카드와 1:1 연결. 카드는 그 게임을 깨면 열리는 숨은 명소다.
-// 막차 잡기(3-3)는 장소 카드가 없고, 야장 먹방(5-3)은 여는 숨은 명소가 없어 유명한 곳을 준다.
-const rewardIds: Record<Exclude<GameCode, "3-3">, string> = {
+// 막차 잡기(3-3)와 야장 먹방(5-3)은 여는 숨은 명소가 없어 물건 카드만 준다.
+const rewardIds: Record<Exclude<GameCode, "3-3" | "5-3">, string> = {
   "1-1": "jamdubong",
   "1-2": "dasan",
   "1-3": "jinsoa",
@@ -28,7 +28,6 @@ const rewardIds: Record<Exclude<GameCode, "3-3">, string> = {
   "4-3": "popup",
   "5-1": "cliff",
   "5-2": "euljiro-34",
-  "5-3": "euljiro-03",
   "5-4": "euljiro-28",
 };
 
@@ -49,7 +48,7 @@ export function countOpenPlaces(list: readonly Place[], cleared: (code: GameCode
 }
 
 export function findPlace({ code }: Game) {
-  if (code === "3-3") return undefined;
+  if (code === "3-3" || code === "5-3") return undefined;
   return byId(rewardIds[code]);
 }
 

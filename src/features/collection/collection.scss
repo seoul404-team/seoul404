@@ -112,8 +112,7 @@
   .rm-art {
     height: 104px;
     border-radius: 16px;
-    img.rm-shadow { width: 62px; &.rm-place { width: 76px; } }
-    img.rm-cushion { width: 82px; }
+    img.rm-shadow { width: 76px; }
   }
   .rm-art + span {
     display: flex;

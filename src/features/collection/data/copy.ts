@@ -25,7 +25,7 @@ const text = {
   "starGoals": ["별 수집", "Stars", "星集め", "收集星星"],
   "gameGoals": ["게임 도전", "Challenges", "ゲーム挑戦", "游戏挑战"],
   "totals": ["누적 기록", "Milestones", "累計記録", "累计记录"],
-  "filters": ["도감 지역 필터", "Filter by area", "エリアで絞り込む", "按地区筛选"],
+  "filters": ["카드 분류", "Card filters", "カードの分類", "卡片分类"],
   "card": ["카드", "card", "カード", "卡"],
   "locked": ["잠김", "Locked", "未獲得", "未解锁"],
   "gift": ["포포의 첫 선물", "Popo’s first gift", "ポポの最初のプレゼント", "波波的第一份礼物"],

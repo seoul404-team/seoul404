@@ -185,7 +185,7 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   await tour("4 / 4");
   await screen.findByLabelText("서울 발견 지도");
   expect(router.state.location).toMatchObject({ pathname: paths.discover, search: "", state: null });
-  expect(screen.queryByText("0 / 31")).toBeNull();
+  expect(screen.queryByText("0 / 46")).toBeNull();
   expect(JSON.parse(localStorage.getItem(key)!).best).toEqual({});
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, onboarded: true });
   cleanup();

@@ -870,7 +870,7 @@ it("도감에서 승차권을 열어도 게임 카드 수와 기존 저장 데�
   const router = await visit(paths.collection);
   fireEvent.click(await screen.findByText("서울행 승차권"));
   expect(screen.getByRole("dialog", { name: "서울행 승차권" })).toBeTruthy();
-  expect(screen.getByText("0 / 31")).toBeTruthy();
+  expect(screen.getByText("0 / 46")).toBeTruthy();
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ gift: true, saved: ["tower"] });
   router.dispose();
 });

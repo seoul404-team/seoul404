@@ -51,7 +51,7 @@ it("실사는 로컬에 복제하지 않고 저장소의 사진을 쓴다", () =
   expect(Object.keys(import.meta.glob("/public/v8/places/*.webp"))).toHaveLength(0);
 });
 
-it("장소가 있는 15개 게임의 보상과 A/B 추천을 분리하고, 다음 게임을 깨야 하는 장소를 미리 추천하지 않는다", async () => {
+it("장소가 있는 14개 게임의 보상과 A/B 추천을 분리하고, 다음 게임을 깨야 하는 장소를 미리 추천하지 않는다", async () => {
   const { recommendationsFor } = await import("./recommendations");
   const { findPlace } = await import("../model/place");
   const completed = new Set<string>();
@@ -63,16 +63,14 @@ it("장소가 있는 15개 게임의 보상과 A/B 추천을 분리하고, 다�
     completed.add(game.code);
     const choices = recommendationsFor(game.code, cleared);
     const reward = findPlace(game);
-    if (!game.place) {
-      expect(reward).toBeUndefined();
-      expect(choices).toHaveLength(0);
-      continue;
-    }
-    expect(reward?.name).toBe(game.place);
-    expect(reward?.area).toBe(game.code === "5-1" ? "namsan" : areas[game.chapter - 1]);
-    expect(reward?.game ?? game.code).toBe(game.code);
-    rewards.add(reward!.id);
-    expect(choices).toHaveLength(2);
+    if (game.place) {
+      expect(reward?.name).toBe(game.place);
+      expect(reward?.area).toBe(game.code === "5-1" ? "namsan" : areas[game.chapter - 1]);
+      expect(reward?.game).toBe(game.code);
+      rewards.add(reward!.id);
+    } else expect(reward).toBeUndefined();
+    // 야장 먹방은 장소 카드가 없어도 근처 여행지를 추천한다.
+    expect(choices).toHaveLength(game.code === "3-3" ? 0 : 2);
     for (const choice of choices) {
       suggestions.add(choice.name);
       if ("mapUrl" in choice) {
@@ -84,7 +82,7 @@ it("장소가 있는 15개 게임의 보상과 A/B 추천을 분리하고, 다�
       }
     }
   }
-  expect(rewards.size).toBe(15);
+  expect(rewards.size).toBe(14);
   expect(suggestions.size).toBe(30);
   expect(byId("euljiro-31")).toBeUndefined();
   expect(byId("euljiro-35")).toBeUndefined();

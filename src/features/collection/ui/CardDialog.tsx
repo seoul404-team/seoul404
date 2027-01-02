@@ -1,10 +1,11 @@
 import { bookCopy } from "../data/copy";
 import { Link } from "react-router";
+import { discoveryCopy } from "../../../shared/i18n/discovery";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Dialog } from "../../../shared/ui/Dialog";
-import { findPlace, usePlaces } from "../../places";
+import { requiredStars, unlock, usePlaces } from "../../places";
 import { useGameStore } from "../../progress";
-import { region, title, type Card } from "../model/cards";
+import { isEarned, kind, placeOf, region, title, type Card } from "../model/cards";
 import { CardArt } from "./CardArt";
 
 export function CardDialog({ card, close }: { card: Card; close: () => void }) {
@@ -13,22 +14,24 @@ export function CardDialog({ card, close }: { card: Card; close: () => void }) {
   const { t, local, note } = bookCopy(state.language);
   const { game } = card;
   const gameName = `${game.code} ${local(game.name)}`;
-  const dest = findPlace(game);
-  if (!cleared(game.code))
+  const { tr, unlockText } = discoveryCopy(state.language);
+  const dest = placeOf(card);
+  const spot = card.spot ? dest : undefined;
+  if (!isEarned(card, cleared))
     return (
       <Dialog closeLabel={t("close")} close={close} label={t("lockedCard")}>
         <div className="rm-locked" data-node-id="3188:13658">
           <CardArt card={card} locked />
           <h2>{t("lockedTitle")}</h2>
           <p>
-            {local(region(game))} · {t(game.place ? "pair" : "single")}
+            {local(region(game))} · {spot ? `${local(kind(card))} ${t("card")}` : t(game.place ? "pair" : "single")}
             <br />
-            {t("unlock", gameName)}
+            {spot ? unlockText(unlock(spot), game.code, requiredStars(spot)) : t("unlock", gameName)}
           </p>
           <Link className="v-btn" to={paths.exploration} state={{ code: game.code }}>
             {canPlay(game.code) ? t("go") : t("how")}
           </Link>
-          <small>{t("hint")} · {note(game.code, dest?.hint || game.tip, true)}</small>
+          <small>{t("hint")} · {spot ? tr(spot.hint) : note(game.code, dest?.hint || game.tip, true)}</small>
         </div>
       </Dialog>
     );

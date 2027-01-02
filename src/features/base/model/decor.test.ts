@@ -2,13 +2,16 @@ import { expect, it } from "vitest";
 import { games } from "../../games";
 import { availableDecor, decor, isPlaceCard, itemGroup, numberOf, slot } from "./decor";
 
-it("기념품은 스테이지별 장소 15장과 물건 16개이며 막차 잡기는 교통카드만 연다", () => {
+it("기념품은 스테이지별 장소 14장과 물건 16개이며 장소가 없는 게임은 물건만 연다", () => {
   const all = decor[1];
-  expect(new Set(all).size).toBe(31);
-  expect(all.filter(isPlaceCard)).toHaveLength(15);
+  expect(new Set(all).size).toBe(30);
+  expect(all.filter(isPlaceCard)).toHaveLength(14);
   expect(all.includes("")).toBe(false);
+  expect(games.filter(game => !game.place).map(game => game.code)).toEqual(["3-3", "5-3"]);
+  // 예전에 걸어 둔 노가리골목 액자는 저장돼 있어도 표시하지 않는다.
+  expect(availableDecor(["을지로 노가리골목", "포장마차"], 0, () => true).equipped).toEqual(["포장마차"]);
   for (const game of games) {
-    const expected = game.code === "3-3" ? ["교통카드"] : [game.place, game.item];
+    const expected = game.place ? [game.place, game.item] : [game.item];
     for (const best of [0, 1, 2, 3]) {
       const { owned, equipped } = availableDecor(all, best, code => code === game.code && best > 0);
       expect(equipped).toEqual(best ? expected : []);
