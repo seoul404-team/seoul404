@@ -59,10 +59,10 @@ export function LocationPopo({ color, zoom, area, from, handoff, arriving, arriv
   const src = popoSheet(color);
   const scale = locationPopoScale(zoom);
   // 정확도 원이 너무 작으면 위치가 눈에 띄지 않으므로 최소 크기를 둔다.
-  const circle = { width: Math.max(area, 120 * scale), height: Math.max(area, 120 * scale) };
+  const circle = Math.max(area / 120, scale);
   return <span ref={ref} className={styles.location}
     style={{ "--beam": beamColor(color), "--beam-opacity": isLime(color) ? 0.85 : 0.55, "--popo-scale": scale, "--tilt": Math.cos(pitch(zoom) * Math.PI / 180), "--from-x": from.x + start + "px", "--from-y": from.y + seat + "px" } as CSSProperties}>
-    <b className={styles.area} style={circle} /><b className={styles.wave} style={circle} />
+    <b className={styles.rings} style={{ scale: circle }}><b className={styles.area} /><b className={styles.wave} /></b>
     <b className={styles.beam}><b /></b>
     <b className={styles.dot} />
     <span className={styles.popo} data-arriving={arriving || undefined} data-left={from.x + start > 0 || undefined}
