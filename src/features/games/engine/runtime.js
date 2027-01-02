@@ -1027,27 +1027,6 @@
     clearTimeout(endT);
     f();
   }
-  /* 띠로리~ : 바흐 토카타 첫 소절 */
-  function failTune() {
-    [
-      [880, 0, 0.1],
-      [784, 0.1, 0.1],
-      [880, 0.2, 0.5],
-      [784, 0.78, 0.09],
-      [698, 0.87, 0.09],
-      [659, 0.96, 0.09],
-      [587, 1.05, 0.09],
-      [554, 1.14, 0.22],
-      [587, 1.38, 0.6],
-    ].forEach(([f, t, d]) =>
-      setTimeout(() => {
-        if (mode === "over") {
-          beep(f, f, d, "square", 0.05);
-          beep(f / 2, f / 2, d, "triangle", 0.07);
-        }
-      }, t * 1000),
-    );
-  }
   function end() {
     if (mode !== "play") return;
     mode = "over";
@@ -1061,7 +1040,6 @@
     if (sn) burst(W / 2, H * 0.36, PARTY, 46);
     if (sn)
       [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, 0.2, "triangle", 0.09), i * 110));
-    else failTune();
 
     endAt = performance.now();
     // Capture only the current game canvas for the transient result background.
