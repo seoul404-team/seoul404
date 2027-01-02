@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useSaving } from "../hooks/useSaving";
 import { href } from "../../../shared/navigation/paths";
@@ -7,7 +8,8 @@ import { LineIcon } from "../../../shared/ui/LineIcon";
 import { GalleryImages, PlaceLockContent, PlacePhoto, PlaceVisual, SaveIcon, title, type usePlaceSheet, useSheetDrag, useTravel, type Place } from "../../places";
 import { useGameStore } from "../../progress";
 import { popoSheet } from "../../../shared/assets/popo";
-import { mapIcon } from "./mapArt";
+import { useSheetExit } from "../../../shared/ui/sheetExit";
+import { mapIcon, mapSheets } from "./mapArt";
 import "./mapCard.scss";
 
 function openingLabel(place: Place, tr: (text: string) => string, hoursText: (text: string) => string) {
@@ -28,6 +30,9 @@ export function MapCard({ place, reveal, leaving, close, expand, distance, steps
   const { groupFor, saved, locked } = useTravel();
   const { state: progress } = useGameStore();
   const hidden = locked(place);
+  // 묶음 목록 안의 카드와 포포가 숨는 연출이 있는 카드는 따로 내려 보내지 않는다.
+  const sheet = useRef<HTMLElement>(null);
+  useSheetExit(sheet, mapSheets);
   const { handleProps, sheetProps } = useSheetDrag(close, hidden ? undefined : expand, steps?.cycle);
   const collapsed = steps?.step === 0;
   const label = tr(hidden ? place.hint : place.name);
@@ -44,7 +49,7 @@ export function MapCard({ place, reveal, leaving, close, expand, distance, steps
   </article>;
   if (hidden) return <>
     <button className="sm-shade sm-lock-shade" tabIndex={-1} aria-label={tr("지도로 돌아가기")} onClick={close} />
-    <article className="sm-card sm-locked-card tv-lock" data-step={steps?.step} {...sheetProps}
+    <article ref={sheet} className="sm-card sm-locked-card tv-lock" data-step={steps?.step} {...sheetProps}
       role="dialog" aria-modal="true" aria-label={tr("잠긴 장소 요약")} onKeyDown={closeOnEscape(close)}>
       {grip}
       <button autoFocus className="sm-close" aria-label={tr("닫기")} onClick={close}><LineIcon name="close" /></button>
@@ -90,7 +95,7 @@ export function MapCard({ place, reveal, leaving, close, expand, distance, steps
         <p>{tr(caption ?? title(place.area))}</p>
         {actions}
       </div>
-    </article> : <article className={inline ? "sm-stack-card" : "sm-card"} data-step={steps?.step}
+    </article> : <article ref={inline ? undefined : sheet} className={inline ? "sm-stack-card" : "sm-card"} data-step={steps?.step}
       {...(inline ? {} : sheetProps)} aria-label={inline ? label : tr("장소 요약")}>
       {!inline && <>
         {grip}

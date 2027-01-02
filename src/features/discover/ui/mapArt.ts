@@ -10,6 +10,9 @@ const art = import.meta.glob<string>([
 ], { eager: true, query: "?inline", import: "default" });
 
 export type CategoryIcon = "bowl" | "cup" | "camera" | "tree" | "book";
+// 지도 아래쪽 자리를 서로 이어받는 시트
+export const mapSheets = ".sm-card, .sm-found, .sm-saved";
+
 type MapIcon = CategoryIcon | SaveGroup["shape"] | "jump" | "peek" | "share" | "ears" | "gem";
 
 // 지도 핀과 카테고리 칩이 같은 그림을 쓴다.
