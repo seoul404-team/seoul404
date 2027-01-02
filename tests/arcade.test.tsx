@@ -2,7 +2,8 @@
 import "./explorationSession";
 import { cleanup, fireEvent, render, screen, act, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import * as audio from "../src/shared/audio/sound";
 import { createSeoulRoutes } from "../src/app/router";
 import { href, paths } from "../src/shared/navigation/paths";
 
@@ -158,5 +159,39 @@ it("잠긴 다산성곽길은 힌트로 검색하고 1-2 성공 뒤에만 개방
   fireEvent.click(found.getByRole("button", { name: "다산성곽길" }));
   expect(await screen.findByText("가는 법")).toBeTruthy();
   expect(screen.getByText("포포의 팁")).toBeTruthy();
+  router.dispose();
+});
+
+it("실패음은 게임 프레임이 사라진 뒤 끝까지 예약하고 재도전과 기록 재방문에는 남기지 않는다", async ({ onTestFinished }) => {
+  onTestFinished(() => { vi.restoreAllMocks(); });
+  const disconnect = vi.fn();
+  const context = Object.assign(new EventTarget(), {
+    state: "running", currentTime: 0, createGain: () => ({ connect() {}, disconnect }),
+  });
+  vi.spyOn(audio, "wakeSound").mockReturnValue(context as unknown as AudioContext);
+  const play = vi.spyOn(audio, "playSound").mockImplementation(() => {});
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.play("1-1")] });
+  render(<RouterProvider router={router} />);
+  const frame = await screen.findByTitle<HTMLIFrameElement>("1-1 미니게임");
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      source: frame.contentWindow, origin: "null",
+      data: { type: "arcade:finish", code: "1-1", stars: 0, score: 10, unit: "m" },
+    }));
+  });
+  const retry = await screen.findByText("다시 하기");
+  const result = router.state.location;
+  expect(frame.isConnected).toBe(false);
+  expect(play).toHaveBeenCalledTimes(18);
+  const ends = play.mock.calls.map(([, , sound]) => sound.at + sound.length);
+  expect(Math.max(...ends)).toBeCloseTo(1.98);
+  expect(disconnect).not.toHaveBeenCalled();
+  fireEvent.click(retry);
+  await screen.findByTitle("1-1 미니게임");
+  expect(disconnect).toHaveBeenCalledOnce();
+  play.mockClear();
+  await act(() => router.navigate(result.pathname, { replace: true }));
+  await screen.findByText("다시 하기");
+  expect(play).not.toHaveBeenCalled();
   router.dispose();
 });

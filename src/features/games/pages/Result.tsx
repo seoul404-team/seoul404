@@ -1,5 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, useLocation, useNavigationType, useParams } from "react-router";
+import { useSounds } from "../../../shared/audio/useSounds";
+import { failedSounds } from "../data/failedSounds";
 import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Confetti } from "../../../shared/ui/Confetti";
@@ -119,6 +121,9 @@ export function Result() {
   const { state, nextAfter, cleared, completed, pendingChapter, openAll } = useGameStore();
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
+  // 플레이 직후에는 REPLACE로 진입한다. 새로고침이나 기록 재방문에서는 울리지 않는다.
+  const justPlayed = useNavigationType() === "REPLACE" && location.state?.playedRun === runId;
+  useSounds(justPlayed && game && run?.stars === 0 && state.sound ? failedSounds : undefined);
   if (!run || !game || (run.stars > 0 && !cleared(game.code))) return <Missing />;
   const { code } = game;
   const { t, title, travelTip, points: format, lang } = gameCopy(state.language);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../loading.scss";
 import { Navigate, useLocation, useMatch, useNavigate, useParams } from "react-router";
+import { wakeSound } from "../../../shared/audio/sound";
 import { href, paths } from "../../../shared/navigation/paths";
 import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Missing } from "../../../shared/ui/Missing";
@@ -65,12 +66,19 @@ export function Play({ tutorial = false }: { tutorial?: boolean }) {
           const id = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join("-");
           if (!finish(game, id, score, notifyAchievements)) return;
           const secretPin = gameSecrets(code).find(p => p.id === location.state?.secretPin)?.id;
-          afterSave(() => navigate(href.result(id), { replace: true, state: { preview, secretPin, discoveryOrigin } }));
+          afterSave(() => navigate(href.result(id), { replace: true, state: { preview, secretPin, discoveryOrigin, playedRun: id } }));
         }}
       />
       {tutorial && introGone !== code && (
         <div className="ga-cover" inert={!waiting} data-leaving={!waiting || undefined}>
-          <GameIntro game={game} start={() => setStarted(code)} exit={exit} />
+          <GameIntro
+            game={game}
+            start={() => {
+              if (state.sound) wakeSound();
+              setStarted(code);
+            }}
+            exit={exit}
+          />
         </div>
       )}
     </div>
