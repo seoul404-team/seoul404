@@ -107,6 +107,9 @@ function ShareResult({ text }: { text: string }) {
   );
 }
 
+// 업적 알림을 눌러 도감에 다녀온 판에서는 이미 닫은 해금 창을 다시 띄우지 않는다.
+const openedAward = new Set<string>();
+
 export function Result() {
   usePlaces();
   const { tr } = useDiscoveryCopy();
@@ -169,8 +172,8 @@ export function Result() {
         )}
         {!preview && <h1>{title(game)}</h1>}
       </header>
-      {win && !openAll && <Unlock total={run.total} delta={run.delta} />}
-      {!openAll && <AchievementToast key={run.id} runId={run.id} />}
+      {win && !openAll && !openedAward.has(run.id) && <Unlock total={run.total} delta={run.delta} />}
+      {!openAll && <AchievementToast key={"toast-" + run.id} runId={run.id} onOpen={() => openedAward.add(run.id)} />}
       {run.stars === 3 && <Confetti />}
       {win
         ? <img className={styles.rainbow} src={graphic("result-rainbow")} alt="" />

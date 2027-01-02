@@ -40,7 +40,7 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   const awards = screen.getAllByRole("listitem");
   expect(awards).toHaveLength(33);
   expect(awards.every(item => !item.querySelector("button"))).toBe(true);
-  expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="star-empty.webp"]')).toHaveLength(1);
+  expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="/seoul-locked.webp"]')).toHaveLength(1);
   for (const award of awards) {
     expect(award.querySelector("b")?.textContent).toBeTruthy();
     expect(award.querySelector("small")?.textContent).toBeTruthy();
@@ -48,7 +48,7 @@ it("지역 필터와 업적 탭을 전환해도 잠금 상태와 수집 수가 �
   expect(screen.getByText("한강 라면·드론쇼 모두 클리어")).toBeTruthy();
   expect(screen.getByText("0 / 2")).toBeTruthy();
   expect(screen.getByText("오늘도 숯불구이")).toBeTruthy();
-  expect(screen.getByText("한강 라면집 사장님").closest("li")?.querySelectorAll("img")).toHaveLength(3);
+  expect(screen.getByText("한강 라면집 사장님").closest("li")?.querySelectorAll("img")).toHaveLength(1);
   for (const [name, size] of [["탐사", 5], ["별 수집", 10], ["게임 도전", 9], ["누적 기록", 9]] as const) {
     fireEvent.click(screen.getByRole("button", { name }));
     expect(screen.getByText("업적 0 / " + size)).toBeTruthy();
@@ -84,9 +84,9 @@ it("자유 모드에서 업적과 진행도를 모두 채워 보여 주고 끄�
     expect(screen.getByText("서울 완벽").closest("li")?.querySelector("svg")).toBeTruthy();
     fireEvent.click(screen.getByText("서울 완벽"));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="star-gold.webp"]')).toHaveLength(1);
+    expect(screen.getByText("서울 완벽").closest("li")?.querySelectorAll('img[src$="/seoul.webp"]')).toHaveLength(1);
     expect(screen.getByText("라면 고수").closest("li")?.querySelectorAll("img")).toHaveLength(1);
-    expect(screen.getByText("한강 라면집 사장님").closest("li")?.querySelectorAll("img")).toHaveLength(3);
+    expect(screen.getByText("한강 라면집 사장님").closest("li")?.querySelectorAll("img")).toHaveLength(1);
   } finally {
     act(() => setOpenAll(false));
   }

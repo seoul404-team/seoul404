@@ -32,7 +32,7 @@ it("한강 산책은 라면과 드론쇼를 각각 한 번 이상 성공해야 �
   play("2-2", 0);
   expect(walk()).toMatchObject({ earned: false, progress: "1 / 2" });
   play("2-2", 1);
-  expect(walk()).toMatchObject({ earned: true, progress: "2 / 2", item: "벤치" });
+  expect(walk()).toMatchObject({ earned: true, progress: "2 / 2" });
 });
 
 it.each([

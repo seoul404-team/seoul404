@@ -30,10 +30,8 @@
   background: #f2f2f3;
   display: grid;
   place-items: center;
-  > img { width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; }
-  > img[src$="achievement-hotteok.webp"] { width: 82px; height: auto; }
-  > img[src$="-locked.webp"] { width: 62px; height: 52px; }
-  :global(.rm-art) { width: 100%; height: 100%; background: transparent; }
+  // 34 × 34도트 그림이다. 서울 완벽의 색종이는 그림 뒤에 깔린다.
+  > img { position: relative; width: 85px; height: 85px; image-rendering: pixelated; }
 }
 .confetti {
   position: absolute;
@@ -42,22 +40,6 @@
   height: 100%;
   pointer-events: none;
 }
-// 한강 라면 스프라이트(99 × 58)를 아래에서부터 포개 각 그릇의 테두리를 남긴다.
-.ramenStack {
-  position: relative;
-  width: 62%;
-  aspect-ratio: 99 / 112;
-  > :global(.rm-art) {
-    position: absolute;
-    height: calc(100% * 58 / 112);
-    border-radius: 0;
-    &:first-child { bottom: 0; }
-    &:nth-child(2) { top: calc(100% * 27 / 112); }
-    &:last-child { top: 0; }
-    > :global(.rm-sprite) { width: 100% !important; max-height: 100%; }
-  }
-}
-.silhouette { filter: brightness(0) opacity(.35); }
 
 .fresh {
   position: absolute;
@@ -65,49 +47,47 @@
   right: 2px;
 }
 .toast {
-  pointer-events: none;
+  touch-action: none;
+  user-select: none;
   position: absolute;
   z-index: 3;
-  top: calc(var(--safe-top) + 50px);
+  top: calc(var(--safe-top) + 8px);
   left: 50%;
   translate: -50% 0;
-  width: min(312px, 90%);
+  transform: translateY(var(--toast-drag, 0));
+  // 결과 화면의 나가기 버튼과 같은 흰 상자다. 왼쪽 위 뒤로가기(48px)는 덮지 않는다.
+  width: max-content;
+  min-width: min(220px, 100% - 104px);
+  max-width: calc(100% - 104px);
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 2px solid #ffe05c;
-  border-radius: 16px;
-  padding: 8px 14px 8px 8px;
-  color: white;
-  background: $ink;
-  box-shadow: 0 4px 0 #0005;
+  border: 2px solid #14152f;
+  border-radius: 20px;
+  padding: 8px 20px 11px 10px;
+  color: #1c1c1e;
+  background: #fff;
+  box-shadow: inset 0 -3px #dcdce2, 0 3px #0000004d;
   text-align: left;
   font-size: 15px;
-  line-height: 1.35;
+  line-height: 20px;
   .art {
     flex: 0 0 46px;
     height: 46px;
-    background: #fff6ce;
     border-radius: 10px;
     > img { width: 34px; height: 34px; }
   }
-  strong, small { color: #ffe05c; font-size: 13px; }
+  strong, small { color: #68686f; font-size: 13px; font-weight: 500; }
   strong { display: block; }
   small { margin-left: auto; white-space: nowrap; }
-  &::after, &::before {
-    content: "";
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    top: 4px;
-    right: 4px;
-    box-shadow: -12px -14px #ff609c, -25px -10px #39c895, 8px 4px #9964ed, 12px 16px #ffe05c;
-  }
-  &::before { top: auto; right: auto; bottom: 6px; left: 4px; rotate: 180deg; }
   @media (prefers-reduced-motion: no-preference) {
-    animation: appear .22s ease-out;
+    animation: drop .3s ease-out;
+    &[data-leaving] { animation: lift .2s ease-in forwards; }
   }
 }
-@keyframes appear {
-  from { opacity: 0; }
+@keyframes drop {
+  from { translate: -50% calc(-100% - var(--safe-top) - 24px); }
+}
+@keyframes lift {
+  to { translate: -50% calc(-100% - var(--safe-top) - 24px); }
 }
