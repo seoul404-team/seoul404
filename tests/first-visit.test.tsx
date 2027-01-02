@@ -9,6 +9,7 @@ const key = "seoul404:local-v9:1";
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
+  sessionStorage.removeItem(key + ":mode");
   vi.useRealTimers();
   window.history.replaceState(null, "", "/");
 });
@@ -172,9 +173,9 @@ it("첫 방문 → 언어 → 이야기 → 게스트 → 선물 → 네 탭 안
   expect(document.querySelector(".pr-gift")).toBeNull();
   expect(screen.queryByText("강남역")).toBeNull();
   await tour(...discoverTour);
-  expect(await screen.findByText("0%")).toBeTruthy();
+  expect(await screen.findByText("100%")).toBeTruthy();
   expect(screen.getByText("서울 데이터 복구율")).toBeTruthy();
-  expect(screen.getByText("1-1 끝없는 남산")).toBeTruthy();
+  expect(screen.getByText("서울 데이터 복구 완료!")).toBeTruthy();
   expect(screen.queryByText(/^D-/)).toBeNull();
   expect(document.querySelectorAll('[data-earned="true"]')).toHaveLength(0);
   await tour(...baseTour);
@@ -225,6 +226,7 @@ it.each(["base", "guides"])("%s에서 중단된 안내를 건너뛰어도 기존
 });
 
 it("첫 안내에서 여행 날짜를 유지하고 기지에서 남산 기록을 확인한 뒤 MY로 이동한다", async () => {
+  sessionStorage.setItem(key + ":mode", "explore");
   vi.setSystemTime(new Date(2026, 11, 21, 15));
   localStorage.setItem(
     key,

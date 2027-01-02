@@ -9,6 +9,7 @@ beforeEach(() => {
 });
 
 it("같은 진행 상태를 공유하고 언어 변경과 임시 해금을 각각 반영한다", () => {
+  setOpenAll(false);
   const first = renderHook(useGameStore);
   const second = renderHook(useGameStore);
   let renders = 0;
@@ -39,6 +40,7 @@ it("자유 모드에서 꾸미고 게임을 해도 끄면 탐사 방, 옷, 게�
   const { games } = await import("../games");
   const { result, unmount } = renderHook(store.useGameStore);
   try {
+    act(() => store.setOpenAll(false));
     act(() => { store.finish(games[0], "explore", { stars: 1, score: 300, unit: "m" }); });
     const before = result.current.state;
     const raw = localStorage.getItem(key);
@@ -80,6 +82,7 @@ it("저장 이벤트보다 먼저 수정해도 두 탭의 설정과 게임 시�
     return { store, result, unmount };
   };
   try {
+    sessionStorage.setItem(key + ":mode", "explore");
     const a = await tab();
     const b = await tab();
     const { games } = await import("../games");
@@ -173,7 +176,9 @@ it("자유 모드에서 재접속해도 첫 성공, 최고 점수, 시도 횟수
     return { ...store, ...renderHook(store.useGameStore) };
   };
   const a = await tab();
+  expect(a.result.current.openAll).toBe(true);
   act(() => {
+    a.setOpenAll(false);
     a.finish(game, "mine", { stars: 3, score: 800, unit: "m" });
     a.setOpenAll(true);
     a.finish(game, "lost", { stars: 0, score: 80, unit: "m" });
@@ -191,9 +196,16 @@ it("자유 모드에서 재접속해도 첫 성공, 최고 점수, 시도 횟수
   b.unmount();
   sessionStorage.clear();
   const c = await tab();
-  expect(c.result.current).toMatchObject({ openAll: false, stars: 3, state: { runs: [{ id: "mine" }] } });
-  act(() => c.setOpenAll(true));
+  expect(c.result.current.openAll).toBe(true);
   expect(c.result.current).toMatchObject({ stars: 48, actualBest: { "1-1": 2 }, state: { plays: { "1-1": 3 }, highs: { "1-1": 500 } } });
   expect(JSON.parse(localStorage.getItem(key + ":free")!)).not.toHaveProperty("nickname");
+  act(() => c.setOpenAll(false));
   c.unmount();
+  const reloaded = await tab();
+  expect(reloaded.result.current).toMatchObject({ openAll: false, stars: 3, state: { runs: [{ id: "mine" }] } });
+  reloaded.unmount();
+  sessionStorage.clear();
+  const fresh = await tab();
+  expect(fresh.result.current).toMatchObject({ openAll: true, actualBest: { "1-1": 2 } });
+  fresh.unmount();
 });

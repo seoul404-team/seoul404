@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "./explorationSession";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

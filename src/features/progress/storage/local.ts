@@ -12,14 +12,14 @@ let lastFree: string | null = null;
 const modeKey = storageKey + ":mode";
 
 export function freeOnThisTab() {
-  try { return sessionStorage.getItem(modeKey) === "free"; }
-  catch { return false; }
+  // 새 탭은 자유 모드로 시작하고, 직접 선택한 탐사 모드는 새로고침 후에도 유지한다.
+  try { return sessionStorage.getItem(modeKey) !== "explore"; }
+  catch { return true; }
 }
 
 export function rememberMode(free: boolean) {
   try {
-    if (free) sessionStorage.setItem(modeKey, "free");
-    else sessionStorage.removeItem(modeKey);
+    sessionStorage.setItem(modeKey, free ? "free" : "explore");
   } catch { /* 저장 불가 시 현재 화면에서만 전환한다. */ }
 }
 // 게임 번호를 바꾸기 전의 저장 칸. 게임 기록은 읽지 않고 이름·저장 장소·설정만 한 번 옮긴 뒤 지운다.

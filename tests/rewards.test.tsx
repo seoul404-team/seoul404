@@ -9,6 +9,7 @@ HTMLElement.prototype.scrollTo = () => {};
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  sessionStorage.setItem("seoul404:local-v9:1:mode", "explore");
   vi.resetModules();
 });
 afterEach(cleanup);
