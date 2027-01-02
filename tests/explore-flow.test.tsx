@@ -287,6 +287,7 @@ it("챕터를 마치고 나갔다가 돌아와도 다음 이야기를 볼 수 �
   const router = await visit(paths.gameList);
   fireEvent.click(screen.getByText("다음 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
+  fireEvent.click(screen.getByText("다음 챕터 망원동"));
   await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
   router.dispose();
   cleanup();
@@ -405,8 +406,9 @@ it("5-10은 플레이 기록에 따라 스탬프와 별을 표시하고 다음 �
   expect(screen.getByText("10 / 48")).toBeTruthy();
   expect(screen.getByText("8 / 9")).toBeTruthy();
   expect(screen.getByText("2 / 9")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "남산 스탬프 보기" }).getAttribute("href")).toBe(href.chapterClear("1"));
-  expect(screen.queryByRole("link", { name: "망원동 스탬프 보기" })).toBeNull();
+  // 스탬프는 표시만 하고 데이터 복구율로 보내지 않는다.
+  expect(screen.getByRole("img", { name: "남산 스탬프" }).closest("a")).toBeNull();
+  expect(screen.queryByRole("img", { name: "망원동 스탬프" })).toBeNull();
   expect(screen.getAllByRole("img", { name: /별 [123]개/ })).toHaveLength(4);
   expect(screen.getByRole("link", { current: "step" }).getAttribute("href")).toBe(href.tutorial("2-2"));
   expect(screen.getByText("이어서 하기 · 2-2 한강 라면").getAttribute("href")).toBe(href.tutorial("2-2"));

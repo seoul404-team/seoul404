@@ -16,9 +16,7 @@ export type ComicArt = { panels: number; alt: Labels; motions: readonly Motion[]
 export const comicCopy = {
   label: ["컷씬", "Comic", "マンガ", "漫画"],
   next: ["화면을 누르면 넘어가요", "Tap to continue", "画面をタップして次へ", "点击屏幕继续"],
-  map: ["화면을 누르면 맵으로 가요", "Tap to go to the map", "画面をタップしてマップへ", "点击屏幕前往地图"],
   back: ["화면을 누르면 맵으로 돌아가요", "Tap to return to the map", "画面をタップしてマップに戻る", "点击屏幕返回地图"],
-  ending: ["화면을 누르면 엔딩으로 가요", "Tap to see the ending", "画面をタップしてエンディングへ", "点击屏幕观看结局"],
   auto: ["자동", "Auto", "自動", "自动"],
 } as const satisfies Record<string, Labels>;
 

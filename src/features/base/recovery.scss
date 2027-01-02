@@ -61,3 +61,12 @@
     &:hover, &:focus-visible { color: white; }
   }
 }
+// 엔딩으로 이어질 때는 다음 버튼이 스크롤 없이 보이도록 회로를 남은 높이에 맞춰 줄인다.
+.rm-recovery[data-ending] {
+  .v-btn { border: 0; }
+  .rm-board { width: min(100%, (100cqh - 400px) * 177 / 216); margin-inline: auto; }
+  @container (max-height: 760px) {
+    section { display: none; }
+    .rm-board { width: min(100%, (100cqh - 300px) * 177 / 216); }
+  }
+}

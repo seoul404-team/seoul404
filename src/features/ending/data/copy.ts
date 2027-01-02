@@ -5,9 +5,9 @@ const text = {
   // 엔딩
   film: ["우주선에 돌아온 포포", "Popo back on the spaceship", "宇宙船に戻ったポポ", "回到飞船的波波"],
   farewell: ["포포의 여행은 끝났지만,\n당신의 서울은 이제 시작이에요", "Popo’s journey is over,\nbut your Seoul is just beginning", "ポポの旅は終わったけれど、\nあなたのソウルはこれからです", "波波的旅行结束了，\n而你的首尔之旅才刚刚开始"],
-  look: ["내 기록 돌아보기", "Look back on my trip", "自分の記録を振り返る", "回顾我的记录"],
+  look: ["내 서울 여행 기록 보기", "See my Seoul trip", "ソウル旅の記録を見る", "查看我的首尔旅行记录"],
   toMap: ["맵으로", "To the map", "マップへ", "前往地图"],
-  toBase: ["기지로", "To the base", "基地へ", "前往基地"],
+  toDiscover: ["서울 명소 보러 가기", "Explore places in Seoul", "ソウルの名所を見に行く", "去看看首尔景点"],
   // 리캡 제목과 설명
   day: ["하루", "1 day", "1日", "1 天"],
   days: ["{0}일", "{0} days", "{0}日", "{0} 天"],

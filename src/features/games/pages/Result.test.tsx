@@ -31,7 +31,7 @@ it("첫 성공은 카드로 연결하고 꾸미기 아이템이 열리면 먼저
   finish(games[0], "tower", { stars: 2, score: 420, unit: "m" });
   finish(games[1], "katsu", { stars: 3, score: 9000, unit: "점" });
   const router = await showResult("katsu");
-  fireEvent.click(await screen.findByText("나중에"));
+  fireEvent.click(await screen.findByText("옷장에 넣고 게임 이어가기"));
   expect(screen.getByText("9,000점")).toBeTruthy();
   expect(screen.getByText("별을 다 모았어요!")).toBeTruthy();
   for (const goal of ["3,000점", "4,200점", "6,600점"]) expect(screen.getByText(goal)).toBeTruthy();
