@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { href } from "../../../shared/navigation/paths";
 import { HorizontalScroll } from "../../../shared/ui/HorizontalScroll";
@@ -9,7 +9,9 @@ import { guideCopy } from "../../discover/data/guideCopy";
 import { useGameStore } from "../../progress";
 import type { Place } from "../data/catalog";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
+import { useMapReturn } from "../hooks/useMapReturn";
 import { proseLang, usePlaceProse } from "../hooks/usePlaceProse";
+import { useSheetDrag } from "../hooks/useSheetDrag";
 import { useTravel } from "../hooks/useTravel";
 import { GalleryImages } from "./GalleryImages";
 import { MapActions } from "./MapActions";
@@ -38,6 +40,34 @@ function useSheetHeight(placeId: string) {
   return { ref, height };
 }
 
+// 맨 위까지 올린 내용을 손가락으로 내리면 스크롤 대신 시트가 내려간다.
+function usePullDown(placeId: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const body = ref.current;
+    if (!body) return;
+    let start: Touch | undefined;
+    const begin = (event: TouchEvent) => { start = event.touches.length === 1 && body.scrollTop <= 0 ? event.touches[0] : undefined; };
+    const pull = (event: TouchEvent) => {
+      if (!start || !event.cancelable) return;
+      const { clientX, clientY } = event.touches[0];
+      // 브라우저가 스크롤을 시작하면 포인터 이벤트가 끊기므로 아래로 끄는 동안만 막는다.
+      if (clientY - start.clientY > Math.abs(clientX - start.clientX)) event.preventDefault();
+    };
+    body.addEventListener("touchstart", begin, { passive: true });
+    body.addEventListener("touchmove", pull, { passive: false });
+    return () => {
+      body.removeEventListener("touchstart", begin);
+      body.removeEventListener("touchmove", pull);
+    };
+    // 장소가 바뀌면 시트를 새로 그리므로 다시 연결한다.
+  }, [placeId]);
+  // 마우스로는 글자를 고를 수 있도록 손잡이와 제목에서만 내린다.
+  const canPull = (event: PointerEvent<HTMLElement>) => event.pointerType !== "mouse" &&
+    !!ref.current?.contains(event.target as Node) && ref.current.scrollTop <= 0;
+  return { ref, canPull };
+}
+
 // 위치 지도 위로 이름 → 사진 → 정보 → 포포의 팁을 담은 시트가 한 번에 올라온다.
 export function PlaceDetail({ place, children }: { place: Place; children?: ReactNode }) {
   const { tr, fill, lang, hoursText, back: backText } = useDiscoveryCopy();
@@ -45,6 +75,9 @@ export function PlaceDetail({ place, children }: { place: Place; children?: Reac
   const { state } = useGameStore();
   const { back } = useTravel();
   const sheet = useSheetHeight(place.id);
+  const { showOnMap } = useMapReturn(place);
+  const { ref: body, canPull } = usePullDown(place.id);
+  const { handleProps, sheetProps } = useSheetDrag(showOnMap, undefined, showOnMap, canPull);
   const [photo, setPhoto] = useState<number>();
   const { tr: guideText } = guideCopy(state.language);
   const guide = place.guide && guides.find(g => g.id === place.guide);
@@ -56,9 +89,13 @@ export function PlaceDetail({ place, children }: { place: Place; children?: Reac
   return (
     <article lang={lang} className={styles.page} data-place-detail>
       <div className={styles.map}><PlaceMap key={place.id} place={place} overlap={sheet.height} /></div>
-      <div key={place.id} ref={sheet.ref} className={styles.sheet}>
-        <div className={styles.body}>
-          <h1>{tr(place.name)}</h1>
+      <div key={place.id} ref={sheet.ref} className={styles.sheet} {...sheetProps} onPointerDown={event => {
+        // 저장 창처럼 시트 안에서 연 창을 끌 때는 시트를 움직이지 않는다.
+        if (!(event.target as Element).closest("[role='dialog'], dialog")) sheetProps.onPointerDown?.(event);
+      }}>
+        <button type="button" className="tv-handle" aria-label={tr("장소 정보 닫기")} {...handleProps} />
+        <div ref={body} className={styles.body}>
+          <h1 data-sheet-grip>{tr(place.name)}</h1>
           {place.summary && <p className={styles.lead}>{tr(place.summary)}</p>}
           <HorizontalScroll className={styles.photos} role="region" aria-label={tr("장소 사진")}>
             <button type="button" aria-haspopup="dialog" aria-label={tr("사진 크게 보기")} onClick={() => setPhoto(0)}>

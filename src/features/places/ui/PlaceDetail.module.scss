@@ -23,7 +23,9 @@
   background: white;
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -4px 20px #0002;
-  @media (prefers-reduced-motion: no-preference) { animation: rise .32s cubic-bezier(.22, 1, .36, 1); }
+  // 끌지 않을 때는 변형을 두지 않아 시트 안에서 여는 창의 위치가 바뀌지 않는다.
+  &[style*="--sheet-drag"] { transform: translateY(var(--sheet-drag)); transition: none; }
+  @media (prefers-reduced-motion: no-preference) { animation: rise .32s cubic-bezier(.22, 1, .36, 1); transition: transform .2s ease-out; }
 }
 @keyframes rise { from { transform: translateY(100%); } }
 .body {
@@ -38,6 +40,8 @@
     font-weight: 500;
     line-height: 34px;
     overflow-wrap: anywhere;
+    touch-action: none;
+    user-select: none;
   }
   dl { margin: 12px 0 0; }
   dl > div {

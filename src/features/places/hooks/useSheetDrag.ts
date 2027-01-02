@@ -13,7 +13,8 @@ export function usePlaceSheet(placeId?: string) {
   return { step, cycle: () => setStep(value => value === 2 ? 0 : value === 0 ? 1 : 2) };
 }
 
-export function useSheetDrag(close: () => void, expand?: () => void, tap = close) {
+// canPull은 펼칠 단계가 없는 시트에서도 손잡이 밖을 잡아 내릴 수 있는지 알려 준다.
+export function useSheetDrag(close: () => void, expand?: () => void, tap = close, canPull?: (event: PointerEvent<HTMLElement>) => boolean) {
   const start = useRef<Drag | null>(null);
   const moved = useRef(false);
 
@@ -40,10 +41,11 @@ export function useSheetDrag(close: () => void, expand?: () => void, tap = close
       const handle = target.closest<HTMLElement>(".tv-handle, [data-sheet-grip]");
       // 펼칠 수 있는 시트는 사진과 버튼을 포함해 어디를 잡아도 끌 수 있다.
       moved.current = false;
-      if (!handle && !expand) return;
+      const anywhere = !!expand || !!canPull?.(event);
+      if (!handle && !anywhere) return;
       const sheet = event.currentTarget;
       const scale = sheet.getBoundingClientRect().width / sheet.offsetWidth || 1;
-      start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, scale, sheet, grip: !!handle, anywhere: !!expand, strip: !!target.closest(".horizontal-scroll") };
+      start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, scale, sheet, grip: !!handle, anywhere, strip: !!target.closest(".horizontal-scroll") };
       // 버튼과 사진은 눌렀을 때의 클릭이 남도록, 끌기로 확인된 뒤에 포인터를 잡는다.
       handle?.setPointerCapture?.(event.pointerId);
     },

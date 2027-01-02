@@ -31,7 +31,7 @@ it("장소 상세에는 포포의 팁과 별 저장 버튼이 나오고 분류 �
   expect(save.getAttribute("aria-pressed")).toBe("true");
   expect(screen.queryByRole("dialog", { name: "어디에 저장할까냥?" })).toBeNull();
   expect(save.querySelector("i")!.style.maskImage).not.toBe(outline);
-  expect(screen.queryByRole("button", { name: "장소 정보 닫기" })).toBeNull();
+  expect(screen.getByRole("button", { name: "장소 정보 닫기" })).toBeTruthy();
   router.dispose();
 });
 
