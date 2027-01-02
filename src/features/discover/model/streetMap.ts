@@ -117,10 +117,6 @@ export function visibleMapPosition(view: View, fix: Fix | undefined, top: number
   }
 }
 
-export function accuracyRadius(fix: Fix, zoom: number) {
-  return fix.accuracy * world(zoom) / (40075016.686 * Math.cos(fix.lat * radians));
-}
-
 export function atTileZoom(view: View, zoom = Math.round(view.zoom)): View {
   const scale = 2 ** (zoom - view.zoom);
   return { zoom, x: view.x * scale, y: view.y * scale };

@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { paths } from "../src/shared/navigation/paths";
 import {
-  accuracyRadius, maxZoom, minZoomFor, move, project, screenPoint, seoul,
+  maxZoom, minZoomFor, move, project, screenPoint, seoul,
   validCoordinates, viewport, visibleTiles, zoomAt,
 } from "../src/features/discover/model/streetMap";
 import { mapCamera, pitch } from "../src/features/discover/model/mapCamera";
@@ -102,7 +102,7 @@ it("접힌 시트 위 34px에도 타일을 그리되 기존 지도의 좌표는 
   }
 });
 
-it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표와 정확도 반경을 계산한다", () => {
+it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표를 계산한다", () => {
   const tower = landmarks.get("tower")!;
   const pin = screenPoint(seoul, tower);
   const anchor = { x: pin.left - 215, y: pin.top - 408 };
@@ -115,8 +115,6 @@ it("드래그와 핀치 확대 후에도 같은 지점을 기준으로 좌표와
   const expected = camera.screen(ground.x - 45, ground.y + 61);
   expect(moved.left).toBeCloseTo(expected.left);
   expect(moved.top).toBeCloseTo(expected.top);
-  const fix = { ...tower, accuracy: 20 };
-  expect(accuracyRadius(fix, 16)).toBeCloseTo(accuracyRadius(fix, 15) * 2);
 });
 
 it.each([[430, 816], [375, 551], [390, 728]])("%i×%i 화면에서 어느 방향으로 끌어도 서울과 맞닿은 경기도를 벗어나지 않는다", (width, height) => {

@@ -8,7 +8,7 @@ import type { useStreetMap } from "../hooks/useStreetMap";
 import type { discoveryLayout } from "../model/discoveryLayout";
 import { discoveryPins } from "../model/discoveryPins";
 import type { CourseMapStop } from "../model/courseMap";
-import { accuracyRadius, screenPoint, visibleMapPosition, type Coordinates } from "../model/streetMap";
+import { screenPoint, visibleMapPosition, type Coordinates } from "../model/streetMap";
 import { Tiles } from "./Tiles";
 import { BuildingLayer } from "./BuildingLayer";
 import { DiscoveryPin } from "./DiscoveryPins";
@@ -54,7 +54,6 @@ export function DiscoveryMap({ map, gps, looking, loseHeading, handoff, points, 
   const { saved, locked, groupsFor } = useTravel();
   const { fix, origin, following, trail, issue } = gps;
   const [arrived, setArrived] = useState<typeof origin>();
-  const diameter = fix ? Math.min(size.width - 10, accuracyRadius(fix, view.zoom) * 2) : 0;
   const bottom = Math.min(size.height - 12, sheet - (selected ? 24 : 54));
   const { headerOffset } = layout;
   const position = visibleMapPosition(view, fix, 174 + headerOffset, Math.min(sheet - 24, size.height - 18), size);
@@ -93,7 +92,7 @@ export function DiscoveryMap({ map, gps, looking, loseHeading, handoff, points, 
       {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
         aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
-        <LocationPopo color={progress.color} zoom={view.zoom} area={diameter} arriving={arrived !== origin} arrive={() => setArrived(origin)}
+        <LocationPopo color={progress.color} zoom={view.zoom} arriving={arrived !== origin} arrive={() => setArrived(origin)}
           from={{ x: 54 - position.left, y: sheet - 26 - position.top }} handoff={handoff} looking={looking} lost={loseHeading} />
       </div>}
       {coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}
