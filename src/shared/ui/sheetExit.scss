@@ -1,0 +1,19 @@
+.sheet-exit {
+  pointer-events: none;
+  &, * {
+    animation: none !important;
+    transition: none !important;
+  }
+  &[popover] {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    color: inherit;
+  }
+}
