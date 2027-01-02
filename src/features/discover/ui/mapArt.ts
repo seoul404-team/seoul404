@@ -5,7 +5,6 @@ import type { SaveGroup } from "../../progress";
 const art = import.meta.glob<string>([
   "/public/v8/discovery/*.svg",
   "!/public/v8/discovery/{focus,guide,guide-active}.svg",
-  "/public/v8/discovery/popo.webp",
   "/public/v8/confirmed/{popo,location-sleeping}.webp",
 ], { eager: true, query: "?inline", import: "default" });
 
@@ -25,7 +24,6 @@ const artName = (name: MapIcon) => shapeArt[name] ?? name;
 export const mapIcon = (name: MapIcon) => art[`/public/v8/discovery/${artName(name)}.svg`];
 // 고르지 않은 저장 그룹의 선 그림. 발바닥의 선 그림은 파일 이름이 save다.
 export const outlineIcon = (shape: SaveGroup["shape"]) => art[`/public/v8/discovery/${shape === "paw" ? "save" : `${artName(shape)}-line`}.svg`];
-export const walkingPopo = art["/public/v8/discovery/popo.webp"];
 export const locationPopo = {
   ask: art["/public/v8/confirmed/popo.webp"],
   denied: art["/public/v8/confirmed/location-sleeping.webp"],

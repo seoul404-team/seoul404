@@ -12,7 +12,9 @@ import { Tiles } from "./Tiles";
 import { BuildingLayer } from "./BuildingLayer";
 import { DiscoveryPin } from "./DiscoveryPins";
 import { CourseMapOverlay } from "./CourseMapOverlay";
-import { mapIcon, walkingPopo } from "./mapArt";
+import { popoSheet } from "../../../shared/assets/popo";
+import { useGameStore } from "../../progress";
+import { mapIcon } from "./mapArt";
 
 export function meters(a: Coordinates, b: Coordinates) {
   const rad = Math.PI / 180;
@@ -40,6 +42,7 @@ type Props = {
 
 export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup, eligible, selected, selectedGroup, reveal, expanded, layout, sheet, blocked, choose, dismiss }: Props) {
   const { tr, fill } = useDiscoveryCopy();
+  const { state: progress } = useGameStore();
   const { view, size, controls, panned } = map;
   const extraBottom = Math.max(0, sheet - size.height);
   const paintSize = extraBottom ? { ...size, extraBottom } : size;
@@ -84,7 +87,7 @@ export function DiscoveryMap({ map, gps, points, coursePins, filter, savedGroup,
       {following && trail.map((p,i) => <img key={i} className="sm-track" alt="" src={mapIcon("paw")} style={{...screenPoint(view,p,size),opacity:(i+1)/12}} />)}
       {position && <div className="sm-here" role="img" aria-label={tr("포포 · 내 위치")}
         aria-description={tr(following ? "기기 위치 추적 중" : "마지막으로 확인한 기기 위치")} style={position}>
-        {following ? <><i style={{width:diameter,height:diameter}}/><img src={walkingPopo} alt="" /></> :
+        {following ? <><i style={{width:diameter,height:diameter}}/><span style={{ backgroundImage: `url("${popoSheet(progress.color)}")` }} /></> :
           <img src={mapIcon("ears")} alt=""/>}
       </div>}
       {coursePins && <CourseMapOverlay view={view} size={size} stops={coursePins}

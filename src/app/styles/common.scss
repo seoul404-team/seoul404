@@ -131,6 +131,10 @@ a:active {
   outline: 3px solid var(--focus-ring, #000);
   outline-offset: 2px;
 }
+// 아이폰은 창을 열 때 자동으로 고른 버튼에도 테두리를 그린다. 손가락으로 쓰는 기기에서는 그리지 않는다.
+@media (hover: none) and (pointer: coarse) {
+  :focus-visible { outline: none; }
+}
 // Keep one typeface across titles, controls and body copy, including component font shorthands.
 :lang(ja) { --locale-font: Paperlogy, "Noto Sans SC", Pretendard, sans-serif; }
 :lang(zh) { --locale-font: "Noto Sans SC", "Noto Sans SC Variable", Paperlogy, sans-serif; }
@@ -139,6 +143,12 @@ a:active {
   letter-spacing: 0 !important;
   --text-body: 400 14px/22px var(--locale-font);
   --body-leading: 22px;
+}
+// 띄어쓰기가 없는 문장은 단어 단위 줄바꿈을 끄고, 마침표만 다음 줄로 떨어지지 않게 한다.
+p:is(:lang(ja), :lang(zh)) {
+  word-break: normal;
+  line-break: strict;
+  text-wrap: pretty;
 }
 [lang]:is(:lang(ja), :lang(zh)) {
   line-height: 1.57142857;

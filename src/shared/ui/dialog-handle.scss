@@ -12,4 +12,7 @@
     border-radius: 4px;
     background: #d1d1d4;
   }
+  // 버튼이 화면 폭만큼 넓어 테두리가 가로줄로 보이므로, 고른 상태는 손잡이만 진하게 표시한다.
+  &:focus-visible { outline: none; }
+  @media (hover: hover) { &:focus-visible:before { background: #1c1c1e; } }
 }

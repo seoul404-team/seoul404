@@ -140,7 +140,6 @@ $saved-shape: #d4fc4f;
   input { min-width:0; flex:1; height:100%; background:transparent; outline:none; }
   // 닫기 버튼이 따로 있으므로 브라우저가 그리는 지우기 버튼은 숨긴다.
   input::-webkit-search-cancel-button { display:none; }
-  &:focus-within { border-color:#1c1c1e; }
   > label > .line-icon { color:#757575; }
   button { width:32px; height:32px; display:grid; place-items:center; }
 }
@@ -152,9 +151,9 @@ $saved-shape: #d4fc4f;
   > .sm-suggestion { justify-content:flex-start; gap:10px; .line-icon { flex:none; color:#757575; } }
   > :last-child { border-bottom:0; }
 }
-// 검색하는 동안 지도는 흰 막 뒤로 흐려지고 아래로 갈수록 옅게 비친다. 나머지 버튼과 시트, 하단 탭은 감춘다.
+// 검색하는 동안 지도는 글자와 섞이지 않게 흰 막 뒤로 색만 옅게 비친다. 나머지 버튼과 시트, 하단 탭은 감춘다.
 .sm-search-veil {
-  position:absolute; inset:0; z-index:1; background:linear-gradient(#ffffff73, #ffffff99 35%, #ffffffd9 75%); backdrop-filter:blur(2px);
+  position:absolute; inset:0; z-index:1; background:#ffffffe0; backdrop-filter:blur(8px);
   @media (prefers-reduced-motion:no-preference) { animation:sm-veil .25s ease-out; }
 }
 @keyframes sm-veil { from { opacity:0; } }
@@ -402,8 +401,9 @@ $saved-shape: #d4fc4f;
 .sm-here {
   pointer-events:none; display:grid; place-items:center;
   i { position:absolute; background:#1111; border-radius:50%; border:1px solid #1113; }
-  img { position:relative; width:72px; image-rendering:pixelated; }
-  > img:only-child { width:32px; }
+  img { width:32px; }
+  // 탐사 맵과 같은 원화에서 걷는 자세 한 칸만 보여 준다.
+  span { position:relative; width:60px; height:52px; background:-180px 0 / 480px 52px no-repeat; image-rendering:pixelated; }
   @media (prefers-reduced-motion:no-preference) { &:has(i) { animation:sm-walk .48s steps(6) both; } }
 }
 @keyframes sm-walk { from { transform:translate(-130px,295px); } }
