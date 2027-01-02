@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "../../../../tests/explorationSession";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";

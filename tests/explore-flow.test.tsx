@@ -9,6 +9,7 @@ HTMLElement.prototype.scrollTo = () => {};
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  sessionStorage.setItem("seoul404:local-v9:1:mode", "explore");
   history.replaceState(null, "");
   vi.resetModules();
 });
@@ -153,6 +154,22 @@ it("처음에는 남산만 열리고, 남산을 모두 깨면 망원동 안개�
   expect(getFog()).toBeLessThan(height);
   expect(locked()).toEqual(games.filter((game) => game.chapter > 2));
   router.dispose();
+});
+
+it("PC 새 세션은 자유 모드로 시작하고 같은 탭을 다시 열면 선택한 탐사 모드를 유지한다", async () => {
+  sessionStorage.clear();
+  const first = await visit(paths.exploration);
+  expect(locked()).toHaveLength(0);
+  fireEvent.click(screen.getByRole("switch", { name: "자유 모드", checked: true }));
+  expect(locked()).toHaveLength(13);
+  cleanup();
+  first.dispose();
+
+  vi.resetModules();
+  const reloaded = await visit(paths.exploration);
+  expect(screen.getByRole("switch", { name: "자유 모드", checked: false })).toBeTruthy();
+  expect(locked()).toHaveLength(13);
+  reloaded.dispose();
 });
 
 it("자유 모드를 켜면 모두 열리고, 끄면 저장한 기록 그대로 돌아온다", async () => {
