@@ -68,7 +68,7 @@ it("누적 별이 새 보상 기준에 도달한 경우에만 아이템을 안�
   render(<RouterProvider router={router} />);
   expect(screen.queryByText("노리개가 열렸어요!")).toBeNull();
   expect(screen.getByText("한복이 열렸어요!")).toBeDefined();
-  fireEvent.click(screen.getByText("나중에"));
+  fireEvent.click(screen.getByText("옷장에 넣고 게임 이어가기"));
   expect(screen.queryByText("한복이 열렸어요!")).toBeNull();
   router.dispose();
 });

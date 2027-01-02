@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
-import { Link } from "react-router";
-import { paths } from "../../../shared/navigation/paths";
+import { Link, useLocation } from "react-router";
+import { href, paths } from "../../../shared/navigation/paths";
 import { LineIcon } from "../../../shared/ui/LineIcon";
 import { Star } from "../../../shared/ui/Star";
-import { chapters, starsPerItem } from "../../games";
+import { chapters, gameByCode, starsPerItem } from "../../games";
 import { useGameStore } from "../../progress";
 import { useRecovery } from "../hooks/useRecovery";
 import { roomSetup } from "../model/starterRoom";
@@ -14,7 +14,8 @@ import styles from "./Base.module.scss";
 export function Base() {
   const { state, stars, cleared, stamps, openAll, unlocked } = useGameStore();
   const { copy, percent, hint, action, name, resume, finished } = useRecovery();
-  const { t } = copy;
+  const { t, label } = copy;
+  const { state: from } = useLocation();
   const actions = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const { equipped, room } = roomSetup(state, stars, cleared, stamps, openAll, unlocked);
@@ -41,7 +42,12 @@ export function Base() {
     return () => observer.disconnect();
   }, [room.props.포포?.y]);
   // 다 깬 뒤에도 게임은 계속할 수 있다. 엔딩은 복구율 카드를 누르면 나오는 회로 화면에서 본다.
-  const play = finished ? { to: paths.exploration } : resume;
+  // 카드 화면에서 기념품을 확인하러 왔으면 보던 카드 화면으로 돌아간다.
+  const run = state.runs.find((r) => r.id === from?.run && r.stars > 0 && (r.first || openAll));
+  const game = gameByCode(run?.code);
+  const play = run && game
+    ? { to: href.cards(run.id), state: { resumed: true }, label: t("resume"), name: game.code + " " + label(game.name) }
+    : { ...(finished ? { to: paths.exploration } : resume), label: (!finished && action) || t("play"), name };
   const progress = Math.max(0, stamps.length - 1) / (chapters.length - 1);
   return (
     <div className={styles.viewport}>
@@ -67,13 +73,13 @@ export function Base() {
             </div>
             <small>{hint}</small>
           </Link>
-          <Link className={styles.play} data-tour="play" {...play}>
+          <Link className={styles.play} data-tour="play" to={play.to} state={"state" in play ? play.state : undefined}>
             <strong>
               <LineIcon name="play" size={16} />
-              {(!finished && action) || t("play")}
+              {play.label}
             </strong>
             <span>
-              {name}
+              {play.name}
               <LineIcon name="chevron-right" size={16} />
             </span>
           </Link>

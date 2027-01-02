@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("자유 모드 한강 라면 첫 성공 후 드론쇼로 이어지고 선택한 만화도 같은 게임을 가리킨다", async () => {
+it("자유 모드 중간 게임은 다음 게임, 나가기, 기지로만 이어진다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, setOpenAll } = await import("../src/features/progress");
   setOpenAll(true);
@@ -24,16 +24,116 @@ it("자유 모드 한강 라면 첫 성공 후 드론쇼로 이어지고 선택�
   fireEvent.click(await screen.findByText("카드 2장을 받았어요"));
   const next = screen.getByRole("link", { name: "다음 게임 2-3 한강 드론쇼" });
   expect(next.getAttribute("href")).toBe(href.tutorial("2-3"));
-  expect(screen.getByText("다시 플레이").getAttribute("href")).toBe(href.play("2-2"));
-  fireEvent.click(screen.getByText("스탬프 보기"));
-  fireEvent.click(await screen.findByText("다음 이야기 보기"));
-  fireEvent.click(await screen.findByText("SKIP"));
+  expect([...document.querySelectorAll(".ga-cards footer a")].map((a) => a.textContent)).toEqual([
+    "다음 게임 2-3 한강 드론쇼", "나가기", "기지에서 기념품 확인하기",
+  ]);
+  fireEvent.click(screen.getByText("나가기"));
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.exploration));
-  expect(router.state.location.state.code).toBe("2-3");
+  expect(router.state.location.state.code).toBe("2-2");
   router.dispose();
 });
 
-it("자유 모드에서 완료한 게임은 건너뛰고 마지막 게임 뒤에는 처음 남은 게임을 권한다", async () => {
+it.each([
+  ["1-3", "망원동", "2-1"],
+  ["2-3", "강남", "3-1"],
+  ["3-3", "성수", "4-1"],
+  ["4-3", "을지로", "5-1"],
+])("자유 모드 %s 뒤에는 만화를 보고 다음 챕터 %s(으)로 간다", async (code, area, next) => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  finish(games.find(g => g.code === code)!, "end", { stars: 1, score: 9000, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("end")] });
+  render(<RouterProvider router={router} />);
+  fireEvent.click(await screen.findByText(/카드 \d장을 받았어요/));
+  fireEvent.click(screen.getByText("다음 챕터 " + area));
+  // 마지막 칸은 눌러도 넘어가지 않고, 버튼을 눌러야 다음 게임으로 간다.
+  fireEvent.click(await screen.findByText("SKIP"));
+  fireEvent.click(document.querySelector(".st-page")!);
+  expect(router.state.location.pathname).toBe(href.comic(code[0]));
+  fireEvent.click(screen.getByText(new RegExp("^다음 게임 " + next)));
+  await waitFor(() => expect(router.state.location.pathname).toBe(href.tutorial(next)));
+  router.dispose();
+});
+
+it("기지에서 기념품 확인하기는 기념품 칸에서 방금 받은 카드에만 NEW를 붙인다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  const game = games.find(g => g.code === "3-1")!;
+  for (const id of ["first", "again"]) finish(game, id, { stars: 1, score: 60, unit: "칸" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("first")] });
+  render(<RouterProvider router={router} />);
+  const open = async () => {
+    fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장/ }));
+    fireEvent.click(screen.getByText("기지에서 기념품 확인하기"));
+    await waitFor(() => expect(document.querySelector('button[value="신호등"][aria-pressed="true"]')).toBeTruthy());
+    return [...document.querySelectorAll<HTMLButtonElement>("button[data-new]")].map((b) => b.value);
+  };
+  expect(await open()).toEqual([game.place, game.item]);
+  const front = () => [...document.querySelectorAll<HTMLButtonElement>("button[value]")].slice(0, 2).map((b) => b.value);
+  expect(front()).toEqual([game.place, game.item]);
+  // 이미 가진 카드는 다시 깨도 새것으로 표시하지 않지만 맨 앞에는 온다.
+  await act(() => router.navigate(href.cards("again")));
+  expect(await open()).toEqual([]);
+  expect(front()).toEqual([game.place, game.item]);
+  router.dispose();
+});
+
+it("기념품을 확인하고 저장하거나 닫으면 기지에서 보던 카드 화면으로 이어서 돌아간다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish } = await import("../src/features/progress");
+  const game = games.find(g => g.code === "1-1")!;
+  finish(game, "won", { stars: 1, score: 300, unit: "m" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("won")] });
+  render(<RouterProvider router={router} />);
+  for (const leave of ["저장", "취소"]) {
+    fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장/ }));
+    fireEvent.click(screen.getByText("기지에서 기념품 확인하기"));
+    fireEvent.click(await screen.findByLabelText(leave));
+    fireEvent.click(await screen.findByRole("link", { name: /게임 이어서 하기.*1-1/ }));
+    await screen.findByText(/^다음 게임 1-2/);
+    expect(router.state.location.pathname).toBe(href.cards("won"));
+  }
+  // 그냥 기지를 열면 원래대로 게임하기가 나온다.
+  await act(() => router.navigate(paths.base));
+  expect(await screen.findByRole("link", { name: /게임하기/ })).toBeTruthy();
+  router.dispose();
+});
+
+it("게임에서 넘어온 기념품 칸은 방금 받은 것만 체크하고 놓여 있던 것은 누른 뒤에 체크한다", async () => {
+  const { createSeoulRoutes } = await import("../src/app/router");
+  const { finish, setOpenAll } = await import("../src/features/progress");
+  setOpenAll(true);
+  for (const code of ["1-1", "3-3"]) finish(games.find(g => g.code === code)!, code, { stars: 1, score: 9000, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.cards("1-1")] });
+  render(<RouterProvider router={router} />);
+  const toBase = async () => {
+    fireEvent.click(await screen.findByRole("heading", { name: /카드 \d?장?/ }));
+    fireEvent.click(screen.getByText("기지에서 기념품 확인하기"));
+    await waitFor(() => expect(router.state.location.pathname).toBe(paths.customize));
+    await waitFor(() => expect(checked().length).toBeGreaterThan(0));
+  };
+  const checked = () => [...document.querySelectorAll<HTMLButtonElement>('button[value][aria-pressed="true"]')].map((b) => b.value);
+  const lock = () => document.querySelector<HTMLButtonElement>('button[value="자물쇠"]')!;
+  const photo = games.find(g => g.code === "1-1")!.place!;
+  await toBase();
+  expect(checked()).toEqual([photo, "자물쇠"]);
+  fireEvent.click(screen.getByRole("button", { name: "저장" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(paths.base));
+
+  await act(() => router.navigate(href.cards("3-3")));
+  await toBase();
+  expect(checked()).toEqual(["교통카드"]);
+  // 표시가 없던 자물쇠를 눌러도 방에서 빠지지 않고 체크되며, 한 번 더 누르면 빠진다.
+  fireEvent.click(lock());
+  expect(checked()).toEqual(["교통카드", "자물쇠"]);
+  fireEvent.click(lock());
+  expect(checked()).toEqual(["교통카드"]);
+  router.dispose();
+});
+
+it("자유 모드에서 완료한 게임은 건너뛰고 아직 안 깬 다음 게임을 권한다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, setOpenAll } = await import("../src/features/progress");
   setOpenAll(true);
@@ -44,12 +144,12 @@ it("자유 모드에서 완료한 게임은 건너뛰고 마지막 게임 뒤에
   render(<RouterProvider router={router} />);
   const next = () => screen.findByRole("link", { name: /다음 게임/ });
   expect((await next()).getAttribute("href")).toBe(href.tutorial("3-1"));
-  await act(() => router.navigate(href.cards("5-4")));
+  await act(() => router.navigate(href.cards("1-1")));
   expect((await next()).getAttribute("href")).toBe(href.tutorial("1-2"));
   router.dispose();
 });
 
-it("자유 모드 엔딩은 처음부터 열려 있지만 실제 마지막 성공 후에만 카드에서 권한다", async () => {
+it("자유 모드 엔딩은 처음부터 열려 있고 카드에서는 5-4를 깨거나 모두 깬 뒤에 권한다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, setOpenAll } = await import("../src/features/progress");
   setOpenAll(true);
@@ -57,7 +157,7 @@ it("자유 모드 엔딩은 처음부터 열려 있지만 실제 마지막 성�
   render(<RouterProvider router={router} />);
   await screen.findByText("SKIP");
   act(() => {
-    for (const game of games.slice(0, -1)) finish(game, game.code, { stars: 1, score: 9000, unit: "점" });
+    finish(games.find(g => g.code === "5-3")!, "5-3", { stars: 1, score: 9000, unit: "점" });
     finish(games.at(-1)!, "fail", { stars: 0, score: 0, unit: "점" });
   });
   await act(() => router.navigate(href.cards("5-3")));
@@ -68,11 +168,23 @@ it("자유 모드 엔딩은 처음부터 열려 있지만 실제 마지막 성�
   act(() => { finish(games.at(-1)!, "final", { stars: 1, score: 9000, unit: "점" }); });
   await act(() => router.navigate(href.cards("final")));
   fireEvent.click(await screen.findByText("카드 2장을 받았어요"));
-  expect((await screen.findByText("엔딩 보기")).getAttribute("href")).toBe(paths.ending);
-  fireEvent.click(screen.getByText("스탬프 받기"));
-  fireEvent.click(await screen.findByText("다음 이야기 보기"));
+  expect(screen.queryByText("엔딩 보기")).toBeNull();
+  fireEvent.click(screen.getByText("마지막 이야기 보기"));
+  // SKIP은 마지막 칸에서 멈추고, 엔딩은 버튼을 눌러야 나온다.
   fireEvent.click(await screen.findByText("SKIP"));
+  expect(screen.queryByText("SKIP")).toBeNull();
+  expect(router.state.location.pathname).toBe(href.comic("5"));
+  fireEvent.click(document.querySelector(".st-page")!);
+  expect(router.state.location.pathname).toBe(href.comic("5"));
+  fireEvent.click(screen.getByText("엔딩 보기"));
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
+  // 다른 게임으로 16개를 채워도 같은 길로 이어진다.
+  act(() => {
+    for (const game of games.filter(g => !["2-2", "5-3", "5-4"].includes(g.code))) finish(game, game.code, { stars: 1, score: 9000, unit: "점" });
+    finish(games.find(g => g.code === "2-2")!, "sixteenth", { stars: 1, score: 9000, unit: "점" });
+  });
+  await act(() => router.navigate(href.cards("sixteenth")));
+  expect((await screen.findByText("마지막 이야기 보기")).getAttribute("href")).toBe(href.comic("5"));
   router.dispose();
 });
 
@@ -86,11 +198,11 @@ it("엔딩에서 리캡을 닫거나 뒤로 가면 마무리 화면이 바로 �
   render(<RouterProvider router={router} />);
   fireEvent.click(await screen.findByText("SKIP"));
   for (const close of ["button", "history"]) {
-    fireEvent.click(await screen.findByText("내 기록 돌아보기"));
+    fireEvent.click(await screen.findByText("내 서울 여행 기록 보기"));
     const x = await screen.findByRole("button", { name: "닫기" });
     if (close === "button") fireEvent.click(x);
     else await act(() => router.navigate(-1));
-    await screen.findByText("내 기록 돌아보기");
+    await screen.findByText("내 서울 여행 기록 보기");
     expect(document.querySelector(".rm-ending[data-returning]")).toBeTruthy();
     expect(document.querySelector(".rm-farewell")).toBeNull();
     expect(router.state.location.state.fromMap).toBe(true);
@@ -102,7 +214,7 @@ it("엔딩에서 리캡을 닫거나 뒤로 가면 마무리 화면이 바로 �
   router.dispose();
 });
 
-it("자유 모드 재성공은 카드와 스탬프를 다시 연출하고 실패한 판은 차단한다", async () => {
+it("자유 모드 재성공은 카드를 다시 연출하고 실패한 판은 차단한다", async () => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish, setOpenAll } = await import("../src/features/progress");
   setOpenAll(true);
@@ -114,9 +226,6 @@ it("자유 모드 재성공은 카드와 스탬프를 다시 연출하고 실패
   fireEvent.click(await screen.findByText("카드 보기"));
   fireEvent.click(await screen.findByRole("heading", { name: "보상 카드 1장" }));
   expect(document.querySelectorAll(".ga-pair a")).toHaveLength(1);
-  fireEvent.click(await screen.findByText("스탬프 보기"));
-  await waitFor(() => expect(document.querySelector(".ga-clear")).toBeTruthy());
-  expect(document.querySelector(".ga-rate")?.textContent).toBe("100%");
   await act(() => router.navigate(href.cards("miss")));
   expect(document.querySelector(".ga-cards")).toBeNull();
   router.dispose();
@@ -142,44 +251,28 @@ it.each([
   router.dispose();
 });
 
-it("남산의 마지막 카드에서 스탬프와 컷씬을 거쳐 망원동으로 이어진다", async () => {
+it.each([["1-1", "1-2", "1-3"], ["1-3", "1-2", "1-1"]])("탐사 모드는 %s, %s, %s 순서로 깨도 마지막 카드에서 컷씬을 거쳐 망원동으로 이어진다", async (...codes) => {
   const { createSeoulRoutes } = await import("../src/app/router");
   const { finish } = await import("../src/features/progress");
-  const namsan = games.filter((game) => game.chapter === 1);
-  for (const game of namsan) finish(game, game.code, { stars: 1, score: 500, unit: "점" });
-  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result("1-3")] });
+  for (const code of codes) finish(games.find((game) => game.code === code)!, code, { stars: 1, score: 500, unit: "점" });
+  const router = createMemoryRouter(createSeoulRoutes(), { initialEntries: [href.result(codes[2])] });
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("카드 받기"));
   // 카드가 나오는 동안 한 번 누르면 바로 다 보인다.
   fireEvent.click(await screen.findByRole("heading", { name: /카드 \d장을 받았어요/ }));
-  const stamp = await screen.findByText("스탬프 받기");
+  const story = await screen.findByRole("link", { name: "다음 챕터 망원동" });
   expect(document.querySelectorAll('.ga-cards > [aria-hidden="true"] > i')).toHaveLength(34);
-  expect(stamp.getAttribute("href")).toBe(href.chapterClear("1"));
+  expect(story.getAttribute("href")).toBe(href.comic("1"));
   const cards = document.querySelectorAll(".ga-pair a");
   expect(cards).toHaveLength(2);
   cards.forEach((card) => expect(card.getAttribute("href")).toBe(paths.collection));
-  fireEvent.click(stamp);
-  // 복구가 끝나기 전에는 이전 퍼센트를 보여주고, 화면을 누르면 끝으로 넘어간다.
-  const title = await screen.findByRole("heading", { name: "남산 스탬프를 받았어요!" });
-  expect(document.querySelector(".ga-rate")?.textContent).toBe("13%");
-  fireEvent.click(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }));
-  expect(title.textContent).toBe("남산 스탬프를 받았어요!");
-  // 색종이는 카드 화면에서만 터진다.
-  expect(document.querySelector('.ga-clear > [aria-hidden="true"] > i')).toBeNull();
-  expect(router.state.location.pathname).toBe(href.chapterClear("1"));
-  expect(document.querySelector(".ga-rate")?.textContent).toBe("19%");
-  expect(screen.getByRole("img", { name: "챕터 스탬프 1 / 5" }).parentElement?.dataset.lit).toBe("1");
-  expect(screen.getByText("마이에서 보기").getAttribute("href")).toBe(paths.my);
-  fireEvent.click(screen.getByText("다음 이야기 보기"));
+  fireEvent.click(story);
   fireEvent.click(await screen.findByText("SKIP"));
   expect(document.querySelector('.ga-celebrate')).toBeNull();
-  await screen.findByRole("button", { name: "2-1 시장 카드 뒤집기", pressed: true });
-  expect(router.state.location).toMatchObject({
-    pathname: paths.exploration,
-    state: { code: "2-1" },
-    search: "",
-  });
+  fireEvent.click(screen.getByText("다음 게임 2-1 시장 카드 뒤집기"));
+  await screen.findByRole("button", { name: "시작하기" });
+  expect(router.state.location).toMatchObject({ pathname: href.tutorial("2-1"), search: "" });
   router.dispose();
 });
 
@@ -227,13 +320,12 @@ it("마지막 게임 보상에서 엔딩과 전체 기록을 열고 도감으로
   await waitFor(() => expect(router.state.initialized).toBe(true));
   render(<RouterProvider router={router} />);
   fireEvent.click(screen.getByText("카드 2장을 받았어요"));
-  fireEvent.click(screen.getByText("스탬프 받기"));
-  expect(await screen.findByRole("heading", { name: "을지로 스탬프를 받았어요!" })).toBeTruthy();
-  fireEvent.click(screen.getByText("다음 이야기 보기"));
+  fireEvent.click(screen.getByText("마지막 이야기 보기"));
   fireEvent.click(await screen.findByText("SKIP"));
+  fireEvent.click(await screen.findByText("엔딩 보기"));
   await waitFor(() => expect(router.state.location.pathname).toBe(paths.ending));
   fireEvent.click(await screen.findByText("SKIP"));
-  fireEvent.click(screen.getByText("내 기록 돌아보기"));
+  fireEvent.click(screen.getByText("내 서울 여행 기록 보기"));
   await screen.findByText(/포포가 상자 하나를/);
   expect(router.state.location.pathname).toBe(paths.recap);
   router.dispose();

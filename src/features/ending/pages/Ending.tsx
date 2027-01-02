@@ -54,12 +54,12 @@ function Farewell() {
           <Link to={paths.recap} className="v-btn">
             {t("look")}
           </Link>
-          <Link to={from?.fromMap ? paths.exploration : paths.base} className="v-btn" onClick={event => {
+          <Link to={from?.fromMap ? paths.exploration : paths.discover} className="v-btn" onClick={event => {
             if (!from?.fromMap || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
             event.preventDefault();
             goBack();
           }}>
-            {t(from?.fromMap ? "toMap" : "toBase")}
+            {t(from?.fromMap ? "toMap" : "toDiscover")}
           </Link>
         </>
       )}

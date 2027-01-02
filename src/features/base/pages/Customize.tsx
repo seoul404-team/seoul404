@@ -1,4 +1,5 @@
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { NewBadge } from "../../../shared/ui/NewBadge";
 import { Star } from "../../../shared/ui/Star";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -64,10 +65,11 @@ type ItemChoicesProps = {
   frame: number;
   period: number;
   view: number;
+  earnedCode?: string;
 };
 
 // 방 안의 좌표는 목록의 선택·잠금 상태와 별개다.
-const ItemChoices = memo(function ItemChoices({ options, owned, items, label, material, frame, period, view }: ItemChoicesProps) {
+const ItemChoices = memo(function ItemChoices({ options, owned, items, label, material, frame, period, view, earnedCode }: ItemChoicesProps) {
   return options.map(name => {
     const group = itemGroup(name);
     const index = numberOf(name);
@@ -76,8 +78,11 @@ const ItemChoices = memo(function ItemChoices({ options, owned, items, label, ma
       (index === 0 && [3, 4, 6, 7, 8, 9, 11].includes(group) && !items.some(item => itemGroup(item) === group));
     const chapter = locked ? chapterFor(name) : 0;
     const itemLabel = label(name);
+    // 게임을 깨고 바로 넘어왔을 때 그 게임에서 받은 카드를 표시한다.
+    const fresh = !locked && !!earnedCode && souvenirs.get(name)?.code === earnedCode;
     return (
-      <button key={name} value={name} aria-label={itemLabel} aria-pressed={checked} data-group={group} data-locked={locked}>
+      <button key={name} value={name} aria-label={itemLabel} aria-pressed={checked} data-group={group} data-locked={locked} data-new={fresh || undefined}>
+        {fresh && <NewBadge className={styles.fresh} />}
         <span className={styles.thumb}>
           <Thumb material={material} frame={frame} name={name} period={period} view={view}/>
           {locked && <i/>}
@@ -106,15 +111,20 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const afterSave = useAfterLocalSave();
   const { state: incoming } = useLocation();
   const { next: discoveryOrigin } = useDiscoveryHistory();
+  // 카드 화면에서 왔으면 기지에서 그 화면으로 이어서 돌아갈 수 있게 판 번호를 넘긴다.
+  const baseState = incoming?.run ? { run: incoming.run } : undefined;
   // 드래그나 화면 크기 변경으로는 저장된 방과 보유 목록이 바뀌지 않는다.
   const { owned, equipped, room: layout } = useMemo(() => roomSetup(state, stars, cleared, stamps, openAll, unlocked), [state, openAll]);
   const earned = availableDecor([], stars, cleared, stamps).owned;
   const reward = [...decor[0],...decor[1]].find(n => incoming?.item === n && owned.has(n));
   // 첫 편집 전까지는 뒤늦게 도착한 방문 기록도 기지와 같이 반영한다.
   const initial = useMemo(() => {
-    const saved = reward ? equip(equipped,reward) : equipped;
+    // 게임에서 받은 장소 사진도 물건과 함께 방에 놓아 둘 다 체크된 채로 보인다.
+    const photo = reward && souvenirs.get(reward)?.code === incoming?.earned ? souvenirs.get(reward)?.place : undefined;
+    const placed = photo && owned.has(photo) ? equip(equipped,photo) : equipped;
+    const saved = reward ? equip(placed,reward) : equipped;
     return {items:saved.filter(n=>itemGroup(n)>=0),room:reward ? arrange(saved,layout) : layout};
-  }, [equipped, reward, layout]);
+  }, [equipped, owned, reward, layout, incoming?.earned]);
   type Draft = typeof initial;
   type Pause = {
     openAll:boolean; draft:Draft; past:Draft[]; future:Draft[]; tab:number; sub:string;
@@ -235,6 +245,11 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const moved=useRef(false);
   const beforeDrag = useRef<Draft|null>(null);
   const {items,room}=draft;
+  // 게임을 깨고 바로 넘어오면 방금 받은 기념품만 체크한다. 전부터 놓여 있던 것은 누르거나 방에서 고른 뒤에 체크한다.
+  const [touched,setTouched] = useState<readonly string[]>([]);
+  const touch=(name:string)=>setTouched(list=>list.includes(name)?list:[...list,name]);
+  const checkedItems=useMemo(()=>incoming?.earned ? items.filter(name=>itemGroup(name)!==1 || !equipped.includes(name) ||
+    touched.includes(name) || souvenirs.get(name)?.code===incoming.earned) : items,[items,equipped,touched,incoming?.earned]);
   const shelf=equippedIndex(items, 7);
   function release(pointer:number, y?:number){
     const grip=handle.current;
@@ -299,6 +314,8 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     // 선택된 바닥을 다시 눌러도 은색 기본 바닥으로 바뀌지 않게 한다.
     if(slot(name)===4 && equippedIndex(items,4)===numberOf(name))return;
     if([6,9].includes(slot(name))&&items.includes(name))return;
+    touch(name);
+    if(items.includes(name) && !checkedItems.includes(name)) return setSelected(name);
     if(items.includes(name)) return editor.remove(name);
     setSelected([1,2,5].includes(itemGroup(name))?name:"");
     change(equip(items,name));
@@ -308,6 +325,7 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
     select(name) {
       setSelected(name);
       if(!name) return;
+      touch(name);
       if(name!=="포포" && room.props[name]&&!beforeDrag.current) {setTab(itemGroup(name));setSub("")}
     },
     drag(active){
@@ -350,11 +368,14 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
   const options=useMemo(()=>{
     const allOptions=tab===10?["한복",...decor[10]]:tab===0?decor[0].filter(n=>n!=="한복"):tab===7?[...decor[7],...decor[8]]:decor[tab];
     if (tab === 1) {
-      return allOptions.filter(name => !sub || sub === (isPlaceCard(name) ? "장소" : "물건"));
+      // 방금 깬 게임의 카드는 목록 맨 앞에 둔다. 다시 깬 게임도 같고, NEW만 처음 받을 때 붙는다.
+      const front = (name: string) => Number(!!incoming?.earned && souvenirs.get(name)?.code === incoming.earned);
+      return allOptions.filter(name => !sub || sub === (isPlaceCard(name) ? "장소" : "물건"))
+        .sort((a, b) => front(b) - front(a));
     }
     return allOptions.filter(n=>!sub||catalogGroup(tab,numberOf(n))===sub)
       .sort((a,b)=>groups.length?groups.indexOf(catalogGroup(tab,numberOf(a)))-groups.indexOf(catalogGroup(tab,numberOf(b))):0);
-  },[tab,sub]);
+  },[tab,sub,incoming?.earned]);
   const groupName=(g:string)=>tab===1 ? label(g) : groupLabel(g,languageIndex);
   function go(g:number){setPicking(null);previousItem.current=null;setInfo("");setTab(g);setSub("");setSelected("");if(fold)setSheet(1)}
   const title=(i:number)=>i===0?t("accessories"):copy.tabs[i];
@@ -364,12 +385,12 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
         <Scene period={period} items={items} draft={room} mode={closet?"dress":"furnish"} editor={editor} layout={{edge,scale}}/>
         {!closet && !dragging && !locked && <RoomShare lang={copy.lang} surface={()=>hero.current?.querySelector<HTMLElement>("."+styles.surface)} />}
         <div className="rm-tools">
-          <Link to={paths.base} replace aria-label={t("cancel")}><span>{t("cancel")}</span></Link>
+          <Link to={paths.base} state={baseState} replace aria-label={t("cancel")}><span>{t("cancel")}</span></Link>
           <div className={styles.modes}>
           <button aria-pressed={!closet} onClick={()=>{if(closet)go(2)}}>{t("roomMode")}</button>
           <button aria-pressed={closet} onClick={()=>{if(!closet)go(10)}}>{t("closet")}</button>
           </div>
-          <button aria-label={copy.save} onClick={()=>{update({equipped:items,room});afterSave(()=>nav(paths.base,{replace:true}))}}><span>{copy.save}</span></button>
+          <button aria-label={copy.save} onClick={()=>{update({equipped:items,room});afterSave(()=>nav(paths.base,{replace:true,state:baseState}))}}><span>{copy.save}</span></button>
         </div>
 
       </div>
@@ -474,8 +495,8 @@ function RoomEditorPage({ store }: { store: ReturnType<typeof useGameStore> }) {
               const button = (event.target as Element).closest<HTMLButtonElement>("button[value]");
               if (button) choose(button.value);
             }}>
-            <ItemChoices options={options} owned={owned} items={items} label={label}
-              material={material} frame={frame} period={period} view={view}/>
+            <ItemChoices options={options} owned={owned} items={checkedItems} label={label}
+              material={material} frame={frame} period={period} view={view} earnedCode={incoming?.fresh ? incoming.earned : undefined}/>
             {!options.length && <p>{copy.tips[tab]}</p>}
           </div>
 

@@ -2,12 +2,12 @@ import "../rewards.scss";
 import { useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { href, paths } from "../../../shared/navigation/paths";
+import { useDiscoveryHistory } from "../../../shared/navigation/useDiscoveryHistory";
 import { Confetti } from "../../../shared/ui/Confetti";
 import { LineIcon } from "../../../shared/ui/LineIcon";
-import { NewBadge } from "../../../shared/ui/NewBadge";
 import { Missing } from "../../../shared/ui/Missing";
 import { CardArt } from "../../collection";
-import { DotTitle, gameByCode, gameCopy, games } from "../../games";
+import { chapters, DotTitle, gameByCode, gameCopy, games } from "../../games";
 import { hasHiddenMapPoint } from "../../discover";
 import { findPlace, mapFocus, usePlaces, gameSecrets, requiredStars, useDiscoveryCopy } from "../../places";
 import { useRewardProgress } from "../hooks/useRewardProgress";
@@ -23,8 +23,9 @@ export function Rewards() {
   const navigate = useNavigate();
   const placeCard = useRef<HTMLAnchorElement>(null);
   const { state: target } = useLocation();
+  const { origin, onReturnLink } = useDiscoveryHistory();
   const { store, played } = useRewardProgress();
-  const { state, cleared, stamps, pendingChapter, openAll } = store;
+  const { state, cleared, openAll } = store;
   const run = state.runs.find((r) => r.id === runId);
   const game = gameByCode(run?.code);
   const { moving, step, skip } = useCardDeal();
@@ -32,7 +33,7 @@ export function Rewards() {
   const eligible = run && run.stars > 0 && (run.first || openAll);
   useSounds(moving && state.sound && eligible ? (skipped ? skipCardSounds : cardSounds) : undefined);
   if (!eligible || !game || !cleared(game.code)) return <Missing />;
-  const { t, title, local, lang } = gameCopy(state.language);
+  const { t, title, local, area: areaName, lang } = gameCopy(state.language);
   const item = local(game.item);
   const place = findPlace(game);
   const placeName = place && tr(place.name);
@@ -43,17 +44,16 @@ export function Rewards() {
   const showOnMap = !!unlocked && hasHiddenMapPoint(unlocked.id);
   const reveal = { focus: unlocked?.id, area: unlocked?.area, reveal: true };
   const destinationPlace = unlocked ?? place;
-  const stamp = (run.chapterClear || openAll) && stamps.includes(game.chapter);
-  const finished = played.completed === games.length;
-  const next = played.nextAfter(game.code);
-  const nextGame = gameByCode(next)!;
-  const primary: { to: string; label: string; next?: boolean } = stamp
-    ? { to: href.chapterClear(String(game.chapter)), label: t(run.chapterClear ? "getStamp" : "viewStamp") }
-    : finished
-      ? { to: paths.ending, label: t("ending") }
-      : pendingChapter
-        ? { to: href.comic(String(pendingChapter)), label: t("story") }
-        : { to: href.tutorial(next), label: title(nextGame), next: true };
+  // 만화는 챕터가 끝날 때만 나온다. 자유 모드는 각 챕터의 마지막 번호를, 탐사 모드는 챕터를 모두 깬 판을 끝으로 본다.
+  const chapterEnd = openAll ? games.filter((g) => g.chapter === game.chapter).at(-1) === game : run.chapterClear;
+  const ending = played.completed === games.length || (openAll && game === games.at(-1));
+  const nextGame = gameByCode(played.nextAfter(game.code))!;
+  const atBase = { tab: 1, item: game.item, earned: game.code, fresh: run.first, run: run.id };
+  const primary: { to: string; label: string; next?: boolean } = ending
+    ? { to: href.comic(String(chapters.length)), label: t("lastStory") }
+    : chapterEnd
+      ? { to: href.comic(String(game.chapter)), label: t("nextChapter", areaName(nextGame.chapter)), next: true }
+      : { to: href.tutorial(nextGame.code), label: t("nextGame", title(nextGame)), next: true };
   // 뒷면과 뒤집힐 때 튀는 조각. 움직임이 끝나면 치운다.
   // 몸과 같은 색 위에서는 포포가 묻힌다. 검정과 라임은 서로 뒤집고, 나머지는 연한 색을 깐다.
   const ground = ["검정", "라임"].includes(popoColors[state.color]?.name ?? "검정") ? "var(--popo-mark)" : "var(--popo-soft)";
@@ -100,7 +100,7 @@ export function Rewards() {
       <Link
         className="ga-reward-info"
         to={destinationPlace ? paths.discover : paths.customize}
-        state={showOnMap ? reveal : destinationPlace ? mapFocus(destinationPlace) : { tab: 1, item: game.item }}
+        state={showOnMap ? reveal : destinationPlace ? mapFocus(destinationPlace) : atBase}
         onClick={showOnMap && unlocked.id === place?.id ? event => {
           // 받은 카드가 있던 자리에서 지도로 이어서 들어간다.
           const box = placeCard.current?.getBoundingClientRect();
@@ -112,17 +112,12 @@ export function Rewards() {
         {unlocked && !openAll ? t("secretFound") : destinationPlace ? t("onMap") : t("putInRoom")}
         <LineIcon name="chevron-right" size={16} />
       </Link>
-      <footer className={openAll ? "ga-free-actions" : undefined}>
-        <Link to={href.play(game.code)} state={{ discoveryOrigin: target?.discoveryOrigin, secretPin: target?.secretPin }} replace>{t("replay")}</Link>
-        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, stamped: stamp, previewRun: openAll ? run.id : undefined }} replace aria-label={primary.next ? t("nextGame", primary.label) : undefined}>
+      <footer>
+        <Link to={primary.to} state={{ discoveryOrigin: target?.discoveryOrigin, ending }} replace>
           {primary.next ? <span className="ga-next">{primary.label}</span> : primary.label}
-          {stamp && run.chapterClear && <NewBadge className="ga-stamp-new" />}
         </Link>
-        {openAll && (
-          <Link to={finished ? paths.ending : href.tutorial(next)} state={{ discoveryOrigin: target?.discoveryOrigin }} replace>
-            {finished ? t("ending") : <span className="ga-next">{t("nextGame", title(nextGame))}</span>}
-          </Link>
-        )}
+        <Link to={origin?.path ?? paths.exploration} state={{ code: game.code }} replace onClick={onReturnLink}>{t("exit")}</Link>
+        <Link to={paths.customize} state={atBase}>{t("checkAtBase")}</Link>
       </footer>
       {step !== "deal" && <Confetti />}
     </div>

@@ -14,6 +14,7 @@ const text = {
   next: ["다음 아이템까지 #개", "Next item in # ★", "次のアイテムまであと★#", "再集 # 颗星解锁下一件"],
   rate: ["서울 데이터 복구율", "Seoul data recovery", "ソウルデータ復旧率", "首尔数据恢复进度"],
   chapters: ["챕터 완료", "Chapters complete", "クリア済みチャプター", "已完成章节"],
+  resume: ["게임 이어서 하기", "Continue game", "ゲームを続ける", "继续游戏"],
   play: ["게임하기", "Play", "ゲーム開始", "开始游戏"],
   map: ["탐사 맵", "Exploration map", "探査マップ", "探索地图"],
   restored: ["서울 데이터 복구 완료!", "Seoul data restored!", "ソウルデータ復旧完了！", "首尔数据已恢复！"],

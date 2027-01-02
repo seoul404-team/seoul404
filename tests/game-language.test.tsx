@@ -96,7 +96,7 @@ it.each([
       const panels = i === 4 ? 3 : 4;
       const done = vi.fn();
       now.mockReturnValue(0);
-      const view = render(<ComicStrip chapter={i + 1} language={language} sound={false} lastHint="back" onDone={done} />);
+      const view = render(<ComicStrip chapter={i + 1} language={language} sound={false} onDone={done} />);
       expect(screen.getByRole("dialog", { name: label })).toBeTruthy();
       for (let panel = 1; panel <= panels; panel++) {
         const name = new RegExp(`${scene}.* ${panel} / ${panels}$`);
@@ -116,16 +116,16 @@ it.each([
 it.each(["English", "日本語", "中文"])("%s: 컷씬 아래 안내와 자동 버튼에 한국어가 남지 않는다", async (language) => {
   const { ComicStrip } = await import("../src/features/story");
   const now = vi.spyOn(performance, "now");
-  for (const lastHint of ["map", "back", "ending"] as const) {
-    render(<ComicStrip chapter={5} language={language} sound={false} lastHint={lastHint} onDone={() => {}} />);
-    const hint = () => document.querySelector(".st-comic p")!.textContent!;
+  for (const nextLabel of [undefined, "Next"]) {
+    render(<ComicStrip chapter={5} language={language} sound={false} nextLabel={nextLabel} onDone={() => {}} />);
+    const hint = () => document.querySelector(".st-comic p, .st-next")!.textContent!;
     const first = hint();
     for (let step = 1; step < 3; step++) {
       now.mockReturnValue(1e6 * step);
       fireEvent.click(document.querySelector(".st-page")!);
     }
     expect(hint()).not.toBe(first);
-    for (const text of [first, hint(), document.querySelector(".st-auto")!.textContent]) expect(text).not.toMatch(korean);
+    for (const text of [first, hint(), document.querySelector(".st-auto")?.textContent ?? ""]) expect(text).not.toMatch(korean);
     cleanup();
     now.mockReset();
   }

@@ -46,11 +46,7 @@ export function GameList() {
         aria-label={name}
       >
         <h2>
-          {won ? (
-            <Link to={href.chapterClear(String(chapter))} aria-label={t("seeStamp", name)}>
-              <img src={`/v8/stamp-${chapter}.webp`} alt="" />
-            </Link>
-          ) : <img src={`/v8/empty-${chapter}.webp`} alt="" />}
+          <img src={`/v8/${won ? "stamp" : "empty"}-${chapter}.webp`} alt={won ? t("stamp", name) : ""} />
           {name}
           <span>
             <Star size={16} alt={t("star")} /> {total} / {rows.length * 3}

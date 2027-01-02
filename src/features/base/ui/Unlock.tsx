@@ -31,12 +31,12 @@ export function Unlock({ total, delta }: { total: number; delta: number }) {
       <p lang={lang}>
         {t("itemStars", total)}{tier < starTiers && " · " + t("itemNext", (tier + 1) * starsPerItem)}
       </p>
-      <Link className="v-btn" onClick={editing ? onReturnLink : close} to={paths.customize} state={{ tab: 0, item: name }}>
+      <button className="v-btn" onClick={close}>
+        {t("keepItem")}
+      </button>
+      <Link className="v-btn soft" onClick={editing ? onReturnLink : close} to={paths.customize} state={{ tab: 0, item: name }}>
         {t(editing ? "backToRoom" : "wear")}
       </Link>
-      <button className="v-btn soft" onClick={close}>
-        {t("later")}
-      </button>
     </Dialog>
   );
 }

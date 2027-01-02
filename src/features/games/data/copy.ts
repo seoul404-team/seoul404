@@ -10,7 +10,6 @@ const text = {
   openList: ["목록", "Game list", "一覧", "列表"],
   star: ["별", "Stars", "星", "星星"],
   stars: ["별 {0}개", "Stars: {0}", "星 {0} 個", "{0} 颗星"],
-  seeStamp: ["{0} 스탬프 보기", "View {0} stamp", "{0}のスタンプを見る", "查看{0}印章"],
   now: ["지금 할 차례", "Up next", "次はこれ", "轮到这关"],
   try: ["해 보기", "Try it", "遊ぶ", "去玩"],
   locked: ["잠김", "Locked", "ロック中", "未解锁"],
@@ -89,6 +88,7 @@ const text = {
   replay: ["다시 플레이", "Play again", "もう一度", "再玩一次"],
   exit: ["나가기", "Exit", "退出", "退出"],
   again: ["다시 하기", "Try again", "もう一度挑戦", "再试一次"],
+  viewEnding: ["엔딩 보기", "View ending", "エンディングを見る", "观看结局"],
   nextGame: ["다음 게임 {0}", "Next game: {0}", "次のゲーム {0}", "下一个游戏 {0}"],
   // 카드와 스탬프
   gotCards: ["카드 {0}장을 받았어요", "New cards: {0}", "カードを {0} 枚もらいました", "获得了 {0} 张卡片"],
@@ -96,8 +96,9 @@ const text = {
   itemCard: ["{0} 물건 카드 도감에서 보기", "View the {0} item card in the collection", "{0}の物品カードを図鑑で見る", "在图鉴中查看{0}物品卡"],
   secretFound: ["숨은 명소가 열렸어요!", "Hidden gem unlocked!", "穴場スポットが開放されました！", "隐藏景点已解锁！"],
   putInRoom: ["방에 놓기", "Place in room", "部屋に置く", "放入房间"],
-  getStamp: ["스탬프 받기", "Get stamp", "スタンプをもらう", "领取印章"],
-  viewStamp: ["스탬프 보기", "View stamp", "スタンプを見る", "查看印章"],
+  nextChapter: ["다음 챕터 {0}", "Next chapter: {0}", "次のチャプター {0}", "下一章节 {0}"],
+  lastStory: ["마지막 이야기 보기", "See the last story", "最後の物語を見る", "观看最后的故事"],
+  checkAtBase: ["기지에서 기념품 확인하기", "Souvenirs at the base", "基地でお土産を見る", "在基地查看纪念品"],
   stamp: ["{0} 스탬프", "{0} stamp", "{0}のスタンプ", "{0}印章"],
   gotStamp: ["{0} 스탬프를 받았어요!", "You got the {0} stamp!", "{0}のスタンプをゲット！", "获得了{0}印章！"],
   stamped: ["마이에 찍혔어요", "Added to MY", "MYに押されました", "已盖在 MY 页面"],
@@ -113,8 +114,8 @@ const text = {
   itemOpen: ["{0} 열렸어요!", "{0} unlocked!", "{0}が開放されました！", "{0}已解锁！"],
   itemStars: ["별 {0}개를 모았어요", "Stars collected: {0}", "星を {0} 個集めました", "已集齐 {0} 颗星"],
   itemNext: ["다음은 ★ {0}", "Next at ★ {0}", "次は ★ {0}", "集齐 {0} 颗星解锁下一件"],
-  wear: ["바로 입히기", "Wear it now", "さっそく着せる", "立即穿上"],
-  later: ["나중에", "Later", "あとで", "以后再说"],
+  keepItem: ["옷장에 넣고 게임 이어가기", "Keep it and play on", "しまってゲームを続ける", "放进衣橱，继续游戏"],
+  wear: ["지금 포포에게 입혀 보기", "Try it on Popo now", "今すぐポポに着せてみる", "现在给波波穿上看看"],
 } satisfies Record<string, Labels>;
 
 type Translated = readonly [string, string, string];

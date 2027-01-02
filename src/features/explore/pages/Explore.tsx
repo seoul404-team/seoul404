@@ -381,7 +381,7 @@ export function Explore() {
         <Talk chapter={story.chapter} color={state.color} language={state.language} sound={state.sound} onDone={() => setStory(null)} />
       )}
       {story?.kind === "comic" && (
-        <ComicStrip chapter={story.chapter} language={state.language} sound={state.sound} lastHint="back" onDone={() => setStory(null)} />
+        <ComicStrip chapter={story.chapter} language={state.language} sound={state.sound} onDone={() => setStory(null)} />
       )}
     </section>
   );
