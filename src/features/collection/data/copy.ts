@@ -3,7 +3,7 @@ import { catalogLabel, type Labels } from "../../../shared/i18n/catalog";
 
 const text = {
   "book": ["도감", "Collection", "図鑑", "图鉴"],
-  "explore": ["탐사도감", "Field guide", "探査図鑑", "探索图鉴"],
+  "explore": ["탐사도감", "Collection", "探査図鑑", "探索图鉴"],
   "intro": ["도감 안내", "About the collection", "図鑑の使い方", "图鉴说明"],
   "welcome": ["여기는 내 도감이야!", "Welcome to my collection!", "ここはぼくの図鑑だよ！", "这是我的图鉴！"],
   "win": ["게임을 깨면 장소 카드와 물건 카드가 모여", "Clear games to collect place and item cards.", "ゲームをクリアして場所とアイテムのカードを集めよう。", "通关游戏，收集地点卡和物品卡。"],

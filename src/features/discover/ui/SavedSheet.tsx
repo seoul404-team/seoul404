@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { AreaButton, photoIntent, useSheetDrag, useTravel, type Place } from "../../places";
 import { caption } from "../data/courses";
@@ -8,6 +8,8 @@ import { PlaceMark } from "./PlaceMark";
 import { WalkingPopo } from "./WalkingPopo";
 import { EmptyPopo } from "../../../shared/ui/EmptyPopo";
 import { LineIcon } from "../../../shared/ui/LineIcon";
+import { useSheetExit } from "../../../shared/ui/sheetExit";
+import { mapSheets } from "./mapArt";
 import { useGameStore } from "../../progress";
 
 // 그룹 전체를 한 번에 볼 때 쓰는 값. 그룹 id와 겹치지 않는다.
@@ -22,11 +24,13 @@ export function SavedSheet({ list, areas, chooseAreas, group, select, close, cho
   const { state } = useGameStore();
   const [editing, setEditing] = useState<string>();
   const { handleProps, sheetProps } = useSheetDrag(close);
+  const sheet = useRef<HTMLElement>(null);
+  useSheetExit(sheet, mapSheets);
   const shown = groups.find(g => g.id === group);
   const managed = groups.find(g => g.id === editing);
   const otherGroups = !!shown && state.saved.length > 0;
   const otherAreas = !shown && areas.length > 0 && state.saved.length > 0;
-  return <article className="sm-saved" {...sheetProps}>
+  return <article ref={sheet} className="sm-saved" {...sheetProps}>
     <button className="tv-handle" aria-label={tr("저장한 곳 닫기")} {...handleProps} />
     {!!list.length && <WalkingPopo still />}
     <header>

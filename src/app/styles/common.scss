@@ -37,6 +37,14 @@
     --nav-bottom: max(8px, var(--safe-bottom));
   }
 }
+// 아이폰 홈 화면 앱은 처음에 dvh와 표시 높이를 상태 표시줄만큼 짧게 알려 아래에 띠가 남는다. 줄지 않는 lvh로 처음부터 채운다.
+@supports (-webkit-touch-callout: none) and (height: 100lvh) {
+  @media (display-mode: standalone) and (max-width: 32rem) and (orientation: portrait) {
+    :root { --viewport-height: 100lvh; }
+    // 짧게 잡힌 화면의 가운데에 맞추면 창이 위로 밀리므로 맨 위에 붙인다.
+    .rm-dialog.rm-dialog, .pr-tour.pr-tour { margin-block: 0; }
+  }
+}
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -131,6 +139,10 @@ a:active {
   outline: 3px solid var(--focus-ring, #000);
   outline-offset: 2px;
 }
+// 아이폰은 창을 열 때 자동으로 고른 버튼에도 테두리를 그린다. 손가락으로 쓰는 기기에서는 그리지 않는다.
+@media (hover: none) and (pointer: coarse) {
+  :focus-visible { outline: none; }
+}
 // Keep one typeface across titles, controls and body copy, including component font shorthands.
 :lang(ja) { --locale-font: Paperlogy, "Noto Sans SC", Pretendard, sans-serif; }
 :lang(zh) { --locale-font: "Noto Sans SC", "Noto Sans SC Variable", Paperlogy, sans-serif; }
@@ -139,6 +151,12 @@ a:active {
   letter-spacing: 0 !important;
   --text-body: 400 14px/22px var(--locale-font);
   --body-leading: 22px;
+}
+// 띄어쓰기가 없는 문장은 단어 단위 줄바꿈을 끄고, 마침표만 다음 줄로 떨어지지 않게 한다.
+p:is(:lang(ja), :lang(zh)) {
+  word-break: normal;
+  line-break: strict;
+  text-wrap: pretty;
 }
 [lang]:is(:lang(ja), :lang(zh)) {
   line-height: 1.57142857;

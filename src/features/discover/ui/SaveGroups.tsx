@@ -4,9 +4,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { type SaveGroup, useGameStore } from "../../progress";
 import { byId, useTravel } from "../../places";
 import { Dialog } from "../../../shared/ui/Dialog";
+import { MoodPopo } from "../../../shared/ui/MoodPopo";
 import { GroupForm, Shape } from "./GroupForm";
 import { PlaceMark } from "./PlaceMark";
-import { walkingPopo } from "./mapArt";
 import "./mapCard.scss";
 
 // 여러 그룹을 고른 뒤 저장을 눌러야 반영된다. 모두 해제하고 누르면 저장이 취소된다.
@@ -35,7 +35,7 @@ export function SaveGroups({ placeId, close, done }: {
   }
   return (
     <Dialog label={tr(adding ? "새 그룹" : "어디에 저장할까냥?")} closeLabel={tr("닫기")} close={dismiss}>
-      <img className="sm-group-popo" src={walkingPopo} alt="" />
+      <MoodPopo className="sm-group-popo" mood="happy" color={state.color} />
       {adding ? <GroupForm back={dismiss} done={group => {
         keepGroup(group);
         setPicked([...picked, group.id]);

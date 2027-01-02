@@ -37,7 +37,7 @@ const copy: Record<(typeof languages)[number], Copy> = {
     guest: "게스트로 시작하기",
     or: "또는",
     providers: ["카카오로 계속하기", "구글로 계속하기", "애플로 계속하기"],
-    gift: "첫번째 아이템이 생겼어요",
+    gift: "첫 번째 아이템이 생겼어요",
     from: "외계냥이 포포에게 첫 환영 선물을 받았어요",
     ticket: "서울행 승차권",
     receive: "선물 받기",
