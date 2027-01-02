@@ -12,24 +12,25 @@
   // 시안의 932px 화면에는 시계가 있는 상태 표시줄 자리가 들어 있다. 실제 폰은 그 자리를 기기가 따로 그리므로 아래에서 뺀다.
   --screen-top: max(40px, var(--safe-top));
   --app-width: min(100vw - var(--safe-left) - var(--safe-right), 26.875rem);
-  --app-height: min(100vh, 58.25rem);
+  --viewport-height: 100vh;
+  --app-height: min(var(--viewport-height), 58.25rem);
   --app-radius: 1.75rem;
   --nav-height: 70px;
   --interaction-lime: #d9ff50;
   --nav-bottom: max(29px, var(--safe-bottom));
   @supports (height: 100dvh) and (width: 100dvw) {
     --app-width: min(100dvw - var(--safe-left) - var(--safe-right), 26.875rem);
-    --app-height: min(100dvh, 58.25rem);
+    --viewport-height: 100dvh;
   }
   @media (max-width: 32rem) {
     // 시계 아래에도 이미 18px쯤 비어 있으므로 화면마다 더하는 여백에서 그만큼 뺀다.
     --screen-top: max(0px, var(--safe-top) - 18px);
     --app-width: calc(100vw - var(--safe-left) - var(--safe-right));
-    --app-height: 100vh;
+    // 주소창이 접혀 dvh가 짧게 남은 경우만 늘린다. 키보드가 줄인 높이로 앱을 축소하지 않는다.
+    --app-height: max(var(--viewport-height), var(--visible-height, 0px));
     --app-radius: 0px;
     @supports (height: 100dvh) and (width: 100dvw) {
       --app-width: calc(100dvw - var(--safe-left) - var(--safe-right));
-      --app-height: 100dvh;
     }
   }
   @media (max-height: 32rem) {
@@ -143,8 +144,8 @@ a:active {
   line-height: 1.57142857;
 }
 #root {
-  height: 100vh;
-  height: 100dvh;
+  height: var(--viewport-height);
+  min-height: var(--app-height);
   padding-inline: var(--safe-left) var(--safe-right);
   display: grid;
   place-items: center;
