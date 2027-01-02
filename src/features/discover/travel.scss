@@ -33,7 +33,7 @@ $line: #d1d1d4;
   background: #fefefe;
   padding-block: calc(var(--screen-top) + 12px) 120px;
   letter-spacing: -0.02em;
-  h1 {
+  .tv-guide-header > h1 {
     font-size: 24px;
   }
   .tv-guide-header {
@@ -50,14 +50,12 @@ $line: #d1d1d4;
         radial-gradient(circle closest-side, #000 71%, transparent 74%);
     }
   }
-  h2 {
+  > h2 {
     font: 600 18px/25px var(--font-title);
     margin: $space-section 0 $space-row;
     small { color: $gray; font: 500 15px var(--font-body); }
   }
   .tv-picks + h2 { margin-top: 32px; }
-  // 페이지 제목의 위 여백이 시트 제목에는 붙지 않게 한다.
-  .rm-dialog h2 { margin-top: 0; }
   .tv-help {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -152,7 +150,7 @@ $line: #d1d1d4;
 .app-shell:has(.tv-guides[data-searching]) .v-tabs { visibility: hidden; }
 .tv-guides .tv-guide-suggestions {
   position: absolute; inset: calc(48px + #{$space-card}) 0 auto;
-  h2 { margin: $space-inner 0 0; color: #636366; font-size: 13px; font-weight: 500; }
+  > h2 { margin: $space-inner 0 0; color: #636366; font: 500 13px/25px var(--font-title); }
   > :is(a, button) {
     display: flex; align-items: center; gap: $space-row; width: 100%; padding: 16px 0; border-bottom: 1px solid #1c1c1e14;
     text-align: left; font-weight: 600;

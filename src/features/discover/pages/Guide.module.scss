@@ -15,7 +15,7 @@
     &[data-move-in] { animation: guide-enter 300ms ease-out; }
   }
   header { display: flex; align-items: start; justify-content: space-between; min-height: 64px; flex: none; padding-bottom: 14px; gap: 8px; }
-  h1 { font-size: 22px; line-height: 1.2; font-weight: 700; }
+  > header h1 { font-size: 22px; line-height: 1.2; font-weight: 700; }
   header p { font-size: 14px; line-height: var(--body-leading, 20px); color: #636366; margin-top: 4px; }
   header button { width: 36px; height: 36px; border-radius: 50%; background: #f2f2f3; display: grid; place-items: center; flex: none; }
 }
@@ -32,7 +32,7 @@
 }
 .actions {
   flex: none; padding-top: 12px; box-shadow: 0 -8px 12px -10px rgb(0 0 0 / 15%);
-  a { padding: 8px 12px; }
+  > a { padding: 8px 12px; }
   > a + button { background: transparent; color: #1c1c1e; font-size: 15px; min-height: 48px; margin: 10px 0 6px; }
 }
 .step {

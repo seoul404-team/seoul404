@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { compile } from "sass";
 import { afterEach, expect, it, vi } from "vitest";
 import { href, paths } from "../../../shared/navigation/paths";
 import { Guide } from "./Guide";
@@ -206,6 +207,22 @@ it("버스 안내는 정류장부터 하차 태그까지 여섯 삽화를 보여
   expect(dialog.querySelector("aside img")?.getAttribute("src")).toContain("guide-professor");
   expect(within(dialog).getByText(/인식음을 확인하고/)).toBeTruthy();
   router.dispose();
+});
+
+it("여행 가이드에서도 긴급 연락처 소제목의 위 여백을 유지한다", async () => {
+  const router = visit(paths.guides);
+  const style = document.createElement("style");
+  style.textContent = compile("src/app/styles/index.scss").css;
+  document.head.append(style);
+  try {
+    fireEvent.click(screen.getByRole("button", { name: "긴급 연락처" }));
+    const panel = await screen.findByRole("dialog", { name: "긴급 연락처" });
+    const headings = within(panel).getAllByRole("heading", { level: 2 });
+    expect(headings.map(h => getComputedStyle(h).marginTop)).toEqual(["20px", "20px", "20px"]);
+  } finally {
+    style.remove();
+    router.dispose();
+  }
 });
 
 it.each(["가로바", "바깥 영역", "Esc"])("긴급 연락처를 %s로 닫아도 가이드 목록과 검색 상태가 유지된다", async method => {
