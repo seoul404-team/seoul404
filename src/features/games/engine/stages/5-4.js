@@ -272,7 +272,7 @@ Object.assign(IM, {
     id: "mg.coin",
     title: "청계천 소원 동전",
     bg: "#1c1d2b",
-    goal: 1200,
+    goal: 900,
     unit: "점",
     hint: "작은 과녁일수록 점수가 커요!",
     pad: [],
@@ -327,7 +327,7 @@ Object.assign(IM, {
     },
     next() {
       const k = Math.max(0.5, 1 - Math.max(0, cn - 8) * 0.025),
-        v = Math.min(80, 12 + (cn - 6) * 4);
+        v = Math.min(80, 12 + (cn - 9) * 4);
       ph = "aim";
       this.aimY = null;
       tt = 0;
@@ -345,7 +345,7 @@ Object.assign(IM, {
           r: t[0] * k,
           v: t[1],
           c: t[2],
-          vx: cn > 6 ? v * rnd(0.8, 1.2) * (Math.random() < 0.5 ? -1 : 1) : 0,
+          vx: cn > 9 ? v * rnd(0.8, 1.2) * (Math.random() < 0.5 ? -1 : 1) : 0,
         };
       });
     },

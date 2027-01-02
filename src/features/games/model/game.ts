@@ -23,7 +23,7 @@ const goals: Record<GameCode, number> = {
   "5-1": 108,
   "5-2": 1200,
   "5-3": 2400,
-  "5-4": 1200,
+  "5-4": 900,
 };
 
 export function starGoals(code: GameCode) {
