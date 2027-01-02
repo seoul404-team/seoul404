@@ -7,7 +7,7 @@ export function pitch(zoom: number) {
 }
 
 // 북서쪽을 향해 도시를 내려다보는 고정 시점. 화면 위쪽으로 갈수록 멀어진다.
-const bearing = 18;
+export const bearing = 18;
 const cos = Math.cos(bearing * Math.PI / 180);
 const sin = Math.sin(bearing * Math.PI / 180);
 

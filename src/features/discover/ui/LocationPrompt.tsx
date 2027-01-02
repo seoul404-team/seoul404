@@ -3,7 +3,7 @@ import { useModal } from "../../../shared/ui/Dialog";
 import { useDiscoveryCopy } from "../hooks/useDiscoveryCopy";
 import { useEffect, useRef, useState } from "react";
 import { useGameStore } from "../../progress";
-import { requestLocation, type LocationIssue } from "../model/location";
+import { requestLocation, type LocationChoice, type LocationIssue } from "../model/location";
 import { useMapSize } from "../hooks/useMapSize";
 import { type Fix, type View } from "../model/streetMap";
 import { Tiles } from "./Tiles";
@@ -13,7 +13,8 @@ import "./locationPrompt.scss";
 type Props = {
   close: () => void;
   locate: (fix: Fix) => void;
-  resume?: boolean;
+  // 앞서 허용한 방식. 있으면 다시 묻지 않고 바로 찾는다.
+  resume?: LocationChoice;
   preview: View;
   locateOnce: (fix: Fix) => void;
   onFailure: () => void;
@@ -46,7 +47,7 @@ export function LocationPrompt({ close, locate, resume, preview, locateOnce, onF
   const modal = useModal(close, event => event.stopPropagation());
   const mounted = useRef(false);
   const started = useRef(false);
-  const mode = useRef<"once" | "follow">(resume ? "follow" : "once");
+  const mode = useRef<LocationChoice>(resume ?? "once");
   const [help, setHelp] = useState(false);
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export function LocationPrompt({ close, locate, resume, preview, locateOnce, onF
       {...modal}
       className="rm-dialog dm-location-consent"
       data-step={step}
+      data-resumed={(resume && step === "pending") || undefined}
       aria-labelledby="location-request"
       aria-describedby="location-description"
       onClick={(event) => {

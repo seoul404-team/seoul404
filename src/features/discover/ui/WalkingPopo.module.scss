@@ -13,8 +13,8 @@
     &::after { content:""; position:absolute; left:0; top:2px; width:4px; height:6px; background:black; }
   }
 }
-// 시트의 여덟 자세 옆에 갸우뚱, 윙크, 웃는 얼굴을 한 칸씩 잇는다. 웃는 얼굴 옆에서는 빛이 번갈아 반짝인다.
-.poses { display:flex; width:660px; svg { flex:none; width:60px; height:52px; } }
+// 시트의 여덟 자세 옆에 갸우뚱, 웃는 얼굴을 한 칸씩 잇는다. 웃는 얼굴 옆에서는 빛이 번갈아 반짝인다.
+.poses { display:flex; width:600px; svg { flex:none; width:60px; height:52px; } }
 .poses > .twinkle { margin-left:-60px; fill:var(--popo-glow); stroke:#1c1c1e; paint-order:stroke; }
 .popo > .run { visibility:hidden; img { transform:translateX(-180px); } }
 .track[data-still] {
@@ -27,6 +27,13 @@
 @media (prefers-reduced-motion:no-preference) {
   // 시트 뒤에서 올라온다. 내려간 만큼 아래를 잘라 시트 위로 비치지 않게 한다.
   .track[data-rises] { animation:rise .34s .28s cubic-bezier(.2,.8,.3,1) backwards; }
+  // 내 위치에서 돌아온다. 달리는 원화는 오른쪽을 보므로 왼쪽으로 갈 때 뒤집는다.
+  .track[data-returns] {
+    animation:return .9s cubic-bezier(.35,.1,.45,1) backwards; transform-origin:30px 50%;
+    .rest { visibility:hidden !important; }
+    .popo > .run { visibility:visible !important; animation:bounce .2s steps(1) infinite; img { animation-duration:.2s; } }
+    &[data-returns="left"] .popo > .run { scale:-1 1; }
+  }
   .popo { animation:path 40s linear -8s infinite; }
   .rest { animation:rest 40s steps(1) -8s infinite; }
   .poses { animation:pose 120s steps(1) -8s infinite; }
@@ -39,19 +46,20 @@
   from { translate:0 52px; clip-path:inset(-20px -80px 52px -20px); }
   to { translate:none; clip-path:inset(-20px -80px 0 -20px); }
 }
+@keyframes return { from { translate:var(--from-x) var(--from-y); scale:var(--from-scale); } }
+@keyframes bounce { 0% { translate:none; } 50%,100% { translate:0 -4px; } }
 @keyframes path { 0%,45.4% { transform:none; } 67.5%,77.9% { transform:translateX(100%); } 100% { transform:none; } }
 @keyframes rest { 0% { visibility:visible; } 45.4% { visibility:hidden; } 67.5% { visibility:visible; } 77.9%,100% { visibility:hidden; } }
 @keyframes run { 0% { visibility:hidden; scale:1 1; } 45.4% { visibility:visible; scale:1 1; } 67.5% { visibility:hidden; scale:1 1; } 77.9%,100% { visibility:visible; scale:-1 1; } }
 // 왼쪽에서는 앉거나 눕기만 하고, 쉴 때마다 자세를 세 번만 바꾼 뒤 출발한다. 걷는 그림은 .run에서 자리를 옮길 때만 쓴다.
 // 세 바퀴(120초)를 돌아가며 쓴다. 자세를 되돌리는 시점은 .rest가 숨은 뒤라 보이지 않는다.
-// ① 앉기 → 눕기 → 앉기 → 갸우뚱  ② 앉기 → 반짝 → 눈 감기 → 윙크  ③ 앉기 → 눈 감기 → 눕기 → 반짝
+// ① 앉기 → 눕기 → 앉기 → 갸우뚱  ② 앉기 → 반짝 → 눈 감기 → 앉기  ③ 앉기 → 눈 감기 → 눕기 → 반짝
 @keyframes pose {
-  0%,6.58%,8.84%,15.2%,24.17%,48.6%,57.5%,81.9%,90.84%,100% { transform:none; }
+  0%,6.58%,8.84%,15.2%,24.17%,44.17%,48.6%,57.5%,81.9%,90.84%,100% { transform:none; }
   8.67%,24%,39.92%,57.33%,69.58%,90.67% { transform:translateX(-60px); }
   2.92%,73.25% { transform:translateX(-300px); }
   10.83% { transform:translateX(-480px); }
-  44.17% { transform:translateX(-540px); }
-  36.25%,77.5% { transform:translateX(-600px); }
+  36.25%,77.5% { transform:translateX(-540px); }
 }
 @keyframes twinkle { 0% { visibility:inherit; } 50%,100% { visibility:hidden; } }
 @keyframes legs { 0% { transform:translateX(-180px); } 50%,100% { transform:translateX(-240px); } }

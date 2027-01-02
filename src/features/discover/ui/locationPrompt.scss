@@ -169,3 +169,8 @@
     }
   }
 }
+// 이미 허용했으면 묻는 창이 번쩍이지 않게, 찾는 데 오래 걸릴 때만 안내한다.
+.dm-location-consent[data-resumed] {
+  &, &::backdrop { animation:dm-location-wait 1s step-end backwards; }
+}
+@keyframes dm-location-wait { from { opacity:0; } }

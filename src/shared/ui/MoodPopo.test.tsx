@@ -7,7 +7,7 @@ import { MoodPopo } from "./MoodPopo";
 afterEach(cleanup);
 
 it("결과 화면의 포포가 고른 색을 따르고, 검정만 흰 테두리를 쓴다", () => {
-  for (const mood of ["happy", "calm", "sad", "tilt", "wink"] as const) {
+  for (const mood of ["happy", "calm", "sad", "tilt"] as const) {
     popoColors.forEach((popo, color) => {
       const { container, unmount } = render(<MoodPopo mood={mood} color={color} />);
       const [outline, body, ears] = [...container.querySelectorAll("path")].map(path => path.getAttribute("fill"));

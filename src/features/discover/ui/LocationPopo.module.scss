@@ -1,0 +1,60 @@
+// 시트 위 포포와 같은 30 × 26도트 원화를 2배로 그린다.
+.popo {
+  position:absolute; left:-30px; top:-62px; width:60px; height:52px; scale:var(--popo-scale); transform-origin:30px 62px;
+  > span { position:absolute; inset:0; overflow:hidden; }
+  img { display:block; width:480px; max-width:none; height:52px; image-rendering:pixelated; }
+}
+// 원화의 눈동자와 같은 크기로 덧그려, 작게 줄여도 어디를 보는지 보이게 흰자 안에서 굴린다.
+.sit i {
+  position:absolute; left:20px; bottom:18px; width:6px; height:8px; background:white;
+  + i { left:30px; }
+  &::after { content:""; position:absolute; inset:0; background:#1c1c1e; }
+}
+.popo > .run { visibility:hidden; img { transform:translateX(-180px); } }
+// 가운데 점이 정확한 위치다. 흰 테두리 점과 가만히 있는 원으로 지도 앱의 내 위치처럼 보이게 한다.
+.location { position:relative; width:0; height:0; }
+.location > b, .beam b { position:absolute; border-radius:50%; }
+.area, .wave, .dot { translate:-50% -50%; }
+.area { background:var(--beam); opacity:.16; }
+.wave { background:var(--beam); opacity:0; }
+.dot {
+  width:22px; height:22px; border:4px solid white; background:var(--beam); box-shadow:0 1px 4px #0005, 0 0 14px 2px var(--beam);
+  scale:calc(.5 + var(--popo-scale) / 2);
+}
+// 점에서 바라보는 쪽으로 퍼지는 빛. 지도와 같은 기울기로 눌러 바닥에 눕힌다.
+.beam {
+  display:none; scale:var(--popo-scale); transform:scaleY(var(--tilt));
+  b {
+    width:180px; height:180px; margin:-90px; opacity:var(--beam-opacity); rotate:var(--turn);
+    background:conic-gradient(from -32deg, var(--beam) 64deg, transparent 0);
+    mask-image:radial-gradient(#000c 20%, transparent 70%);
+  }
+}
+// 방향을 비추는 동안에는 원을 숨겨 둘이 겹치지 않게 한다.
+.location[data-turned] {
+  .beam { display:block; }
+  .area, .wave { display:none; }
+  i::after { translate:var(--look-x) var(--look-y); animation:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sit { img { animation:doze 5s steps(1) infinite; } i { animation:blink 5s steps(1) infinite; } }
+  .sit i::after { animation:look 5s steps(1) infinite; }
+  .wave { animation:spread 2.6s cubic-bezier(.25,.5,.5,1) infinite; }
+  .beam b { transition:rotate .15s linear; }
+  .location[data-turned] i::after { transition:translate .15s linear; }
+  .popo[data-arriving] {
+    animation:arrive .9s cubic-bezier(.35,.1,.45,1) both;
+    .sit { display:none; }
+    .run { visibility:visible; animation:bounce .2s steps(1) infinite; img { animation:legs .2s steps(1) infinite; } }
+    // 달리는 원화는 오른쪽을 본다.
+    &[data-left] .run { scale:-1 1; }
+  }
+}
+@keyframes arrive { from { translate:var(--from-x) var(--from-y); scale:1; } }
+@keyframes spread { from { scale:.18; opacity:.6; } 60% { opacity:.3; } to { scale:1; opacity:0; } }
+@keyframes legs { 0% { transform:translateX(-180px); } 50%,100% { transform:translateX(-240px); } }
+@keyframes bounce { 0% { translate:none; } 50%,100% { translate:0 -4px; } }
+@keyframes look { 0%,72%,100% { transform:none; } 15% { transform:translateX(-2px); } 30% { transform:translateX(2px); } 58% { transform:translate(2px,-2px); } }
+// 눈을 감은 자세로 잠깐 바꾼다. 5초에 세 번, 마지막 두 번은 연달아 깜빡인다.
+@keyframes doze { 0%,23%,71%,77%,100% { transform:none; } 20%,68%,74% { transform:translateX(-60px); } }
+@keyframes blink { 0%,23%,71%,77%,100% { visibility:visible; } 20%,68%,74% { visibility:hidden; } }

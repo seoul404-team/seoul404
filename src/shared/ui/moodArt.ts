@@ -33,13 +33,4 @@ export const moodArt = {
     eyes: "M12 8h3v1h-3zM11 9h2v1h-2zM15 9h1v1h-1zM11 10h1v1h-1zM16 10h1v1h-1zM11 11h2v1h-2zM16 11h1v1h-1zM8 12h6v1h-6zM16 12h1v1h-1zM7 13h2v1h-2zM11 13h6v1h-6zM7 14h1v1h-1zM12 14h1v1h-1zM7 15h2v1h-2zM12 15h1v1h-1zM8 16h2v1h-2zM12 16h1v1h-1zM9 17h4v1h-4z",
     pupils: "M13 9h2v1h-2zM12 10h4v1h-4zM13 11h3v1h-3zM14 12h2v1h-2zM9 13h2v1h-2zM8 14h4v1h-4zM9 15h3v1h-3zM10 16h2v1h-2z",
   },
-  // 엎드려 윙크하는 원화(public/v8/wink.webp).
-  wink: {
-    outline: "M14 10h3v1h-3zM11 11h3v1h-3zM17 11h1v1h-1zM4 12h4v1h-4zM9 12h2v1h-2zM17 12h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM17 13h1v1h-1zM3 14h1v1h-1zM17 14h1v1h-1zM3 15h1v1h-1zM18 15h1v1h-1zM3 16h1v1h-1zM18 16h3v1h-3zM4 17h1v1h-1zM21 17h1v1h-1zM4 18h1v1h-1zM22 18h1v1h-1zM4 19h1v1h-1zM22 19h1v1h-1zM4 20h1v1h-1zM23 20h1v1h-1zM3 21h1v1h-1zM24 21h1v1h-1zM3 22h1v1h-1zM24 22h1v1h-1zM4 23h2v1h-2zM17 23h7v1h-7zM4 24h1v1h-1zM10 24h3v1h-3zM18 24h1v1h-1zM5 25h5v1h-5zM13 25h5v1h-5z",
-    body: "M14 11h3v1h-3zM11 12h3v1h-3zM16 12h1v1h-1zM4 13h4v1h-4zM9 13h5v1h-5zM16 13h1v1h-1zM4 14h1v1h-1zM8 14h9v1h-9zM4 15h1v1h-1zM7 15h11v1h-11zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h5v1h-5zM17 16h1v1h-1zM5 17h1v1h-1zM11 17h3v1h-3zM16 17h5v1h-5zM5 18h1v1h-1zM11 18h2v1h-2zM15 18h7v1h-7zM5 19h1v1h-1zM11 19h4v1h-4zM17 19h5v1h-5zM5 20h2v1h-2zM10 20h13v1h-13zM4 21h6v1h-6zM11 21h2v1h-2zM14 21h6v1h-6zM22 21h2v1h-2zM4 22h7v1h-7zM13 22h6v1h-6zM20 22h4v1h-4zM9 23h5v1h-5zM5 24h5v1h-5zM13 24h5v1h-5z",
-    ears: "M14 12h2v1h-2zM14 13h2v1h-2zM5 14h3v1h-3zM5 15h2v1h-2zM5 16h1v1h-1z",
-    feet: "M20 21h2v1h-2zM19 22h1v1h-1zM6 23h3v1h-3zM14 23h3v1h-3z",
-    eyes: "M7 16h3v1h-3zM15 16h2v1h-2zM6 17h1v1h-1zM10 17h1v1h-1zM14 17h2v1h-2zM6 18h1v1h-1zM10 18h1v1h-1zM13 18h2v1h-2zM6 19h1v1h-1zM10 19h1v1h-1zM15 19h2v1h-2zM7 20h3v1h-3zM10 21h1v1h-1zM13 21h1v1h-1zM11 22h2v1h-2z",
-    pupils: "M7 17h3v1h-3zM7 18h3v1h-3zM7 19h3v1h-3z",
-  },
 };
