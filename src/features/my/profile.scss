@@ -306,6 +306,8 @@ $line: #d1d1d4;
     + .pr-options { padding-top: $space-side; border-top: 8px solid #e5e5e7; }
   }
   h2 {
+    font-family: var(--font-body);
+    letter-spacing: var(--tracking-body);
     font-size: 13px;
     line-height: 20px;
     font-weight: 500;
